@@ -12948,6 +12948,10 @@ function fivemSvc() {
       state: { read: () => cuRead('jt_fivem.json', null), write: v => cuWrite('jt_fivem.json', v) },
       isAdmin: () => _fvAdmin,
       isFivemRunning: async () => /running/.test((await runPS(`if (Get-Process -EA SilentlyContinue | Where-Object { $_.Name -match '^(FiveM|GTA5|GTAVLauncher|PlayGTAV|FiveM_b)' }) { 'running' }`, 5000)).out || ''),
+      // The same processes with their image paths: the service learns the game executable's name from them. null = could not be listed.
+      processes: async () => { const r = await runPS(Fivem2.PROC_SCRIPT, 5000); return r && r.ok !== false ? Fivem2.parseProcesses(r.out) : null },
+      // This tab's journaled changes, so Undo is only offered for something it can restore (and "Did it help?" knows when).
+      changes: () => journalSvc().list({ limit: 2000 }).filter(e => e.action === 'apply' && typeof e.control === 'string' && e.control.startsWith('fivem2:')).map(e => ({ control: e.control, ts: e.ts, undone: !!e.undoneBy })),
       vramMB: () => (cachedSysInfo && cachedSysInfo.vramMB) || null,
       cleanCache: async () => { const r = await cleanupSvc.cleanOne('fivem-clear-cache'); return r.error ? { ok: false, error: String(r.error).slice(0, 160) } : { ok: true, freed: r.freed || 0, skipped: r.skipped || null } },
       recorder: { list: () => SessionRec.list(SESSIONS_DIR(), fs, path), get: id => SessionRec.load(SESSIONS_DIR(), id, fs, path) },
@@ -12991,7 +12995,9 @@ fvHandle('fivem2-fit', (a, s) => s.fitCheck(fvStr(a.id, 16)))
 fvHandle('fivem2-passport', (a, s) => s.passport(fvStr(a.id, 16)))
 fvHandle('fivem2-mtu', (a, s) => s.mtu(fvStr(a.id, 16)))
 fvHandle('fivem2-apply', async (a, s) => { _fvAdmin = await checkAdmin(); return s.apply(fvStr(a.id, 24)) })
-fvHandle('fivem2-undo', (a, s) => s.undo(fvStr(a.id, 24)))
+fvHandle('fivem2-undo', async (a, s) => { _fvAdmin = await checkAdmin(); return s.undo(fvStr(a.id, 24)) })
+fvHandle('fivem2-tweaks', async (a, s) => { _fvAdmin = await checkAdmin(); return s.tweaks() })
+fvHandle('fivem2-impact', (a, s) => s.impact())
 fvHandle('fivem2-ini-write', (a, s) => s.iniWrite(fvMap(a.changes, 12)))
 fvHandle('fivem2-gfx-write', (a, s) => s.gfxWrite(fvMap(a.changes, 40)))
 fvHandle('fivem2-gfx-preset', (a, s) => s.gfxPreset(fvStr(a.name, 16)))

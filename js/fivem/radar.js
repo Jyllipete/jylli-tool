@@ -38,23 +38,30 @@
   /** Nodes to draw from an analysis: you + every hop. */
   function nodes(a) { return [{ ttl: 0, seg: 'home', you: true, stats: { n: 1, got: 1, avg: 0 } }, ...a.hops] }
 
-  const api = { SEGS, layout, spans, toneOf, travel, dieChance, nodes }
+  /** Frames are only drawn continuously while there is something moving to see: a running trace, on screen, with motion allowed.
+   *  Otherwise one still frame is drawn per change and no animation loop runs. */
+  const shouldAnimate = s => !!(s && s.active && !s.still)
+
+  const api = { SEGS, layout, spans, toneOf, travel, dieChance, nodes, shouldAnimate }
   root.JylliFivemRadar = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
 
   // ── canvas ──
-  const still = () => document.documentElement.classList.contains('motion-reduced') || document.body.classList.contains('game-live')
+  const osReduced = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null
+  const still = () => document.documentElement.classList.contains('motion-reduced') || document.body.classList.contains('game-live') || !!(osReduced && osReduced.matches)
   const css = (el, name) => getComputedStyle(el).getPropertyValue(name).trim()
 
-  /** host: element to fill. opts: { label(seg) -> text, youLabel, serverLabel, ariaLabel }. Returns { update, destroy }. */
+  /** host: element to fill. opts: { label(seg) -> text, youLabel, serverLabel, ariaLabel }. Returns { update, setActive, destroy }.
+   *  setActive(true) while a trace is running and the radar is on screen. */
   function mount(host, opts) {
     const cv = document.createElement('canvas')
     cv.className = 'fv-radar-cv'
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', opts.ariaLabel || '')
     host.appendChild(cv)
     const g = cv.getContext('2d')
-    let W = 0, H = 0, dpr = 1, model = null, pulses = [], raf = 0, last = 0, acc = 0, dead = false, tip = null, hoverIdx = -1
+    let W = 0, H = 0, dpr = 1, model = null, pulses = [], raf = 0, last = 0, acc = 0, dead = false, hoverIdx = -1, active = false
+    const moving = () => shouldAnimate({ active, still: still() })
     const rnd = (() => { let s = 0x9e3779b9; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000 } })()
 
     function size() {
@@ -101,7 +108,7 @@
         g.beginPath(); g.moveTo(pos[i].x, pos[i].y); g.lineTo(pos[i + 1].x, pos[i + 1].y); g.stroke(); g.setLineDash([])
       }
       // pulses
-      if (a && dt > 0 && !still()) {
+      if (a && dt > 0 && moving()) {
         acc += dt
         if (acc > 0.18) {
           acc = 0
@@ -114,7 +121,8 @@
         }
         pulses = pulses.filter(q => { q.p += dt / q.dur; return q.p < 1 && !(q.die < 2 && q.p > q.die + 0.12) })
       }
-      if (a) for (const q of pulses) {
+      pulses = pulses.filter(q => q.i < ns.length - 1)               // the path got shorter once the server answered
+      if (a && moving()) for (const q of pulses) {
         const A = pos[q.i], B = pos[q.i + 1], p = Math.min(1, q.p)
         const x = A.x + (B.x - A.x) * p, y = A.y + (B.y - A.y) * p
         const dying = q.die < 2 && q.p > q.die
@@ -130,7 +138,7 @@
         const col = tone === 'accent' ? C.accent : toneColor(C, tone)
         const jit = n.stats && n.stats.jitter ? Math.min(14, n.stats.jitter) : 0
         if (jit > 1 && tone !== 'hidden') { g.globalAlpha = 0.25; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(P.x, P.y, 7 + jit, 0, 6.2832); g.stroke() }
-        if (a && verdict && verdict.ttl === n.ttl && /^(loss|jitter|unreachable)/.test(verdict.id) && !still()) {
+        if (a && verdict && verdict.ttl === n.ttl && /^(loss|jitter|unreachable)/.test(verdict.id) && moving()) {
           const k = (performance.now() / 1200) % 1
           g.globalAlpha = 0.5 * (1 - k); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(P.x, P.y, 9 + k * 14, 0, 6.2832); g.stroke()
         }
@@ -156,9 +164,17 @@
       const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0
       last = ts
       if (!document.hidden && host.isConnected) draw(dt)
-      if (!still() && !dead) raf = requestAnimationFrame(frame)
+      if (moving() && !dead) raf = requestAnimationFrame(frame)
     }
     function kick() { if (!raf && !dead) { last = 0; raf = requestAnimationFrame(frame) } }
+    /** After a change: run the loop while something moves, otherwise draw once and stay idle. */
+    function refresh() {
+      if (dead) return
+      if (moving()) { kick(); return }
+      if (raf) { cancelAnimationFrame(raf); raf = 0 }
+      pulses = []; acc = 0
+      draw(0)
+    }
 
     cv.addEventListener('mousemove', e => {
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
@@ -167,12 +183,13 @@
       hoverIdx = best
       const n = best >= 0 ? cv._nodes[best] : null
       cv.title = n ? (opts.tip ? opts.tip(n) : '') : ''
-      if (still()) draw(0)
+      if (!moving()) draw(0)
     })
-    cv.addEventListener('mouseleave', () => { hoverIdx = -1; cv.title = ''; if (still()) draw(0) })
+    cv.addEventListener('mouseleave', () => { hoverIdx = -1; cv.title = ''; if (!moving()) draw(0) })
 
     return {
-      update(m) { model = m; if (still()) draw(0); else kick() },
+      update(m) { model = m; refresh() },
+      setActive(v) { if (active !== !!v) { active = !!v; refresh() } },
       destroy() { dead = true; if (raf) cancelAnimationFrame(raf); ro.disconnect(); cv.remove() },
     }
   }

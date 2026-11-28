@@ -122,3 +122,35 @@ test('css: tokens only, no hex, no tiny text, line-clamp untouched', () => {
   for (const m of css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) assert.ok(Number(m[1]) >= 11, 'font-size ' + m[1])
   assert.ok(!/line-clamp/.test(css))
 })
+
+// ── trace lifecycle, change rows, report ──────────────────────────────────────────
+test('radar: frames run only while a running trace is on screen and motion is allowed', () => {
+  assert.equal(Radar.shouldAnimate({ active: true, still: false }), true)
+  for (const s of [{ active: false, still: false }, { active: true, still: true }, null]) assert.equal(Radar.shouldAnimate(s), false)
+})
+test('views: a change row only claims and offers what is true', () => {
+  const t = (o, extra) => Views.tweakView({ id: 'priority', admin: true, applied: false, coverage: { set: 0, of: 2 }, blocked: null, ...o }, { admin: true, undoable: {}, ...extra })
+  assert.deepEqual(t({}), { state: 'off', canApply: true, canUndo: false, needsAdmin: false })
+  assert.deepEqual(t({ applied: true }), { state: 'outside', canApply: false, canUndo: false, needsAdmin: false })
+  assert.equal(t({ applied: true }, { undoable: { priority: true } }).state, 'applied')
+  assert.equal(t({ coverage: { set: 1, of: 2 } }).state, 'partial')
+  assert.equal(t({ blocked: 'no-exe', applied: null }).canApply, false)
+  assert.equal(t({ applied: null, coverage: null }).state, 'unknown')
+  assert.equal(t({}, { admin: false }).needsAdmin, true)
+  assert.equal(Views.applyErrorKey('reg-failed'), 'aerr_reg-failed'); assert.equal(Views.applyErrorKey('TypeError: x'), 'aerr_x'); assert.equal(Views.undoErrorKey('nothing'), 'uerr_nothing')
+  assert.equal(Views.signedPct(4.5), '+4.5%'); assert.equal(Views.signedPct(-3), '-3%'); assert.equal(Views.signedPct(0), '0%')
+})
+test('report: carries the measured numbers and a dash for everything that was not measured', () => {
+  const T = (k, v) => String(EN[k]).replace(/\{(\w+)\}/g, (m, n) => (v && v[n] !== undefined ? v[n] : m))
+  const state = Verdict.create()
+  for (let i = 0; i < 8; i++) Verdict.ingest(state, { d: 3, h: [[1, '192.168.1.1', 1], [2, null, null], [3, '203.0.113.9', 24]], tcp: null })
+  const text = Page.reportText({ server: { name: 'Cool RP', host: '203.0.113.9', port: 30120 }, ip: '203.0.113.9', analysis: Verdict.analyze(state), mtu: null, when: 'today' }, T)
+  assert.ok(text.includes('Cool RP') && text.includes('203.0.113.9:30120') && text.includes('8 rounds') && text.includes(EN.v_clean))
+  assert.ok(text.includes('TCP connect - ms') && text.includes('MTU -'), 'unmeasured values are dashes')
+  assert.ok(text.includes(['2', EN.hiddenHop, EN.seg_home, '-', '-', '-'].join('\t')), 'a silent hop shows no invented loss')
+  assert.ok(!/\{\w+\}|NaN|undefined|null/.test(text), text)
+})
+test('lang: the apply and undo errors and the impact verdicts have copy in both languages', () => {
+  const need = [...['not-verified', 'x'].map(e => 'aerr_' + e), 'uerr_nothing', 'uerr_x', 'imp_better', 'imp_same', 'imp_worse', 'applied', 'setOutside', 'partial', 'needsGame', 'unknownState']
+  assert.deepEqual(need.filter(k => !(k in EN) || !(k in FI)), [])
+})

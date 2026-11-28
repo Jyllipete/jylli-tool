@@ -6,6 +6,8 @@
   const TONE = { measuring: 'idle', clean: 'ok', 'no-replies': 'danger', unreachable: 'danger', 'loss-home': 'danger', 'loss-isp': 'danger', 'loss-transit': 'danger', 'loss-server': 'danger',
     'jitter-home': 'warn', 'jitter-path': 'warn', spikes: 'warn', far: 'warn' }
   const VIEWS = ['uplink', 'sessions', 'graphics', 'client', 'crash']
+  const HOME_VERDICTS = ['loss-home', 'jitter-home']   // the cause is on the player's side of the route: the Network tab can help
+  const FRESH_MS = 10 * 60000, FRESH_ROUNDS = 60      // coming back to the tab shows a result this recent instead of measuring again
 
   // ── pure ──
   const toneOf = id => TONE[id] || 'idle'
@@ -21,7 +23,34 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
     return { icmp: e && e.got ? fmt(e.avg, 1) : null, tcp: t ? fmt(t.avg, 1) : null, jitter: ref ? fmt(ref.jitter, 1) : null, loss: ref && ref.lossPct != null ? fmt(ref.lossPct, 1) : null, hops: a ? a.hops.length : 0, mtu: mtu || null }
   }
 
-  const api = { TONE, VIEWS, toneOf, fmt, players, age, statRow }
+  /** The values a verdict lead (vd_<id>) may use, from the evidence the verdict carries. */
+  function verdictVars(ev, T) {
+    const e = ev || {}
+    return { ip: e.ip || '', ttl: e.ttl != null ? e.ttl : '', loss: fmt(e.loss, 1) || '', endLoss: fmt(e.endLoss, 1) || '', jitter: fmt(e.jitter, 1) || '', avg: fmt(e.avg, 0) || '', p95: fmt(e.p95, 0) || '', via: e.via ? T('via_' + e.via) : '', n: e.rounds != null ? e.rounds : '', need: e.need != null ? e.need : '' }
+  }
+  /** Plain text of a finished trace, to send to an ISP or server staff. Measured numbers only; a dash where nothing was measured.
+   *  r: { server: { name, host, port }, ip, analysis, mtu, when } */
+  function reportText(r, T) {
+    const a = r.analysis, v = a.verdict, row = statRow(a, r.mtu)
+    const n = x => (x == null ? '-' : x)
+    const hops = a.hops.map(h => [h.ttl, h.ip || T('hiddenHop'), T('seg_' + h.seg), n(h.hidden ? null : fmt(h.stats.avg, 1)), n(h.hidden ? null : fmt(h.stats.jitter, 1)), n(h.hidden ? null : fmt(h.stats.lossPct, 1))].join('\t'))
+    return [
+      T('rep_title'),
+      T('rep_server', { name: r.server.name || r.server.host, addr: r.server.host + ':' + r.server.port, ip: r.ip || '-' }),
+      T('rep_when', { when: r.when, n: a.rounds }),
+      T('rep_verdict', { v: T('v_' + v.id) }),
+      T('vd_' + v.id, verdictVars(v.ev, T)),
+      '',
+      T('rep_numbers', { icmp: n(row.icmp), tcp: n(row.tcp), jitter: n(row.jitter), loss: n(row.loss), mtu: n(row.mtu) }),
+      '',
+      ['#', T('th_addr'), T('th_seg'), T('th_avg'), T('th_jitter'), T('th_loss')].join('\t'),
+      ...hops,
+      '',
+      T('hopNote'),
+    ].join('\n')
+  }
+
+  const api = { TONE, VIEWS, HOME_VERDICTS, toneOf, fmt, players, age, statRow, verdictVars, reportText }
   root.JylliFivemPage = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
@@ -38,8 +67,18 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
     const Route = root.JylliFivemRoute
     const host = el('div', 'jk fv')
     c.appendChild(host)
-    const S = { view: 'uplink', report: null, servers: [], active: null, route: null, meta: null, tracing: false, live: {}, mtu: null, adding: false, addError: null, paused: false, fit: null, fitBusy: false, hist: null, pass: null, disposed: false, unsub: [], paintT: 0 }
-    const ctx = { T, esc, el, ago, A, S, show: id => show(id), rescan: () => scan(), toast: (a, b, c2) => { try { root.toast(a, b || '', c2 || 'ok') } catch { /* not ready */ } }, confirm: o => root.showConfirm(o) }
+    // route + meta hold the trace that is running (tracing) or the last finished one (done); seq drops answers to a replaced start.
+    const S = { view: 'uplink', report: null, scanError: false, servers: [], active: null, route: null, meta: null, tracing: false, starting: false, seq: 0, max: 0, done: null, live: {}, mtu: null, adding: false, addError: null, clearAdd: false, paused: false, fit: null, fitBusy: false, hist: null, pass: null, disposed: false, unsub: [], paintT: 0, scanning: false }
+    const ctx = { T, esc, el, ago, A, S, show: id => show(id), rescan: () => scan(), toast: (a, b, c2) => { try { root.toast(a, b || '', c2 || 'ok') } catch { /* not ready */ } }, confirm: o => root.showConfirm(o), noReport: () => noReport() }
+    /** Rewrites a block only when its markup changed, and puts keyboard focus back on the same control afterwards. */
+    function setHtml(node, html) {
+      if (node._html === html) return
+      const f = node.contains(document.activeElement) ? document.activeElement : null
+      const key = f && f.dataset.act ? `[data-act="${f.dataset.act}"]` + (f.dataset.id ? `[data-id="${f.dataset.id}"]` : '') : null
+      node.innerHTML = html; node._html = html
+      if (key) { const n = node.querySelector(key); if (n && !n.disabled) n.focus() }
+    }
+    const noReport = () => (S.scanError ? `<div class="fv-banner" data-tone="warn" role="alert"><span>${esc(T('scanFail'))}</span><button type="button" class="fv-sec" data-act="rescan">${esc(T('retry'))}</button></div>` : `<p class="fv-muted" role="status">${esc(T('checking'))}</p>`)
 
     // ── frame ──
     const bar = el('div', 'fv-bar')
@@ -53,6 +92,7 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
     function show(id) {
       S.view = id; sw.set(id)
       for (const k of VIEWS) views[k].hidden = k !== id
+      if (radar) paintLive()                  // the radar stops drawing while another view is open
       if (id !== 'uplink' && root.JylliFivemViews && root.JylliFivemViews[id]) {
         if (!built[id]) built[id] = root.JylliFivemViews[id](views[id], ctx) || {}
         else if (built[id].refresh) built[id].refresh()
@@ -85,13 +125,19 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
     const findings = el('div', 'fv-findings')
     uv.append(stage, findings)
 
-    const radar = root.JylliFivemRadar.mount(radarHost, {
+    const vText = el('div', 'fv-vtext'), vActions = el('div', 'fv-actions'), live = el('p', 'fv-sr')
+    live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite')
+    verdict.append(vText, vActions, live)
+    let announced = ''
+
+    var radar = root.JylliFivemRadar.mount(radarHost, {
       ariaLabel: T('radarAria'), youLabel: T('you'), serverLabel: T('server'), label: seg => T('seg_' + seg),
       tip: n => (n.you ? T('you') : `${n.ip || T('hiddenHop')} · ${n.stats && n.stats.avg != null ? Math.round(n.stats.avg) + ' ms' : '–'} · ${n.stats && n.stats.lossPct != null ? n.stats.lossPct + '%' : '–'}`),
     })
 
     const activeServer = () => S.servers.find(s => s.id === S.active) || null
-    const analysis = () => (S.route ? Route.analyze(S.route) : null)
+    /** The analysis on screen: the running trace, or the finished one, and only for the selected server. */
+    const analysis = () => (S.route && S.meta && S.meta.id === S.active && (S.tracing || S.done) ? Route.analyze(S.route) : null)
 
     function paintRail() {
       const rows = S.servers.map(s => {
@@ -101,37 +147,55 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
           `<span class="fv-srv-name">${esc(s.name || s.host)}</span><span class="fv-srv-sub">${esc(s.host)}:${s.port}${pl ? ' · ' + esc(pl) : lv.hidden ? ' · ' + esc(T('infoHidden')) : ''}</span></button>` +
           `<button type="button" class="fv-x" data-act="remove" data-id="${esc(s.id)}" aria-label="${esc(T('removeServer', { name: s.name || s.host }))}"><i class="fa fa-xmark" aria-hidden="true"></i></button></div>`
       }).join('')
-      rail.innerHTML = `<h3 class="fv-h">${esc(T('servers'))}</h3><div class="fv-srvs">${rows || `<p class="fv-muted">${esc(T('noServers'))}</p>`}</div>` +
-        `<form class="fv-add" data-act="add"><label class="fv-lbl" for="fv-add-in">${esc(T('addLabel'))}</label><div class="fv-add-row"><input id="fv-add-in" class="fv-in" type="text" autocomplete="off" spellcheck="false" maxlength="300" placeholder="${esc(T('addPlaceholder'))}"${S.adding ? ' disabled' : ''}>` +
+      const old = rail.querySelector('#fv-add-in'), typed = old && !S.clearAdd ? old.value : '', typing = !!old && document.activeElement === old
+      S.clearAdd = false
+      setHtml(rail, `<h3 class="fv-h">${esc(T('servers'))}</h3><div class="fv-srvs">${rows || `<p class="fv-muted">${esc(T('noServers'))}</p>`}</div>` +
+        `<form class="fv-add"><label class="fv-lbl" for="fv-add-in">${esc(T('addLabel'))}</label><div class="fv-add-row"><input id="fv-add-in" class="fv-in" type="text" autocomplete="off" spellcheck="false" maxlength="300" placeholder="${esc(T('addPlaceholder'))}"${S.adding ? ' disabled' : ''}>` +
         `<button type="submit" class="fv-sec"${S.adding ? ' disabled' : ''}>${esc(S.adding ? T('adding') : T('add'))}</button></div>` +
-        `<p class="fv-err" role="status">${S.addError ? esc(T('addErr_' + S.addError)) : ''}</p></form>`
+        `<p class="fv-err" role="status">${S.addError ? esc(T('addErr_' + S.addError)) : ''}</p></form>`)
+      // A repaint (player counts arriving) must not wipe an address being typed.
+      const inp = rail.querySelector('#fv-add-in')
+      if (inp && inp !== old && typed) inp.value = typed
+      if (inp && inp !== old && typing && !inp.disabled) inp.focus()
     }
 
     function paintVerdict() {
       const a = analysis(), sv = activeServer()
-      let tone = 'idle', eyebrow, title, lead
+      let tone = 'idle', eyebrow, title, lead, note = ''
       if (!sv) { eyebrow = T('eyNone'); title = T('tNone'); lead = T('lNone') }
-      else if (!S.tracing || !a) { eyebrow = `${sv.host}:${sv.port}`; title = S.paused ? T('tPaused') : T('tReady'); lead = S.paused ? T('lPaused') : T('lReady') }
+      else if (!a) { eyebrow = `${sv.host}:${sv.port}`; title = S.starting ? T('tStarting') : S.paused ? T('tPaused') : T('tReady'); lead = S.paused ? T('lPaused') : T('lReady') }
       else {
         const v = a.verdict
         tone = toneOf(v.id)
-        eyebrow = `${sv.name || sv.host} · ${S.meta && S.meta.ip ? S.meta.ip : sv.host}:${sv.port}`
+        const state = !S.tracing ? T('doneN', { n: a.rounds, ago: ago(Date.now() - S.done.at) }) : S.max && S.max <= 200 ? T('roundN', { n: a.rounds, max: S.max }) : T('roundLive', { n: a.rounds })
+        eyebrow = `${sv.name || sv.host} · ${S.meta.ip || sv.host}:${sv.port} · ${state}`
         title = T('v_' + v.id)
-        const e = v.ev || {}
-        lead = T('vd_' + v.id, { ip: e.ip || '', ttl: e.ttl != null ? e.ttl : '', loss: fmt(e.loss, 1) || '', endLoss: fmt(e.endLoss, 1) || '', jitter: fmt(e.jitter, 1) || '', avg: fmt(e.avg, 0) || '', p95: fmt(e.p95, 0) || '', via: e.via ? T('via_' + e.via) : '', n: e.rounds != null ? e.rounds : '', need: e.need != null ? e.need : '' })
+        lead = T('vd_' + v.id, verdictVars(v.ev, T))
+        if (!S.tracing && S.done.reason === 'game') note = T('doneGame')
+        if (!S.tracing && S.done.reason === 'helper-stopped') note = T('doneHelper')
       }
       verdict.dataset.tone = tone
-      const primary = sv ? `<button type="button" class="fv-cta" data-act="connect"><i class="fa fa-rocket" aria-hidden="true"></i><span>${esc(T('connect'))}</span></button>` : ''
-      const trace = sv ? `<button type="button" class="fv-sec" data-act="trace" aria-pressed="${S.tracing}"><i class="fa fa-${S.tracing ? 'stop' : 'play'}" aria-hidden="true"></i><span>${esc(S.tracing ? T('stopTrace') : T('startTrace'))}</span></button>` : ''
-      const mtu = sv ? `<button type="button" class="fv-sec" data-act="mtu"${S.mtu === 'busy' ? ' disabled' : ''}><i class="fa fa-ruler-horizontal" aria-hidden="true"></i><span>${esc(S.mtu === 'busy' ? T('mtuBusy') : T('mtuRun'))}</span></button>` : ''
-      const fitBtn = sv ? `<button type="button" class="fv-sec" data-act="fit"${S.fitBusy ? ' disabled' : ''}><i class="fa fa-clipboard-check" aria-hidden="true"></i><span>${esc(S.fitBusy ? T('fitBusy') : T('fitRun'))}</span></button>` : ''
-      verdict.innerHTML = `<div class="fv-eyebrow"><span class="fv-dot"></span><span>${esc(eyebrow)}</span></div><h2 class="fv-title">${esc(title)}</h2><p class="fv-lead">${esc(lead)}</p><div class="fv-actions">${primary}${fitBtn}${trace}${mtu}</div>`
+      verdict.dataset.live = String(S.tracing)
+      setHtml(vText, `<div class="fv-eyebrow"><span class="fv-dot"></span><span>${esc(eyebrow)}</span></div><h2 class="fv-title">${esc(title)}</h2><p class="fv-lead">${esc(lead)}</p>${note ? `<p class="fv-muted">${esc(note)}</p>` : ''}`)
+      const btn = (act, icon, label, off, cls) => `<button type="button" class="${cls || 'fv-sec'}" data-act="${act}"${off ? ' disabled' : ''}><i class="fa fa-${icon}" aria-hidden="true"></i><span>${esc(label)}</span></button>`
+      const traceLabel = S.starting ? T('starting') : S.tracing ? T('stopTrace') : a ? T('traceAgain') : T('startTrace')
+      setHtml(vActions, !sv ? '' : [
+        btn('connect', 'rocket', T('connect'), false, 'fv-cta'),
+        btn('fit', 'clipboard-check', S.fitBusy ? T('fitBusy') : T('fitRun'), S.fitBusy),
+        btn('trace', S.tracing ? 'stop' : 'play', traceLabel, S.starting),
+        btn('mtu', 'ruler-horizontal', S.mtu === 'busy' ? T('mtuBusy') : T('mtuRun'), S.mtu === 'busy'),
+        a && !S.tracing ? btn('report', 'copy', T('repCopy')) : '',
+        a && HOME_VERDICTS.includes(a.verdict.id) ? btn('network', 'wifi', T('openNetwork')) : '',
+      ].join(''))
+      // Screen readers hear a new finding and the end of a trace, not every round.
+      const key = a && a.verdict.id !== 'measuring' ? (S.tracing ? 'live:' : 'done:') + a.verdict.id : ''
+      if (key !== announced) { announced = key; live.textContent = key ? (S.tracing ? title : T('traceDone', { v: title })) : '' }
     }
 
     function paintStats() {
       const a = analysis(), r = statRow(a, typeof S.mtu === 'number' ? S.mtu : null)
       const cell = (k, v, unit) => `<div><dt>${esc(T('st_' + k))}</dt><dd>${v == null ? dash : esc(v) + (unit ? `<small>${esc(unit)}</small>` : '')}</dd></div>`
-      stats.innerHTML = cell('icmp', r.icmp, 'ms') + cell('tcp', r.tcp, 'ms') + cell('jitter', r.jitter, 'ms') + cell('loss', r.loss, '%') + cell('hops', a ? String(r.hops) : null, '') + cell('mtu', r.mtu != null ? String(r.mtu) : null, '')
+      setHtml(stats, cell('icmp', r.icmp, 'ms') + cell('tcp', r.tcp, 'ms') + cell('jitter', r.jitter, 'ms') + cell('loss', r.loss, '%') + cell('hops', a ? String(r.hops) : null, '') + cell('mtu', r.mtu != null ? String(r.mtu) : null, ''))
     }
 
     function paintHops() {
@@ -143,7 +207,7 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
         const s = h.stats
         return `<tr data-hidden="${h.hidden}"><td>${h.ttl}</td><td class="fv-mono">${esc(h.ip || T('hiddenHop'))}</td><td>${esc(T('seg_' + h.seg))}</td><td class="fv-num">${s.avg != null ? fmt(s.avg, 1) : '–'}</td><td class="fv-num">${s.jitter != null ? fmt(s.jitter, 1) : '–'}</td><td class="fv-num">${s.lossPct != null ? fmt(s.lossPct, 1) : '–'}</td></tr>`
       }).join('')
-      hopsBox.innerHTML = `<summary>${esc(T('hopTable', { n: a.hops.length }))}</summary><div class="fv-tw"><table class="fv-table"><thead><tr><th scope="col">#</th><th scope="col">${esc(T('th_addr'))}</th><th scope="col">${esc(T('th_seg'))}</th><th scope="col">${esc(T('th_avg'))}</th><th scope="col">${esc(T('th_jitter'))}</th><th scope="col">${esc(T('th_loss'))}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="fv-muted">${esc(T('hopNote'))}</p>`
+      setHtml(hopsBox, `<summary data-act="hops">${esc(T('hopTable', { n: a.hops.length }))}</summary><div class="fv-tw"><table class="fv-table"><thead><tr><th scope="col">#</th><th scope="col">${esc(T('th_addr'))}</th><th scope="col">${esc(T('th_seg'))}</th><th scope="col">${esc(T('th_avg'))}</th><th scope="col">${esc(T('th_jitter'))}</th><th scope="col">${esc(T('th_loss'))}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="fv-muted">${esc(T('hopNote'))}</p>`)
       hopsBox.dataset.built = '1'
     }
     hopsBox.addEventListener('toggle', () => { if (hopsBox.open) { hopsBox.dataset.built = '0'; paintHops() } })
@@ -208,20 +272,22 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
 
     function paintFindings() {
       const r = S.report
-      if (!r) { findings.innerHTML = ''; return }
+      if (!r) { setHtml(findings, noReport()); return }
       const list = r.findings.filter(f => f.id !== 'route')
       const items = list.map(f => `<article class="fv-find" data-sev="${esc(f.sev)}"><div class="fv-find-t"><h4>${esc(T('t_' + f.id, f.vars))}</h4><p>${esc(T('w_' + f.id, f.vars))}</p></div>${f.action ? `<button type="button" class="fv-sec" data-act="${esc(f.action)}">${esc(T('a_' + f.id))}</button>` : ''}</article>`).join('')
       const ok = r.passed.filter(id => id !== 'route').length
-      findings.innerHTML = `<h3 class="fv-h">${esc(T('preflight'))}</h3>${items || `<p class="fv-muted">${esc(T('allClear'))}</p>`}${items && ok ? `<p class="fv-muted">${esc(T('passedN', { n: ok }))}</p>` : ''}`
+      const head = `<div class="fv-sh"><h3 class="fv-h">${esc(T('preflight'))}</h3><button type="button" class="fv-sec" data-act="rescan"${S.scanning ? ' disabled' : ''}><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(S.scanning ? T('checking') : T('recheck'))}</span></button></div>`
+      setHtml(findings, `${head}${S.scanError ? noReport() : ''}${items || `<p class="fv-muted">${esc(T('allClear'))}</p>`}${items && ok ? `<p class="fv-muted">${esc(T('passedN', { n: ok }))}</p>` : ''}`)
     }
 
-    function paintLive() { radar.update({ analysis: analysis() }); paintVerdict(); paintStats(); paintHops() }
-    function schedule() { if (S.paintT || S.disposed) return; S.paintT = setTimeout(() => { S.paintT = 0; if (!S.disposed) paintLive() }, 400) }
+    function paintLive() { radar.setActive(S.tracing && S.view === 'uplink'); radar.update({ analysis: analysis() }); paintVerdict(); paintStats(); paintHops() }
+    // Rounds arriving while another view is open are only counted; show('uplink') repaints.
+    function schedule() { if (S.paintT || S.disposed || S.view !== 'uplink') return; S.paintT = setTimeout(() => { S.paintT = 0; if (!S.disposed) paintLive() }, 400) }
     function paintAll() { paintChips(); paintRail(); paintLive(); paintFindings(); paintFit(); paintHist(); paintPass() }
 
     // ── events ──
     uv.addEventListener('click', async e => {
-      const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'FORM') return
+      const b = e.target.closest('[data-act]'); if (!b || b.disabled) return
       const act = b.dataset.act, id = b.dataset.id
       if (act === 'use') return useServer(id)
       if (act === 'remove') return removeServer(id)
@@ -229,55 +295,92 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
       if (act === 'trace') return S.tracing ? stopTrace() : startTrace(true)
       if (act === 'mtu') return runMtu()
       if (act === 'fit') return runFit()
+      if (act === 'report') return copyReport()
+      if (act === 'rescan') return scan()
+      if (act === 'network') { try { root.showPage('network') } catch { /* navigation is optional */ } return }
       const go = { 'open-client': 'client', 'open-graphics': 'graphics', 'open-crash': 'crash', 'open-uplink': 'uplink' }[act]
       if (go) show(go)
     })
     rail.addEventListener('submit', async e => {
       e.preventDefault()
-      const inp = rail.querySelector('#fv-add-in'); const v = inp && inp.value.trim(); if (!v) return
+      const inp = rail.querySelector('#fv-add-in'); const v = inp && inp.value.trim(); if (!v || S.adding) return
       S.adding = true; S.addError = null; paintRail()
       const r = await A().fivem2ServerAdd({ input: v }).catch(() => ({ ok: false, error: 'network' }))
       S.adding = false
       if (S.disposed) return
-      if (r && r.ok) { S.servers = r.servers; S.active = r.active; S.live[r.server.id] = r.live || {}; paintRail(); if (!S.tracing) startTrace(); else switchTarget() }
-      else { S.addError = ['bad-input', 'bad-code', 'unresolved', 'too-many', 'network'].includes(r && r.error) ? r.error : 'network'; paintRail() }
+      if (!r || !r.ok) { S.addError = ['bad-input', 'bad-code', 'unresolved', 'too-many', 'network'].includes(r && r.error) ? r.error : 'network'; paintRail(); return }
+      const had = S.active
+      S.servers = r.servers; S.active = r.active; S.live[r.server.id] = r.live || {}; S.clearAdd = true; paintRail()
+      // The server just added is the one the player wants to look at.
+      if (had && r.server.id !== r.active) return useServer(r.server.id)
+      loadHist(); loadPass(); if (!S.tracing) startTrace()
     })
 
     async function useServer(id) {
       if (id === S.active) return
+      const wasTracing = S.tracing || S.starting
+      if (wasTracing) await stopTrace()
       const r = await A().fivem2ServerUse({ id }); if (S.disposed) return
-      S.servers = r.servers; S.active = r.active; S.mtu = null; S.fit = null; paintRail(); paintFit(); loadHist(); loadPass()
-      if (S.tracing) switchTarget(); else paintLive()
+      S.servers = r.servers; S.active = r.active; clearTrace(); S.mtu = null; S.fit = null; paintRail(); paintFit(); paintLive(); loadHist(); loadPass()
+      if (wasTracing) startTrace()
       refreshLive(id)
     }
     async function removeServer(id) {
       const sv = S.servers.find(s => s.id === id); if (!sv) return
       try { await ctx.confirm({ title: T('rm_title'), body: T('rm_body', { name: sv.name || sv.host }), okText: T('rm_ok'), okStyle: 'warning', icon: 'trash' }) } catch { return }
+      const was = S.active, wasTracing = S.tracing || S.starting
+      if (id === was && wasTracing) await stopTrace()
       const r = await A().fivem2ServerRemove({ id }); if (S.disposed) return
       S.servers = r.servers; S.active = r.active
-      if (S.tracing && (!S.active || id === S.meta?.id)) { await stopTrace(); if (S.active) startTrace() }
-      paintRail(); paintLive()
+      if (id === was) { clearTrace(); S.mtu = null; S.fit = null; loadHist(); loadPass(); if (wasTracing && S.active) startTrace() }
+      paintRail(); paintFit(); paintLive()
     }
     async function refreshLive(id) {
       const r = await A().fivem2ServerLive({ id }).catch(() => null)
       if (S.disposed || !r || !r.ok) return
       S.live[id] = { players: r.players, max: r.max, httpMs: r.httpMs, hidden: r.hidden === true }; paintRail()
     }
+
+    // ── trace ──
+    function clearTrace() { S.route = null; S.meta = null; S.done = null }
+    /** The trace is over: keep what it measured on screen, unless it ran too short to say anything. */
+    function endTrace(reason, at) {
+      S.tracing = false
+      if (S.route && S.route.rounds >= Route.MIN_ROUNDS) S.done = { at: at || Date.now(), reason }
+      else clearTrace()
+    }
     // force = the player pressed Start. Automatic starts are refused by the service while the game runs (nothing probes beside the game).
     async function startTrace(force) {
       const sv = activeServer(); if (!sv) return
-      const r = await A().fivem2RouteStart({ id: sv.id, force: force === true }); if (S.disposed) return
-      if (r && r.error === 'game-running' && !force) { S.tracing = false; S.paused = true; paintVerdict(); return }
+      const seq = ++S.seq
+      S.starting = true; paintVerdict()
+      const r = await A().fivem2RouteStart({ id: sv.id, force: force === true }).catch(() => null)
+      if (S.disposed || seq !== S.seq) return
+      S.starting = false
+      if (r && r.error === 'superseded') { paintVerdict(); return }
+      if (r && r.error === 'game-running' && !force) { S.tracing = false; S.paused = true; paintLive(); return }
       S.paused = false
-      if (!r || !r.ok) { S.tracing = false; paintVerdict(); ctx.toast(T('traceFail'), T('traceFail_' + ((r && r.error) || 'x')), 'err'); return }
-      S.route = Route.create(); S.meta = { id: sv.id, ip: r.ip }; S.tracing = true; paintLive()
+      if (!r || !r.ok) { S.tracing = false; paintLive(); ctx.toast(T('traceFail'), T('traceFail_' + ((r && r.error) || 'x')), 'err'); return }
+      S.route = Route.create(); S.meta = { id: sv.id, ip: r.ip }; S.max = r.max || 0; S.done = null; S.tracing = true; paintLive()
     }
-    async function stopTrace() { S.tracing = false; await A().fivem2RouteStop().catch(() => {}); S.meta = null; paintLive(); loadHist() }
-    async function switchTarget() { await stopTrace(); startTrace() }
+    async function stopTrace() {
+      S.seq++; S.starting = false
+      if (S.tracing) endTrace('user')
+      await A().fivem2RouteStop().catch(() => {})
+      if (S.disposed) return
+      paintLive(); loadHist()
+    }
+    async function copyReport() {
+      const a = analysis(), sv = activeServer(); if (!a || !sv) return
+      const text = reportText({ server: sv, ip: S.meta.ip, analysis: a, mtu: typeof S.mtu === 'number' ? S.mtu : null, when: new Date(S.done ? S.done.at : Date.now()).toLocaleString() }, T)
+      let ok = false; try { await navigator.clipboard.writeText(text); ok = true } catch { ok = false }
+      ctx.toast(ok ? T('repCopied') : T('copyFail'), ok ? T('repCopiedB') : '', ok ? 'ok' : 'err')
+    }
+
     async function runMtu() {
-      const sv = activeServer(); if (!sv) return
+      const sv = activeServer(); if (!sv || S.mtu === 'busy') return
       S.mtu = 'busy'; paintVerdict()
-      const r = await A().fivem2Mtu({ id: sv.id }).catch(() => null); if (S.disposed) return
+      const r = await A().fivem2Mtu({ id: sv.id }).catch(() => null); if (S.disposed || sv.id !== S.active) return
       S.mtu = r && r.ok ? r.mtu : null; paintVerdict(); paintStats()
       if (r && r.ok) ctx.toast(T('mtuDone', { n: r.mtu }), r.mtu < 1400 ? T('mtuLow') : T('mtuOk'), r.mtu < 1400 ? 'warn' : 'ok')
       else ctx.toast(T('mtuFail'), '', 'err')
@@ -286,13 +389,18 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
       const sv = activeServer(); if (!sv) return
       const r = await A().fivem2Connect({ id: sv.id }).catch(() => null)
       ctx.toast(r && r.ok ? T('connecting', { name: sv.name || sv.host }) : T('connectFail'), '', r && r.ok ? 'ok' : 'err')
+      // The game is about to start: the measurement stops here rather than running beside its loading.
+      if (r && r.ok && S.tracing && !S.disposed) stopTrace()
     }
 
     async function scan() {
-      const r = await A().fivem2Scan().catch(() => null); if (S.disposed) return
-      if (!r || !r.ok) { if (r && r.reason === 'premium_required') return; ctx.toast(T('scanFail'), '', 'err'); return }
-      S.report = r.report; S.servers = r.servers; S.active = r.active
-      paintAll()
+      if (S.scanning) return
+      S.scanning = true; S.scanError = false; paintFindings()
+      const r = await A().fivem2Scan().catch(() => null)
+      S.scanning = false
+      if (S.disposed || (r && r.reason === 'premium_required')) return
+      if (r && r.ok) { S.report = r.report; S.servers = r.servers; S.active = r.active; paintAll() }
+      else { S.scanError = true; paintFindings(); ctx.toast(T('scanFail'), '', 'err') }
       for (const k of Object.keys(built)) if (built[k].refresh) built[k].refresh()
     }
 
@@ -301,16 +409,28 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
       if (S.disposed || !S.tracing || !S.route || !S.meta || m.id !== S.meta.id) return
       Route.ingest(S.route, m.round); schedule()
     }))
+    S.unsub.push(A().onFivem2RouteDone(m => {
+      if (S.disposed || !S.tracing || !S.meta || m.id !== S.meta.id) return
+      endTrace(m.reason, m.at)
+      if (m.reason === 'game') S.paused = true
+      if (m.reason === 'helper-stopped' && !S.done) ctx.toast(T('traceFail'), T('doneHelper'), 'err')
+      paintLive(); loadHist()
+    }))
     paintAll()
     ;(async () => {
-      try { const raw = localStorage.getItem('fivem_bookmarks'); if (raw) { const list = JSON.parse(raw); if (Array.isArray(list) && list.length) { const r = await A().fivem2ImportBookmarks({ list }); if (r && r.ok) { S.servers = r.servers; S.active = r.active } } } } catch { /* nothing to import */ }
-      const snap = await A().fivem2RouteSnapshot().catch(() => null)
+      try { const raw = localStorage.getItem('fivem_bookmarks'); if (raw) { const list = JSON.parse(raw); if (Array.isArray(list) && list.length) await A().fivem2ImportBookmarks({ list }) } } catch { /* nothing to import */ }
+      // Saved servers and any earlier measurement first: neither should wait for the scan.
+      const [saved, snap] = await Promise.all([A().fivem2Servers().catch(() => null), A().fivem2RouteSnapshot().catch(() => null)])
       if (S.disposed) return
-      if (snap && snap.ok && snap.running && snap.state) { S.route = snap.state; S.meta = snap.meta; S.tracing = true }
+      if (saved && saved.ok) { S.servers = saved.servers; S.active = saved.active }
+      const last = snap && snap.ok ? snap.last : null
+      if (snap && snap.ok && snap.running && snap.state) { S.route = snap.state; S.meta = snap.meta; S.max = snap.meta.max || 0; S.tracing = true }
+      else if (last && last.meta.id === S.active && last.state.rounds >= FRESH_ROUNDS && Date.now() - last.at < FRESH_MS) { S.route = last.state; S.meta = last.meta; S.done = { at: last.at, reason: 'earlier' } }
+      paintAll()
       await scan()
       if (S.disposed) return
       loadHist(); loadPass()
-      if (!S.tracing && activeServer()) startTrace()
+      if (!S.tracing && !S.done && !S.starting && activeServer()) startTrace()
       if (activeServer()) refreshLive(S.active)
     })()
 

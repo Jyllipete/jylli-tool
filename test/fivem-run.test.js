@@ -16,7 +16,9 @@ const Sess = require('../lib/fivem/session')
 const INI = '[Game]\r\nIVPath=GTAPATH\r\nUpdateChannel=production\r\nDisableNVSP=0\r\n'
 const XML = '<?xml version="1.0"?>\n<Settings>\n  <graphics>\n    <TextureQuality value="3" />\n    <MSAA value="4" />\n    <LodScale value="1.000000" />\n  </graphics>\n</Settings>\n'
 
-/** A temp "PC": FiveM installed (unless opts.bare), GTA folder with GTA5.exe, settings file, one mod file. */
+/** A temp "PC": FiveM installed (unless opts.bare), GTA folder with GTA5.exe, settings file, one mod file. The executables sit where
+ *  a real install keeps them: the launcher beside FiveM.app, the game process in data/cache/subprocess (unless opts.noGame), and only
+ *  .bin templates in FiveM.app itself. */
 function pc(opts = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'jt-fivem-'))
   const local = path.join(root, 'Local'), roam = path.join(root, 'Roaming'), gta = path.join(root, 'GTA V')
@@ -27,7 +29,10 @@ function pc(opts = {}) {
     fs.writeFileSync(path.join(app, 'data', 'cache', 'browser', 'a.bin'), Buffer.alloc(2 * 1048576))
     fs.mkdirSync(path.join(app, 'plugins'), { recursive: true })
     fs.writeFileSync(path.join(app, 'plugins', 'ScriptHookV.dll'), 'x')
-    fs.writeFileSync(path.join(app, 'FiveM.exe'), 'x'); fs.writeFileSync(path.join(app, 'FiveM_b3258_GTAProcess.exe'), 'x'); fs.writeFileSync(path.join(app, 'readme.txt'), 'x')
+    const sub = path.join(app, 'data', 'cache', 'subprocess')
+    fs.mkdirSync(sub, { recursive: true })
+    fs.writeFileSync(path.join(local, 'FiveM', 'FiveM.exe'), 'x'); fs.writeFileSync(path.join(app, 'CitizenFX_SubProcess_game_3258_aslr.bin'), 'x'); fs.writeFileSync(path.join(app, 'FiveM_Diag.exe'), 'x')
+    if (!opts.noGame) fs.writeFileSync(path.join(sub, 'FiveM_b3258_GTAProcess.exe'), 'x')
     fs.mkdirSync(gta, { recursive: true }); fs.writeFileSync(path.join(gta, 'GTA5.exe'), 'x')
     fs.writeFileSync(path.join(app, 'CitizenFX.ini'), INI.replace('GTAPATH', gta))
     fs.mkdirSync(path.join(roam, 'CitizenFX'), { recursive: true })
@@ -38,14 +43,24 @@ function pc(opts = {}) {
 
 function harness(opts = {}) {
   const p = pc(opts)
-  const log = { rec: [], cmds: [], ps: [], emitted: [], undone: [], spawned: [] }
+  const log = { rec: [], cmds: [], ps: [], emitted: [], undone: [], spawned: [], applied: { fso: true, ...(opts.applied || {}) }, changes: [] }
+  // The read-only probe answers from what "was written": every target set once an apply went through (opts.coverage overrides).
+  const probe = script => {
+    const o = {}
+    for (const [id, key] of [['priority', 'priority'], ['io-priority', 'io'], ['fso', 'fso'], ['gamebar', 'gamebar'], ['defender', 'defender']]) {
+      if (!script.includes('$o.' + key + '=')) continue
+      const of = key === 'gamebar' || key === 'defender' ? 1 : 2
+      o[key] = (opts.coverage && opts.coverage[id]) || { set: log.applied[id] ? of : 0, of }
+    }
+    return 'JJFV:' + JSON.stringify(o)
+  }
   let stateObj = null
   const spawn = () => { const proc = new EventEmitter(); proc.stdout = new EventEmitter(); proc.killed = false; proc.kill = () => { proc.killed = true }; log.spawned.push(proc); return proc }
   const deps = {
     fs, path, env: { LOCALAPPDATA: p.local, APPDATA: p.roam },
     runPS: async s => {
       log.ps.push(s)
-      if (/JJFV/.test(s)) return { ok: true, out: 'JJFV:' + JSON.stringify(opts.applied || { priority: false, io: false, fso: true, gamebar: false, defender: false }) }
+      if (/JJFV/.test(s)) return { ok: true, out: probe(s) }
       if (/JJLOC/.test(s)) return { ok: true, out: 'JJLOC:{}' }
       if (/JJMTU/.test(s)) return { ok: true, out: 'JJMTU:{"payload":1464}' }
       if (/-LiteralPath .*PerfOptions/.test(s) && opts.ifeo !== undefined) return { ok: true, out: 'JJV:' + opts.ifeo }
@@ -55,9 +70,13 @@ function harness(opts = {}) {
       const notes = []
       const r = await fn(async s => { log.ps.push(s); return { ok: true, out: '' } }, async c => { log.cmds.push(c); return { ok: opts.cmdFails ? false : true } }, n => notes.push(n))
       log.rec.push({ control, action, meta, notes })
+      if (r && r.ok !== false && !opts.noEffect) { log.applied[control.slice(7)] = true; log.changes.push({ control, ts: 1000 + log.changes.length, undone: false }) }
       return r
     },
-    undoControl: async c => { log.undone.push(c); return { ok: true } },
+    undoControl: async c => { log.undone.push(c); const found = log.changes.filter(x => x.control === c && !x.undone); for (const x of found) x.undone = true; log.applied[c.slice(7)] = false; return { ok: true, found: opts.found === undefined ? found.length : opts.found } },
+    changes: () => opts.changes || log.changes,
+    ...(opts.processes ? { processes: async () => (typeof opts.processes === 'function' ? opts.processes(p) : opts.processes) } : {}),
+    learnDelaysMs: opts.learnDelaysMs, autoRounds: opts.autoRounds, maxRounds: opts.maxRounds,
     state: { read: () => stateObj, write: v => { stateObj = v } },
     isAdmin: () => opts.admin !== false, isFivemRunning: async () => !!opts.running,
     vramMB: () => (opts.vram === undefined ? 2048 : opts.vram), cleanCache: async () => ({ ok: true, freed: 1 }),
@@ -137,12 +156,14 @@ test('apply: a failing registry write is reported, not hidden', async () => {
 test('undo: only known controls can be undone', async () => {
   const h = harness()
   assert.equal((await h.svc.undo('evil')).error, 'unknown')
+  await h.svc.apply('fso')
   assert.equal((await h.svc.undo('fso')).ok, true)
   assert.deepEqual(h.log.undone, ['fivem2:fso'])
 })
 test('catalog: probe output parses and the defender handler is registered', () => {
-  const r = Cat.parseProbe('noise\nJJFV:{"priority":true,"io":false,"fso":true,"gamebar":false,"defender":false}\n')
-  assert.equal(r.priority, true); assert.equal(r['io-priority'], false)
+  const r = Cat.parseProbe('noise\nJJFV:{"priority":{"set":2,"of":2},"io":{"set":1,"of":2},"gamebar":{"set":0,"of":1},"defender":null}\n')
+  assert.deepEqual(r.priority, { set: 2, of: 2 }); assert.deepEqual(r['io-priority'], { set: 1, of: 2 }); assert.equal(r.defender, null); assert.equal(r.fso, null)
+  assert.equal(Cat.appliedOf(r.priority), true); assert.equal(Cat.appliedOf(r['io-priority']), false); assert.equal(Cat.appliedOf({ set: 0, of: 0 }), false); assert.equal(Cat.appliedOf(null), null)
   assert.equal(Cat.parseProbe('garbage'), null)
   assert.ok(Cat.handlers({ runPS: async () => ({}), fs })['fivem-defender'] && Cat.handlers({ runPS: async () => ({}), fs })['fivem-file'])
 })
@@ -368,4 +389,159 @@ test('logs: an earlier log can be picked by name from the listing; any other nam
   assert.equal(newest.file, 'CitizenFX_log_new.log'); assert.equal(newest.files.length, 2); assert.equal(newest.found.length, 0)
   assert.equal((await h.svc.logs('CitizenFX_log_old.log')).found[0].id, 'gpu-removed')
   assert.equal((await h.svc.logs('..\..\evil.log')).file, 'CitizenFX_log_new.log')
+})
+
+// ── executables: the real install layout ───────────────────────────────────────────
+const ROUND = 'JJROUTE:{"d":2,"h":[[1,"192.168.1.1",1.2],[2,"203.0.113.9",20.5]]}\n'
+const feed = (proc, n) => { for (let i = 0; i < n; i++) proc.stdout.emit('data', Buffer.from(ROUND)) }
+const sent = (h, ch) => h.log.emitted.filter(e => e[0] === ch).map(e => e[1])
+const wait = ms => new Promise(r => setTimeout(r, ms))
+const exeAt = (p, name) => path.join(p.app, 'data', 'cache', 'subprocess', name)
+
+test('locate: the launcher beside FiveM.app and the game in data/cache/subprocess are found; .bin templates and helpers are not', async () => {
+  const h = harness()
+  await h.svc.apply('priority')
+  assert.equal(h.log.cmds.length, 2)
+  assert.ok(h.log.cmds.some(c => c.includes('FiveM_b3258_GTAProcess.exe')) && !h.log.cmds.some(c => /\.bin|Diag/.test(c)))
+  const old = harness({ noGame: true })
+  fs.writeFileSync(path.join(old.p.app, 'FiveM_b2802_GTAProcess.exe'), 'x')          // an older layout still works
+  assert.deepEqual((await old.svc.scan()).report.loc.exes.sort(), ['FiveM.exe', 'FiveM_b2802_GTAProcess.exe'])
+})
+test('apply: without a game process nothing is written and nothing claims to be applied', async () => {
+  const h = harness({ noGame: true })
+  for (const id of ['priority', 'io-priority', 'fso']) assert.equal((await h.svc.apply(id)).error, 'no-exe', id)
+  assert.equal(h.log.rec.length, 0); assert.equal(h.log.cmds.length, 0)
+  const rows = (await h.svc.scan()).report.tweaks
+  const prio = rows.find(t => t.id === 'priority')
+  assert.equal(prio.blocked, 'no-exe'); assert.equal(prio.applied, null)
+  assert.equal(rows.find(t => t.id === 'gamebar').blocked, null)
+})
+test('processes: a game seen running is remembered, so its settings can be applied after the file is gone', async () => {
+  let on = true
+  const h = harness({ noGame: true, processes: p => (on ? [{ name: 'FiveM_b3407_GTAProcess.exe', path: exeAt(p, 'FiveM_b3407_GTAProcess.exe') }] : []) })
+  assert.equal((await h.svc.scan()).report.running, true)
+  on = false
+  const r = (await h.svc.scan()).report
+  assert.equal(r.running, false)
+  assert.ok(r.loc.installed && r.tweaks.every(t => !t.blocked))
+  assert.equal((await h.svc.apply('priority')).ok, true)
+  assert.ok(h.log.cmds.some(c => c.includes('FiveM_b3407_GTAProcess.exe')))
+  assert.equal(h.state().exes.length, 1)
+})
+test('processes: a path outside the FiveM folder is not trusted; only the name is used', async () => {
+  const h = harness({ noGame: true, processes: [{ name: 'FiveM_b3407_GTAProcess.exe', path: path.join(os.tmpdir(), 'FiveM_b3407_GTAProcess.exe') }] })
+  const r = (await h.svc.scan()).report
+  assert.equal(h.state().exes[0].path, null)
+  assert.equal(r.tweaks.find(t => t.id === 'priority').blocked, null)
+  assert.equal(r.tweaks.find(t => t.id === 'fso').blocked, 'no-exe')       // that one needs the full path
+})
+test('processes: an unfinished listing is "unknown", and the running check falls back', async () => {
+  assert.equal(Fivem.parseProcesses(''), null)
+  assert.equal(Fivem.parseProcesses('JJPR:FiveM|x'), null)
+  assert.deepEqual(Fivem.parseProcesses('JJPR-END\r\n'), [])
+  assert.deepEqual(Fivem.parseProcesses('JJPR:FiveM_b3258_GTAProcess|\r\nJJPR-END'), [{ name: 'FiveM_b3258_GTAProcess.exe', path: null }])
+  const h = harness({ running: true, processes: () => null })
+  assert.equal((await h.svc.iniWrite({ DisableNVSP: '1' })).error, 'game-running')
+})
+test('game start: looks for the game executable until it appears, then stops looking', async () => {
+  let calls = 0
+  const h = harness({ noGame: true, learnDelaysMs: [5, 5, 5], processes: () => (++calls < 2 ? [] : [{ name: 'FiveM_b3258_GTAProcess.exe', path: null }]) })
+  h.svc.gameStarted()
+  await wait(80)
+  h.svc.gameEnded()
+  assert.equal(calls, 2); assert.equal(h.state().exes[0].name, 'FiveM_b3258_GTAProcess.exe')
+})
+
+// ── verified applies and honest undo ───────────────────────────────────────────────
+test('apply: reported as applied only when the read-back agrees', async () => {
+  const good = await harness().svc.apply('priority')
+  assert.equal(good.ok, true); assert.equal(good.verified, true); assert.deepEqual(good.tweak.coverage, { set: 2, of: 2 }); assert.equal(good.undoable.priority, true)
+  const silent = await harness({ noEffect: true }).svc.apply('priority')
+  assert.equal(silent.ok, false); assert.equal(silent.error, 'not-verified'); assert.equal(silent.tweak.applied, false)
+})
+test('scan: a new game build that is not covered shows as partly set, not applied', async () => {
+  const t = (await harness({ coverage: { priority: { set: 1, of: 2 } } }).svc.scan()).report.tweaks.find(x => x.id === 'priority')
+  assert.equal(t.applied, false); assert.deepEqual(t.coverage, { set: 1, of: 2 })
+})
+test('undo: nothing recorded is said so; undo is offered only for recorded changes still in place', async () => {
+  const h = harness()
+  const r = (await h.svc.scan()).report
+  assert.deepEqual(r.undoable, {})                                            // fso reads as set, but this tab did not set it
+  assert.equal((await h.svc.undo('fso')).error, 'nothing')
+  await h.svc.apply('gamebar')
+  assert.deepEqual((await h.svc.scan()).report.undoable, { gamebar: true })
+  const u = await h.svc.undo('gamebar')
+  assert.equal(u.ok, true); assert.equal(u.tweak.applied, false); assert.deepEqual(u.undoable, {})
+})
+test('undo: a file restore waits for the game to close; an admin change needs administrator rights', async () => {
+  const g = harness({ running: true })
+  assert.equal((await g.svc.undo('gfx')).error, 'game-running'); assert.equal(g.log.undone.length, 0)
+  const h = harness({ admin: false })
+  assert.equal((await h.svc.undo('priority')).error, 'admin-required'); assert.equal(h.log.undone.length, 0)
+})
+
+// ── bounded trace, build check, impact ─────────────────────────────────────────────
+test('route: an automatic trace ends by itself, says so, and keeps its result and route memory', async () => {
+  const h = harness({ autoRounds: 35, maxRounds: 50 })
+  const id = (await h.svc.serverAdd('203.0.113.9:30120')).server.id
+  assert.equal((await h.svc.routeStart(id)).max, 35)
+  feed(h.log.spawned[0], 40)
+  assert.equal(h.log.spawned[0].killed, true); assert.equal(sent(h, 'fivem2-route').length, 35)
+  assert.deepEqual(sent(h, 'fivem2-route-done').map(d => [d.id, d.rounds, d.reason]), [[id, 35, 'limit']])
+  const snap = h.svc.routeSnapshot()
+  assert.equal(snap.running, false); assert.equal(snap.last.meta.id, id); assert.equal(snap.last.state.rounds, 35)
+  assert.equal(h.svc.routeHistory(id).entries.length, 1)
+  assert.equal((await h.svc.routeStart(id, { force: true })).max, 50)
+  h.svc.routeStop(); h.svc.serverRemove(id)
+  assert.equal(h.svc.routeSnapshot().last, null)
+  assert.equal(Fivem.AUTO_ROUNDS, 120); assert.equal(Fivem.MAX_ROUNDS, 1800)
+})
+test('route: a helper that dies or a game that starts ends the trace and tells the page; a stop does not', async () => {
+  const h = harness()
+  const id = (await h.svc.serverAdd('203.0.113.9:30120')).server.id
+  await h.svc.routeStart(id); feed(h.log.spawned[0], 6); h.log.spawned[0].emit('exit', 1)
+  await h.svc.routeStart(id); h.svc.gameStarted(); h.svc.gameEnded()
+  await h.svc.routeStart(id); h.svc.routeStop(); h.log.spawned[2].emit('exit', 0)
+  assert.deepEqual(sent(h, 'fivem2-route-done').map(d => d.reason), ['helper-stopped', 'game'])
+})
+test('route: a stop that arrives while the name is still resolving wins', async () => {
+  const h = harness()
+  const id = (await h.svc.serverAdd('203.0.113.9:30120')).server.id
+  const p = h.svc.routeStart(id, { force: true })
+  h.svc.routeStop()
+  assert.equal((await p).error, 'superseded'); assert.equal(h.log.spawned.length, 0)
+})
+test('scan: calls that overlap all get a report instead of "busy"', async () => {
+  const h = harness()
+  const all = await Promise.all([h.svc.scan(), h.svc.scan(), h.svc.scan()])
+  assert.ok(all.every(r => r.ok && r.report.loc.installed))
+})
+test('fitCheck: a server build this PC has no game process for is reported, a local one is not', async () => {
+  const ask = async build => {
+    const h = harness(); h.deps.fitGapMs = 0
+    const id = (await h.svc.serverAdd('203.0.113.9:30120')).server.id
+    h.deps.transport.getJson = async url => (/info\.json/.test(url) ? { ok: true, ms: 10, data: { vars: { sv_enforceGameBuild: String(build) } } } : { ok: false })
+    return (await h.svc.fitCheck(id)).items.filter(i => i.id === 'build')
+  }
+  assert.deepEqual((await ask(3407)).map(i => i.vars.build), [3407])
+  assert.deepEqual(await ask(3258), [])
+})
+test('impact: compares sessions around the latest change still in place, with enough of them on both sides', () => {
+  const Impact = require('../lib/fivem/impact')
+  const s = (at, avg, low, frames = 5000) => ({ startedAt: at, summary: { frames, avgFps: avg, low1Fps: low } })
+  const changes = [{ control: 'fivem2:ini', ts: 100, undone: false }, { control: 'fivem2:gfx', ts: 500, undone: false }, { control: 'fivem2:fso', ts: 900, undone: true }, { control: 'games:x', ts: 950, undone: false }]
+  assert.deepEqual(Impact.evaluate([], [s(1, 60, 40)]), { state: 'none' })
+  assert.deepEqual(Impact.latestChange(changes), { id: 'gfx', kind: 'gfx', ts: 500 })
+  const need = Impact.evaluate(changes, [s(200, 60, 40), s(600, 70, 50), s(700, 70, 50, 30)])    // the 30-frame one is not a measurement
+  assert.equal(need.state, 'need'); assert.equal(need.before, 1); assert.equal(need.after, 1)
+  assert.equal(Impact.evaluate(changes, []).state, 'need')
+  const ok = Impact.evaluate(changes, [s(200, 60, 40), s(300, 60, 40), s(600, 66, 50), s(700, 66, 50)])
+  assert.equal(ok.state, 'ok'); assert.equal(ok.verdict, 'better'); assert.equal(ok.avgPct, 10); assert.equal(ok.lowPct, 25); assert.equal(ok.change.kind, 'gfx')
+})
+test('impact and sessions: only FiveM sessions count, never single-player GTA V', () => {
+  const row = (id, game, at, avg) => ({ id, game: { id: game, name: game }, startedAt: at, durationSec: 600, summary: { frames: 9000, avgFps: avg, low1Fps: avg / 2 }, hasTelemetry: false })
+  const h = harness({ changes: [{ control: 'fivem2:gamebar', ts: 5000, undone: false }], recorderRows: [row('a', 'fivem', 1000, 80), row('b', 'fivem', 2000, 80), row('g', 'gtav', 3000, 200), row('c', 'fivem', 6000, 80), row('d', 'fivem', 7000, 81)] })
+  assert.deepEqual(h.svc.sessionList().sessions.map(x => x.id).sort(), ['a', 'b', 'c', 'd'])
+  const r = h.svc.impact().impact
+  assert.equal(r.verdict, 'same'); assert.equal(r.before, 2); assert.deepEqual(r.change, { id: 'gamebar', kind: 'tweak', ts: 5000 })
 })

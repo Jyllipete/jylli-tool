@@ -568,6 +568,9 @@ contextBridge.exposeInMainWorld('api', {
   fivem2Sessions:       ()           => ipcRenderer.invoke('fivem2-sessions'),
   fivem2Session:        (req)        => ipcRenderer.invoke('fivem2-session', req),
   fivem2Connect:        (req)        => ipcRenderer.invoke('fivem2-connect', req),
+  fivem2Tweaks:         ()           => ipcRenderer.invoke('fivem2-tweaks'),
+  fivem2Impact:         ()           => ipcRenderer.invoke('fivem2-impact'),
+  onFivem2RouteDone:    (cb)         => on('fivem2-route-done', cb),
   onFivem2Progress:     (cb)         => on('fivem2-progress', cb),
   onFivem2Route:        (cb)         => on('fivem2-route', cb),
 

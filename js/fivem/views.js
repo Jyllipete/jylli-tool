@@ -25,8 +25,22 @@
   /** pending changes merged over the file's values. */
   const merged = (values, pending) => ({ ...values, ...pending })
   const GFX_STEP_LABEL = /^[a-z]/i
+  const APPLY_ERRORS = ['admin-required', 'not-installed', 'reg-failed', 'ps-failed', 'no-exe', 'bad-path', 'defender-refused', 'owned-elsewhere', 'not-verified', 'unknown', 'failed']
+  /** Copy key for an apply error; anything unexpected reads as "try again", never as a raw code. */
+  const applyErrorKey = code => 'aerr_' + (APPLY_ERRORS.includes(code) ? code : 'x')
+  const undoErrorKey = code => (code === 'nothing' ? 'uerr_nothing' : code === 'admin-required' ? 'aerr_admin-required' : code === 'game-running' ? 'werr_game-running' : 'uerr_x')
+  /** What a client change row may claim and offer. t: a tweak row from the service; o: { admin, undoable: { id: true } }.
+   *  state: blocked (no game executable known yet) | applied (by this tab) | outside (set, but not by this tab) | partial | off | unknown */
+  function tweakView(t, o) {
+    const mine = !!(o && o.undoable && o.undoable[t.id])
+    const c = t.coverage
+    const state = t.blocked ? 'blocked' : t.applied === true ? (mine ? 'applied' : 'outside') : t.applied !== false ? 'unknown' : c && c.set > 0 && c.set < c.of ? 'partial' : 'off'
+    return { state, canApply: state === 'off' || state === 'partial', canUndo: mine, needsAdmin: !!t.admin && !(o && o.admin) }
+  }
+  /** "+4.2%" / "-3%" / "0%" in the given number format. */
+  const signedPct = (v, num) => (v > 0 ? '+' : '') + (num ? num(v) : String(v)) + '%'
 
-  const api = { pathOf, secs, CAUSE_TONE, causeCounts, merged }
+  const api = { pathOf, secs, CAUSE_TONE, causeCounts, merged, tweakView, applyErrorKey, undoErrorKey, signedPct }
   root.JylliFivemViews = Object.assign(root.JylliFivemViews || {}, { pure: api })
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
@@ -38,11 +52,30 @@
   V.sessions = function (host, ctx) {
     const { T, esc, el, A, S } = ctx
     const st = { rows: null, sel: null, data: null, loading: false }
+    const impactBox = el('div', 'fv-impact')
     const wrap = el('div', 'fv-split')
     const listBox = el('aside', 'fv-slist')
     const detail = el('div', 'fv-sdetail')
     wrap.append(listBox, detail)
-    host.appendChild(wrap)
+    host.append(impactBox, wrap)
+
+    // "Did it help?": sessions before and after the latest change made in this tab (lib/fivem/impact.js).
+    function paintImpact(im) {
+      if (!im || im.state === 'none' || !im.change) { impactBox.innerHTML = ''; return }
+      const c = im.change
+      const what = c.kind === 'gfx' ? T('impGfx') : c.kind === 'ini' ? 'CitizenFX.ini' : T('n_' + c.id)
+      const v = { what, ago: ctx.ago(Date.now() - c.ts), before: im.before, after: im.after, min: im.min }
+      const num = n => root.JylliFivemPage.fmt(n, 1)
+      let sev = 'info', title = T('impT'), body = T('impNeed', v)
+      if (im.state === 'ok') {
+        sev = im.verdict === 'better' ? 'ok' : im.verdict === 'worse' ? 'warn' : 'info'
+        title = T('imp_' + im.verdict)
+        body = im.lowPct != null ? T('impBoth', { ...v, low: signedPct(im.lowPct, num), avg: signedPct(im.avgPct, num) }) : T('impAvg', { ...v, avg: signedPct(im.avgPct, num) })
+      }
+      const view = c.kind === 'gfx' ? 'graphics' : 'client'
+      impactBox.innerHTML = `<article class="fv-find" data-sev="${sev}"><div class="fv-find-t"><h4>${esc(title)}</h4><p>${esc(body)}</p><p>${esc(T('impNote'))}</p></div><button type="button" class="fv-sec" data-view="${view}">${esc(T('impOpen'))}</button></article>`
+    }
+    impactBox.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) ctx.show(b.dataset.view) })
 
     function paintList() {
       if (st.rows == null) { listBox.innerHTML = `<p class="fv-muted">${esc(T('loading'))}</p>`; return }
@@ -61,9 +94,13 @@
       ctx.toast(ok ? T('copied') : T('copyFail'), ok ? b.dataset.copy : '', ok ? 'ok' : 'err')
     })
 
+    detail.addEventListener('click', e => { if (e.target.closest('[data-act="reload"]')) load() })
     async function load() {
+      A().fivem2Impact().catch(() => null).then(r => paintImpact(r && r.ok ? r.impact : null))
       const r = await A().fivem2Sessions().catch(() => null)
-      st.rows = r && r.ok ? r.sessions : []
+      // A failed read is not an empty history.
+      if (!r || !r.ok) { st.rows = null; st.sel = null; listBox.innerHTML = ''; detail.innerHTML = `<div class="fv-banner" data-tone="warn" role="alert"><span>${esc(T('sessionsFail'))}</span><button type="button" class="fv-sec" data-act="reload">${esc(T('retry'))}</button></div>`; return }
+      st.rows = r.sessions
       paintList()
       if (!st.sel && st.rows.length) select(st.rows[0].id)
       else if (!st.rows.length) detail.innerHTML = `<div class="fv-empty"><i class="fa fa-chart-line" aria-hidden="true"></i><h3>${esc(T('noSessionsT'))}</h3><p>${esc(T('noSessionsB'))}</p></div>`
@@ -132,6 +169,9 @@
     return { refresh: load }
   }
 
+  /** FiveM rewrites its files on exit, so edits wait; "Check again" refreshes the state once it is closed. */
+  const runningBanner = ctx => `<div class="fv-banner" data-tone="warn" role="status"><span>${ctx.esc(ctx.T('gameRunningW'))}</span><button type="button" class="fv-sec" data-act="rescan">${ctx.esc(ctx.T('recheck'))}</button></div>`
+
   // ───────────────────────── Graphics ─────────────────────────
   V.graphics = function (host, ctx) {
     const { T, esc, el, A, S } = ctx
@@ -145,7 +185,7 @@
 
     function paint() {
       const r = S.report
-      if (!r) { box.innerHTML = `<p class="fv-muted">${esc(T('loading'))}</p>`; return }
+      if (!r) { box.innerHTML = ctx.noReport(); return }
       if (!r.loc.installed) { box.innerHTML = empty('notInstalled'); return }
       const g = gfx()
       if (!g) { box.innerHTML = empty('noGfx'); return }
@@ -165,11 +205,11 @@
       const tex = vals.TextureQuality != null && g.textureLimit != null && Number(vals.TextureQuality) > g.textureLimit
       box.innerHTML = `<div class="fv-gtop"><div class="fv-meter" data-tone="${load == null ? 'idle' : load < 30 ? 'ok' : load < 60 ? 'warn' : 'danger'}"><div class="fv-meter-h"><span>${esc(T('loadT'))}</span><strong>${load == null ? '–' : esc(load) + '%'}</strong></div><div class="fv-meter-bar"><i style="width:${load == null ? 0 : load}%"></i></div><p class="fv-muted">${esc(T('loadNote'))}</p></div>` +
         `<div class="fv-presets" role="group" aria-label="${esc(T('presets'))}">${['performance', 'balanced', 'quality'].map(p => `<button type="button" class="fv-sec" data-preset="${p}">${esc(T('pre_' + p))}</button>`).join('')}</div></div>` +
-        (running() ? `<p class="fv-banner" data-tone="warn" role="status">${esc(T('gameRunningW'))}</p>` : '') +
+        (running() ? runningBanner(ctx) : '') +
         (g.vramMB ? `<p class="fv-muted">${esc(T('vramNote', { gb: Math.round(g.vramMB / 102.4) / 10 }))}</p>` : `<p class="fv-muted">${esc(T('vramUnknown'))}</p>`) +
         (tex ? `<p class="fv-banner" data-tone="warn" role="status">${esc(T('t_texture-vram', { q: vals.TextureQuality, limit: g.textureLimit, vram: Math.round(g.vramMB / 102.4) / 10 }))}</p>` : '') +
         `<div class="fv-ggrid">${groups}</div>` +
-        `<div class="fv-bar2"><span class="fv-muted">${esc(n ? T('pending', { n }) : T('noPending'))}</span><span class="fv-bar2-b"><button type="button" class="fv-sec" data-act="undo">${esc(T('undoGfx'))}</button><button type="button" class="fv-sec" data-act="discard"${n ? '' : ' disabled'}>${esc(T('discard'))}</button><button type="button" class="fv-cta" data-act="apply"${n && !running() ? '' : ' disabled'}>${esc(n ? T('applyN', { n }) : T('apply'))}</button></span></div>`
+        `<div class="fv-bar2"><span class="fv-muted">${esc(n ? T('pending', { n }) : T('noPending'))}</span><span class="fv-bar2-b"><button type="button" class="fv-sec" data-act="undo"${(r.undoable || {}).gfx && !running() ? '' : ' disabled'}>${esc(T('undoGfx'))}</button><button type="button" class="fv-sec" data-act="discard"${n ? '' : ' disabled'}>${esc(T('discard'))}</button><button type="button" class="fv-cta" data-act="apply"${n && !running() ? '' : ' disabled'}>${esc(n ? T('applyN', { n }) : T('apply'))}</button></span></div>`
     }
     const empty = k => `<div class="fv-empty"><i class="fa fa-sliders" aria-hidden="true"></i><h3>${esc(T('e_' + k + 'T'))}</h3><p>${esc(T('e_' + k + 'B'))}</p></div>`
 
@@ -187,7 +227,8 @@
         return
       }
       const b = e.target.closest('[data-act]'); if (!b) return
-      if (b.dataset.act === 'discard') { st.pending = {}; paint() }
+      if (b.dataset.act === 'rescan') ctx.rescan()
+      else if (b.dataset.act === 'discard') { st.pending = {}; paint() }
       else if (b.dataset.act === 'apply') {
         const changes = st.pending, n = Object.keys(changes).length
         try { await ctx.confirm({ title: T('cf_gfx_t'), body: T('cf_gfx_b', { n }), okText: T('cf_gfx_ok'), okStyle: 'warning', icon: 'sliders' }) } catch { return }
@@ -196,7 +237,7 @@
         else ctx.toast(T('gfxFail'), T('werr_' + ((r && r.error) || 'x')), 'err')
       } else if (b.dataset.act === 'undo') {
         const r = await A().fivem2Undo({ id: 'gfx' }).catch(() => null)
-        ctx.toast(r && r.ok ? T('undoDone') : T('undoFail'), '', r && r.ok ? 'ok' : 'err'); st.pending = {}; ctx.rescan()
+        ctx.toast(r && r.ok ? T('undoDone') : T('undoFail'), r && r.ok ? '' : T(undoErrorKey(r && r.error)), r && r.ok ? 'ok' : 'err'); st.pending = {}; ctx.rescan()
       }
     })
     paint()
@@ -207,18 +248,49 @@
   V.client = function (host, ctx) {
     const { T, esc, el, A, S } = ctx
     const Ini = root.JylliFivemIni
-    const st = { pending: {} }
+    const st = { pending: {}, busy: null }
     const box = el('div', 'fv-client')
     host.appendChild(box)
     const running = () => !!(S.report && S.report.running)
+    const TONE = { applied: 'ok', outside: 'idle', partial: 'warn', blocked: 'idle', unknown: 'idle' }
+
+    function tweakCard(t, r) {
+      const v = tweakView(t, { admin: r.admin, undoable: r.undoable })
+      const id = esc(t.id), busy = st.busy === t.id, off = st.busy || v.needsAdmin ? ' disabled' : ''
+      const label = { applied: 'applied', outside: 'setOutside', partial: 'partial', blocked: 'needsGame', unknown: 'unknownState' }[v.state]
+      const pill = label ? `<span class="fv-pill" data-tone="${TONE[v.state]}">${esc(T(label, t.coverage || {}))}</span>` : ''
+      const why = v.state === 'blocked' ? T('blockedWhy') : v.state === 'outside' ? T('outsideWhy') : v.needsAdmin && (v.canApply || v.canUndo) ? T('aerr_admin-required') : ''
+      const undoBtn = v.canUndo ? `<button type="button" class="fv-sec" data-act="undo" data-id="${id}"${off}>${esc(busy ? T('working') : T('undo'))}</button>` : ''
+      const applyBtn = v.canApply ? `<button type="button" class="fv-sec" data-act="apply" data-id="${id}" data-risk="${esc(t.risk)}"${off}>${esc(busy ? T('applying') : v.state === 'partial' ? T('applyRest') : T('apply'))}</button>` : ''
+      const again = v.state === 'blocked' ? `<button type="button" class="fv-sec" data-act="rescan">${esc(T('recheck'))}</button>` : ''
+      return `<article class="fv-twk" data-applied="${t.applied === true}" data-twk="${id}" tabindex="-1"><div class="fv-twk-t"><h4>${esc(T('n_' + t.id))}${t.admin ? `<span class="fv-pill" data-tone="idle">${esc(T('adminTag'))}</span>` : ''}</h4><p>${esc(T('d_' + t.id))}</p>${t.risk === 'confirm' ? `<p class="fv-risk">${esc(T('r_' + t.id))}</p>` : ''}${why ? `<p class="fv-why">${esc(why)}</p>` : ''}</div>` +
+        `<div class="fv-twk-b">${pill}${again}${undoBtn}${applyBtn}</div></article>`
+    }
+    /** One apply or undo: only that row is re-read (the service verifies it), no full rescan. */
+    async function change(act, id) {
+      if (st.busy) return
+      st.busy = id; paint()
+      const r = await (act === 'apply' ? A().fivem2Apply({ id }) : A().fivem2Undo({ id })).catch(() => null)
+      let rows = r && r.tweak ? [r.tweak] : null, undoable = r && r.undoable
+      if (!rows) { const all = await A().fivem2Tweaks().catch(() => null); if (all && all.ok) { rows = all.tweaks; undoable = all.undoable; S.report.running = all.running; S.report.admin = all.admin } }
+      st.busy = null
+      if (rows) S.report.tweaks = S.report.tweaks.map(t => rows.find(n => n.id === t.id) || t)
+      if (undoable) S.report.undoable = undoable
+      paint()
+      const card = box.querySelector(`[data-twk="${id}"]`)
+      if (card) (card.querySelector('button:not(:disabled)') || card).focus()
+      const ok = !!(r && r.ok)
+      if (act === 'undo') ctx.toast(ok ? T('undoDone') : T('undoFail'), ok ? T('n_' + id) : T(undoErrorKey(r && r.error)), ok ? 'ok' : 'err')
+      else if (ok) ctx.toast(T('n_' + id), T(r.verified ? 'appliedToast' : 'appliedUnread'), r.verified ? 'ok' : 'warn')
+      else ctx.toast(T('applyFail'), T(applyErrorKey(r && r.error)), 'err')
+    }
 
     function paint() {
       const r = S.report
-      if (!r) { box.innerHTML = `<p class="fv-muted">${esc(T('loading'))}</p>`; return }
+      if (!r) { box.innerHTML = ctx.noReport(); return }
       if (!r.loc.installed) { box.innerHTML = `<div class="fv-empty"><i class="fa fa-screwdriver-wrench" aria-hidden="true"></i><h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`; return }
-      const lock = running() ? `<p class="fv-banner" data-tone="warn" role="status">${esc(T('gameRunningW'))}</p>` : ''
-      const tw = r.tweaks.map(t => `<article class="fv-twk" data-applied="${t.applied === true}"><div class="fv-twk-t"><h4>${esc(T('n_' + t.id))}${t.admin ? `<span class="fv-pill" data-tone="idle">${esc(T('adminTag'))}</span>` : ''}</h4><p>${esc(T('d_' + t.id))}</p>${t.risk === 'confirm' ? `<p class="fv-risk">${esc(T('r_' + t.id))}</p>` : ''}</div>` +
-        `<div class="fv-twk-b">${t.applied === true ? `<span class="fv-pill" data-tone="ok">${esc(T('applied'))}</span><button type="button" class="fv-sec" data-act="undo" data-id="${esc(t.id)}">${esc(T('undo'))}</button>` : t.applied === null ? `<span class="fv-muted">${esc(T('unknownState'))}</span>` : `<button type="button" class="fv-sec" data-act="apply" data-id="${esc(t.id)}" data-risk="${esc(t.risk)}">${esc(T('apply'))}</button>`}</div></article>`).join('')
+      const lock = running() ? runningBanner(ctx) : ''
+      const tw = r.tweaks.map(t => tweakCard(t, r)).join('')
       const ini = r.ini
       let iniHtml
       if (!r.loc.iniExists || !ini) iniHtml = `<p class="fv-muted">${esc(T('noIni'))}</p>`
@@ -235,7 +307,7 @@
         }).join('')
         const other = ini.other.length ? `<details class="fv-hops"><summary>${esc(T('otherKeys', { n: ini.other.length }))}</summary><div class="fv-tw2">${ini.other.map(o => `<div class="fv-mono">${esc(o.section ? '[' + o.section + '] ' : '')}${esc(o.key)} = ${esc(o.value)}</div>`).join('')}</div><p class="fv-muted">${esc(T('otherNote'))}</p></details>` : ''
         const n = Object.keys(st.pending).length
-        iniHtml = `<div class="fv-ggrid fv-ggrid1">${rows}</div>${other}<div class="fv-bar2"><span class="fv-muted">${esc(n ? T('pending', { n }) : T('noPending'))}</span><span class="fv-bar2-b"><button type="button" class="fv-sec" data-act="undo" data-id="ini">${esc(T('undoIni'))}</button><button type="button" class="fv-sec" data-act="idiscard"${n ? '' : ' disabled'}>${esc(T('discard'))}</button><button type="button" class="fv-cta" data-act="isave"${n && !running() ? '' : ' disabled'}>${esc(n ? T('applyN', { n }) : T('apply'))}</button></span></div>`
+        iniHtml = `<div class="fv-ggrid fv-ggrid1">${rows}</div>${other}<div class="fv-bar2"><span class="fv-muted">${esc(n ? T('pending', { n }) : T('noPending'))}</span><span class="fv-bar2-b"><button type="button" class="fv-sec" data-act="undoini"${(r.undoable || {}).ini && !running() ? '' : ' disabled'}>${esc(T('undoIni'))}</button><button type="button" class="fv-sec" data-act="idiscard"${n ? '' : ' disabled'}>${esc(T('discard'))}</button><button type="button" class="fv-cta" data-act="isave"${n && !running() ? '' : ' disabled'}>${esc(n ? T('applyN', { n }) : T('apply'))}</button></span></div>`
       }
       const c = r.cache
       const cache = `<div class="fv-cache"><div class="fv-cache-t"><strong>${esc(c.mb)} MB</strong><span class="fv-muted">${esc(T('cacheNote'))}</span>${c.folders.map(f => `<span class="fv-pill" data-tone="idle">${esc(T('cf_' + f.key))} · ${f.mb} MB</span>`).join('')}</div><button type="button" class="fv-sec" data-act="cache"${running() ? ' disabled' : ''}>${esc(T('clearCache'))}</button></div>`
@@ -273,16 +345,15 @@
         else ctx.toast(T('iniFail'), T('werr_' + ((r && r.error) || 'x')), 'err')
         return
       }
+      if (act === 'rescan') { ctx.rescan(); return }
       if (act === 'apply') {
         if (b.dataset.risk === 'confirm') { try { await ctx.confirm({ title: T('cf_' + id + '_t'), body: T('r_' + id), okText: T('cf_ok'), okStyle: 'warning', icon: 'shield-halved' }) } catch { return } }
-        b.disabled = true
-        const r = await A().fivem2Apply({ id }).catch(() => null)
-        if (r && r.ok) ctx.toast(T('n_' + id), T('appliedToast'), 'ok'); else ctx.toast(T('applyFail'), T('aerr_' + ((r && r.error) || 'x')), 'err')
-        ctx.rescan(); return
+        change('apply', id); return
       }
-      if (act === 'undo') {
-        const r = await A().fivem2Undo({ id }).catch(() => null)
-        ctx.toast(r && r.ok ? T('undoDone') : T('undoFail'), '', r && r.ok ? 'ok' : 'err'); ctx.rescan(); return
+      if (act === 'undo') { change('undo', id); return }
+      if (act === 'undoini') {
+        const r = await A().fivem2Undo({ id: 'ini' }).catch(() => null)
+        ctx.toast(r && r.ok ? T('undoDone') : T('undoFail'), r && r.ok ? '' : T(undoErrorKey(r && r.error)), r && r.ok ? 'ok' : 'err'); st.pending = {}; ctx.rescan(); return
       }
       if (act === 'cache') {
         try { await ctx.confirm({ title: T('cf_cache_t'), body: T('cf_cache_b'), okText: T('cf_cache_ok'), okStyle: 'warning', icon: 'broom' }) } catch { return }
@@ -308,7 +379,7 @@
     host.appendChild(box)
 
     function paint() {
-      if (!S.report) { box.innerHTML = `<p class="fv-muted">${esc(T('loading'))}</p>`; return }
+      if (!S.report) { box.innerHTML = ctx.noReport(); return }
       if (!S.report.loc.installed) { box.innerHTML = `<div class="fv-empty"><i class="fa fa-bug" aria-hidden="true"></i><h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`; return }
       const L = st.log
       let diag = '', logHtml = ''
@@ -328,6 +399,7 @@
     box.addEventListener('click', e => {
       const f = e.target.closest('[data-f]'); if (f) { st.filter = f.dataset.f; paint(); return }
       if (e.target.closest('[data-act="reload"]')) load()
+      if (e.target.closest('[data-act="rescan"]')) ctx.rescan()
     })
     box.addEventListener('change', e => { if (e.target.id === 'fv-lf') { st.file = e.target.value; load() } })
     box.addEventListener('input', e => { if (e.target.id === 'fv-lq') { st.q = e.target.value; const pos = e.target.selectionStart; paint(); const n = box.querySelector('#fv-lq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch { noop() } } } })

@@ -57,7 +57,12 @@
 .fv-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); min-width: 0; }
 .fv-eyebrow span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fv-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--tone)); box-shadow: 0 0 0 3px rgba(var(--tone), .18); }
-.fv-verdict[data-tone="idle"] .fv-dot { background: var(--c-accent); animation: fv-breathe calc(700ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
+.fv-verdict[data-tone="idle"] .fv-dot { background: var(--c-accent); }
+/* The dot breathes only while a trace is measuring; a page at rest animates nothing. */
+.fv-verdict[data-tone="idle"][data-live="true"] .fv-dot { animation: fv-breathe calc(700ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
+.fv-vtext { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fv-actions:empty { display: none; }
+.fv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes fv-breathe { from { opacity: .35; } to { opacity: 1; } }
 .fv-title { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; text-transform: none; color: var(--c-text-primary); }
 .fv-lead { margin: 0; max-width: 70ch; font-size: var(--font-size-base, 13px); line-height: 1.5; color: var(--c-text-secondary); }
@@ -199,3 +204,15 @@ html.motion-reduced .fv *, body.game-live .fv * { animation: none !important; }
 .fv .fv-stats [data-tone="danger"] dd { color: var(--c-danger); }
 .fv .fv-stats [data-tone="warn"] dd { color: var(--c-warning); }
 .fv .fv-stats [data-tone="ok"] dd { color: var(--c-success); }
+
+/* change states, retry banners, "Did it help?" */
+.fv .fv-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fv .fv-find[data-sev="ok"] { border-color: var(--c-success-ring); background: var(--c-success-muted); }
+.fv .fv-impact:empty { display: none; }
+.fv .fv-twk-t .fv-why { margin-top: 4px; color: var(--c-text-tertiary); }
+.fv article.fv-twk:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.fv .fv-twk-b { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .fv article.fv-twk, .fv .fv-find { flex-direction: column; align-items: stretch; }
+  .fv .fv-twk-b { justify-content: flex-start; }
+}

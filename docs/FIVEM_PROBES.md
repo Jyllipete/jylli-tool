@@ -17,6 +17,7 @@ FiveM for GTAV Enhanced.
 | Which values does `gta5_settings.xml` really hold? | The graphics keys of the real file | Step ranges of the graphics editor | **answered** on one PC: texture/shader/particle 2, reflection/postFX/shadow/tessellation 3, MSAA 4 (consistent with Rockstar's ranges); other PCs welcome |
 | What does `info.json` publish? | Top-level keys, `vars` names, build, pure level, resource count of one server | Fit Check fields (`build`, `pure`, `resources` are optional and treated as "not reported") | **open**: needs a server |
 | Where does `profiler saveJSON` save on a client? | Recently written profile/trace JSON files under the FiveM folder | Profiler import | **open**. Lead: `FiveM.app\citizen\load_profile.json` exists on the first PC (34 KB, a map of numeric keys, not a Chrome trace; meaning unknown, not used) |
+| Is the game process really in `FiveM.app\data\cache\subprocess`? | Run the app's tab after one game start; `jt_fivem.json` `exes` holds what the process list showed | Which files the priority and compatibility changes target | **partly**: launcher and `.bin` templates measured on one PC; the game exe location is community-reported |
 | Does the UDP endpoint appear anywhere without ETW? | Local UDP ports of the FiveM processes | A UDP round-trip would be a better path measure than TCP/ICMP | **open**, expected: remote UDP addresses are not in the socket table |
 
 Nothing in the app depends on an open item. Fit Check, route memory and the console coach work from what is already measured.

@@ -1,6 +1,7 @@
 'use strict'
 // Preview fixtures for FiveM: the REAL ini, graphics, readiness, route-verdict, attribution and signature code on a synthetic PC.
-// --fv-state clean (default) | lossy (loss starts at the ISP) | noinstall (FiveM not installed) | first (no server saved yet) | fail (scan error)
+// --fv-state clean (default) | lossy (loss starts at the ISP) | home (jittery router, trace already finished) | partial (a new game build
+// is not covered, one setting set elsewhere, one blocked) | noinstall (FiveM not installed) | first (no server saved yet) | fail (scan error)
 const Ini = require('../../lib/fivem/ini')
 const Gfx = require('../../lib/fivem/graphics')
 const Cat = require('../../lib/fivem/catalog')
@@ -31,9 +32,9 @@ function round(state, i) {
   const lossy = state === 'lossy'
   const h = HOPS.map(([ttl, ip, base]) => {
     if (ip == null) return [ttl, null, null]
-    const jit = ttl === 1 ? 0.4 : 1.8
+    const jit = ttl === 1 ? (state === 'home' ? 22 : 0.4) : 1.8
     const lost = lossy && ttl >= 5 && rnd() < 0.11
-    return [ttl, ip, lost ? null : Math.round((base + (rnd() - 0.5) * 2 * jit + (lossy && ttl >= 5 ? 6 : 0)) * 10) / 10]
+    return [ttl, ip, lost ? null : Math.round(Math.max(0.3, base + (state === 'home' && ttl === 1 ? 14 : 0) + (rnd() - 0.5) * 2 * jit + (lossy && ttl >= 5 ? 6 : 0)) * 10) / 10]
   })
   return { d: 7, h, tcp: lossy && rnd() < 0.1 ? null : Math.round((26 + rnd() * 3) * 10) / 10 }
 }
@@ -49,28 +50,37 @@ function session(id, hitchy) {
     series: { 'gpu0.load': gpu, 'cpu.load': cpu, 'gpu0.temp.core': temp, 'ram.load': new Array(n).fill(61) }, summary: { avgFps: 71, low1Fps: 44, frames: n * 70 } }
 }
 
+const EXES = ['FiveM.exe', 'FiveM_b3258_GTAProcess.exe']
+const row = (id, set, of, blocked) => { const coverage = blocked || set == null ? null : { set, of }; return { ...Cat.meta(id), applied: Cat.appliedOf(coverage), coverage, blocked: blocked || null } }
+function changes(st) {
+  if (st === 'noinstall') return { rows: Cat.IDS.map(id => row(id, null)), undoable: {} }
+  if (st === 'partial') return { rows: [row('priority', 2, 3), row('io-priority', 0, 3), row('fso', null, null, 'no-exe'), row('gamebar', 1, 1), row('defender', 0, 1)], undoable: { priority: true, gfx: true } }
+  return { rows: [row('priority', 2, 2), row('io-priority', 0, 2), row('fso', 2, 2), row('gamebar', 0, 1), row('defender', 0, 1)], undoable: { priority: true, fso: true, gfx: true } }
+}
+
 function report(ctx) {
   const st = ctx.fv || 'clean'
   const installed = st !== 'noinstall'
   const ini = installed ? Ini.read(INI) : null
   const g = Gfx.read(GFX)
   const vramMB = 6144
-  const applied = { priority: true, 'io-priority': false, fso: true, gamebar: false, defender: false }
+  const ch = changes(st)
   const iniv = ini ? Object.fromEntries(ini.known.map(k => [k.key, k.value])) : {}
   const mods = installed ? [{ file: 'ScriptHookV.dll', dir: 'C:\\Games\\Grand Theft Auto V', id: 'scripthookv', sev: 'high' }, { file: 'ReShade.ini', dir: 'C:\\Games\\Grand Theft Auto V', id: 'reshade', sev: 'low' }] : []
   const r = Ready.evaluate({ installed, gtaOk: installed, gtaPath: 'C:\\Games\\Grand Theft Auto V', running: false, settingsExists: installed, channel: iniv.UpdateChannel, fullDump: false,
     textureQuality: installed ? g.values.TextureQuality : null, textureLimit: installed ? Gfx.textureLimit(vramMB) : null, vramMB, mods, cacheMB: installed ? 3480 : null, route: null })
   return {
     v: 1, at: Date.now(), admin: true, running: false,
-    loc: { installed, gtaOk: installed, gtaPath: 'C:\\Games\\Grand Theft Auto V', gtaSource: 'ini', iniExists: installed, settingsExists: installed, exes: ['FiveM.exe', 'FiveM_b3258_GTAProcess.exe'] },
+    loc: { installed, gtaOk: installed, gtaPath: 'C:\\Games\\Grand Theft Auto V', gtaSource: 'ini', iniExists: installed, settingsExists: installed, exes: installed ? EXES : [] },
     ini, gfx: installed ? { structure: g.structure, values: g.values, load: Gfx.load(g.values), vramMB, textureLimit: Gfx.textureLimit(vramMB) } : null,
-    tweaks: Cat.IDS.map(id => ({ ...Cat.meta(id), applied: installed ? applied[id] === true : null })),
+    tweaks: ch.rows, undoable: ch.undoable,
     cache: { mb: installed ? 3480 : 0, folders: installed ? [{ key: 'browser', mb: 410 }, { key: 'subprocess', mb: 96 }, { key: 'private', mb: 2210 }, { key: 'nui', mb: 764 }] : [] },
     mods, findings: r.findings, passed: r.passed, legacy: installed ? ['fivem-network', 'fivem-mmcss'] : [],
   }
 }
 
 const timers = new Map()
+function stopRoute(k) { const t = timers.get(k); if (!t) return; clearTimeout(t.first); clearInterval(t.burst); clearInterval(t.slow); timers.delete(k) }
 async function handle(name, args, sender, ctx) {
   const req = args && args[0]
   const st = ctx.fv || 'clean'
@@ -86,17 +96,28 @@ async function handle(name, args, sender, ctx) {
     case 'fivem2RouteSnapshot': return { ok: true, running: false, meta: null, state: null }
     case 'fivem2RouteStart': {
       const id = req && req.id
-      clearInterval(timers.get(sender.id))
+      stopRoute(sender.id)
+      const max = req && req.force ? 1800 : 120, stopAt = st === 'home' ? 60 : max
       let i = 0
-      setTimeout(() => {
-        const burst = setInterval(() => { send('onFivem2Route', { id, round: round(st, i++) }); if (i >= 45) { clearInterval(burst); timers.set(sender.id, setInterval(() => send('onFivem2Route', { id, round: round(st, i++) }), 1000)) } }, 40)
+      const step = () => {
+        send('onFivem2Route', { id, round: round(st, i++) })
+        if (i < stopAt) return true
+        stopRoute(sender.id); send('onFivem2RouteDone', { id, rounds: i, reason: 'limit', at: Date.now() }); return false
+      }
+      const t = {}; timers.set(sender.id, t)
+      t.first = setTimeout(() => {
+        t.burst = setInterval(() => { if (step() && i >= 45 && st !== 'home') { clearInterval(t.burst); t.slow = setInterval(step, 1000) } }, 40)
       }, 350)
-      return { ok: true, id, ip: '203.0.113.9', port: 30120 }
+      return { ok: true, id, ip: '203.0.113.9', port: 30120, max }
     }
-    case 'fivem2RouteStop': clearInterval(timers.get(sender.id)); return { ok: true }
+    case 'fivem2RouteStop': stopRoute(sender.id); return { ok: true }
+    case 'fivem2Tweaks': { const c = changes(st); return { ok: true, tweaks: c.rows, undoable: c.undoable, running: false, admin: true } }
+    case 'fivem2Impact': return { ok: true, impact: st === 'partial' ? { state: 'need', before: 3, after: 1, min: 2, change: { id: 'priority', kind: 'tweak', ts: Date.now() - 86400000 } } : { state: 'ok', before: 4, after: 3, min: 2, avgPct: 3.8, lowPct: 7.4, verdict: 'better', change: { id: 'gfx', kind: 'gfx', ts: Date.now() - 4 * 86400000 } } }
+    case 'fivem2Apply': { const c = changes(st), t = c.rows.find(x => x.id === (req && req.id)); const of = (t && t.coverage && t.coverage.of) || 1; return { ok: true, id: req && req.id, verified: true, tweak: row(req && req.id, of, of), undoable: { ...c.undoable, [req && req.id]: true } } }
+    case 'fivem2Undo': { const c = changes(st), u = { ...c.undoable }; delete u[req && req.id]; return { ok: true, id: req && req.id, tweak: Cat.get(req && req.id) ? row(req.id, 0, 1) : null, undoable: u } }
     case 'fivem2Mtu': return { ok: true, mtu: 1492 }
     case 'fivem2Connect': return { ok: true }
-    case 'fivem2Apply': case 'fivem2Undo': case 'fivem2CacheClear': case 'fivem2LegacyRestore': return { ok: true }
+    case 'fivem2CacheClear': case 'fivem2LegacyRestore': return { ok: true }
     case 'fivem2IniWrite': return { ok: true, changed: Object.keys((req && req.changes) || {}), rejected: [] }
     case 'fivem2GfxWrite': return { ok: true, changed: Object.keys((req && req.changes) || {}), rejected: [] }
     case 'fivem2GfxPreset': { const g = Gfx.read(GFX); return { ok: true, changes: Gfx.preset(req && req.name, g.values, 6144), current: g.values } }

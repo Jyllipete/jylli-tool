@@ -25,6 +25,37 @@ Keys found in the file that are not in this table are shown read-only and never 
 `EndpointPrivacy`, `BoostGamePriority`, `TelemetryUpload`, `ScriptHookAllowed`. The old tab wrote some of them and "restored"
 invented defaults. `UpdateChannel=canary` is no longer recommended.
 
+## Executables (what the per-program changes target)
+
+- `FiveM.exe` is the launcher in `%LOCALAPPDATA%\FiveM\`, **beside** `FiveM.app` (**measured**, one PC, 2026-11-28).
+- `FiveM.app\` itself holds only `CitizenFX_SubProcess_game_<build>_aslr.bin` templates (**measured**, same PC). They list builds
+  the client supports, not builds the PC has run, so they are never counted.
+- The game process is `FiveM_b<build>_GTAProcess.exe` in `FiveM.app\data\cache\subprocess\` (**community**; on that PC the folder
+  existed and was still empty because the game had never been started). FiveM.app itself is still searched for older layouts.
+- Names seen in the running process list are remembered (**measured**), because the cache clear removes the file. A path is trusted
+  only inside `%LOCALAPPDATA%\FiveM`; without one, the priority settings (by name) work and the compatibility flag (by path) waits.
+- Until a game process is known, the per-program changes are blocked ("needs one game start"). Setting only the launcher would change
+  nothing in game, so it is never reported as applied. Earlier versions did report that.
+
+## Applied, and undo
+
+"Applied" is shown only after a read-only probe finds the value on every target; part of the targets shows as "set for n of m".
+Undo is offered only for a change in this tab's journal that is still in place; a value set elsewhere says so. Defender state is
+unknown without administrator rights (Windows answers "N/A").
+
+## Background cost
+
+- A route trace that starts by itself ends after 120 rounds (about 2 minutes). One the player starts ends after 1800 rounds at the
+  latest. It stops when the game is detected.
+- The radar requests animation frames only while a trace is running, the Uplink view is open and motion is allowed. Measured with a
+  fake-DOM count over 180 refreshes with no trace: 181 requests before, 0 after.
+
+## "Did it help?"
+
+Recorded FiveM sessions before and after the latest change this tab still has in place, compared with the Games tab's rule
+(`lib/games/stats.js`: 2 sessions per side, 600 frames each, below 3 % is "no clear difference"). It is a comparison of different
+play sessions, not a controlled test, and the page says so. Single-player GTA V sessions are excluded.
+
 ## Server endpoints
 
 - `GET /info.json` on the connect endpoint is what the client itself fetches (documented, server proxy page).
