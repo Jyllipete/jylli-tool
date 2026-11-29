@@ -77,3 +77,22 @@ test('reg.exe changes round-trip through cmd-parse descriptors', winOnly, async 
   assert.strictEqual(cp.parseReadBack(d, (await cmd(cp.readBackCmd(d))).out).value, '4')
   cleanup()
 })
+
+test('New-Item -Force under a tweak keeps an existing key\'s values, and still creates keys and folders', winOnly, async () => {
+  cleanup()
+  const dir = require('path').join(require('os').tmpdir(), 'jt-newitem-' + process.pid)
+  const r = await ps(prelude.wrap(`
+New-Item -Path '${PSKEY}' -Force | Out-Null
+Set-ItemProperty -Path '${PSKEY}' -Name Other -Value 7 -Type DWord
+New-Item -Path '${PSKEY}\\Child' -Force | Out-Null
+New-Item -Path '${PSKEY}' -Force -EA SilentlyContinue | Out-Null
+New-Item '${PSKEY}' -Force | Out-Null
+Write-Output ('kept=' + (Get-ItemProperty -Path '${PSKEY}').Other)
+Write-Output ('child=' + (Test-Path '${PSKEY}\\Child'))
+New-Item -ItemType Directory -Path '${dir}' -Force | Out-Null
+New-Item -Path '${dir}' -ItemType Directory -Force | Out-Null
+Write-Output ('dir=' + (Test-Path '${dir}'))`))
+  assert.deepStrictEqual(prelude.extract(r.out).clean.trim().split(/\r?\n/), ['kept=7', 'child=True', 'dir=True'], r.err)
+  require('fs').rmSync(dir, { recursive: true, force: true })
+  cleanup()
+})

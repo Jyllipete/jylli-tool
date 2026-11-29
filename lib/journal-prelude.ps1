@@ -90,3 +90,17 @@ function global:Enable-ScheduledTask {
     elseif ($TaskName) { __JJ_TaskDo $global:__JJ_RealEna $TaskPath $TaskName }
   }
 }
+
+# New-Item -Force on a registry key that already exists replaces it: every value and subkey in it is gone, also the ones other
+# tweaks wrote. Under a tweak an existing key is only returned; everything else goes to the real cmdlet unchanged.
+$global:__JJ_RealNewItem = $ExecutionContext.InvokeCommand.GetCommand('New-Item', [System.Management.Automation.CommandTypes]::Cmdlet)
+function global:New-Item {
+  [CmdletBinding()] param(
+    [Parameter(Position=0)][string[]]$Path, [string]$Name, [Alias('Type')][string]$ItemType, [Alias('Target')]$Value, [switch]$Force)
+  process {
+    if ($Path.Count -eq 1 -and -not $Name -and -not $PSBoundParameters.ContainsKey('Value') -and $Path[0] -match '^(HK(LM|CU|CR|U):|.*Registry::)' -and (Test-Path -LiteralPath $Path[0])) {
+      return Get-Item -LiteralPath $Path[0]
+    }
+    & $global:__JJ_RealNewItem @PSBoundParameters
+  }
+}

@@ -14639,7 +14639,7 @@ ipcMain.handle('set-focus-assist', async (_, on) => {
   if (on) {
     const cur = await runPS(`(Get-ItemProperty -Path '${key}' -Name ToastEnabled -EA SilentlyContinue).ToastEnabled`, 5000)
     snapshots.merge('focus-assist', { toastEnabled: cur.out.trim() === '' ? null : Number(cur.out.trim()) })
-    const r = await runPS(`New-Item -Path '${key}' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path '${key}' -Name ToastEnabled -Value 0 -Type DWord -Force`, 8000)
+    const r = await runPS(`if (-not (Test-Path '${key}')) { New-Item -Path '${key}' -Force -EA SilentlyContinue | Out-Null }; Set-ItemProperty -Path '${key}' -Name ToastEnabled -Value 0 -Type DWord -Force`, 8000)
     return { ok: r.ok, active: true }
   }
   const snap = snapshots.load('focus-assist')
