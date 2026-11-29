@@ -1,6 +1,6 @@
 {
   "name": "jylli-tool",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "Jylli Tool",
   "main": "main.js",
   "scripts": {

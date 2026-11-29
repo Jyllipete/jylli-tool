@@ -1,0 +1,6 @@
+{
+  "version": "1.6.3",
+  "shots": [{ "page": "latency-monitor" }, { "page": "scheduler" }, { "page": "settings" }, { "page": "fivem" }],
+  "en": { "headline": "See what stalls your PC", "chips": ["Latency", "Scheduler", "Settings", "FiveM"] },
+  "fi": { "headline": "Näe mikä pätkii koneellasi", "chips": ["Viive", "Ajastin", "Asetukset", "FiveM"] }
+}

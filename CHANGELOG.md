@@ -1,6 +1,33 @@
 # Changelog
 
-## v1.6.2 (nykyinen)
+## v1.6.3 (nykyinen)
+
+- Uusi — Viive-välilehti "Cadence" (Premium): näe mikä ajuri pysäyttää koneesi, nauhoita pelatessa ja vertaa ennen ja jälkeen muutoksen
+- Uusi — Ajastin-välilehti "Rhythm" (Premium): monivaiheiset rutiinit ehdoilla, tuleva viikko, laskuri seuraavaan ajoon, ajohistoria, korjausehdotukset, joukkotoiminnot ja esikatselu siitä, mihin kosketaan. Ajot ohitetaan pelin aikana, ja vanhat ajastetut tehtävät voi päivittää
+- Uusi — Asetukset-välilehti "Switchboard": haku suomeksi ja englanniksi, palautus asetus kerrallaan, varmuuskopiointi ja tuonti, kumottava palautus, komentopaletin tuki, päivityspaneeli, säätöjen tarkistus, koontitiedot ja sovelluksen tietojen koko
+- Uusi — Uusi asennus- ja poisto-ohjelma: sivut asennukselle, päivitykselle (julkaisutiedoilla), korjaukselle ja virheille sekä oikeat etenemisvaiheet
+- Uusi — Uusi logo sovelluksessa, Windows-kuvakkeissa ja asennusnäytöissä
+- Uusi — FiveM "Auttoiko?": vertaa tallennettuja istuntoja ennen ja jälkeen viimeisimmän muutoksen
+- Parannus — FiveM: löytää todelliset FiveM-ohjelmatiedostot, tarkistaa jokaisen muutoksen käyttöönoton jälkeen ja tarjoaa Kumoa-toimintoa vain voimassa oleville muutoksille
+- Parannus — FiveM-reitin jäljitys: päättyy itse, säilyttää tuloksen ja sisältää uudet Kopioi raportti- ja Avaa Verkko -painikkeet
+- Parannus — FiveM-käytettävyys: uudelleenyritykset, kirjoittamasi teksti säilyy ja Windowsin vähennetyn liikkeen asetusta noudatetaan
+- Korjaus — Discord-tili näkyi uudelleenkäynnistyksen jälkeen tilassa "Ei linkitetty"
+- Korjaus — Säätöjä näytettiin virheellisesti "Windowsin palauttamiksi"
+- Korjaus — Yhden säädön käyttöönotto saattoi poistaa muita saman Registry-avaimen arvoja
+- Korjaus — Tehonrajoitus- ja läheisyyssäädöt kirjoittivat Registry-avaimiin, joita vakio-Windowsissa ei ole
+- Korjaus — Kaksi GPU-ajoituksen (HAGS) kytkintä päivittävät nyt toisensa oikein
+- Korjaus — FiveM-prioriteetti saattoi näyttää "Käytössä" muuttamatta mitään
+- Korjaus — FiveM-sopivuustarkistuksen peliversion tunnistus
+- Korjaus — Päivitykset: päivitysilmoitus ei koskaan näkynyt, ja sovellus saattoi väittää virheellisesti olevansa ajan tasalla
+- Korjaus — Asetukset: FPS-peittoruudun kytkin toimi väärin päin, eikä kevyt tila vaikuttanut heti
+- Korjaus — Hiljainen tila ei huomannut pelejä, kun sovellus oli ilmaisinalueella
+- Korjaus — Suomenkielisessä sovelluksessa näkyi englanninkielisiä viestejä
+- Korjaus — Premium: ARIA Advisor ja FPS-peittoruutu pysähtyvät nyt, kun Premium päättyy tai kirjaudut ulos
+- Korjaus — Ajastin: ajastukset korvasivat toisiaan, nimet eivät tallentuneet, historia oli tyhjä, epäonnistunut poisto tai tauko näytettiin onnistuneena ja Temp-siivous poisti minkä tahansa ikäisiä tiedostoja
+- Korjaus — Poisto-ohjelma: väärä kansio Windowsin asetuksista käynnistettynä, eikä "Poista asetukseni" poistanut niitä
+- Korjaus — Asennusohjelma: valmis-sivu sulkeutui itsestään, uudempi asennettu versio tarjottiin päivitettäväksi vanhempaan, ikkuna ei mahtunut pienille näytöille ja sulkeminen kesken jätti asennuksen vajaaksi
+
+## v1.6.2
 
 - Uusi — Palautuspisteet "Lifeline", Käynnistys "Ignition", Sovellukset "Backstage", Järjestelmä > Laitteet ja uusittu Discord-kirjautumisnäyttö "Keyring"
 - Uusi — Peliautomaatio yhtenä istuntojärjestelmänä; Parannus — paljon vähemmän taustatyötä; Korjaus — Pelit-kortit, MMCSS, Update Guard
