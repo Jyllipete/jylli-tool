@@ -96,7 +96,7 @@
       T('bios-board', ['Your board and BIOS', 'What your motherboard and firmware report, and which engine reads it.'], ['Emolevysi ja BIOS', 'Mitä emolevysi ja laiteohjelmistosi ilmoittavat ja mikä moottori niitä lukee.']),
       T('bios-scan', ['Every setting, with its risk', 'Pick a new value to stage it. Writing to the BIOS stays locked until an engine is proven on real hardware.'], ['Jokainen asetus riskeineen', 'Valitse uusi arvo valmistellaksesi sen. BIOSiin kirjoitus pysyy lukittuna, kunnes moottori on todistettu oikealla laitteella.']),
     ] },
-    scheduler: { v: 1, tag: { 'scheduler-create': '#sched-action', 'scheduler-tasks': '#sched-task-list' }, stops: [
+    scheduler: { v: 1, tag: { 'scheduler-create': '#sd-compose', 'scheduler-tasks': '#sd-routines' }, stops: [
       T('scheduler-create', ['Schedule a task', 'Pick what to run and when, such as a cleanup every Sunday.'], ['Ajasta tehtävä', 'Valitse mitä ajetaan ja milloin, esimerkiksi siivous joka sunnuntai.']),
       T('scheduler-tasks', ['Your tasks', 'Scheduled tasks are listed here and can be removed at any time.'], ['Tehtäväsi', 'Ajastetut tehtävät näkyvät tässä, ja ne voi poistaa milloin tahansa.']),
     ] },

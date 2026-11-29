@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
 namespace JylliSetup
@@ -411,6 +412,58 @@ namespace JylliSetup
                 Log.Write("delete " + d + ": " + e.Message);
                 return false;
             }
+        }
+
+        // Routines made on the app's Scheduler tab (\JylliTool\Scheduler\JT_*) and the tasks of the older tab (\JT_*) run as
+        // SYSTEM and would keep running after the program is gone, so uninstalling removes them.
+        static readonly Regex OurTask = new Regex(@"^\\(JylliTool\\Scheduler\\)?JT_[A-Za-z0-9_\-]{1,80}$");
+
+        // Task paths of ours in the output of "schtasks /Query /FO CSV /NH" (the first column; one line per trigger).
+        public static List<string> ScheduledTasks(string csv)
+        {
+            List<string> found = new List<string>();
+            foreach (string raw in (csv ?? "").Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length < 2 || line[0] != '"') continue;
+                int end = line.IndexOf('"', 1);
+                if (end < 0) continue;
+                string name = line.Substring(1, end - 1);
+                if (OurTask.IsMatch(name) && !found.Contains(name)) found.Add(name);
+            }
+            return found;
+        }
+
+        public static void RemoveScheduledTasks()
+        {
+            try
+            {
+                string tool = Path.Combine(Environment.SystemDirectory, "schtasks.exe");
+                ProcessStartInfo query = new ProcessStartInfo(tool, "/Query /FO CSV /NH");
+                query.UseShellExecute = false;
+                query.CreateNoWindow = true;
+                query.RedirectStandardOutput = true;
+                string output;
+                using (Process p = Process.Start(query))
+                {
+                    output = p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(30000);
+                }
+                foreach (string name in ScheduledTasks(output))
+                {
+                    using (Process p = Start(tool, "/Delete /TN \"" + name + "\" /F"))
+                    {
+                        if (!p.WaitForExit(15000) || p.ExitCode != 0) Log.Write("scheduled task not removed: " + name);
+                    }
+                }
+            }
+            catch (Exception e) { Log.Write("scheduled tasks: " + e.Message); }
+        }
+
+        // The run records those routines wrote. Only our own folder: its parent also holds BIOS files the user may want.
+        public static string RoutineRecords()
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "JylliTool", "Scheduler");
         }
 
         // The app's userData folder (package.json "name"), the updater's download cache, and the folder very old builds used.

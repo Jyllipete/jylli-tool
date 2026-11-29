@@ -11834,129 +11834,68 @@ ipcMain.handle('add-changelog-entry', (_, entry) => {
 })
 ipcMain.handle('clear-changelog', () => saveChangelog([]) ? { ok: true } : { ok: false, error: 'changelog_write_failed' })
 
-// ─── Tweak Scheduler ─────────────────────────────────────────────────────────
-ipcMain.handle('schedule-tweak', async (_, { taskName, schedule, action, time, dayOfWeek } = {}) => {
-  if (!requiresPremium('schedule-tweak')) return { ok: false, reason: 'premium_required' }
-  const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
-
-  // The task runs as SYSTEM, whose %TEMP%, %LOCALAPPDATA% and %USERPROFILE% are not the user's: the user's own folders are written into the command here,
-  // as quoted literals, when the task is created. (Under SYSTEM these actions used to clean the wrong profile and do nothing.)
-  const q = s => "'" + String(s || '').replace(/'/g, "''") + "'"
-  const userTemp = process.env.TEMP || '', userLocal = process.env.LOCALAPPDATA || '', userProfile = process.env.USERPROFILE || ''
-  const sweep = p => (p ? 'Remove-Item -Path ' + q(p.replace(/[\\/]+$/, '') + '\\*') + ' -Recurse -Force -EA SilentlyContinue' : '')
-  const psCommands = {
-    'clean-temp':        [sweep(userTemp), 'Remove-Item -Path C:\\Windows\\Temp\\* -Recurse -Force -EA SilentlyContinue'].filter(Boolean).join('; '),
-    'flush-dns':         'ipconfig /flushdns',
-    'clean-nvidia':      [sweep(userLocal + '\\NVIDIA\\DXCache'), sweep(userLocal + '\\NVIDIA\\GLCache'), sweep(userLocal + '\\Temp\\NVIDIA Corporation\\NV_Cache')].filter(Boolean).join('; '),
-    'defrag-c':          'Optimize-Volume -DriveLetter C -Defrag -Verbose',
-    // The same standby-list purge the CPU & Memory tab uses (needs the privileges SYSTEM has). It no longer empties the Recycle Bin.
-    'clean-ram':         require('./lib/cpumem/actions').purgeScript(),
-    // Only files not touched for 30 days, never folders: a scheduled task must not take away something you downloaded this week.
-    'clean-downloads':   userProfile ? 'Get-ChildItem -LiteralPath ' + q(userProfile + '\\Downloads') + ' -File -Recurse -Force -EA SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -EA SilentlyContinue' : '',
-  }
-  if (action in psCommands && !psCommands[action]) return { ok: false, error: 'no_user_profile' }
-  if (typeof taskName !== 'string' || taskName.length > 80 || !Object.prototype.hasOwnProperty.call(psCommands, action)) return { ok: false, error: 'invalid_request' }
-  const psCommand = psCommands[action]
-
-  // Encode as UTF-16 LE Base64 so -EncodedCommand handles all quoting automatically
-  const encodedCommand = Buffer.from(psCommand, 'utf16le').toString('base64')
-
-  let trigger = ''
-  if (schedule === 'startup')    trigger = 'New-ScheduledTaskTrigger -AtStartup'
-  else if (schedule === 'daily-3am')  trigger = 'New-ScheduledTaskTrigger -Daily -At "3:00AM"'
-  else if (schedule === 'weekly-sun') trigger = 'New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At "3:00AM"'
-  else if (schedule === 'logon')      trigger = 'New-ScheduledTaskTrigger -AtLogon'
-  else if (schedule === 'hourly')     trigger = 'New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Days 3650)'
-  else if (schedule === 'daily-custom' || schedule === 'weekly-custom') {
-    // time and day come from the form: validated against a strict pattern / whitelist before they reach the PowerShell text
-    const t = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(String(time || '')) ? String(time) : null
-    const d = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].includes(dayOfWeek) ? dayOfWeek : null
-    if (!t || (schedule === 'weekly-custom' && !d)) return { ok: false, error: 'invalid_time' }
-    trigger = schedule === 'daily-custom' ? `New-ScheduledTaskTrigger -Daily -At "${t}"` : `New-ScheduledTaskTrigger -Weekly -DaysOfWeek ${d} -At "${t}"`
-  }
-  if (!trigger) return { ok: false, error: 'invalid_schedule' }
-
-  const r = await runPS(`
-    try {
-      $action    = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NonInteractive -WindowStyle Hidden -EncodedCommand ${encodedCommand}'
-      $trigger   = ${trigger}
-      $settings  = New-ScheduledTaskSettingsSet -RunOnlyIfNetworkAvailable:$false -StartWhenAvailable
-      $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -RunLevel Highest
-      Register-ScheduledTask -TaskName '${'JT_' + taskName.replace(/\W/g, '_')}' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force -ErrorAction Stop | Out-Null
-      Write-Output 'ok'
-    } catch {
-      Write-Error $_.Exception.Message
-    }
-  `)
-
-  if (r.out.trim() === 'ok') {
-    send(`✓ Scheduled task created: JT_${taskName} (${schedule})`, 'ok')
-    return { ok: true }
-  }
-  send(`Failed to create task: ${r.err || r.out}`, 'err')
-  return { ok: false, error: r.err || r.out }
-})
-
-ipcMain.handle('list-scheduled-tweaks', async () => {
-  if (!requiresPremium('list-scheduled-tweaks')) return []
-  try {
-    const r = await runPS(`
-Get-ScheduledTask | Where-Object {$_.TaskName -like 'JT_*'} | ForEach-Object {
-  $info = $_ | Get-ScheduledTaskInfo -ErrorAction SilentlyContinue
-  [PSCustomObject]@{
-    TaskName      = $_.TaskName
-    Description   = $_.Description
-    State         = $_.State.ToString()
-    LastRunTime   = if ($info.LastRunTime -and $info.LastRunTime -ne ([datetime]::MinValue)) { $info.LastRunTime.ToString('o') } else { $null }
-    NextRunTime   = if ($info.NextRunTime -and $info.NextRunTime -ne ([datetime]::MinValue)) { $info.NextRunTime.ToString('o') } else { $null }
-    LastTaskResult = $info.LastTaskResult
-  }
-} | ConvertTo-Json -Depth 3`)
-    const raw = r.out.trim(); if (!raw) return []
-    const d = JSON.parse(raw); return Array.isArray(d) ? d : [d]
-  } catch { return [] }
-})
-
-ipcMain.handle('delete-scheduled-tweak', async (_, taskName) => {
-  if (!requiresPremium('delete-scheduled-tweak')) return { ok: false, reason: 'premium_required' }
-  if (!V.isJylliTaskName(taskName)) return { ok: false, error: 'invalid_task' }
-  await runPS(`Unregister-ScheduledTask -TaskName '${taskName}' -Confirm:$false -ErrorAction SilentlyContinue`)
-  return { ok: true }
-})
-
-ipcMain.handle('run-scheduled-tweak', async (_, taskName) => {
-  if (!requiresPremium('run-scheduled-tweak')) return { ok: false, reason: 'premium_required' }
-  if (!V.isJylliTaskName(taskName)) return { ok: false, error: 'invalid_task' }
-  try {
-    await runPS(`Start-ScheduledTask -TaskName '${taskName}' -ErrorAction Stop`)
-    return { ok: true }
-  } catch(e) { return { ok: false, error: e.message } }
-})
-
-ipcMain.handle('toggle-scheduled-tweak', async (_, { taskName, enable } = {}) => {
-  if (!requiresPremium('toggle-scheduled-tweak')) return { ok: false, reason: 'premium_required' }
-  if (!V.isJylliTaskName(taskName)) return { ok: false, error: 'invalid_task' }
-  try {
-    const cmd = enable ? 'Enable-ScheduledTask' : 'Disable-ScheduledTask'
-    await runPS(`${cmd} -TaskName '${taskName}' -ErrorAction Stop`)
-    return { ok: true }
-  } catch(e) { return { ok: false, error: e.message } }
-})
-
-ipcMain.handle('get-scheduled-task-history', async (_, taskName) => {
-  if (!requiresPremium('get-scheduled-task-history')) return []
-  if (!V.isJylliTaskName(taskName)) return []
-  try {
-    const r = await runPS(`
-Get-WinEvent -LogName 'Microsoft-Windows-TaskScheduler/Operational' -MaxEvents 200 -EA SilentlyContinue |
-  Where-Object { $_.Message -like '*${taskName}*' } |
-  Select-Object -First 20 Id,TimeCreated,Message |
-  ForEach-Object { [PSCustomObject]@{ id=$_.Id; ts=$_.TimeCreated.ToString('o'); msg=$_.Message } } |
-  ConvertTo-Json -Depth 2`)
-    const raw = r.out.trim(); if (!raw) return []
-    const d = JSON.parse(raw); return Array.isArray(d) ? d : [d]
-  } catch { return [] }
-})
+// ─── Scheduler ────────────────────────────────────────────────────────────────
+// System > Scheduler "Rhythm" (lib/scheduler). Routines are Windows scheduled tasks in \JylliTool\Scheduler\; the tasks and the receipts file they write
+// are the only truth, and every change is read back. docs/SCHEDULER_EVIDENCE.md. The page sends specs and task names only, never paths or PowerShell.
+const Scheduler = require('./lib/scheduler')
+let _scheduler = null
+/** Programs a routine treats as "a game is running": the curated list first, then FiveM and the library games whose executable is trusted. */
+function schedulerGameExes() {
+  const out = GamesKnown.KNOWN.flatMap(g => g.exes)
+  out.push('FiveM.exe', 'FiveM_GTAProcess.exe')
+  try { for (const t of gamesSvc().watchTargets()) out.push(...t.exes) } catch { /* the library has not been scanned: the curated list still applies */ }
+  return out
+}
+function schedulerGpuVendors() {
+  const name = String((cachedSysInfo && cachedSysInfo.gpu && (cachedSysInfo.gpu.name || cachedSysInfo.gpu)) || '')
+  if (!name || name === '[object Object]') return null   // not detected yet: offer both and let the folders decide
+  return ['nvidia', 'amd'].filter(v => require('./lib/gpu-vendor').matchesVendor(v, name))
+}
+function schedSvc() {
+  if (_scheduler) return _scheduler
+  const receipts = () => Scheduler.scripts.receiptsFile(process.env)
+  _scheduler = Scheduler.create({
+    env: process.env,
+    runPS: (s, ms) => runPS(s, ms),
+    isPremium: () => !!auth && auth.isPremium(),
+    state: { read: () => cuRead('jt_scheduler.json', null), write: v => cuWrite('jt_scheduler.json', v) },
+    receipts: {
+      read: () => {
+        try {
+          const f = receipts(), size = fs.statSync(f).size, max = 2 * 1024 * 1024
+          const fd = fs.openSync(f, 'r')
+          try { const buf = Buffer.alloc(Math.min(size, max)); fs.readSync(fd, buf, 0, buf.length, size - buf.length); return buf.toString('utf8') } finally { fs.closeSync(fd) }
+        } catch { return '' }   // no run has happened yet
+      },
+      write: text => { try { const f = receipts(); if (!fs.lstatSync(f).isSymbolicLink()) fs.writeFileSync(f, text, 'utf8') } catch { /* not elevated: the file stays as it is */ } },
+    },
+    gameExes: schedulerGameExes,
+    gpuVendors: schedulerGpuVendors,
+    // The Restore tab's own schedule, shown on the week ribbon. Same "last run + interval" rule as restoreSvc().tick().
+    restoreSchedule: () => {
+      const st = loadSettings(), days = parseInt(st.autoSnapshotDays, 10) || 0
+      if (!days) return null
+      const last = (cuRead('jt_restore.json', null) || {}).lastAutoAt || Date.parse(st.lastAutoSnapshot) || 0
+      return { days, nextAt: last ? last + days * 86400000 : Date.now() }
+    },
+    emit: cuSend,
+  })
+  return _scheduler
+}
+const schedCall = fn => async (_, req) => { try { return await fn(req && typeof req === 'object' ? req : {}) } catch (e) { return gmFail(e) } }
+const schedId = v => (V.isJylliTaskName(v) ? v : '')
+const schedIds = v => (Array.isArray(v) ? v.slice(0, 50).filter(V.isJylliTaskName) : [])
+ipcMain.handle('sched2-scan', schedCall(r => schedSvc().scan({ force: r.force === true })))
+ipcMain.handle('sched2-preview', schedCall(r => schedSvc().preview(r.spec)))
+ipcMain.handle('sched2-create', schedCall(r => schedSvc().create(r.spec)))
+ipcMain.handle('sched2-update', schedCall(r => schedSvc().update(schedId(r.id), r.spec)))
+ipcMain.handle('sched2-remove', schedCall(r => schedSvc().remove(schedIds(r.ids))))
+ipcMain.handle('sched2-toggle', schedCall(r => schedSvc().toggle(schedIds(r.ids), r.on === true)))
+ipcMain.handle('sched2-run', schedCall(r => schedSvc().runNow(schedId(r.id))))
+ipcMain.handle('sched2-upgrade', schedCall(r => schedSvc().upgrade(schedId(r.id))))
+ipcMain.handle('sched2-history', schedCall(r => schedSvc().history(schedId(r.id))))
+ipcMain.handle('sched2-ack', schedCall(() => schedSvc().ack()))
+ipcMain.handle('sched2-dismiss', schedCall(r => schedSvc().dismiss(typeof r.id === 'string' && r.id.length <= 2000 ? r.id : '')))
 
 // ─── PC Health Score ──────────────────────────────────────────────────────────
 ipcMain.handle('get-temp-size', async () => {

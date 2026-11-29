@@ -18,7 +18,7 @@ const SHIM = keys => `(() => {
   window.api = api
   window.__pushEvent = (name, data) => { for (const cb of subs.get(name) || []) { try { cb(data) } catch {} } }
   // Fixtures that emit live events (restore progress) queue them on the server; a preview page with ?rs= polls them so the page sees them as it would in the app.
-  if (/[?&]rs=/.test(location.search)) setInterval(() => fetch('/__events').then(r => r.json()).then(list => { for (const e of list) window.__pushEvent(e.name, e.data) }).catch(() => {}), 250)
+  if (/[?&](rs|sc)=/.test(location.search)) setInterval(() => fetch('/__events').then(r => r.json()).then(list => { for (const e of list) window.__pushEvent(e.name, e.data) }).catch(() => {}), 250)
 })()`
 
 http.createServer((req, res) => {
@@ -35,7 +35,7 @@ http.createServer((req, res) => {
     req.on('end', async () => {
       try {
         const { respond } = require('./fixtures')
-        const ctx = { lang: url.searchParams.get('lang') || 'en', premium: (url.searchParams.get('tier') || 'premium') === 'premium', ga: url.searchParams.get('ga') || 'full', ap: url.searchParams.get('ap') || 'full', su: url.searchParams.get('su') || 'full', rs: url.searchParams.get('rs') || 'full', dv: url.searchParams.get('dv') || 'full', gx: url.searchParams.get('gx') || 'playing', lock: url.searchParams.get('lock') || '', avatar: url.searchParams.get('avatar') || '', st: url.searchParams.get('st') || '' }
+        const ctx = { lang: url.searchParams.get('lang') || 'en', premium: (url.searchParams.get('tier') || 'premium') === 'premium', ga: url.searchParams.get('ga') || 'full', ap: url.searchParams.get('ap') || 'full', su: url.searchParams.get('su') || 'full', rs: url.searchParams.get('rs') || 'full', sc: url.searchParams.get('sc') || 'full', dv: url.searchParams.get('dv') || 'full', gx: url.searchParams.get('gx') || 'playing', lock: url.searchParams.get('lock') || '', avatar: url.searchParams.get('avatar') || '', st: url.searchParams.get('st') || '' }
         const slow = Number(url.searchParams.get('slow')) || 0   // ?slow=2500 delays every answer, so the boot screen lasts like a real scan
         if (slow && !/^(loadSettings|getSettings)$/.test(url.pathname.slice(7))) await new Promise(r => setTimeout(r, slow))
         const v = await respond(url.pathname.slice(7), JSON.parse(body || '[]'), ctx)

@@ -181,9 +181,11 @@ namespace JylliSetup
             if (r.Code != 0) return;
 
             say(Step.Finish, 0.92, 0, 0);
+            Engine.RemoveScheduledTasks();      // only after the program is really gone; an update runs NSIS silently and never comes here
             r.Bytes = initial;
             if (spec.DeleteData)
             {
+                Engine.DeleteDir(Engine.RoutineRecords());
                 bool all = true;
                 foreach (string d in Engine.DataDirs())
                 {

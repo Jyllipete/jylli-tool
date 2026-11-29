@@ -157,6 +157,15 @@ namespace JylliSetup
             Check(cmd.Contains("rmdir /s /q \"" + dir + "\"") && cmd.Contains("rmdir /s /q \"C:\\T\\JylliUn-abc\""), "our folders are removed whole");
             cmd = Engine.CleanupCommand(new string[] { @"D:\Games" });
             Check(cmd.Contains("rmdir /q \"D:\\Games\"") && !cmd.Contains("/s"), "a shared folder is only removed when empty");
+
+            string csv = "\"\\JylliTool\\Scheduler\\JT_routine_a1b2c3\",\"2.12.2026 3.00.00\",\"Ready\"\r\n"
+                + "\"\\JylliTool\\Scheduler\\JT_routine_a1b2c3\",\"9.12.2026 3.00.00\",\"Ready\"\r\n"
+                + "\"\\JT_ClearTemp\",\"N/A\",\"Ready\"\r\n"
+                + "\"\\JylliTool\\JylliDelay_x\",\"N/A\",\"Ready\"\r\n"
+                + "\"\\Microsoft\\Windows\\JT_NotOurs\",\"N/A\",\"Ready\"\r\n"
+                + "\"\\JT_bad\\\" & calc\",\"N/A\",\"Ready\"\r\nINFO: nothing\r\n";
+            Same("\\JylliTool\\Scheduler\\JT_routine_a1b2c3|\\JT_ClearTemp", string.Join("|", Engine.ScheduledTasks(csv).ToArray()), "only the Scheduler's own tasks are removed");
+            Check(Engine.RoutineRecords().EndsWith(@"JylliTool\Scheduler"), "only the Scheduler's records folder");
         }
 
         static void ProgressTests()

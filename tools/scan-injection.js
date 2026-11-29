@@ -11,7 +11,6 @@ const sinkRe = /\b(runPS|runCmd|exec|execSync|spawn|execFile|ps|cmd)\s*\(/
 const REVIEWED = new Map([
   ['enable-service', 'id validated by /^[\\w\\-]{1,256}$/ and start restricted to an allowlist'],
   ['kill-process', 'assertPositiveInt'],
-  ['schedule-tweak', 'taskName reduced to [A-Za-z0-9_] by replace(/\\W/g, "_"); action must be a key of the fixed psCommands map'],
 ])
 
 const starts = []

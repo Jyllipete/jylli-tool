@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/gameauto.css">
 <link rel="stylesheet" href="css/apps.css">
 <link rel="stylesheet" href="css/startup.css">
+<link rel="stylesheet" href="css/scheduler.css">
 <link rel="stylesheet" href="css/restore.css">
 <link rel="stylesheet" href="css/devices.css">
 <link rel="stylesheet" href="css/settings.css">
@@ -537,6 +538,8 @@
 <script src="js/lang/apps-fi.js"></script>
 <script src="js/lang/startup-en.js"></script>
 <script src="js/lang/startup-fi.js"></script>
+<script src="js/lang/scheduler-en.js"></script>
+<script src="js/lang/scheduler-fi.js"></script>
 <script src="js/lang/restore-en.js"></script>
 <script src="js/lang/restore-fi.js"></script>
 <script src="js/lang/devices-en.js"></script>
@@ -697,6 +700,10 @@
 <script src="js/startup/pure.js"></script>
 <script src="js/startup/views.js"></script>
 <script src="js/startup/page.js"></script>
+<script src="lib/scheduler/occurrences.js"></script>
+<script src="js/scheduler/pure.js"></script>
+<script src="js/scheduler/views.js"></script>
+<script src="js/scheduler/page.js"></script>
 <script src="js/restore/pure.js"></script>
 <script src="js/restore/views.js"></script>
 <script src="js/restore/page.js"></script>
@@ -2098,245 +2105,6 @@ const STARTUP_RECOMMENDED_DISABLE = [
   'YourPhone','PhoneExperienceHost',
   'EdgeUpdate','MicrosoftEdgeUpdate',
 ]
-
-// ─── Page: Scheduler ──────────────────────────────────────────────────────────
-function schedUpdateActionDesc() {
-  const sel = document.getElementById('sched-action')
-  const desc = document.getElementById('sched-action-desc')
-  if (!sel || !desc) return
-  const def = SCHED_ACTION_DEFS[sel.value]
-  desc.textContent = def ? tUI(def.descKey) : ''
-}
-
-function schedUpdateWhenRows() {
-  const v = document.getElementById('sched-when')?.value
-  const tr = document.getElementById('sched-time-row')
-  const dr = document.getElementById('sched-day-row')
-  if (tr) tr.style.display = (v === 'daily-custom' || v === 'weekly-custom') ? 'block' : 'none'
-  if (dr) dr.style.display = (v === 'weekly-custom') ? 'block' : 'none'
-}
-
-function schedSelectDay(btn) {
-  btn.closest('#sched-day-row')?.querySelectorAll('.sched-day-chip').forEach(b => b.classList.remove('sched-day-active'))
-  btn.classList.add('sched-day-active')
-}
-
-async function doScheduleTask() {
-  const btn = document.querySelector('button[onclick="doScheduleTask()"]')
-  const action = document.getElementById('sched-action').value
-  const when = document.getElementById('sched-when').value
-  const time = document.getElementById('sched-time')?.value || '03:00'
-  const dayOfWeek = document.querySelector('.sched-day-active')?.dataset.day || 'Sunday'
-  const label = document.getElementById('sched-label')?.value.trim() || ''
-  const def = SCHED_ACTION_DEFS[action]
-  const taskName = def ? def.label : action
-  if (action === 'clean-downloads') {
-    try { await showConfirm({ title: tUI('schedClearDlTitle'), body: tUI('schedClearDlBody'), okText: tUI('schedClearDlOk'), okStyle: 'danger', icon: 'fa-triangle-exclamation' }) } catch { return }
-  }
-  if (btn) { btn.disabled = true; btn.textContent = '…' }
-  try {
-    const r = await api.scheduleTweak({ taskName, schedule: when, action, time, dayOfWeek, label })
-    toast(r.ok ? 'Task scheduled!' : 'Schedule failed', r.ok ? `JT_${taskName} created` : r.error, r.ok ? 'ok' : 'err')
-    if (r.ok) { document.getElementById('sched-label').value = ''; loadScheduledTasks() }
-  } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = tUI('schedAdd') }
-  }
-}
-
-function schedFormatRelTime(iso) {
-  if (!iso) return tUI('schedNeverRan')
-  const diff = Date.now() - new Date(iso).getTime()
-  if (diff < 0) return tUI('schedNeverRan')
-  const m = Math.floor(diff / 60000), h = Math.floor(diff / 3600000), d = Math.floor(diff / 86400000)
-  if (d >= 2) return `${d}d ago`
-  if (d === 1) return tUI('schedYesterday')
-  if (h >= 1) return `${h}h ago`
-  if (m >= 1) return `${m}m ago`
-  return tUI('schedJustNow')
-}
-
-function schedFormatCountdown(iso) {
-  if (!iso) return null
-  const diff = new Date(iso).getTime() - Date.now()
-  if (diff <= 0) return tUI('schedOverdue')
-  const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000)
-  const days = Math.floor(h / 24)
-  if (h > 48) return tUI('schedInDays').replace('{0}', days)
-  if (h > 0)  return tUI('schedInHours').replace('{0}', h).replace('{1}', m)
-  return tUI('schedInMin').replace('{0}', m)
-}
-
-function schedStateBadge(state) {
-  const s = (state || '').toLowerCase()
-  const cls = s === 'ready' ? 'ready' : s === 'running' ? 'running' : s === 'disabled' ? 'disabled' : 'unknown'
-  const label = s === 'ready' ? tUI('schedStateReady') : s === 'running' ? tUI('schedStateRunning') : s === 'disabled' ? tUI('schedStateDisabled') : tUI('schedStateUnknown')
-  return `<span class="sched-state-badge sched-badge-${cls}">${label}</span>`
-}
-
-const SCHED_ACTION_DEFS = {
-  'clean-temp':      { label:'ClearTemp',             icon:'fa-broom',         color:'var(--warning)', descKey:'schedDescCleanTemp' },
-  'flush-dns':       { label:'FlushDNS',              icon:'fa-network-wired', color:'var(--info)',    descKey:'schedDescFlushDns' },
-  'clean-nvidia':    { label:'ClearNvidiaCacheFiles', icon:'fa-microchip',     color:'var(--success)', descKey:'schedDescNvidia' },
-  'defrag-c':        { label:'DefragC',               icon:'fa-hard-drive',    color:'var(--primary)', descKey:'schedDescDefrag' },
-  'clean-ram':       { label:'CleanRAM',              icon:'fa-memory',        color:'var(--info)',    descKey:'schedDescRam' },
-  'windows-update':  { label:'WindowsUpdate',         icon:'fa-rotate',        color:'var(--muted)',   descKey:'schedDescUpdate' },
-  'clean-downloads': { label:'CleanDownloads',        icon:'fa-folder-open',   color:'var(--danger)',  descKey:'schedDescDownloads' },
-}
-const SCHED_NAME_TO_ACTION = Object.fromEntries(Object.entries(SCHED_ACTION_DEFS).map(([k,v])=>[v.label,k]))
-const _schedEsc = s => s.replace(/'/g, "\\'")
-
-function renderSchedTaskCard(t) {
-  const raw = t.TaskName.replace(/^JT_/, '')
-  const actionKey = SCHED_NAME_TO_ACTION[raw]
-  const def = actionKey ? SCHED_ACTION_DEFS[actionKey] : null
-  const icon = def ? def.icon : 'fa-clock'
-  const color = def ? def.color : 'var(--muted)'
-  const displayName = escHtml((t.Description && t.Description.trim()) ? t.Description.trim() : t.TaskName)
-  const lastRun = schedFormatRelTime(t.LastRunTime)
-  const nextRun = schedFormatCountdown(t.NextRunTime)
-  const resultOk = t.LastRunTime && t.LastTaskResult === 0
-  const resultBadge = t.LastRunTime
-    ? (resultOk ? '<i class="fa fa-check jx-29"></i>' : '<i class="fa fa-triangle-exclamation jx-69"></i>')
-    : ''
-  const isDisabled = (t.State || '').toLowerCase() === 'disabled'
-  return `
-    <div class="sched-card${isDisabled ? ' is-disabled' : ''}" id="sched-card-${escAttr(t.TaskName)}">
-      <div class="jx-30">
-        <div class="sched-card-icon" style="background:${color}22;color:${color}"><i class="fa ${icon}"></i></div>
-        <div class="jx-6">
-          <div class="sched-card-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${displayName}">${displayName}</div>
-          <div class="jx-236">${schedStateBadge(t.State)}</div>
-        </div>
-      </div>
-      <div class="sched-card-meta">
-        <div><span class="jx-70">${tUI('schedLastRun')}:</span> ${lastRun} ${resultBadge}</div>
-        ${nextRun ? `<div id="sched-nrt-${escAttr(t.TaskName)}"><span class="jx-70">${tUI('schedNextRun')}:</span> ${nextRun}</div>` : ''}
-      </div>
-      <div class="sched-card-footer">
-        <button class="btn btn-ghost btn-sm" title="${tUI('schedRunNowTitle')}" onclick="doRunTask(${jsArg(t.TaskName)})"><i class="fa fa-play"></i> ${tUI('schedRunNow')}</button>
-        <button class="btn btn-ghost btn-sm" onclick="doToggleTask(${jsArg(t.TaskName)}, ${isDisabled})" title="${isDisabled ? tUI('schedBulkEnableAll') : tUI('schedBulkDisableAll')}">
-          <i class="fa ${isDisabled ? 'fa-circle-check' : 'fa-ban'}"></i>
-        </button>
-        <button class="btn btn-ghost btn-sm" onclick="doToggleHistory(${jsArg(t.TaskName)})" title="${tUI('schedHistoryTitle')}"><i class="fa fa-clock-rotate-left"></i></button>
-        <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="doDeleteTask(${jsArg(t.TaskName)})"><i class="fa fa-trash"></i></button>
-      </div>
-      <div class="sched-history-panel" id="sched-hist-${escAttr(t.TaskName)}">
-        <div style="font-size:11px;color:var(--muted);padding-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px">${tUI('schedHistoryTitle')}</div>
-        <div id="sched-hist-body-${escAttr(t.TaskName)}" style="color:var(--muted);font-size:11px">${tUI('schedHistoryEmpty')}</div>
-      </div>
-    </div>
-  `
-}
-
-function schedUpdateCountdowns(tasks) {
-  for (const t of tasks) {
-    const el = document.getElementById(`sched-nrt-${t.TaskName}`)
-    if (!el || !t.NextRunTime) continue
-    const c = schedFormatCountdown(t.NextRunTime)
-    const next = `<span class="jx-70">${tUI('schedNextRun')}:</span> ${c || ''}`
-    if (el.innerHTML !== next) el.innerHTML = next
-  }
-}
-
-async function loadScheduledTasks() {
-  if (window._schedTicker) { clearInterval(window._schedTicker); window._schedTicker = null }
-  let tasks
-  try { tasks = await api.listScheduledTweaks() } catch { tasks = null }
-  if (tasks && tasks.ok === false) tasks = null
-  const list = document.getElementById('sched-task-list')
-  if (!list) return
-  if (window._schedHero) window._schedHero(tasks)
-  // a failed read is an error with Retry, never "no tasks"
-  if (!Array.isArray(tasks)) { list.innerHTML = String(ui.error({ title: tG('schedx', 'failed'), sub: tG('tab', 'loadFailSub'), action: ui.button({ label: tG('tab', 'retry'), variant: 'secondary', onclick: 'loadScheduledTasks()' }) })); const bk = document.getElementById('sched-bulk-bar'); if (bk) bk.style.display = 'none'; return }
-  window._schedTasksCache = tasks
-  const bulk = document.getElementById('sched-bulk-bar')
-  if (bulk) bulk.style.display = tasks.length ? 'flex' : 'none'
-  if (!tasks.length) {
-    list.innerHTML = String(ui.empty({ icon: 'calendar', title: tUI('schedEmptyState') }))
-    return
-  }
-  try {
-    list.innerHTML = `<div class="sched-grid">${tasks.map(renderSchedTaskCard).join('')}</div>`
-  } catch(e) {
-    list.innerHTML = `<div class="jx-237">${escHtml(tG('schedx', 'renderError'))}: ${escHtml(e.message)}</div>`
-    return
-  }
-  window._schedTicker = setInterval(() => schedUpdateCountdowns(window._schedTasksCache || []), 30000)
-}
-
-async function doDeleteTask(name) {
-  try { await showConfirm({ title: tUI('schedRemoveTitle'), body: `${tUI('schedRemoveBody')} <strong class="jx-9">${name}</strong>`, okText: tUI('deleteOk'), okStyle: 'danger', icon: 'fa-trash' }) } catch { return }
-  await api.deleteScheduledTweak(name)
-  toast(tUIf('tkRemoved', { name }), '', 'ok')
-  loadScheduledTasks()
-}
-
-async function doRunTask(name) {
-  const btn = document.querySelector(`#sched-card-${CSS.escape(name)} .btn[onclick*="doRunTask"]`)
-  if (btn) btn.disabled = true
-  const r = await api.runScheduledTweak(name)
-  toast(tUI('schedRunNow'), name, r.ok ? 'ok' : 'err')
-  await loadScheduledTasks()
-}
-
-async function doToggleTask(name, currentlyDisabled) {
-  await api.toggleScheduledTweak({ taskName: name, enable: currentlyDisabled })
-  loadScheduledTasks()
-}
-
-async function doToggleHistory(name) {
-  const panel = document.getElementById(`sched-hist-${name}`)
-  const body  = document.getElementById(`sched-hist-body-${name}`)
-  const btn   = document.querySelector(`#sched-card-${CSS.escape(name)} .btn[onclick*="doToggleHistory"]`)
-  if (!panel) return
-  if (panel.classList.contains('open')) { panel.classList.remove('open'); return }
-  panel.classList.add('open')
-  body.innerHTML = `<span class="jx-3">${tUI('schedLoading')}</span>`
-  if (btn) btn.disabled = true
-  const history = await api.getScheduledTaskHistory(name)
-  if (btn) btn.disabled = false
-  if (!history.length) { body.innerHTML = tUI('schedHistoryEmpty'); return }
-  body.innerHTML = history.map(h => {
-    const isFail = h.id === 101 || h.id === 103 || h.id === 323
-    const isOk   = h.id === 201 || h.id === 203
-    const icon = isFail
-      ? '<i class="fa fa-triangle-exclamation jx-69"></i>'
-      : isOk
-        ? '<i class="fa fa-check jx-29"></i>'
-        : '<i class="fa fa-circle-info jx-39"></i>'
-    const ts = h.ts ? new Date(h.ts).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : ''
-    return `<div class="sched-history-row">${icon}<span>${ts}</span><span class="jx-238">${h.msg || ''}</span></div>`
-  }).join('')
-}
-
-async function schedBulkToggle(enable) {
-  try { await showConfirm({ title: enable ? tUI('schedBulkEnableAll') : tUI('schedBulkDisableAll'), body: tG('schedx', enable ? 'enableBody' : 'disableBody', { n: (window._schedTasksCache || []).length }), okText: enable ? tUI('schedBulkEnableAll') : tUI('schedBulkDisableAll'), okStyle: 'warning', icon: enable ? 'fa-circle-check' : 'fa-ban' }) } catch { return }
-  const bar = document.getElementById('sched-bulk-bar')
-  const btns = bar ? [...bar.querySelectorAll('button')] : []
-  btns.forEach(b => b.disabled = true)
-  try {
-    const tasks = window._schedTasksCache || []
-    await Promise.all(tasks.map(t => api.toggleScheduledTweak({ taskName: t.TaskName, enable })))
-    loadScheduledTasks()
-  } finally {
-    btns.forEach(b => b.disabled = false)
-  }
-}
-
-async function schedBulkDelete() {
-  const tasks = window._schedTasksCache || []
-  if (!tasks.length) return
-  try { await showConfirm({ title: tUI('schedBulkDeleteAll'), body: tUI('schedBulkDeleteBody').replace('{0}', tasks.length), okText: tUI('deleteOk'), okStyle: 'danger', icon: 'fa-trash' }) } catch { return }
-  const bar = document.getElementById('sched-bulk-bar')
-  const btns = bar ? [...bar.querySelectorAll('button')] : []
-  btns.forEach(b => b.disabled = true)
-  try {
-    await Promise.all(tasks.map(t => api.deleteScheduledTweak(t.TaskName)))
-    loadScheduledTasks()
-  } finally {
-    btns.forEach(b => b.disabled = false)
-  }
-}
 
 // ─── Page: Changelog ──────────────────────────────────────────────────────────
 // ─── Page: Fixes ──────────────────────────────────────────────────────────────
