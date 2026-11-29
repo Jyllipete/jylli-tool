@@ -138,7 +138,7 @@
 .st-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; background: var(--surface-3); color: var(--c-text-secondary); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .st-pill[data-state="live"] { background: var(--c-success-muted); color: var(--c-success); }
 .st-pill[data-state="waiting"] { background: var(--c-warning-muted); color: var(--c-warning); }
-.st-pill[data-state="booster"] { background: rgba(var(--c-accent-rgb), .18); color: var(--c-text-primary); }
+.st-pill[data-state="premium"] { background: rgba(var(--c-accent-rgb), .18); color: var(--c-text-primary); }
 .st-dp-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--hairline); }
 .st-dp-head { font-size: 11px; font-weight: 600; color: var(--c-text-tertiary); }
 .st-dp-body { display: flex; align-items: center; gap: 12px; min-width: 0; }

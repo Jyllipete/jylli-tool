@@ -22,7 +22,7 @@ LANG.en.settings2 = {
   d_language: 'The language of the app and of your Discord status.',
   d_silentMode: 'While a game session runs, Windows notifications are off, your Discord status is hidden and Jylli Tool gets a higher priority. Needs game watching to be on.',
 
-  on: 'On', off: 'Off', booster: 'Booster', free: 'Free', getBooster: 'Get Booster', saved: 'Saved', saveFailed: 'Not saved. The previous value is kept.',
+  on: 'On', off: 'Off', premium: 'Premium', free: 'Free', getPremium: 'Get Premium', saved: 'Saved', saveFailed: 'Not saved. The previous value is kept.',
   retry: 'Try again', refresh: 'Refresh', repair: 'Repair', unknown: 'Unknown', cancel: 'Cancel', close: 'Close', undo: 'Undo', undone: 'Previous values restored', copied: 'Copied', copyFail: 'Could not copy',
 
   changedMark: 'Changed from default', changedCount: '{n} changed from default', changedCount_1: '1 changed from default',
@@ -39,13 +39,13 @@ LANG.en.settings2 = {
   su_on: 'On', su_off: 'Off', su_broken: 'Needs repair', su_dev: 'Not in this build',
   sensorsCoverage: 'readings available on this PC', sensorsCoverageAria: '{n} of {total} sensor readings available', sensorsN: '{n} of {total} readable', grpDisk: 'Disk', grpNet: 'Network',
   presenceFail: 'The Discord status could not be read.',
-  acctFail: 'The account could not be read.', acctUnnamed: 'Discord account', acctBoosterS: 'Booster features are unlocked.', acctFreeS: 'Free features are unlocked.', acctNoneS: 'Sign in to unlock your features.', copyId: 'Copy Discord ID',
+  acctFail: 'The account could not be read.', acctUnnamed: 'Discord account', acctPremiumS: 'Premium features are unlocked.', acctFreeS: 'Free features are unlocked.', acctNoneS: 'Sign in to unlock your features.', copyId: 'Copy Discord ID',
 
   backupT: 'Back up and restore', backupS: 'Save your preferences to a file, or load them here or on another PC. Account details and applied tweaks are never included.', backupExport: 'Export', backupImport: 'Import…',
   exportOk: 'Saved {n} settings', exportOk_1: 'Saved 1 setting', exportFail: 'The file could not be saved',
   importFailT: 'That file was not imported', importErr_unreadable: 'The file could not be read.', importErr_too_large: 'The file is too large to be a settings backup.', importErr_parse: 'The file is not valid JSON.', importErr_format: 'This is not a Jylli Tool settings backup.', importErr_version: 'This backup was made by a different version and cannot be read.',
   importT: 'Import settings', importS: 'From {file}', importSame: '{n} already match', importNone: 'Everything in this file already matches your settings.', importGo: 'Apply {n} changes', importGo_1: 'Apply 1 change', importDone: '{n} settings imported', importDone_1: '1 setting imported',
-  rejectedT: 'Not imported', rej_unknown: 'not a setting', rej_invalid: 'value not recognised', rej_not_imported: 'chosen separately on each PC', rej_premium: 'needs Booster', machineNote: 'changes Windows on this PC',
+  rejectedT: 'Not imported', rej_unknown: 'not a setting', rej_invalid: 'value not recognised', rej_not_imported: 'chosen separately on each PC', rej_premium: 'needs Premium', machineNote: 'changes Windows on this PC',
 
   dataT: 'Jylli Tool data on this PC', dataS: 'Everything the app keeps in its own folder.', dataFail: 'The data folder could not be read.', dataPartial: 'The folder is very large, so only part of it was counted.', dataOpen: 'Open folder', openFail: 'The folder could not be opened',
   b_settings: 'Settings', b_history: 'Change history', b_backups: 'Undo backups', b_sessions: 'Game sessions', b_logs: 'Logs', b_state: 'Tab data', b_cache: 'App cache',

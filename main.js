@@ -9095,6 +9095,7 @@ function refreshAuth({ force = false } = {}) {
   if (!force && _lastRefresh && Date.now() - _refreshAt < 15000) return Promise.resolve(_lastRefresh)
   _refreshPromise = auth.refresh().then(r => {
     _lastRefresh = r; _refreshAt = Date.now()
+    if (!r.ok || r.isPremium !== true) stopPremiumLive()
     if (r.ok) {
       const prev = _lastTier
       _lastTier = r.isPremium === true
@@ -9103,6 +9104,12 @@ function refreshAuth({ force = false } = {}) {
     return r
   }).finally(() => { _refreshPromise = null })
   return _refreshPromise
+}
+
+// What keeps running on its own once switched on: it must end as soon as the account is no longer Premium.
+function stopPremiumLive() {
+  _ariaEnabled = false
+  ariaStop()
 }
 
 let _tierRefreshInterval = null
@@ -9162,6 +9169,7 @@ ipcMain.handle('auth-account', () => auth ? auth.account() : { linked: false, di
 
 ipcMain.handle('auth-logout', async () => {
   auth.logout()
+  stopPremiumLive()
   _lastTier = null; _lastRefresh = null
   // purge any credentials left behind by pre-1.6 versions
   const s = loadSettings()
@@ -14063,7 +14071,7 @@ function fpsHudPosition(corner, w, h) {
 function createFpsHud() {
   if (_fpsHudWindow) return
   const settings = loadSettings()
-  if (!settings.ariaFpsHudEnabled) return
+  if (!settings.ariaFpsHudEnabled || !(auth && auth.isPremium())) return
   const { screen } = require('electron')
   _fpsHudWindow = new BrowserWindow({
     width: 160, height: 72,

@@ -20,7 +20,7 @@ LANG.fi.settings2 = {
   d_language: 'Sovelluksen ja Discord-tilasi kieli.',
   d_silentMode: 'Pelisession ajan Windowsin ilmoitukset ovat pois, Discord-tilasi piilossa ja Jylli Tool saa korkeamman prioriteetin. Vaatii, että pelien seuranta on päällä.',
 
-  on: 'Päällä', off: 'Pois', booster: 'Booster', free: 'Ilmainen', getBooster: 'Hanki Booster', saved: 'Tallennettu', saveFailed: 'Ei tallennettu. Aiempi arvo säilyi.',
+  on: 'Päällä', off: 'Pois', premium: 'Premium', free: 'Ilmainen', getPremium: 'Hanki Premium', saved: 'Tallennettu', saveFailed: 'Ei tallennettu. Aiempi arvo säilyi.',
   retry: 'Yritä uudelleen', refresh: 'Päivitä', repair: 'Korjaa', unknown: 'Tuntematon', cancel: 'Peruuta', close: 'Sulje', undo: 'Kumoa', undone: 'Aiemmat arvot palautettu', copied: 'Kopioitu', copyFail: 'Kopiointi ei onnistunut',
 
   changedMark: 'Muutettu oletuksesta', changedCount: '{n} muutettu oletuksesta', changedCount_1: '1 muutettu oletuksesta',
@@ -37,13 +37,13 @@ LANG.fi.settings2 = {
   su_on: 'Päällä', su_off: 'Pois', su_broken: 'Vaatii korjauksen', su_dev: 'Ei tässä versiossa',
   sensorsCoverage: 'lukemaa saatavilla tällä koneella', sensorsCoverageAria: '{n}/{total} anturilukemaa saatavilla', sensorsN: '{n}/{total} luettavissa', grpDisk: 'Levy', grpNet: 'Verkko',
   presenceFail: 'Discord-tilaa ei voitu lukea.',
-  acctFail: 'Tiliä ei voitu lukea.', acctUnnamed: 'Discord-tili', acctBoosterS: 'Booster-ominaisuudet ovat käytössä.', acctFreeS: 'Ilmaiset ominaisuudet ovat käytössä.', acctNoneS: 'Kirjaudu saadaksesi ominaisuutesi käyttöön.', copyId: 'Kopioi Discord ID',
+  acctFail: 'Tiliä ei voitu lukea.', acctUnnamed: 'Discord-tili', acctPremiumS: 'Premium-ominaisuudet ovat käytössä.', acctFreeS: 'Ilmaiset ominaisuudet ovat käytössä.', acctNoneS: 'Kirjaudu saadaksesi ominaisuutesi käyttöön.', copyId: 'Kopioi Discord ID',
 
   backupT: 'Varmuuskopioi ja palauta', backupS: 'Tallenna asetuksesi tiedostoon tai lataa ne tälle tai toiselle koneelle. Tilin tiedot ja käyttöön otetut säädöt eivät koskaan ole mukana.', backupExport: 'Vie', backupImport: 'Tuo…',
   exportOk: '{n} asetusta tallennettu', exportOk_1: '1 asetus tallennettu', exportFail: 'Tiedostoa ei voitu tallentaa',
   importFailT: 'Tiedostoa ei tuotu', importErr_unreadable: 'Tiedostoa ei voitu lukea.', importErr_too_large: 'Tiedosto on liian suuri ollakseen asetusten varmuuskopio.', importErr_parse: 'Tiedosto ei ole kelvollista JSON-muotoa.', importErr_format: 'Tämä ei ole Jylli Toolin asetusten varmuuskopio.', importErr_version: 'Varmuuskopio on tehty eri versiolla, eikä sitä voi lukea.',
   importT: 'Tuo asetukset', importS: 'Tiedostosta {file}', importSame: '{n} vastaa jo', importNone: 'Kaikki tiedoston asetukset vastaavat jo nykyisiä.', importGo: 'Ota {n} muutosta käyttöön', importGo_1: 'Ota 1 muutos käyttöön', importDone: '{n} asetusta tuotu', importDone_1: '1 asetus tuotu',
-  rejectedT: 'Ei tuoda', rej_unknown: 'ei ole asetus', rej_invalid: 'arvoa ei tunnisteta', rej_not_imported: 'valitaan erikseen jokaisella koneella', rej_premium: 'vaatii Boosterin', machineNote: 'muuttaa tämän koneen Windowsia',
+  rejectedT: 'Ei tuoda', rej_unknown: 'ei ole asetus', rej_invalid: 'arvoa ei tunnisteta', rej_not_imported: 'valitaan erikseen jokaisella koneella', rej_premium: 'vaatii Premiumin', machineNote: 'muuttaa tämän koneen Windowsia',
 
   dataT: 'Jylli Toolin tiedot tällä koneella', dataS: 'Kaikki, mitä sovellus säilyttää omassa kansiossaan.', dataFail: 'Tietokansiota ei voitu lukea.', dataPartial: 'Kansio on hyvin suuri, joten vain osa laskettiin.', dataOpen: 'Avaa kansio', openFail: 'Kansiota ei voitu avata',
   b_settings: 'Asetukset', b_history: 'Muutoshistoria', b_backups: 'Kumoamisen varmuuskopiot', b_sessions: 'Pelisessiot', b_logs: 'Lokit', b_state: 'Välilehtien tiedot', b_cache: 'Sovelluksen välimuisti',

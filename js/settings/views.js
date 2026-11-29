@@ -62,10 +62,10 @@
     const saved = c.S.save[e.key] && c.S.save[e.key].state === 'saved'
     const canReset = changed && e.reset && !row.disabled && !row.locked
     const control = row.locked
-      ? `<button type="button" class="nt-sec sm" data-act="booster" data-fk="${e.key}">${icon('crown')}${c.esc(c.T('getBooster'))}</button>`
+      ? `<button type="button" class="nt-sec sm" data-act="premium" data-fk="${e.key}">${icon('crown')}${c.esc(c.T('getPremium'))}</button>`
       : row.control != null ? row.control : e.type === 'bool' ? V.switchCtl(c, e, row.value, row.disabled) : V.segCtl(c, e, row.value, row.disabled)
     return `<div class="st-row${row.wide ? ' wide' : ''}" data-key="${e.key}"${changed ? ' data-changed="1"' : ''}>
-      <div class="st-txt"><span class="st-name">${mark(c, V.title(c, e))}${row.locked || e.premium ? `<span class="st-tag">${c.esc(c.T('booster'))}</span>` : ''}${changed ? `<span class="st-dot" role="img" aria-label="${c.esc(c.T('changedMark'))}" title="${c.esc(c.T('changedMark'))}"></span>` : ''}</span>
+      <div class="st-txt"><span class="st-name">${mark(c, V.title(c, e))}${row.locked || e.premium ? `<span class="st-tag">${c.esc(c.T('premium'))}</span>` : ''}${changed ? `<span class="st-dot" role="img" aria-label="${c.esc(c.T('changedMark'))}" title="${c.esc(c.T('changedMark'))}"></span>` : ''}</span>
         <span class="st-desc">${mark(c, row.desc != null ? row.desc : V.desc(c, e))}</span>${note(c, e, row)}</div>
       <div class="st-side"><span class="st-saved" data-on="${saved ? 1 : 0}" aria-hidden="true">${icon('check')}${c.esc(c.T('saved'))}</span>
         ${canReset ? `<button type="button" class="st-icobtn st-reset" data-act="reset-key" data-key="${e.key}" data-fk="reset:${e.key}" aria-label="${c.esc(c.T('resetRow') + ': ' + V.title(c, e))}" title="${c.esc(c.T('resetRow') + ' (' + V.valueText(c, e, e.def) + ')')}">${icon('rotate-left')}</button>` : ''}
@@ -149,10 +149,10 @@
     const name = (a.profile && a.profile.name) || (a.linked ? c.T('acctUnnamed') : c.U('settingsNotLinked'))
     const av = c.S.avatar
     return `<div class="st-card st-acct" data-block="account"><div class="st-acct-top"><span class="st-avatar">${av ? `<img src="${c.esc(av)}" alt="" data-avatar>` : icon('discord', true)}</span>
-        <div class="st-acct-t"><span class="st-acct-n"><b>${c.esc(name)}</b>${a.linked ? `<span class="st-pill" data-state="${c.S.premium ? 'booster' : 'free'}">${c.esc(c.T(c.S.premium ? 'booster' : 'free'))}</span>` : ''}</span>
-          <span class="st-desc">${c.esc(a.linked ? c.T(c.S.premium ? 'acctBoosterS' : 'acctFreeS') : c.T('acctNoneS'))}</span>
+        <div class="st-acct-t"><span class="st-acct-n"><b>${c.esc(name)}</b>${a.linked ? `<span class="st-pill" data-state="${c.S.premium ? 'premium' : 'free'}">${c.esc(c.T(c.S.premium ? 'premium' : 'free'))}</span>` : ''}</span>
+          <span class="st-desc">${c.esc(a.linked ? c.T(c.S.premium ? 'acctPremiumS' : 'acctFreeS') : c.T('acctNoneS'))}</span>
           ${a.linked && a.discordUserId ? `<span class="st-id"><span>Discord ID</span><code class="mono">${c.esc(a.discordUserId)}</code><button type="button" class="st-icobtn" data-act="copy-id" data-fk="copy-id" aria-label="${c.esc(c.T('copyId'))}" title="${c.esc(c.T('copyId'))}">${icon('copy')}</button></span>` : ''}</div>
-        <div class="st-acct-a">${a.linked && !c.S.premium ? V.button(c, { act: 'booster', text: c.T('getBooster'), icon: 'crown' }) : ''}${V.button(c, { act: 'unlink', id: 'settings-discord-unlink-btn', text: c.U('settingsUnlink'), icon: 'right-from-bracket', disabled: !a.linked })}</div></div></div>`
+        <div class="st-acct-a">${a.linked && !c.S.premium ? V.button(c, { act: 'premium', text: c.T('getPremium'), icon: 'crown' }) : ''}${V.button(c, { act: 'unlink', id: 'settings-discord-unlink-btn', text: c.U('settingsUnlink'), icon: 'right-from-bracket', disabled: !a.linked })}</div></div></div>`
   }
 
   // ── privacy & data ──

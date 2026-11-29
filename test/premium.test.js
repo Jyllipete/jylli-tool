@@ -54,3 +54,11 @@ test('premium tabs are flagged in the routes so the tab bar shows the badge', ()
   // Games opens for everyone (Competitive Mode sits on top; the rest of the tab shows the pitch), so it carries no badge
   assert.deepStrictEqual(flagged, P.ORDER.filter(id => id !== 'games').sort())
 })
+
+test('losing Premium (role removed, entitlement expired, sign-out) stops ARIA and the FPS overlay', () => {
+  const main = require('fs').readFileSync(require('path').join(__dirname, '..', 'main.js'), 'utf8')
+  assert.match(main, /function stopPremiumLive\(\) \{\s+_ariaEnabled = false\s+ariaStop\(\)/)
+  assert.match(main, /if \(!r\.ok \|\| r\.isPremium !== true\) stopPremiumLive\(\)/)
+  assert.match(main, /auth\.logout\(\)\s+stopPremiumLive\(\)/)
+  assert.match(main, /!settings\.ariaFpsHudEnabled \|\| !\(auth && auth\.isPremium\(\)\)\) return/)
+})

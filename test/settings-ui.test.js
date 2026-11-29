@@ -56,7 +56,7 @@ test('a row marks what changed and offers a reset only when it can', () => {
   assert.doesNotMatch(V.row(c, SC.get('uiSounds'), { value: false }), /reset-key/)
   assert.doesNotMatch(V.row(c, SC.get('language'), { value: 'fi' }), /reset-key|data-changed/)
   const locked = V.row(c, SC.get('ariaEnabled'), { value: false, locked: true })
-  assert.match(locked, /data-act="booster"/)
+  assert.match(locked, /data-act="premium"/)
   assert.doesNotMatch(locked, /role="switch"/)
 })
 

@@ -77,7 +77,7 @@
   const BLOCKS = () => [
     ['tours-actions', 'sound', G('tour', 'reset') + ' ' + G('tour', 'welcomeAgain'), 'tour welcome onboarding kierros tervetulo'],
     ['sensors', 'sensors', T('sec_sensors') + ' ' + P.SENSOR_GROUPS.map(g => g[1].map(k => U('sensorKey_' + k)).join(' ')).join(' '), 'sensor driver temperature fan cpu gpu ram disk anturi lämpötila'],
-    ['account', 'account', T('sec_account') + ' ' + U('settingsUnlink'), 'discord account login unlink booster premium tili kirjaudu'],
+    ['account', 'account', T('sec_account') + ' ' + U('settingsUnlink'), 'discord account login unlink premium tili kirjaudu'],
     ['report', 'privacy', U('exportReportLabel'), 'report support export raportti tuki'],
     ['backup', 'privacy', T('backupT') + ' ' + T('backupExport') + ' ' + T('backupImport'), 'backup restore import export transfer varmuuskopio tuo vie'],
     ['data', 'privacy', T('dataT') + ' ' + T('dataOpen'), 'data folder storage disk size logs kansio tallennus'],
@@ -276,7 +276,7 @@
       const up = u && u.status
       setHtml(tiles, V.tiles(ctx, [
         { id: 'version', sec: 'about', icon: 'cube', label: S.version ? 'v' + S.version : T('tVersion'), loading: u === undefined, value: u === undefined ? ' ' : u === null ? T('unknown') : T('up_' + up, { v: u.version || '', p: u.percent }), tone: up === 'current' ? 'ok' : up === 'available' || up === 'ready' ? 'accent' : up === 'error' ? 'warn' : 'idle' },
-        { id: 'account', sec: 'account', icon: 'discord', brand: true, avatar: S.avatar, label: a && a.linked ? T(S.premium ? 'booster' : 'free') : T('tAccount'), loading: a === undefined, value: a === undefined ? ' ' : a === null ? T('unknown') : a.linked ? (a.profile && a.profile.name) || T('acctUnnamed') : U('settingsNotLinked'), tone: a && a.linked ? 'ok' : a === undefined ? 'idle' : 'warn' },
+        { id: 'account', sec: 'account', icon: 'discord', brand: true, avatar: S.avatar, label: a && a.linked ? T(S.premium ? 'premium' : 'free') : T('tAccount'), loading: a === undefined, value: a === undefined ? ' ' : a === null ? T('unknown') : a.linked ? (a.profile && a.profile.name) || T('acctUnnamed') : U('settingsNotLinked'), tone: a && a.linked ? 'ok' : a === undefined ? 'idle' : 'warn' },
         { id: 'startup', sec: 'general', icon: 'power-off', label: T('tStartup'), loading: S.info === undefined, value: S.info === undefined ? ' ' : T('su_' + sup), tone: sup === 'on' ? 'ok' : sup === 'broken' ? 'warn' : 'idle' },
         { id: 'discord', sec: 'discord', icon: 'tower-broadcast', label: T('sec_discord'), loading: st === undefined, value: st === undefined ? ' ' : st === null ? T('unknown') : U(dpName[st.state] || 'dpStateOff'), tone: st && st.state === 'live' ? 'ok' : st && st.state === 'waiting' ? 'warn' : 'idle' },
         { id: 'sensors', sec: 'sensors', icon: 'microchip', label: T('sec_sensors'), loading: S.sensors === undefined, value: S.sensors === undefined ? ' ' : sx ? T('sensorsN', { n: sx.ok, total: sx.total }) : T('unknown'), tone: sx ? (sx.ok === sx.total ? 'ok' : sx.ok ? 'idle' : 'warn') : 'idle' },
@@ -479,7 +479,7 @@
       'reset-section': b => reset(b.dataset.arg),
       goto: b => { if (S.q) search(''); goto(b.dataset.arg) },
       'clear-search': () => { search(''); searchIn.focus() },
-      booster: () => root.JylliPremium && JylliPremium.open(),
+      premium: () => root.JylliPremium && JylliPremium.open(),
       'repair-startup': async () => { flag('startAtLogin', 'saving'); const r = await applyValue(SC.get('startAtLogin'), true); await load('info'); saved('startAtLogin', r.ok) },
       'hud-config': () => root.api.openFpsHudSettings().catch(() => toast(T('saveFailed'), '', 'err')),
       pulse: () => root.showPage('pulse'),

@@ -25,12 +25,12 @@ Rebuilt 2026-11-29. Engine `lib/settings/`, UI `js/settings/`, IPC `settings2-*`
 - `npm test` (includes `test/settings-*.test.js`).
 - `npm run preview -- --pages settings --lint`: clean at 1060x660, 1280x820 and 1920x1080, EN and FI, free and premium; light scheme; Liquid Glass.
 - Browser preview (`node tools/ui-preview/serve.js 5188` + `/app?st=full|first|avail|downloading|ready|offline|dev|nolink|broken|fail`): toggles, per-row reset, theme and arrow keys, search, reset all with undo, import preview and apply, command palette jump, scheme rebuild keeps focus and scroll.
-- Real app (unpackaged, throwaway profile, elevation, sensor helper and scheduled-task calls faked): switches land in `jt_settings.json`; language switches leave exactly the page's two timers; export, reset and import round trip; invalid values dropped; data folder opens; tweak check runs. Also written to disk: ThermalGuard, tours, 3D visuals, interface style, colour scheme, custom accent. Booster rows are locked without a session; the start-up switch is disabled in a development build.
+- Real app (unpackaged, throwaway profile, elevation, sensor helper and scheduled-task calls faked): switches land in `jt_settings.json`; language switches leave exactly the page's two timers; export, reset and import round trip; invalid values dropped; data folder opens; tweak check runs. Also written to disk: ThermalGuard, tours, 3D visuals, interface style, colour scheme, custom accent. Premium rows are locked without a session; the start-up switch is disabled in a development build.
 
 ## Not verified live
 - An update check, download and install on a packaged build (unpackaged builds report "unsupported").
 - Silent Mode during a real game: Windows toasts, priority, Discord status.
-- FPS HUD on a Booster account during a game.
+- FPS HUD on a Premium account during a game.
 - The Windows logon task created and removed from the new switch (the code path is unchanged).
 - Save and open file dialogs (faked in the real-app run).
 - The Discord Rich Presence and analytics switches in the real app (they publish to outside services; preview only).
