@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EnergyReport xmlns="http://schemas.microsoft.com/energy/2007">
+  <Troubleshooter guid="b80a1fd9-c81e-479f-8f72-c6a1e9e54dec">
+    <Name>Platform Timer Resolution</Name>
+    <AnalysisLog>
+      <LogEntry guid="843c944e-9fc2-4e58-9e58-9bfdf0ea25b2">
+        <Name>Platform Timer Resolution</Name>
+        <Severity>Informational</Severity>
+        <Description>The default platform timer resolution is 15.6ms (15625000ns) and should be used whenever the system is idle.  If the timer resolution is increased, processor power management technologies may not be effective.  The timer resolution may be increased due to multimedia playback or graphical animations.</Description>
+        <Details>
+          <Detail guid="e5ba7e97-57dd-4378-a022-0b5b3fff3d22">
+            <Name>Current Timer Resolution (100ns units)</Name>
+            <Value>156250</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+      <LogEntry guid="436954b1-cc2d-4740-9f97-23d1f2c1210e">
+        <Name>Outstanding Timer Request</Name>
+        <Severity>Warning</Severity>
+        <Description>A program or service has requested a timer resolution smaller than the platform maximum timer resolution.</Description>
+        <Details>
+          <Detail guid="df18c017-1af7-45aa-8393-f922d1c6046b">
+            <Name>Requested Period</Name>
+            <Value>10000</Value>
+          </Detail>
+          <Detail guid="0ce5eb38-d897-4749-8210-242e77718472">
+            <Name>Requesting Process ID</Name>
+            <Value>5532</Value>
+          </Detail>
+          <Detail guid="d08924ce-6dac-46b4-80c2-4ece748e059c">
+            <Name>Requesting Process Path</Name>
+            <Value>\Device\HarddiskVolume3\Program Files\Softdeluxe\Free Download Manager\fdm.exe</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+      <LogEntry guid="436954b1-cc2d-4740-9f97-23d1f2c1210e">
+        <Name>Outstanding Timer Request</Name>
+        <Severity>Warning</Severity>
+        <Description>A program or service has requested a timer resolution smaller than the platform maximum timer resolution.</Description>
+        <Details>
+          <Detail guid="df18c017-1af7-45aa-8393-f922d1c6046b">
+            <Name>Requested Period</Name>
+            <Value>5000</Value>
+          </Detail>
+          <Detail guid="0ce5eb38-d897-4749-8210-242e77718472">
+            <Name>Requesting Process ID</Name>
+            <Value>1596</Value>
+          </Detail>
+          <Detail guid="d08924ce-6dac-46b4-80c2-4ece748e059c">
+            <Name>Requesting Process Path</Name>
+            <Value>\Device\HarddiskVolume3\Windows\FSOS\Tools\SetTimerResolution.exe</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+      <LogEntry guid="f84b604c-98bb-47ba-a789-75cde4996a87">
+        <Name>Timer Request Stack</Name>
+        <Severity>Informational</Severity>
+        <Description>The stack of modules responsible for the lowest platform timer setting in this process.</Description>
+        <Details>
+          <Detail guid="039d0c56-f34d-4a82-82a9-85e65773ee94">
+            <Name>Requested Period</Name>
+            <Value>10000</Value>
+          </Detail>
+          <Detail guid="01ee080e-57de-431b-8016-8354fb450f1b">
+            <Name>Requesting Process ID</Name>
+            <Value>15072</Value>
+          </Detail>
+          <Detail guid="d15575fe-5c30-4eca-a1e8-583573756e7f">
+            <Name>Requesting Process Path</Name>
+            <Value>\Device\HarddiskVolume3\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Program Files\BraveSoftware\Brave-Browser\Application\158.1.100.59\chrome.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+      <LogEntry guid="f84b604c-98bb-47ba-a789-75cde4996a87">
+        <Name>Timer Request Stack</Name>
+        <Severity>Informational</Severity>
+        <Description>The stack of modules responsible for the lowest platform timer setting in this process.</Description>
+        <Details>
+          <Detail guid="039d0c56-f34d-4a82-82a9-85e65773ee94">
+            <Name>Requested Period</Name>
+            <Value>10000</Value>
+          </Detail>
+          <Detail guid="01ee080e-57de-431b-8016-8354fb450f1b">
+            <Name>Requesting Process ID</Name>
+            <Value>2248</Value>
+          </Detail>
+          <Detail guid="d15575fe-5c30-4eca-a1e8-583573756e7f">
+            <Name>Requesting Process Path</Name>
+            <Value>\Device\HarddiskVolume3\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Program Files\BraveSoftware\Brave-Browser\Application\158.1.100.59\chrome.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+      <LogEntry guid="f84b604c-98bb-47ba-a789-75cde4996a87">
+        <Name>Timer Request Stack</Name>
+        <Severity>Informational</Severity>
+        <Description>The stack of modules responsible for the lowest platform timer setting in this process.</Description>
+        <Details>
+          <Detail guid="039d0c56-f34d-4a82-82a9-85e65773ee94">
+            <Name>Requested Period</Name>
+            <Value>10000</Value>
+          </Detail>
+          <Detail guid="01ee080e-57de-431b-8016-8354fb450f1b">
+            <Name>Requesting Process ID</Name>
+            <Value>11428</Value>
+          </Detail>
+          <Detail guid="d15575fe-5c30-4eca-a1e8-583573756e7f">
+            <Name>Requesting Process Path</Name>
+            <Value>\Device\HarddiskVolume3\Users\user\AppData\Local\Programs\Microsoft VS Code\Code.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Users\user\AppData\Local\Programs\Microsoft VS Code\Code.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+      <LogEntry guid="f84b604c-98bb-47ba-a789-75cde4996a87">
+        <Name>Timer Request Stack</Name>
+        <Severity>Informational</Severity>
+        <Description>The stack of modules responsible for the lowest platform timer setting in this process.</Description>
+        <Details>
+          <Detail guid="039d0c56-f34d-4a82-82a9-85e65773ee94">
+            <Name>Requested Period</Name>
+            <Value>10000</Value>
+          </Detail>
+          <Detail guid="01ee080e-57de-431b-8016-8354fb450f1b">
+            <Name>Requesting Process ID</Name>
+            <Value>14812</Value>
+          </Detail>
+          <Detail guid="d15575fe-5c30-4eca-a1e8-583573756e7f">
+            <Name>Requesting Process Path</Name>
+            <Value>\Device\HarddiskVolume3\Users\user\AppData\Local\Programs\Microsoft VS Code\Code.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Users\user\AppData\Local\Programs\Microsoft VS Code\Code.exe</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\kernel32.dll</Value>
+          </Detail>
+          <Detail guid="c3b5315f-40d8-47a4-ab56-70a237a8f78f">
+            <Name>Calling Module</Name>
+            <Value>\Device\HarddiskVolume3\Windows\System32\ntdll.dll</Value>
+          </Detail>
+        </Details>
+      </LogEntry>
+    </AnalysisLog>
+  </Troubleshooter>
+</EnergyReport>

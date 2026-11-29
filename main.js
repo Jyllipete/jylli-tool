@@ -344,6 +344,8 @@ async function _updateSystemContext() {
 // lib/gameauto), so each is a "reason" and the services hear about it once: a game only the session recognises (library or custom games) now
 // pauses them too, and the first reason to end never un-pauses them while the other still holds.
 const _liveGameReasons = new Set()
+// The running game as a recording is labelled: the session's own name when it knows the game, else the context detector's.
+const latGame = exe => (activeGameName ? { id: String(activeGameProfile || exe), name: activeGameName } : { id: String(exe || _systemContext.gameName || 'game'), name: _systemContext.gameName || String(exe || 'game') })
 function liveGameReason(reason, on, exe) {
   const before = _liveGameReasons.size > 0
   if (on) _liveGameReasons.add(reason); else _liveGameReasons.delete(reason)
@@ -352,10 +354,12 @@ function liveGameReason(reason, on, exe) {
     try { cpumemSvc().gameStarted(exe) } catch {}
     try { gpuSvc().gameStarted() } catch {}
     try { powerSvc().gameStarted() } catch {}
+    try { latencySvc().gameStarted(latGame(exe)) } catch {}
   } else if (before && !after) {
     try { if (_cpumem) _cpumem.gameEnded() } catch {}
     try { if (_gpu) _gpu.gameEnded() } catch {}
     try { if (_power) _power.gameEnded() } catch {}
+    try { if (_latency) _latency.gameEnded() } catch {}
   }
 }
 
@@ -1360,6 +1364,7 @@ app.whenReady().then(async () => {
     await step(() => { try { const o = JSON.parse(fs.readFileSync(path.join(userData, 'auto-pulse-overrides.json'), 'utf8')); gameAutoSvc().migrateLegacy(Object.keys(o || {}).length) } catch { /* no old overrides */ } })
     await step(() => silentModeRecover())
     await step(() => gameAutoSvc().recover())
+    await step(() => latencySvc().recover())
     if (loadSettings().gameWatcherEnabled) gameAutoSvc().startWatcher().catch(() => {})
     await step(() => competeFromArgv(process.argv))
   }, 4000)
@@ -9110,6 +9115,7 @@ function refreshAuth({ force = false } = {}) {
 function stopPremiumLive() {
   _ariaEnabled = false
   ariaStop()
+  try { if (_latency) _latency.shutdown('premium-ended') } catch {}   // a recording is saved, the sampler stops
 }
 
 let _tierRefreshInterval = null
@@ -11037,41 +11043,6 @@ ipcMain.handle('devices2-open-app', async (_, req) => { try { return await devic
 
 
 // ─── Network Ping Test ────────────────────────────────────────────────────────
-ipcMain.handle('get-latency-sample', async () => {
-  if (!requiresPremium('get-latency-sample')) return { ok: false, reason: 'premium_required' }
-  const r = await runPS(`
-    Add-Type @"
-    using System;
-    using System.Runtime.InteropServices;
-    public class TimerRes {
-      [DllImport("ntdll.dll")] public static extern int NtQueryTimerResolution(out uint min, out uint max, out uint cur);
-      public static string Get() {
-        uint min, max, cur;
-        NtQueryTimerResolution(out min, out max, out cur);
-        return min + "," + max + "," + cur;
-      }
-    }
-"@
-    $tr = [TimerRes]::Get()
-    $dpc = (Get-Counter '\\Processor(_Total)\\% DPC Time' -ErrorAction SilentlyContinue).CounterSamples[0].CookedValue
-    $isr = (Get-Counter '\\Processor(_Total)\\% Interrupt Time' -ErrorAction SilentlyContinue).CounterSamples[0].CookedValue
-    Write-Output "TIMER=$tr"
-    Write-Output "DPC=$([math]::Round($dpc,2))"
-    Write-Output "ISR=$([math]::Round($isr,2))"
-  `, 8000)
-  const lines = (r.out || '').split('\n').map(l => l.trim()).filter(Boolean)
-  const get = key => { const l = lines.find(l => l.startsWith(key + '=')); return l ? l.slice(key.length + 1) : null }
-  const timerParts = (get('TIMER') || '').split(',').map(Number)
-  return {
-    ok: r.ok,
-    timerMin: timerParts[0] ? Math.round(timerParts[0] / 10000) : null,
-    timerMax: timerParts[1] ? Math.round(timerParts[1] / 10000) : null,
-    timerCur: timerParts[2] ? (timerParts[2] / 10000).toFixed(2) : null,
-    dpcPct: parseFloat(get('DPC')) || 0,
-    isrPct: parseFloat(get('ISR')) || 0,
-  }
-})
-
 // ─── Ping Tests v2 ────────────────────────────────────────────────────────────
 // Parallel multi-metric ping: avg/min/max/p95/jitter/loss, optional bufferbloat load
 ipcMain.handle('run-ping-tests-v2', async (_, opts = {}) => {
@@ -12349,6 +12320,84 @@ ipcMain.handle('cpumem2-priority', async (_, req) => { try { return await cpumem
 ipcMain.handle('cpumem2-priority-clear', async (_, req) => { try { return await cpumemSvc().priorityClear({ exe: cmExe(req && req.exe) }) } catch (e) { return cmFail(e) } })
 ipcMain.handle('cpumem2-priorities', async () => { try { return { ok: true, ...(await cpumemSvc().readPriorities()) } } catch (e) { return cmFail(e) } })
 app.on('will-quit', () => { try { _cpumem && _cpumem.shutdown() } catch {} })
+
+// ─── Latency (lib/latency): per-driver DPC/ISR measurement, saved recordings, before/after. Reads only. ───────────────────────
+// docs/LATENCY_EVIDENCE.md. One PowerShell sampler with a private kernel trace, shared by the open tab and a recording; it stops
+// itself when its stdin closes or this process ends. State in jt_latency.json, recordings in latency-sessions/.
+const Latency = require('./lib/latency')
+const LatencyTimer = require('./lib/latency/timer')
+let _latency = null
+const latDir = () => path.join(app.getPath('userData'), 'latency-sessions')
+const latFile = id => { if (!Latency.ID_RE.test(String(id))) throw new Error('bad id'); return path.join(latDir(), id + '.json') }
+function latencySvc() {
+  if (!_latency) {
+    _latency = Latency.create({
+      runPS: (s, ms) => runPS(s, ms),
+      isPremium: () => !!auth && auth.isPremium(),
+      state: { read: () => cuRead('jt_latency.json', null), write: v => cuWrite('jt_latency.json', v) },
+      files: {
+        read: id => JSON.parse(fs.readFileSync(latFile(id), 'utf8')),
+        write: (id, doc) => { fs.mkdirSync(latDir(), { recursive: true }); const f = latFile(id); fs.writeFileSync(f + '.tmp', JSON.stringify(doc), 'utf8'); fs.renameSync(f + '.tmp', f); return true },
+        remove: id => { try { fs.unlinkSync(latFile(id)) } catch (e) { if (e.code !== 'ENOENT') throw e } },
+      },
+      saveDialog: async name => {
+        const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'CSV', extensions: ['csv'] }] })
+        return r.canceled ? null : r.filePath
+      },
+      writeFile: (p, text) => fs.promises.writeFile(p, text, 'utf8'),
+      refreshHz: async () => { const r = await runPS(aoDisplay.listScript(), 30000); const d = aoDisplay.parseList(r.out).displays.find(x => x.primary); return d ? d.cur.hz : null },
+      energyReport: async () => {
+        const out = path.join(app.getPath('userData'), `latency-energy-${Date.now()}.xml`)
+        try { await runFile('powercfg.exe', LatencyTimer.args(out), { timeout: 60000 }); return fs.readFileSync(out, 'utf8') }
+        catch { return null }
+        finally { try { fs.unlinkSync(out) } catch {} }
+      },
+      emit: cuSend,
+      spawnLive: ({ script, env, session, onData, onExit }) => {
+        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...env } })
+        const removeSession = () => { runFile('logman.exe', ['stop', session, '-ets'], { timeout: 8000 }).catch(() => {}) }
+        let ended = false
+        const finish = () => { if (ended) return; ended = true; onExit() }
+        ps.stdout.setEncoding('utf8')
+        ps.stdout.on('data', onData)
+        ps.stdin.on('error', () => {})
+        ps.on('exit', code => { if (code !== 0) removeSession(); finish() })   // a crash or a kill cannot stop its own trace session
+        ps.on('error', finish)
+        return {
+          kill: () => {
+            // "stop" lets it close its own trace session; a process that does not answer is killed and the session removed by name
+            try { ps.stdin.end('stop\n') } catch {}
+            const t = setTimeout(() => { if (ps.exitCode === null) { try { ps.kill() } catch {} removeSession() } }, 5000)
+            if (t.unref) t.unref()
+          },
+        }
+      },
+    })
+  }
+  return _latency
+}
+const latHandle = (channel, fn) => ipcMain.handle(channel, async (_, req) => {
+  if (!requiresPremium(channel)) return { ok: false, error: 'premium_required' }
+  try { return await fn(req || {}) } catch (e) { return cmFail(e) }
+})
+const latId = v => (typeof v === 'string' && v.length < 24 ? v : '')
+latHandle('latency2-status', () => latencySvc().status())
+latHandle('latency2-live-start', () => latencySvc().liveStart())
+latHandle('latency2-live-beat', () => latencySvc().heartbeat())
+latHandle('latency2-retry', () => latencySvc().retry())
+latHandle('latency2-capture-start', req => latencySvc().captureStart({ minutes: req.minutes === null ? null : Number(req.minutes) }))
+latHandle('latency2-capture-stop', () => latencySvc().captureStop('user'))
+latHandle('latency2-sessions', () => latencySvc().list())
+latHandle('latency2-session', req => latencySvc().get(latId(req.id)))
+latHandle('latency2-session-remove', req => latencySvc().remove(latId(req.id)))
+latHandle('latency2-session-export', req => latencySvc().exportCsv(latId(req.id)))
+latHandle('latency2-compare', req => latencySvc().compare(latId(req.a), latId(req.b)))
+latHandle('latency2-auto-set', req => latencySvc().setAuto(req.on === true))
+latHandle('latency2-timer', () => latencySvc().timerCulprits())
+latHandle('latency2-driver', req => latencySvc().driverInfo(typeof req.file === 'string' ? req.file.slice(0, 80) : ''))
+// stopping is always allowed, also right after the account lost Premium
+ipcMain.handle('latency2-live-stop', () => { try { return latencySvc().liveStop() } catch (e) { return cmFail(e) } })
+app.on('will-quit', () => { try { _latency && _latency.shutdown() } catch {} })
 
 // ─── GPU (lib/gpu): one catalog, one read-only probe, journaled run + read-back, live sampling, monitor refresh, Headroom test ────────────────
 // docs/GPU_EVIDENCE.md. State lives in jt_gpu.json; every switch change goes through journalSvc().applyBatch (label 'gpu'). The NVIDIA power limit stays in lib/gpu-power-limit.js.

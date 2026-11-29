@@ -38,6 +38,7 @@ const NET2 = !!arg('net2', false)   // --net2: shoot every Network tab scene on 
 const CPUMEM = !!arg('cpumem', false)   // --cpumem: shoot every CPU & Memory tab scene on the real lib/cpumem service (--cm-state x3d|hybrid|pressure|first|fail)
 const GPUP = !!arg('gpu', false)   // --gpu: shoot every GPU tab scene on the real lib/gpu service (--gp-state nvidia|hybrid|hot|amd|first|fail)
 const POWERP = !!arg('power', false)   // --power: shoot every Power tab scene on the real lib/power service (--pw-state desktop|laptop|clutter|blocked|first|fail)
+const LATENCY = !!arg('latency', false)   // --latency: shoot every Latency scene on the real lib/latency service (--lt-state spiky|calm|counters|limit|recording|empty|first|fail)
 const BOOT = !!arg('boot', false)   // --boot: shoot the boot scan while it runs (--bt-state first|returning|changed|slow|fail)
 const GALLERY = !!arg('gallery', false)   // shoot tools/ui-preview/gallery.html (every component) instead of the app
 
@@ -61,6 +62,7 @@ ipcMain.handle('mock', async (e, name, args) => {
   if (name === 'getSystemInfo' && ctx.bt) { const r = await require('./boot-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
   if (/^(home2|journalList$|getMetricsHistory$|listSessions$|aiGet|telemetrySubscribe$|telemetrySeries$)/.test(name)) { const r = await require('./home-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
   if (/^(cpumem2|getProcesses$|latencyBudget(Start|Stop)$|biosRamStress$|cpuzReadTimings$)/.test(name)) { const r = await require('./cpumem-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
+  if (/^latency2/.test(name)) { const r = await require('./latency-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
   if (/^power2/.test(name)) { const r = await require('./power-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
   if (/^(gpu2|gpuPowerLimit)/.test(name)) { const r = await require('./gpu-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
   if (/^win2/.test(name)) { const r = await require('./windows-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
@@ -121,6 +123,59 @@ async function cpumemShots(win, dir, logs, report, ctx) {
   await js("document.querySelector('.nt-bar [data-id=\\\"history\\\"]')?.click()"); await sleep(900)
   await shot(win, path.join(dir, 'cm-10-history.png'))
   if (LINT) { const r = await js(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push('LINT cpumem: ' + r) }
+  logs.forEach(l => report.push('   ' + l))
+}
+
+// Latency tab: the stage with a live chart, a hovered second, a driver sheet, the timer report, recordings, a report and a comparison.
+async function latencyShots(win, dir, logs, report, ctx) {
+  const js = c => win.webContents.executeJavaScript(c)
+  const until = async (cond, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await js(cond).catch(() => false)) return true; await sleep(150) } report.push('timeout: ' + cond); return false }
+  const lint = async tag => { if (LINT) { const r = await js(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push('LINT latency ' + tag + ': ' + r) } }
+  const state = ctx.lt
+  // a start-up dialog from another fixture (tweak health) must not cover the shots
+  const snap = async f => { await js("typeof _confirmReject !== 'undefined' && _confirmReject && _confirmModalReject()").catch(() => {}); await sleep(120); await shot(win, f) }
+  const top = () => js("document.querySelector('.lt .nt-bar')?.scrollIntoView({ block: 'start' })")
+  await js("showPage('latency-monitor')").catch(e => logs.push('[showPage] ' + e.message))
+  await sleep(450)
+  await snap(path.join(dir, 'lt-1-starting.png'))
+  if (!ctx.premium) { await sleep(1500); await snap(path.join(dir, 'lt-2-locked.png')); await lint('locked'); logs.forEach(l => report.push('   ' + l)); return }
+  if (state === 'first') { await sleep(1800); await snap(path.join(dir, 'lt-2-waiting.png')); await lint('waiting'); logs.forEach(l => report.push('   ' + l)); return }
+  await until(state === 'fail' ? "!!document.querySelector('.lt-stage[data-state=fail]')" : "!!document.querySelector('.lt-stage[data-state=ready]')")
+  await sleep(1600); await top(); await sleep(200)
+  await snap(path.join(dir, 'lt-2-now.png')); await lint('now')
+  if (state === 'fail') { logs.forEach(l => report.push('   ' + l)); return }
+  await js("(() => { const s = document.querySelector('.lt-stage .lt-scope'); const r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + r.width * 0.78, clientY: r.top + 90, bubbles: true })) })()"); await sleep(200)
+  await snap(path.join(dir, 'lt-3-hover.png'))
+  await js("document.querySelector('.lt-stage .lt-scope')?.dispatchEvent(new PointerEvent('pointerleave'))")
+  await js("document.querySelector('.lt-grid')?.scrollIntoView({ block: 'start' })"); await sleep(500)
+  await snap(path.join(dir, 'lt-4-drivers.png'))
+  await js("document.querySelector('.lt-tim')?.scrollIntoView({ block: 'end' })"); await sleep(300)
+  await js("document.querySelector('.lt-tim [data-act=timer]')?.click()"); await sleep(2200)
+  await js("document.querySelector('.lt-tim')?.scrollIntoView({ block: 'end' })"); await sleep(300)
+  await snap(path.join(dir, 'lt-5-timer.png'))
+  if (state !== 'counters' && state !== 'limit') {
+    await js("document.querySelector('.lt-culprits .lt-cu')?.click()"); await sleep(900)
+    await snap(path.join(dir, 'lt-6-driver.png')); await lint('driver sheet')
+    await js("JylliNetworkViews.closeSheet()"); await sleep(300)
+  }
+  await top(); await js("document.querySelector('.lt [data-act=record-sheet]')?.click()"); await sleep(1400)
+  await snap(path.join(dir, 'lt-7-record-sheet.png'))
+  await js("JylliNetworkViews.closeSheet()"); await sleep(300)
+  await js("document.querySelector('.lt-bar [data-id=sessions]')?.click()"); await sleep(800); await top(); await sleep(200)
+  await snap(path.join(dir, 'lt-8-recordings.png')); await lint('recordings')
+  if (await js("!!document.querySelector('.lt-sessions button')")) {
+    await js("document.querySelector('.lt-sessions button')?.click()"); await until("!!document.querySelector('.lt-de-stage .lt-scope')"); await sleep(700); await top(); await sleep(300)
+    await snap(path.join(dir, 'lt-9-report.png')); await lint('report')
+    await js("document.querySelector('.lt-detail .lt-grid')?.scrollIntoView({ block: 'start' })"); await sleep(400)
+    await snap(path.join(dir, 'lt-10-report-detail.png'))
+    await top(); await js("document.querySelector('.lt [data-act=compare]')?.click()"); await sleep(600)
+    await snap(path.join(dir, 'lt-11-pick.png'))
+    await js("[...document.querySelectorAll('[data-pick]')].pop()?.click()"); await until("!!document.querySelector('.lt-cmp')"); await sleep(600); await top(); await sleep(300)
+    await snap(path.join(dir, 'lt-12-compare.png')); await lint('compare')
+  } else {
+    await js("document.querySelector('.lt [data-act=record]')?.click()"); await sleep(1500)
+    await snap(path.join(dir, 'lt-9-recording.png'))
+  }
   logs.forEach(l => report.push('   ' + l))
 }
 
@@ -463,7 +518,7 @@ async function main() {
   }
   for (const lang of LANGS) for (const tier of TIERS) for (const size of SIZES) {
     const name = `${TAG}/${lang}-${tier}-${size.join('x')}`
-    const ctx = { hm: HOME || arg('hm-state', null) ? String(arg('hm-state', 'attention')) : null, lang, premium: tier === 'premium', accent: ACCENT && ACCENT !== true ? ACCENT : null, arrival: !!arg('arrival', false), tours: !!arg('tours', false), debloat: arg('db-state', null), nt: NET2 || arg('nt-state', null) ? String(arg('nt-state', 'ethernet')) : null, cm: CPUMEM || arg('cm-state', null) ? String(arg('cm-state', 'x3d')) : null, gp: GPUP || arg('gp-state', null) ? String(arg('gp-state', 'nvidia')) : null, pw: POWERP || arg('pw-state', null) ? String(arg('pw-state', 'desktop')) : null, wn: WIN2 || arg('wn-state', null) ? String(arg('wn-state', 'open')) : null, dx: arg('dx-state', null), pu: arg('pu-state', null), fv: arg('fv-state', null), bt: BOOT ? String(arg('bt-state', 'first')) : null }   // --arrival: first-launch flow; --tours: guided tours on (off by default so shots stay clean)
+    const ctx = { hm: HOME || arg('hm-state', null) ? String(arg('hm-state', 'attention')) : null, lang, premium: tier === 'premium', accent: ACCENT && ACCENT !== true ? ACCENT : null, arrival: !!arg('arrival', false), tours: !!arg('tours', false), debloat: arg('db-state', null), nt: NET2 || arg('nt-state', null) ? String(arg('nt-state', 'ethernet')) : null, cm: CPUMEM || arg('cm-state', null) ? String(arg('cm-state', 'x3d')) : null, gp: GPUP || arg('gp-state', null) ? String(arg('gp-state', 'nvidia')) : null, pw: POWERP || arg('pw-state', null) ? String(arg('pw-state', 'desktop')) : null, wn: WIN2 || arg('wn-state', null) ? String(arg('wn-state', 'open')) : null, dx: arg('dx-state', null), pu: arg('pu-state', null), fv: arg('fv-state', null), bt: BOOT ? String(arg('bt-state', 'first')) : null, lt: LATENCY || arg('lt-state', null) ? String(arg('lt-state', 'spiky')) : null }   // --arrival: first-launch flow; --tours: guided tours on (off by default so shots stay clean)
     const { win, logs } = await makeWindow('index.html', ctx, size)
     if (BOOT) { await bootShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }
     const ready = await appReady(win)
@@ -474,6 +529,7 @@ async function main() {
     if (DIAG) { await diagShots(win, path.join(OUT, name), logs, report); win.destroy(); continue }
     if (PULSE) { await pulseShots(win, path.join(OUT, name), logs, report, ctx, size); win.destroy(); continue }
     if (FIVEM) { await fivemShots(win, path.join(OUT, name), logs, report); win.destroy(); continue }
+    if (LATENCY) { await latencyShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }
     if (POWERP) { await powerShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }
     if (GPUP) { await gpuShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }
     if (CPUMEM) { await cpumemShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }

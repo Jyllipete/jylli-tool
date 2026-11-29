@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/cpumem.css">
 <link rel="stylesheet" href="css/gpu.css">
 <link rel="stylesheet" href="css/power.css">
+<link rel="stylesheet" href="css/latency.css">
 <link rel="stylesheet" href="css/games.css">
 <link rel="stylesheet" href="css/gameauto.css">
 <link rel="stylesheet" href="css/apps.css">
@@ -517,6 +518,8 @@
 <script src="js/lang/gpu-fi.js"></script>
 <script src="js/lang/power-en.js"></script>
 <script src="js/lang/power-fi.js"></script>
+<script src="js/lang/latency-en.js"></script>
+<script src="js/lang/latency-fi.js"></script>
 <script src="js/lang/debloat-fi.js"></script>
 <script src="js/lang/diagnostics-en.js"></script>
 <script src="js/lang/diagnostics-fi.js"></script>
@@ -611,7 +614,6 @@
 <script src="js/pages/games-carousel.js"></script>
 <script src="js/pages/system-scheduler.js"></script>
 <script src="js/pages/optimize-fixes.js"></script>
-<script src="js/pages/gaming-latency.js"></script>
 <script src="js/pages/system-diagnostics.js"></script>
 <script src="js/pages/gaming-pulse.js"></script>
 <script src="js/ui-helpers.js"></script>
@@ -656,6 +658,13 @@
 <script src="js/power/flow.js"></script>
 <script src="js/power/views.js"></script>
 <script src="js/power/page.js"></script>
+<script src="lib/latency/drivers.js"></script>
+<script src="lib/latency/findings.js"></script>
+<script src="lib/latency/session.js"></script>
+<script src="js/latency/pure.js"></script>
+<script src="js/latency/seismo.js"></script>
+<script src="js/latency/views.js"></script>
+<script src="js/latency/page.js"></script>
 <script src="js/cleanup/core.js"></script>
 <script src="js/cleanup/extras.js"></script>
 <script src="js/cleanup/page.js"></script>
@@ -1421,7 +1430,6 @@ function showPage(page, tabId) {
 
   if (metricsInterval && page !== 'dashboard' && page !== 'process-manager') { clearInterval(metricsInterval); metricsInterval = null }
   if (page === 'dashboard' || page === 'process-manager') startMetrics()
-  if (page !== 'latency-monitor') stopLatencyPolling()
   api.discordSetPage(page, route && route.tab).catch(() => {})
   api.analyticsPageVisit(page).catch(() => {})
 
@@ -2685,215 +2693,9 @@ async function blacklistUnknownGame(exe) {
 
 const GAME_EMOJIS = { fortnite:'<i class="fa fa-wind"></i>', gtav:'<i class="fa fa-car"></i>', valorant:'<i class="fa fa-crosshairs"></i>', 'arma-reforger':'<i class="fa fa-helmet-safety"></i>', minecraft:'<i class="fa fa-cube"></i>', cs2:'<i class="fa fa-crosshairs"></i>', apex:'<i class="fa fa-dragon"></i>', warzone:'<i class="fa fa-skull"></i>', rust:'<i class="fa fa-wrench"></i>', 'the-finals':'<i class="fa fa-trophy"></i>' }
 
-// ─── Latency Monitor ─────────────────────────────────────────────────────────
 // ─── BIOS Tuner ───────────────────────────────────────────────────────────────
 
 // Curated SCEWIN settings: { key: Setup Question name (substring match), label, desc, danger, dangerLabel, warning, reboot }
-let _latencyInterval = null
-const _latencyHistory = { dpc: [], isr: [] }
-const LATENCY_MAX_POINTS = 60
-const DPC_SPIKE_THRESHOLD = 3  // % — above this is logged as a spike
-let _dpcSpikeLog = []          // { ts, dpc, isr } entries
-let _lastSpikeTs = 0           // debounce: only one entry per 5s
-
-function startLatencyPolling() {
-  stopLatencyPolling()
-  pollLatency()
-  _latencyInterval = setInterval(pollLatency, 2000)
-}
-
-function stopLatencyPolling() {
-  if (_latencyInterval) { clearInterval(_latencyInterval); _latencyInterval = null }
-}
-
-async function pollLatency() {
-  if (currentPage !== 'latency-monitor') { stopLatencyPolling(); return }
-  try {
-    const s = await api.getLatencySample()
-
-    const dpc = parseFloat(s.dpcPct) || 0
-    const isr = parseFloat(s.isrPct) || 0
-    const timerUs = s.timerCur ? parseFloat(s.timerCur) * 1000 : 0  // timerCur is ms, display as µs
-
-    _latencyHistory.dpc.push(dpc)
-    _latencyHistory.isr.push(isr)
-    if (_latencyHistory.dpc.length > LATENCY_MAX_POINTS) _latencyHistory.dpc.shift()
-    if (_latencyHistory.isr.length > LATENCY_MAX_POINTS) _latencyHistory.isr.shift()
-
-    const dpcPeak = Math.max(..._latencyHistory.dpc)
-    const isrPeak = Math.max(..._latencyHistory.isr)
-
-    const dpcColor = dpc > 3 ? 'var(--danger)' : dpc > 1 ? 'var(--warning)' : 'var(--success)'
-    const isrColor = isr > 3 ? 'var(--danger)' : isr > 1 ? 'var(--warning)' : 'var(--success)'
-
-    const dpcEl = document.getElementById('lat-dpc-val')
-    const isrEl = document.getElementById('lat-isr-val')
-    const dpcPeakEl = document.getElementById('lat-dpc-peak')
-    const isrPeakEl = document.getElementById('lat-isr-peak')
-    const timerEl = document.getElementById('lat-timer-val')
-    const timerSubEl = document.getElementById('lat-timer-sub')
-    const statusEl = document.getElementById('lat-status-val')
-    const statusSubEl = document.getElementById('lat-status-sub')
-
-    if (dpcEl) { dpcEl.textContent = dpc.toFixed(2) + '%'; dpcEl.style.color = dpcColor }
-    if (isrEl) { isrEl.textContent = isr.toFixed(2) + '%'; isrEl.style.color = isrColor }
-    if (dpcPeakEl) dpcPeakEl.textContent = tUI('latencyPeak').replace('{pct}', dpcPeak.toFixed(2))
-    if (isrPeakEl) isrPeakEl.textContent = tUI('latencyPeak').replace('{pct}', isrPeak.toFixed(2))
-    if (timerEl) { timerEl.textContent = timerUs > 0 ? timerUs.toFixed(0) + ' µs' : '—'; timerEl.style.color = timerUs > 0 && timerUs < 2000 ? 'var(--success)' : 'var(--muted)' }
-    if (timerSubEl) timerSubEl.textContent = timerUs > 0 ? (timerUs < 2000 ? tUI('latencyTimerLow') : tUI('latencyTimerDefault')) : tUI('latencyTimerLabel')
-
-    const combined = dpc + isr
-    let statusText, statusSub, statusColor
-    if (combined < 1) { statusText = tUI('latencyStatusExcellent'); statusSub = tUI('latencyStatusSubExcellent'); statusColor = 'var(--success)' }
-    else if (combined < 3) { statusText = tUI('latencyStatusModerate'); statusSub = tUI('latencyStatusSubModerate'); statusColor = 'var(--warning)' }
-    else { statusText = tUI('latencyStatusHigh'); statusSub = tUI('latencyStatusSubHigh'); statusColor = 'var(--danger)' }
-    if (statusEl) { statusEl.textContent = statusText; statusEl.style.color = statusColor }
-    if (statusSubEl) statusSubEl.textContent = statusSub
-    if (window._latHero) window._latHero(dpc, isr, dpcPeak, isrPeak, timerUs, statusText, statusSub, combined)
-
-    drawLatencyCanvas('dpc', _latencyHistory.dpc, dpcColor)
-    drawLatencyCanvas('isr', _latencyHistory.isr, isrColor)
-
-    // DPC Spike Logger
-    const now = Date.now()
-    if (dpc > DPC_SPIKE_THRESHOLD && now - _lastSpikeTs > 5000) {
-      _lastSpikeTs = now
-      _dpcSpikeLog.push({ ts: now, dpc, isr })
-      if (_dpcSpikeLog.length > 100) _dpcSpikeLog.shift()
-      renderSpikeLog()
-    }
-  } catch { if (window._latHeroFail) window._latHeroFail() }
-}
-
-function renderSpikeLog() {
-  const el = document.getElementById('dpc-spike-log')
-  if (!el) return
-  if (_dpcSpikeLog.length === 0) {
-    el.innerHTML = `<div class="jx-414">${tUI('latencySpikeLogEmpty')}</div>`
-    return
-  }
-  el.innerHTML = [..._dpcSpikeLog].reverse().map(e => {
-    const t = new Date(e.ts)
-    const timeStr = t.toLocaleTimeString()
-    const sevColor = e.dpc > 8 ? 'var(--danger)' : e.dpc > 5 ? 'var(--warning)' : jStatus('warn')
-    const sevBg    = e.dpc > 8 ? 'rgba(var(--c-danger-rgb),0.15)' : e.dpc > 5 ? 'rgba(var(--c-warning-rgb),0.15)' : 'rgba(var(--c-warning-rgb),0.12)'
-    const sevLabel = e.dpc > 8 ? tUI('latencySpikeSevCritical') : e.dpc > 5 ? tUI('latencySpikeSevHigh') : tUI('latencySpikeSevMed')
-    return `<div class="jx-415">
-      <span style="color:${sevColor};font-weight:700;min-width:52px">DPC ${e.dpc.toFixed(2)}%</span>
-      <span style="display:inline-block;padding:1px 5px;border-radius:3px;font-size:11px;font-weight:800;background:${sevBg};color:${sevColor};letter-spacing:0.5px">${sevLabel}</span>
-      <span class="jx-3">ISR ${e.isr.toFixed(2)}%</span>
-      <span class="jx-416">${timeStr}</span>
-    </div>`
-  }).join('')
-}
-
-function clearSpikeLog() {
-  _dpcSpikeLog = []
-  _lastSpikeTs = 0
-  renderSpikeLog()
-}
-
-function exportSpikeLog() {
-  if (_dpcSpikeLog.length === 0) { toast(tUI('latencySpikeExport'), tUI('latencySpikeNoSpikes'), 'info'); return }
-  const rows = ['Timestamp,DPC%,ISR%,Severity']
-  _dpcSpikeLog.forEach(e => {
-    const sev = e.dpc > 8 ? 'CRITICAL' : e.dpc > 5 ? 'HIGH' : 'MED'
-    rows.push(`"${new Date(e.ts).toLocaleString()}",${e.dpc.toFixed(3)},${e.isr.toFixed(3)},${sev}`)
-  })
-  const blob = new Blob([rows.join('\r\n')], { type: 'text/csv' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url; a.download = `DPC-Spike-Log-${Date.now()}.csv`
-  document.body.appendChild(a); a.click()
-  document.body.removeChild(a); URL.revokeObjectURL(url)
-  toast(tUI('latencySpikeExport'), tUI('latencySpikeExportCount').replace('{n}', _dpcSpikeLog.length), 'ok')
-}
-
-function drawLatencyCanvas(id, hist, lineColor) {
-  const canvas = document.getElementById(`canvas-${id}`)
-  if (!canvas) return
-  const rect = canvas.getBoundingClientRect()
-  const W = Math.max(rect.width || 400, 100)
-  const H = Math.max(rect.height || 72, 40)
-  if (canvas.width !== W) canvas.width = W
-  if (canvas.height !== H) canvas.height = H
-  const ctx = canvas.getContext('2d')
-  ctx.clearRect(0, 0, W, H)
-
-  if (hist.length < 2) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(0, H * 0.8); ctx.lineTo(W, H * 0.8); ctx.stroke()
-    return
-  }
-
-  const pad = { x: 4, y: 4 }
-  const lo = 0
-  const hi = Math.max(5, Math.max(...hist) * 1.3)
-  const drawW = W - pad.x * 2
-  const drawH = H - pad.y * 2
-  const xStep = drawW / (LATENCY_MAX_POINTS - 1)
-  const yMap = v => pad.y + drawH - (Math.min(v, hi) / hi) * drawH
-  const startX = pad.x + (LATENCY_MAX_POINTS - hist.length) * xStep
-
-  // Grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1
-  for (let i = 1; i <= 3; i++) {
-    const y = pad.y + (drawH / 4) * i
-    ctx.beginPath(); ctx.moveTo(pad.x, y); ctx.lineTo(pad.x + drawW, y); ctx.stroke()
-  }
-
-  // Y-axis scale labels (0%, midpoint, top)
-  ctx.fillStyle = 'rgba(255,255,255,0.25)'
-  ctx.font = '7.5px monospace'
-  ctx.textAlign = 'left'
-  ;[0, Math.round(hi / 2), Math.round(hi)].forEach(v => {
-    const ty = yMap(v)
-    if (ty > pad.y + 6 && ty < pad.y + drawH - 2) ctx.fillText(`${v}%`, pad.x + 2, ty - 2)
-  })
-
-  // Danger threshold dashed line at DPC_SPIKE_THRESHOLD
-  const thresholdY = yMap(DPC_SPIKE_THRESHOLD)
-  if (thresholdY >= pad.y && thresholdY <= pad.y + drawH) {
-    ctx.save()
-    ctx.strokeStyle = 'rgba(231,76,60,0.45)'; ctx.lineWidth = 1
-    ctx.setLineDash([4, 3])
-    ctx.beginPath(); ctx.moveTo(pad.x, thresholdY); ctx.lineTo(pad.x + drawW, thresholdY); ctx.stroke()
-    ctx.setLineDash([])
-    ctx.fillStyle = 'rgba(231,76,60,0.6)'; ctx.font = '8px sans-serif'; ctx.textAlign = 'right'
-    ctx.fillText(`${DPC_SPIKE_THRESHOLD}%`, pad.x + drawW - 2, thresholdY - 2)
-    ctx.restore()
-  }
-
-  // Parse color for gradient (use accent rgb if available)
-  const rgb = getComputedStyle(document.documentElement).getPropertyValue('--pink-rgb').trim() || '255,46,99'
-  const useRgb = lineColor === 'var(--success)' ? '46,204,113'
-               : lineColor === 'var(--warning)' ? '241,196,15'
-               : lineColor === 'var(--danger)'  ? '231,76,60'
-               : rgb
-
-  // Fill gradient
-  const grad = ctx.createLinearGradient(0, pad.y, 0, pad.y + drawH)
-  grad.addColorStop(0, `rgba(${useRgb},0.2)`)
-  grad.addColorStop(1, `rgba(${useRgb},0)`)
-  ctx.beginPath()
-  ctx.moveTo(startX, pad.y + drawH)
-  hist.forEach((v, i) => ctx.lineTo(startX + i * xStep, yMap(v)))
-  ctx.lineTo(startX + (hist.length - 1) * xStep, pad.y + drawH)
-  ctx.closePath(); ctx.fillStyle = grad; ctx.fill()
-
-  // Line
-  ctx.strokeStyle = `rgba(${useRgb},0.9)`; ctx.lineWidth = 1.5
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round'
-  ctx.shadowColor = `rgba(${useRgb},0.6)`; ctx.shadowBlur = 6
-  ctx.beginPath()
-  hist.forEach((v, i) => {
-    const x = startX + i * xStep, y = yMap(v)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-  })
-  ctx.stroke()
-  ctx.shadowBlur = 0
-}
-
 async function loadProfilesList() {
   const list = document.getElementById('profiles-list')
   if (!list) return

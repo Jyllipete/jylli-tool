@@ -59,10 +59,10 @@
       T('fivem-radar', ['The route radar', 'Every router between this PC and the server, measured once a second. The verdict says where a problem starts, or that the path is clean.'], ['Reittitutka', 'Jokainen reititin tämän tietokoneen ja palvelimen välillä, mitattuna kerran sekunnissa. Tulos kertoo, mistä ongelma alkaa tai että reitti on puhdas.']),
       T('fivem-views', ['Sessions, graphics and more', 'Sessions names the cause of each hitch. Graphics and Client edit your real FiveM files with a backup and an undo. Crash lab reads your log.'], ['Istunnot, grafiikka ja muuta', 'Istunnot nimeää jokaisen nykäisyn syyn. Grafiikka ja Asiakasohjelma muokkaavat oikeita FiveM-tiedostojasi varmuuskopion ja kumoamisen kanssa. Kaatumislaboratorio lukee lokisi.']),
     ] },
-    latency: { v: 1, tag: { 'latency-graph': '.j-lat-canvas', 'latency-spikes': '#dpc-spike-log', 'latency-drivers': '.j-lat-fixes' }, stops: [
-      T('latency-graph', ['DPC and ISR time', 'Driver work that delays your game. Lower and steadier is better.'], ['DPC- ja ISR-aika', 'Ajurityö, joka viivästyttää peliäsi. Pienempi ja tasaisempi on parempi.']),
-      T('latency-spikes', ['Spike log', 'Spikes are recorded here so you can see which driver caused them.'], ['Piikkiloki', 'Piikit tallentuvat tänne, jotta näet, mikä ajuri ne aiheutti.']),
-      T('latency-drivers', ['What usually helps', 'Common causes and fixes for stutter, in order of effort.'], ['Mikä yleensä auttaa', 'Nykimisen yleisimmät syyt ja korjaukset vaivan mukaan järjestettynä.']),
+    latency: { v: 2, tag: { 'latency-chart': '.lt-stage .lt-chart', 'latency-culprits': '.lt-cul', 'latency-record': '.lt-bar .j-seg' }, stops: [
+      T('latency-chart', ['One needle a second', 'Each needle is the longest driver routine of that second. The dashed lines mark long and severe stalls, the solid one a whole frame.'], ['Yksi neula sekunnissa', 'Jokainen neula on sen sekunnin pisin ajurirutiini. Katkoviivat merkitsevät pitkät ja vakavat pysähdykset, yhtenäinen viiva yhtä ruutua.']),
+      T('latency-culprits', ['Who is taking the time', 'Drivers by their longest routine. Open one to see what it is, what usually helps and where its settings are.'], ['Kuka vie ajan', 'Ajurit pisimmän rutiinin mukaan. Avaa ajuri, niin näet, mikä se on, mikä yleensä auttaa ja missä sen asetukset ovat.']),
+      T('latency-record', ['Record and compare', 'Under Recordings, measure while you play, change one thing, record again and compare the two.'], ['Tallenna ja vertaa', 'Tallenteet-näkymässä mittaat pelatessa, muutat yhden asian, tallennat uudelleen ja vertaat.']),
     ] },
     replay: { v: 1, tag: { 'replay-timeline': '#replay-list', 'replay-compare': '#replay-detail' }, stops: [
       T('replay-timeline', ['Past sessions', 'Each gaming session is saved here. Choose one to look back at it.'], ['Aiemmat istunnot', 'Jokainen pelisessio tallentuu tänne. Valitse yksi katsoaksesi sitä.']),

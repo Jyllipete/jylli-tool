@@ -32,7 +32,7 @@
     games: async c => { await buildGameOpti(c) },   // Competitive Mode is open to everyone; buildGameOpti shows the pitch under it for free accounts
     apps: c => buildAppOptimizer(c),
     fivem: c => JylliFivemPage.mount(c),
-    latency: c => buildLatencyMonitor(c),
+    latency: c => JylliLatencyPage.mount(c),
     replay: c => { registerPageCleanup('replay', replayClose); return buildReplay(c) },
     cleanup: c => buildCleanup(c),
     debloat: c => buildDebloater(c),

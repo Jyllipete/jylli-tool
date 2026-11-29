@@ -18,6 +18,7 @@ Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverifie
 - [[GAMEAUTO_EVIDENCE]]: Game automation (Game Watcher, Update Guard, Game Shield, Auto-Pulse: sessions, ledger, restore, recovery)
 - [[SETTINGS_EVIDENCE]]: Settings "Switchboard" (one setting list, search, backup and reset, updates)
 - [[HOME_EVIDENCE]]: Home "Helm" (Jylli Index, Next Best Move, Proof Ledger)
+- [[LATENCY_EVIDENCE]]: Latency "Cadence" (kernel DPC/ISR trace, driver stalls, recordings, before and after)
 
 ## Working notes
 - [[Roadmap]]: what is next, what is blocked
