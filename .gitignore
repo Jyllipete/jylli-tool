@@ -13,6 +13,7 @@ assets/scewin/
 
 # installer build output
 build/extra/
+build/preview/
 tools/installer/BuildInfo.cs
 preview-out/
 

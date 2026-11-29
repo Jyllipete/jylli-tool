@@ -1,64 +1,80 @@
-# Builds the branded installer (default) or the branded uninstaller (-Uninstaller).
-#   -Uninstaller  -> build\extra\Jylli Tool Uninstaller.exe   (run BEFORE electron-builder; shipped via extraFiles)
-#   default       -> dist\Jylli-Tool-Installer.exe            (run AFTER electron-builder; wraps dist\Jylli-Tool-Setup.exe)
-# Requires only the .NET Framework 4.x csc.exe that ships with Windows.
-param([switch]$Uninstaller)
+# Builds the branded installer (default), the branded uninstaller (-Uninstaller) or the preview (-Preview).
+#   -Uninstaller  -> build\extra\Jylli Tool Uninstaller.exe        (run BEFORE electron-builder; shipped via extraFiles)
+#   default       -> dist\Jylli-Tool-Installer.exe                 (run AFTER electron-builder; wraps dist\Jylli-Tool-Setup.exe)
+#   -Preview      -> build\preview\Jylli-Tool-Setup-Preview.exe    (no admin, installs nothing; see Preview.cs)
+# Requires the .NET Framework 4.x csc.exe that ships with Windows (C# 5) and node (gen-data.js).
+param([switch]$Uninstaller, [switch]$Preview)
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$root = Resolve-Path (Join-Path $here '..\..')
+$root = (Resolve-Path (Join-Path $here '..\..')).Path
 $fw   = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"
 $csc  = "$fw\csc.exe"
 if (!(Test-Path $csc)) { throw "csc.exe not found at $csc" }
+if ($Uninstaller -and $Preview) { throw 'use -Uninstaller or -Preview, not both' }
 
 $version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
 $payload = Join-Path $root 'dist\Jylli-Tool-Setup.exe'
 $unpackedDir = Join-Path $root 'dist\win-unpacked'
+$wrap = !$Uninstaller -and !$Preview
 
-$size = 0
-if (!$Uninstaller) {
-    if (!(Test-Path $payload)) { throw "dist\Jylli-Tool-Setup.exe not found - run 'npm run build' first" }
-    if (Test-Path $unpackedDir) {
-        $size = (Get-ChildItem $unpackedDir -Recurse -File | Measure-Object Length -Sum).Sum
-    } else {
-        $size = [long]((Get-Item $payload).Length * 2.6)
-    }
-} elseif (Test-Path $unpackedDir) {
+if ($wrap -and !(Test-Path $payload)) { throw "dist\Jylli-Tool-Setup.exe not found - run 'npm run build' first" }
+$size = [long]0
+if (Test-Path $unpackedDir) {
     $size = (Get-ChildItem $unpackedDir -Recurse -File | Measure-Object Length -Sum).Sum
+} elseif (Test-Path $payload) {
+    $size = [long]((Get-Item $payload).Length * 3.2)
+} elseif ($Preview) {
+    $size = [long]420MB
 }
 
-@"
+$info = @"
 namespace JylliSetup {
     static class BuildInfo {
         public const string Version = "$version";
         public const long UnpackedSize = ${size}L;
     }
 }
-"@ | Set-Content -Path (Join-Path $here 'BuildInfo.cs') -Encoding UTF8
+"@
+[System.IO.File]::WriteAllText((Join-Path $here 'BuildInfo.cs'), $info, (New-Object System.Text.UTF8Encoding($false)))
 
+# Release notes and theme accents, read from the app's own sources.
+$data = Join-Path $root 'build\extra\installer-data.txt'
+& node (Join-Path $here 'gen-data.js') $root $data
+if ($LASTEXITCODE -ne 0) { throw "gen-data.js failed (exit $LASTEXITCODE)" }
+
+$manifest = "$here\app.manifest"
+$target = 'winexe'
 if ($Uninstaller) {
-    $outDir = Join-Path $root 'build\extra'
-    $out    = Join-Path $outDir 'Jylli Tool Uninstaller.exe'
+    $out = Join-Path $root 'build\extra\Jylli Tool Uninstaller.exe'
+} elseif ($Preview) {
+    $out = Join-Path $root 'build\preview\Jylli-Tool-Setup-Preview.exe'
+    $manifest = "$here\app.preview.manifest"
+    $target = 'exe'      # console, so --selftest can print
 } else {
-    $outDir = Join-Path $root 'dist'
-    $out    = Join-Path $outDir 'Jylli-Tool-Installer.exe'
+    $out = Join-Path $root 'dist\Jylli-Tool-Installer.exe'
 }
-New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
 
-$args = @(
-    '/nologo', '/target:winexe', '/optimize+', '/platform:x64', '/langversion:5',
+$cscArgs = @(
+    '/nologo', "/target:$target", '/optimize+', '/platform:x64', '/langversion:5', '/codepage:65001', '/warnaserror+',
     "/out:$out",
-    "/win32manifest:$here\app.manifest",
+    "/win32manifest:$manifest",
     "/win32icon:$root\assets\icon.ico",
     "/lib:$fw\WPF",
     '/reference:PresentationFramework.dll', '/reference:PresentationCore.dll', '/reference:WindowsBase.dll',
     '/reference:System.Xaml.dll', '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll',
+    '/reference:System.Web.Extensions.dll',
     "/resource:$here\Ui.xaml,ui.xaml",
+    "/resource:$data,data.txt",
     "/resource:$root\assets\icon.png,icon.png"
 )
-if ($Uninstaller) { $args += '/define:UNINSTALLER' } else { $args += "/resource:$payload,payload" }
-$args += @("$here\App.cs", "$here\Engine.cs", "$here\Pages.cs", "$here\BuildInfo.cs")
+if ($Uninstaller) { $cscArgs += '/define:UNINSTALLER' }
+if ($Preview)     { $cscArgs += '/define:PREVIEW' }
+if ($wrap)        { $cscArgs += "/resource:$payload,payload" }
+$cscArgs += @('App.cs', 'Core.cs', 'Engine.cs', 'Jobs.cs', 'Strings.cs', 'SetupWindow.cs', 'SetupWindow.Work.cs', 'BuildInfo.cs' | ForEach-Object { Join-Path $here $_ })
+if ($Preview) { $cscArgs += @('Preview.cs', 'Tests.cs', 'Tests.Ui.cs' | ForEach-Object { Join-Path $here $_ }) }
 
-& $csc @args
+& $csc @cscArgs
 if ($LASTEXITCODE -ne 0) { throw "csc failed (exit $LASTEXITCODE)" }
 Write-Host "Built: $out"
