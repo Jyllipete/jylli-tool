@@ -52,6 +52,10 @@ test('the FPS HUD switch sends the wanted state, and low-resource mode acts at o
   assert.match(main, /ipcMain\.handle\('set-low-resource-mode', \(\) => \{\n\s*if \(_trayHidden\)/)
 })
 
+test('search covers both languages', () => {
+  assert.ok(page.includes("['en', 'fi'].map"))
+})
+
 test('saves are sanitised and the update check time is main-owned', () => {
   assert.match(main, /SettingsModel\.sanitize\(mergeIncoming\(/)
   assert.match(main, /MAIN_OWNED_SETTINGS = \[[^\]]*'updateLastCheckAt'/)

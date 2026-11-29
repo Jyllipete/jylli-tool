@@ -89,10 +89,12 @@
   ]
   function searchItems() {
     const c = baseCtx()
-    const rows = SC.LIST.map(e => ({ id: e.key, section: e.section, title: V.title(c, e), desc: V.desc(c, e), words: (e.words || '') + ' ' + T('sec_' + e.section) }))
+    // Both languages are searched, whichever one is showing.
+    const both = (group, key) => ['en', 'fi'].map(l => (LANG[l] && LANG[l][group] && LANG[l][group][key]) || '').join(' ')
+    const rows = SC.LIST.map(e => ({ id: e.key, section: e.section, title: V.title(c, e), desc: V.desc(c, e), words: [e.words || '', both(...e.label), both(...e.desc), both('settings2', 'sec_' + e.section)].join(' ') }))
     const themeWords = SC.THEME_IDS.map(id => (THEMES[id] ? THEMES[id].label : id) + ' ' + T('themeDesc_' + id)).join(' ')
     rows.forEach(r => { if (r.id === 'theme') r.words += ' ' + themeWords })
-    return rows.concat(BLOCKS().map(([id, section, title, words]) => ({ id: 'block:' + id, section, title, desc: '', words: words + ' ' + T('sec_' + section) })))
+    return rows.concat(BLOCKS().map(([id, section, title, words]) => ({ id: 'block:' + id, section, title, desc: '', words: words + ' ' + both('settings2', 'sec_' + section) })))
   }
   /** For the command palette: settings that match, best first. */
   api.searchHits = (q, limit) => {
