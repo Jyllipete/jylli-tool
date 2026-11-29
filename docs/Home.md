@@ -16,6 +16,7 @@ Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverifie
 - [[RESTORE_EVIDENCE]]: Restore points "Lifeline" (what a point covers, reboot reconcile, estimates)
 - [[PULSE_EVIDENCE]]: Pulse "Flow"
 - [[GAMEAUTO_EVIDENCE]]: Game automation (Game Watcher, Update Guard, Game Shield, Auto-Pulse: sessions, ledger, restore, recovery)
+- [[SETTINGS_EVIDENCE]]: Settings "Switchboard" (one setting list, search, backup and reset, updates)
 - [[HOME_EVIDENCE]]: Home "Helm" (Jylli Index, Next Best Move, Proof Ledger)
 
 ## Working notes

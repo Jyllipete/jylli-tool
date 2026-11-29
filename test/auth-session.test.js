@@ -122,7 +122,8 @@ test('why a stored session was not used is recorded, and an unreadable file is k
 test('settings never carry the Discord id, and the Settings page asks main for the account', () => {
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
   assert.match(read('main.js'), /const PROTECTED_SETTINGS = \[[^\]]*'discordUserId'/)
-  assert.ok(!read('js/pages/settings.js').includes('settings.discordUserId'))
+  assert.ok(!read('js/settings/page.js').includes('settings.discordUserId'))
+  assert.ok(!read('js/settings/views.js').includes('settings.discordUserId'))
   assert.ok(!read('js/gate/view.js').includes('settings.discordUserId'))
-  assert.ok(read('js/pages/settings.js').includes('api.authAccount()'))
+  assert.ok(read('js/settings/page.js').includes('api.authAccount()'))
 })

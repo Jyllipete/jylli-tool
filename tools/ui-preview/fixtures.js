@@ -71,6 +71,7 @@ function respond(name, args, ctx) {
   if (/^startup2/.test(name)) return require('./startup-fixture').respond(name, args, ctx)
   if (/^restore2/.test(name)) return require('./restore-fixture').respond(name, args, ctx)
   if (/^devices2/.test(name)) return require('./devices-fixture').respond(name, args, ctx)
+  { const v = require('./settings-fixture').respond(name, args, ctx); if (v !== undefined) return v }
   switch (name) {
     // BIOS workstation: runs the REAL model/doctor code on synthetic data (HP-style rows plus a few hundred generated ones to exercise the virtual grid)
     case 'bios2Status': {
@@ -197,7 +198,7 @@ function respond(name, args, ctx) {
       const r = P.build({ lang: 'en', route: { tab: 'settings' }, tweaks: 12, sessionStart: now - 754000 }, prefs)
       return { state: 'live', reason: null, since: now - 754000, nextRetryAt: null, mode: r.mode, activity: r.activity, prefs }
     }
-    case 'discordSetSilent': case 'discordSetAppliedCount': return { ok: true }
+    case 'discordSetAppliedCount': return { ok: true }
     // Debloat: the REAL probe parser, model, classifier and footprint on a synthetic gaming desktop (printer, 2 Bluetooth devices, Xbox controller, OBS)
     case 'debloat2Scan': {
       const D = require('../../lib/debloat'), now = Date.now(), H = 3600000, DAY = 24 * H

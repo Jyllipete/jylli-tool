@@ -1358,6 +1358,7 @@ app.whenReady().then(async () => {
     await step(() => appsSvc().recover())
     await step(() => competeSvc().recover())
     await step(() => { try { const o = JSON.parse(fs.readFileSync(path.join(userData, 'auto-pulse-overrides.json'), 'utf8')); gameAutoSvc().migrateLegacy(Object.keys(o || {}).length) } catch { /* no old overrides */ } })
+    await step(() => silentModeRecover())
     await step(() => gameAutoSvc().recover())
     if (loadSettings().gameWatcherEnabled) gameAutoSvc().startWatcher().catch(() => {})
     await step(() => competeFromArgv(process.argv))
@@ -1381,6 +1382,7 @@ app.whenReady().then(async () => {
   if (uiWanted()) { startLhm(); startSensorBridge() }   // started hidden (--tray): the sensors wait until something needs them (ensureLhm, bgNeedsUpdate)
   puBgFlag(false)   // a flag left by a crash would keep the poller sampling
   startContextDetector()
+  if (START_IN_TRAY && loadSettings().lowResourceMode) pauseBackgroundPolling()   // started hidden: low-resource intervals from the start
   setInterval(bgNeedsUpdate, 5000).unref()   // sensors follow what needs them (window shown, a recording session, HUDs, GPU limit guard, ARIA)
   // Restore points (lib/restore): a restore we asked for before a reboot is reconciled 20 s after start; the schedule is checked a minute after start and hourly
   // (so a PC left running still gets its point), never while a game runs or on battery. Both are free when there is nothing to do.
@@ -1473,7 +1475,7 @@ app.on('will-quit', (e) => {
   const sessionEndPromise = duration > 10000
     ? webhookSessionEnd(duration, sessionPageVisits, sessionTweaksCount)
     : Promise.resolve()
-  const cleanup = Promise.all([(sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), resumeAllFrozen(), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null),
+  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), resumeAllFrozen(), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null),
     // a game in progress: the session ends the normal way (Game Shield programs restart, Windows Update is released, an automatic boost stops), then a boost the user started is put back
     (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => (_pulseOwner ? _pulseOwner.idle() : null)).then(() => (pulseActivePreset ? pulseRestoreAll(() => {}).catch(() => {}) : null)).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
   const timeout = new Promise(resolve => setTimeout(resolve, 6500))
@@ -2305,7 +2307,7 @@ ipcMain.handle('get-tweak-states', async () => {
 // read tokens nor write a premium flag.
 const PROTECTED_SETTINGS = ['authToken', 'hmacSecret', 'discordUserId', 'authExpiry', 'isPremium', 'settingsHmac']
 // Written by the main process itself; a stale copy held by the renderer must never overwrite them.
-const MAIN_OWNED_SETTINGS = ['discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
+const MAIN_OWNED_SETTINGS = ['discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
 ipcMain.handle('load-settings', () => {
   startupTrace('IPC load-settings handler called')
   const s = { ...loadSettings() }
@@ -2314,19 +2316,20 @@ ipcMain.handle('load-settings', () => {
   return s
 })
 const _settingsWriteLog = createWriteLog()
+const SettingsModel = require('./lib/settings/model')
 ipcMain.handle('save-settings', (_, data) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false
   let clean
   try { clean = JSON.parse(JSON.stringify(data)) } catch { return false }
   if (JSON.stringify(clean).length > 2 * 1024 * 1024) return false
   for (const k of PROTECTED_SETTINGS) delete clean[k]
-  clean = mergeIncoming(clean, _settingsWriteLog.recent())
+  clean = SettingsModel.sanitize(mergeIncoming(clean, _settingsWriteLog.recent()))   // a listed setting with an impossible value falls back to its default
   const current = loadSettings()
   for (const k of MAIN_OWNED_SETTINGS) { if (k in current) clean[k] = current[k]; else delete clean[k] }
   const saved = saveSettings(clean)
   if (saved && typeof clean.language === 'string') presenceSet({ lang: clean.language === 'fi' ? 'fi' : 'en' })
+  if (saved) silentModeSync()   // turned on or off in the middle of a game: takes effect at once
   return saved
-
 })
 // Start hidden in the tray: saved by main, and the logon task is rewritten (with or without --tray) when Start with Windows is on.
 ipcMain.handle('set-start-in-tray', async (_, on) => {
@@ -2551,7 +2554,6 @@ ipcMain.handle('discord-set-page', (_, page, tab) => {
   presenceSet({ route: r ? { tab: r.tab } : null })
 })
 ipcMain.handle('discord-set-applied-count', (_, count) => { const n = Number(count); presenceSet({ tweaks: Number.isFinite(n) ? Math.max(0, Math.min(9999, Math.floor(n))) : 0 }) })
-ipcMain.handle('discord-set-silent', (_, on) => { presenceSet({ silent: !!on }) })
 ipcMain.handle('discord-presence-status', () => presenceSvc().status())
 ipcMain.handle('discord-presence-config', (_, cfg) => {
   const next = presenceSvc().setPrefs(cfg && typeof cfg === 'object' ? cfg : {})
@@ -2794,8 +2796,9 @@ function pauseBackgroundPolling() {
   // The detector keeps going in the tray (hide-on-game, the CPU/GPU/Power game hooks) but as one tasklist, see _updateSystemContext.
   const low = !!loadSettings().lowResourceMode
   _contextDetectorTimer = setInterval(_updateSystemContext, low ? 30000 : 10000)
-  if (low && _thermalTimer) { clearInterval(_thermalTimer); _thermalTimer = null }
+  if (low && _thermalTimer) { clearInterval(_thermalTimer); _thermalTimer = null; _thermalPaused = true }
 }
+let _thermalPaused = false   // ThermalGuard stopped by low-resource mode: started again when the window is back
 
 function resumeBackgroundPolling() {
   // In low-resource mode pauseBackgroundPolling() installed 30 s timers; the old guard saw them as "running" and never restored normal polling.
@@ -2803,9 +2806,19 @@ function resumeBackgroundPolling() {
   if (_contextDetectorTimer) { clearInterval(_contextDetectorTimer); _contextDetectorTimer = null }
   _metricsInterval = setInterval(collectMetrics, 3000)
   startContextDetector()
+  resumeThermalIfPaused()
+}
+function resumeThermalIfPaused() {
+  if (!_thermalPaused) return
+  _thermalPaused = false
+  if (loadSettings().thermalGuardEnabled) startThermalTimer()
 }
 
-ipcMain.handle('set-low-resource-mode', () => {})
+// The flag is read from settings when the window hides; if it is already hidden, the intervals are re-applied now.
+ipcMain.handle('set-low-resource-mode', () => {
+  if (_trayHidden) { pauseBackgroundPolling(); if (!loadSettings().lowResourceMode) resumeThermalIfPaused() }
+  return { ok: true, appliesNow: _trayHidden }
+})
 
 // ─── Restore Points ───────────────────────────────────────────────────────────
 
@@ -9021,27 +9034,46 @@ ipcMain.handle('run-preflight-scan', async () => { const r = await runPreflightC
 let autoUpdater = null
 let _updateReady = false        // a downloaded update is waiting to be installed
 let _installingUpdate = false
+const UpdateState = require('./lib/settings/update-state')
+let _update = UpdateState.initial()
 try {
   const { autoUpdater: au } = require('electron-updater')
   autoUpdater = au
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = true
 
-  const sendLog = (msg) => sendLog({ msg, level: 'info', ts: new Date().toLocaleTimeString() })
+  const updLog = msg => sendLog({ msg, level: 'info', ts: new Date().toLocaleTimeString() })
 
-  autoUpdater.on('checking-for-update',  ()     => {}) // silent — no need to show in output log
-  autoUpdater.on('update-available',     (info) => { sendLog(`Update available: v${info.version} — click "Update" to download`); mainWindow?.webContents.send('update-available', info) })
-  autoUpdater.on('update-not-available', ()     => {}) // silent
-  autoUpdater.on('download-progress',    (p)    => mainWindow?.webContents.send('update-progress', p))
-  autoUpdater.on('update-downloaded',    (info) => { _updateReady = true; mainWindow?.webContents.send('update-downloaded', info) })
+  autoUpdater.on('checking-for-update',  ()     => updateEvent({ type: 'check' }))
+  autoUpdater.on('update-available',     (info) => { updateChecked({ type: 'available', version: info.version }); updLog(`Update available: v${info.version} — click "Update" to download`); mainWindow?.webContents.send('update-available', info) })
+  autoUpdater.on('update-not-available', ()     => updateChecked({ type: 'not-available' }))
+  autoUpdater.on('download-progress',    (p)    => { updateEvent({ type: 'progress', percent: p.percent }); mainWindow?.webContents.send('update-progress', p) })
+  autoUpdater.on('update-downloaded',    (info) => { _updateReady = true; updateEvent({ type: 'downloaded', version: info.version }); mainWindow?.webContents.send('update-downloaded', info) })
   autoUpdater.on('error', (err) => {
-    // Suppress routine network errors (offline, rate-limited, 404) — these flood the output log
     const msg = err?.message || ''
-    if (msg.includes('net::') || msg.includes('HttpError') || msg.includes('404') || msg.includes('ERR_')) return
-    sendLog(`Updater: ${msg}`)
+    updateEvent({ type: 'error', message: msg })
+    // Routine network errors (offline, rate-limited, 404) are shown in Settings but kept out of the output log, which they would flood
+    if (UpdateState.errorKind(msg) !== 'other') return
+    updLog(`Updater: ${msg}`)
   })
 } catch (e) {
   // electron-updater not available
+}
+
+// Where the update stands (lib/settings/update-state.js). Pushed to the page on every change.
+function updateEvent(ev) {
+  _update = UpdateState.reduce(_update, ev)
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('settings2-update', updateSnapshot())
+}
+/** A check came back with an answer: remember when. */
+function updateChecked(ev) {
+  const at = Date.now()
+  try { saveSettings({ ...loadSettings(), updateLastCheckAt: at }) } catch {}
+  updateEvent({ ...ev, at })
+}
+function updateSnapshot() {
+  if (!autoUpdater || !app.isPackaged) return UpdateState.initial({ status: 'unsupported' })
+  return _update.lastCheckAt ? _update : { ..._update, lastCheckAt: Number(loadSettings().updateLastCheckAt) || null }
 }
 
 // ─── Auth IPC (v2: Discord OAuth + bot-signed entitlement — see lib/auth.js) ───
@@ -9146,19 +9178,54 @@ ipcMain.handle('get-cached-tier', () => !!auth && auth.hasSession() && auth.isPr
 
 ipcMain.handle('check-update', async () => {
   if (!autoUpdater) return { ok: false, reason: 'electron-updater not installed' }
-  try { await autoUpdater.checkForUpdates(); return { ok: true } }
-  catch (e) { return { ok: false, reason: e.message } }
+  try {
+    await autoUpdater.checkForUpdates()
+    const available = ['available', 'downloading', 'ready'].includes(_update.status)
+    return { ok: true, available, version: available ? _update.version : null }
+  } catch (e) { updateEvent({ type: 'error', message: e.message }); return { ok: false, reason: e.message } }
 })
 
 ipcMain.handle('download-update', async () => {
   if (!autoUpdater) return { ok: false }
+  updateEvent({ type: 'download' })
   try { await autoUpdater.downloadUpdate(); return { ok: true } }
-  catch (e) { return { ok: false, reason: e.message } }
+  catch (e) { updateEvent({ type: 'error', message: e.message }); return { ok: false, reason: e.message } }
 })
 
 ipcMain.handle('install-update', () => {
   autoUpdater?.quitAndInstall(false, true)
 })
+
+// ─── Settings ────────────────────────────────────────────────────────────────
+// The Settings tab (lib/settings): build facts, the size of the app's data, backup files and the update state. Values are applied by the page.
+const SettingsService = require('./lib/settings')
+let _settingsPage = null
+function settingsSvc() {
+  if (!_settingsPage) _settingsPage = SettingsService.create({
+    facts: () => ({ appVersion: APP_VERSION, electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, os: `${os.version()} (${os.release()})`, arch: process.arch,
+      installPath: path.dirname(app.getPath('exe')), dataPath: app.getPath('userData'), packaged: app.isPackaged }),
+    isAdmin: () => checkAdmin(),
+    startupTaskExists: async () => (IS_WIN ? (await runCmd(`schtasks /query /tn "${STARTUP_TASK_NAME}"`)).ok : null),
+    loadSettings, isPremium: () => !!auth && auth.isPremium(),
+  })
+  return _settingsPage
+}
+const SETTINGS_FILES = [{ name: 'JSON', extensions: ['json'] }]
+ipcMain.handle('settings2-info', () => settingsSvc().info())
+ipcMain.handle('settings2-usage', () => settingsSvc().usage())
+ipcMain.handle('settings2-export', async () => {
+  const name = `jylli-tool-settings-${new Date().toISOString().slice(0, 10)}.json`
+  const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), name), filters: SETTINGS_FILES })
+  if (r.canceled || !r.filePath) return { ok: false, reason: 'cancelled' }
+  return settingsSvc().writeBackup(r.filePath)
+})
+ipcMain.handle('settings2-import', async () => {
+  const r = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: SETTINGS_FILES })
+  if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, reason: 'cancelled' }
+  return settingsSvc().readBackup(r.filePaths[0])
+})
+ipcMain.handle('settings2-open-data', async () => { const err = await shell.openPath(app.getPath('userData')); return err ? { ok: false, error: err } : { ok: true } })
+ipcMain.handle('settings2-update-state', () => updateSnapshot())
 
 // What's New content
 const WHATS_NEW = [
@@ -11566,6 +11633,7 @@ async function gameSessionStart(game) {
   gamesLearnRunning()
   _appsGameP = appsSvc().gameStart(appsGameOf(game.id)).catch(e => ({ ok: false, error: String((e && e.message) || e) }))   // Game time: programs step back while the game runs (result awaited below)
   presenceRefresh()   // Discord shows the game
+  silentModeSync()    // Settings > Silent mode
   gwLog(`🎮 Game detected: ${game.name} — applying optimizations…`, 'head')
 
   // Not here any more: a per-session FiveM compatibility-flag write and a per-session MMCSS (SystemResponsiveness / GPU Priority) write.
@@ -11676,6 +11744,7 @@ async function gameSessionEnd(game, reason) {
   }
 
   presenceRefresh()   // game closed (activeGameProfile is already null)
+  silentModeSync()
 
   // Apps Game time goes back inside the session (after its own start has finished: a quick game switch can no longer overlap the two)
   try { await _appsGameP } catch {}
@@ -13542,7 +13611,8 @@ Write-Output "GPU_VRAM_USED=$gpuVram"
 // ─── Thermal Throttle Detective ──────────────────────────────────────────────
 let _thermalTimer = null
 const _frozenPids = new Set()  // tracks PIDs suspended by freeze-process
-ipcMain.handle('thermal-start', () => {
+ipcMain.handle('thermal-start', () => { _thermalPaused = false; return startThermalTimer() })
+function startThermalTimer() {
   if (_thermalTimer) return {}
   let _thermalBusy = false
   _thermalTimer = setInterval(async () => {
@@ -13579,8 +13649,9 @@ Write-Output "CLK_MAX=$clkMax"
     mainWindow?.webContents.send('thermal-tick', thermalTick); sendToPulse('thermal-tick', thermalTick)
   }, 2000)
   return {}
-})
+}
 ipcMain.handle('thermal-stop', () => {
+  _thermalPaused = false
   if (_thermalTimer) { clearInterval(_thermalTimer); _thermalTimer = null }
   return {}
 })
@@ -14013,10 +14084,11 @@ function destroyFpsHud() {
   if (_fpsHudWindow) { try { _fpsHudWindow.close() } catch {} _fpsHudWindow = null }
 }
 
-ipcMain.handle('toggle-fps-hud', () => {
+ipcMain.handle('toggle-fps-hud', (_, on) => {
   if (!requiresPremium('toggle-fps-hud')) return { ok: false, reason: 'premium_required' }
   const settings = loadSettings()
-  settings.ariaFpsHudEnabled = !settings.ariaFpsHudEnabled
+  // The page says which state it wants: flipping what is on disk undid the switch (the page had already saved the new value).
+  settings.ariaFpsHudEnabled = typeof on === 'boolean' ? on : !settings.ariaFpsHudEnabled
   saveSettings(settings)
   if (settings.ariaFpsHudEnabled && activeGameProfile && _pmSessionFile && _ariaEnabled) {
     createFpsHud()
@@ -14632,8 +14704,26 @@ ipcMain.handle('aria-get-session-coach', () => {
   return { grade, trend, bottleneck, avgFps, prevAvgFps, elapsedMs, sessionCount }
 })
 
-// ─── Focus Assist / Priority / Suppression ────────────────────────────────────
-ipcMain.handle('set-focus-assist', async (_, on) => {
+// ─── Silent Mode ──────────────────────────────────────────────────────────────
+// Settings > Silent mode: while a game session runs, Windows app toasts are off, the Discord status is cleared and Jylli Tool runs at Above Normal.
+// Owned by main so it also works while the window is unloaded in the tray. Everything is put back when the game ends, the switch is turned off,
+// the app quits, or (after a crash) at the next start.
+let _silentOn = false, _silentQueue = Promise.resolve()
+function silentModeSync(force) {
+  _silentQueue = _silentQueue.then(async () => {
+    const want = force === false ? false : !!activeGameProfile && loadSettings().silentModeEnabled === true
+    if (want === _silentOn) return
+    _silentOn = want
+    presenceSet({ silent: want })
+    await focusAssistSet(want)
+    try { os.setPriority(process.pid, want ? os.constants.priority.PRIORITY_ABOVE_NORMAL : os.constants.priority.PRIORITY_NORMAL) } catch {}
+  }).catch(() => {})
+  return _silentQueue
+}
+/** A crash during a game leaves notifications off: the snapshot says what they were. */
+async function silentModeRecover() { if (!_silentOn && snapshots.load('focus-assist')) await focusAssistSet(false) }
+
+async function focusAssistSet(on) {
   // Uses the documented master switch for app toasts (Settings → System → Notifications) instead of the undocumented blob.
   const key = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications"
   if (on) {
@@ -14643,22 +14733,14 @@ ipcMain.handle('set-focus-assist', async (_, on) => {
     return { ok: r.ok, active: true }
   }
   const snap = snapshots.load('focus-assist')
+  if (!snap) return { ok: true, active: false }   // nothing of ours to put back: never touch the user's own notification setting
   const prev = snap && snap.toastEnabled !== null && snap.toastEnabled !== undefined ? Number(snap.toastEnabled) : null
   const r = await runPS(prev === null
     ? `Remove-ItemProperty -Path '${key}' -Name ToastEnabled -EA SilentlyContinue`
     : `Set-ItemProperty -Path '${key}' -Name ToastEnabled -Value ${prev === 0 ? 0 : 1} -Type DWord -Force`, 8000)
-  snapshots.remove('focus-assist')
+  if (r.ok) snapshots.remove('focus-assist')
   return { ok: r.ok, active: false }
-})
-
-ipcMain.handle('set-self-priority', async (_, on) => {
-  if (!on) return { ok: true, active: false }
-  const r = await runPS(`
-    $p = Get-Process -Id ${process.pid} -EA SilentlyContinue
-    if ($p) { $p.PriorityClass = 'AboveNormal' }
-  `, 5000)
-  return { ok: r.ok, active: !!on }
-})
+}
 
 // ─── Runtime Installer ────────────────────────────────────────────────────────
 async function detectMissingRuntimesCore() {

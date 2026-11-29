@@ -109,7 +109,7 @@
       T('history-list', ['Every apply and restore', 'The plain event log of what was applied or restored, newest first.'], ['Jokainen käyttöönotto ja palautus', 'Selkeä tapahtumaloki siitä, mitä otettiin käyttöön tai palautettiin, uusin ensin.']),
     ] },
     settings: { v: 1, stops: [
-      T('settings-general', ['Sounds and startup', 'Quiet chimes, advanced mode and when the app starts are all here.'], ['Äänet ja käynnistys', 'Hiljaiset äänet, edistynyt tila ja sovelluksen käynnistys löytyvät täältä.']),
+      T('settings-general', ['Start-up and behaviour', 'Language, when the app starts and how changes are applied. The search at the top finds any setting.'], ['Käynnistys ja toiminta', 'Kieli, sovelluksen käynnistys ja muutosten käyttöönotto. Yläreunan haku löytää minkä tahansa asetuksen.']),
       T('settings-appearance', ['Make it yours', 'Accent colour, light or dark, motion and how much 3D you would like.'], ['Tee siitä omasi', 'Korostusväri, vaalea tai tumma, liike ja 3D:n määrä.']),
       T('settings-tours', ['Tours and welcome', 'Turn guided tours off, show them again, or run the welcome from the beginning.'], ['Kierrokset ja tervetulo', 'Poista opastetut kierrokset käytöstä, näytä ne uudelleen tai aja tervetulo alusta.']),
     ] },

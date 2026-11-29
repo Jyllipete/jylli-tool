@@ -152,6 +152,15 @@ contextBridge.exposeInMainWorld('api', {
   runTweakHealth:     ()           => ipcRenderer.invoke('run-tweak-health'),
   detectAv:           ()           => ipcRenderer.invoke('detect-av'),
   checkUpdate:        ()           => ipcRenderer.invoke('check-update'),
+
+  // Settings tab (lib/settings)
+  settings2Info:        ()         => ipcRenderer.invoke('settings2-info'),
+  settings2Usage:       ()         => ipcRenderer.invoke('settings2-usage'),
+  settings2Export:      ()         => ipcRenderer.invoke('settings2-export'),
+  settings2Import:      ()         => ipcRenderer.invoke('settings2-import'),
+  settings2OpenData:    ()         => ipcRenderer.invoke('settings2-open-data'),
+  settings2UpdateState: ()         => ipcRenderer.invoke('settings2-update-state'),
+  onSettings2Update:    (cb)       => { const h = (_, d) => cb(d); ipcRenderer.on('settings2-update', h); return () => ipcRenderer.removeListener('settings2-update', h) },
   downloadUpdate:     ()           => ipcRenderer.invoke('download-update'),
   installUpdate:      ()           => ipcRenderer.invoke('install-update'),
   getWhatsNew:        (lang)       => ipcRenderer.invoke('get-whats-new', lang),
@@ -175,7 +184,6 @@ contextBridge.exposeInMainWorld('api', {
   setStartInTray:         (on)           => ipcRenderer.invoke('set-start-in-tray', !!on),
   discordSetPage:         (page, tab)    => ipcRenderer.invoke('discord-set-page', page, tab),
   discordSetAppliedCount: (count)        => ipcRenderer.invoke('discord-set-applied-count', count),
-  discordSetSilent:       (on)           => ipcRenderer.invoke('discord-set-silent', on),
   discordPresenceStatus:  ()             => ipcRenderer.invoke('discord-presence-status'),
   discordPresenceConfig:  (cfg)          => ipcRenderer.invoke('discord-presence-config', cfg),
   discordPresenceRetry:   ()             => ipcRenderer.invoke('discord-presence-retry'),
@@ -238,7 +246,7 @@ contextBridge.exposeInMainWorld('api', {
   onFrameSession:     (cb)          => on('game-frame-session', cb),
   onAriaSessionSummary: (cb)        => on('aria-session-summary', cb),
   onAriaFpsTick:        (cb)        => on('aria-fps-tick', cb),
-  toggleFpsHud:         ()          => ipcRenderer.invoke('toggle-fps-hud'),
+  toggleFpsHud:         (on)        => ipcRenderer.invoke('toggle-fps-hud', on),
   listGameBundles:      ()           => ipcRenderer.invoke('list-game-bundles'),
   saveGameBundle:       (bundle)     => ipcRenderer.invoke('save-game-bundle', bundle),
   deleteGameBundle:     (name)       => ipcRenderer.invoke('delete-game-bundle', name),
@@ -587,8 +595,6 @@ contextBridge.exposeInMainWorld('api', {
   ariaGetSessionCoach:  ()           => ipcRenderer.invoke('aria-get-session-coach'),
 
   // Focus / Priority / Suppression Toggles
-  setFocusAssist:       (on)         => ipcRenderer.invoke('set-focus-assist', on),
-  setSelfPriority:      (on)         => ipcRenderer.invoke('set-self-priority', on),
   setLowResourceMode:   (on)         => ipcRenderer.invoke('set-low-resource-mode', on),
 
   // Runtime Installer

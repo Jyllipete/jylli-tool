@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/startup.css">
 <link rel="stylesheet" href="css/restore.css">
 <link rel="stylesheet" href="css/devices.css">
+<link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/cleanup.css">
 <link rel="stylesheet" href="css/diagnostics.css">
 <link rel="stylesheet" href="css/fivem.css">
@@ -537,6 +538,8 @@
 <script src="js/lang/restore-fi.js"></script>
 <script src="js/lang/devices-en.js"></script>
 <script src="js/lang/devices-fi.js"></script>
+<script src="js/lang/settings-en.js"></script>
+<script src="js/lang/settings-fi.js"></script>
 <script src="js/lang/gate-en.js"></script>
 <script src="js/lang/gate-fi.js"></script>
 <script src="js/lang/pulse-en.js"></script>
@@ -594,6 +597,13 @@
 <script src="js/home/page.js"></script>
 <script src="js/pages/home.js"></script>
 <script src="js/pages/home-concierge.js"></script>
+<script src="lib/settings/schema.js"></script>
+<script src="lib/settings/model.js"></script>
+<script src="lib/settings/search.js"></script>
+<script src="lib/settings/update-state.js"></script>
+<script src="js/settings/pure.js"></script>
+<script src="js/settings/views.js"></script>
+<script src="js/settings/page.js"></script>
 <script src="js/pages/settings.js"></script>
 <script src="js/pages/system-processes.js"></script>
 <script src="js/pages/system-history.js"></script>
@@ -1058,13 +1068,6 @@ async function init(isPremium = false) {
       if (lbl) lbl.textContent = tUI('watcherGameRunning').replace('{game}', gameLabelName + (isDbOnly ? ' (no Pulse preset)' : ''))
       // Pause metrics polling while game is running — prevents PowerShell spawns every 3s
       if (metricsInterval) { clearInterval(metricsInterval); metricsInterval = null }
-      // Silent Mode: silence Jylli's own overhead during gaming
-      if (settings.silentModeEnabled) {
-        api.discordSetSilent(true).catch(() => {})   // clears the Discord status for the game; the connection stays up
-        api.setFocusAssist(true).catch(() => {})
-        api.setSelfPriority(true).catch(() => {})
-        window._silentModeActive = true
-      }
       // One-time nudge: suggest hiding to tray to avoid any fullscreen interference
       if (!_flickerNudgeSent && !document.hidden) {
         _flickerNudgeSent = true
@@ -1075,13 +1078,6 @@ async function init(isPremium = false) {
       if (lbl) lbl.textContent = tUI('watcherWatchingLabel')
       // Resume metrics polling when game closes
       if (!metricsInterval) { metricsInterval = setInterval(updateMetrics, 3000) }
-      // Silent Mode: restore Jylli's overhead after gaming
-      if (window._silentModeActive) {
-        window._silentModeActive = false
-        api.discordSetSilent(false).catch(() => {})
-        api.setFocusAssist(false).catch(() => {})
-        api.setSelfPriority(false).catch(() => {})
-      }
     }
   })
 
@@ -1275,6 +1271,11 @@ const cmdActions = () => [
   { name: tUI('cmdAct_new'),   sub: tUI('cmdActSub_new'),   icon: 'fa-star',          action: () => showWhatsNew() },
 ]
 
+const cmdSettings = q => (window.JylliSettingsPage ? JylliSettingsPage.searchHits(q, 6) : []).map(h => ({
+  name: escHtml(h.title), sub: escHtml(tG('settings2', 'cmdSub', { section: h.section })), icon: 'fa-sliders',
+  action: () => { JylliSettingsPage.reveal(h.key); if (currentPage !== 'settings') showPage('settings') },
+}))
+
 let cmdFocusIdx = -1
 let cmdFilteredItems = []
 
@@ -1294,7 +1295,7 @@ function cmdRender(q) {
   const container = document.getElementById('cmd-results')
   q = (q || '').toLowerCase().trim()
   const pages = cmdPages().filter(p => !q || p.name.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q))
-  const actions = cmdActions().filter(a => !q || a.name.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q))
+  const actions = cmdActions().filter(a => !q || a.name.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q)).concat(q.length > 1 ? cmdSettings(q) : [])
   const symptoms = window.JylliSymptoms ? JylliSymptoms.match(q).map(s => ({ ...s, name: tUI('symp_' + s.id), sub: tUI('sympSub_' + s.id) })) : []
   cmdFilteredItems = []
 
@@ -1562,9 +1563,7 @@ function toggleAdvancedMode() {
   settings.advancedMode = isOn
   Shell.refresh()
   api.saveSettings(settings)
-  // Keep Settings page Advanced toggle in sync
-  const advCh = document.getElementById('settings-adv-check')
-  if (advCh) advCh.checked = isOn
+  window.JylliSettingsPage?.refresh()
   if (isOn) {
     if (!settings.advIntroSeen) _openModal('advanced-intro-overlay')
   } else {
@@ -1601,23 +1600,6 @@ async function settingsUnlinkDiscord() {
   showLockScreen()
 }
 
-async function doExportReport(btn) {
-  btn.disabled = true
-  btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i>`
-  const r = await api.exportReport().catch(() => null)
-  btn.disabled = false
-  btn.innerHTML = `<i class="fa fa-file-arrow-down"></i> ${tUI('exportReportBtn')}`
-  if (r?.ok) toast(tUI('exportReportTitle'), tUI('exportReportOk'), 'ok')
-  else toast(tUI('exportReportTitle'), tUI('exportReportFail'), 'err')
-}
-
-function fingerprintDismiss() {
-  settings.fingerprintDismissedTs = Date.now()
-  api.saveSettings(settings)
-  const banner = document.getElementById('fingerprint-banner')
-  if (banner) banner.style.display = 'none'
-}
-
 
 // ─── Game automation mirrors ──────────────────────────────────────────────────
 // The switches live in js/gameauto (Pulse > Rules, Games > Automation) and the main process owns the saved flags.
@@ -1644,32 +1626,36 @@ async function askAnalyticsConsent() {
   api.saveSettings(settings)
 }
 
+/** Writes the settings file. { ok: false } when it could not be written. */
+async function settingsSave() {
+  try { return { ok: (await api.saveSettings(settings)) !== false } } catch { return { ok: false } }
+}
+
 function settingsToggleAnalytics(on) {
   settings.analyticsConsent = !!on
-  api.saveSettings(settings)
-  toast(tUI('settingsAnalytics') + tUI(on ? 'featureEnabled' : 'featureDisabled'), '', on ? 'ok' : 'info')
+  return settingsSave()
 }
 
 function settingsToggleSilentMode(on) {
-  settings.silentModeEnabled = on
-  api.saveSettings(settings)
-  toast(on ? tUI('settingsSilentMode') + ' enabled' : tUI('settingsSilentMode') + ' disabled', '', on ? 'ok' : 'info')
+  settings.silentModeEnabled = !!on   // main applies it with the game session (silentModeSync)
+  return settingsSave()
 }
 
-function settingsToggleLowResourceMode(on) {
-  settings.lowResourceMode = on
-  api.saveSettings(settings)
-  api.setLowResourceMode?.(on)
-  toast(on ? tUI('settingsLowResourceMode') + ' enabled' : tUI('settingsLowResourceMode') + ' disabled', '', 'info')
+async function settingsToggleLowResourceMode(on) {
+  settings.lowResourceMode = !!on
+  const r = await settingsSave()
+  if (r.ok) await api.setLowResourceMode?.(on)
+  return r
 }
 
-function settingsToggleThermalGuard(on) {
-  settings.thermalGuardEnabled = on
-  api.saveSettings(settings)
-  api.thermalGuardSet?.(on)
+async function settingsToggleThermalGuard(on) {
+  settings.thermalGuardEnabled = !!on
+  const r = await settingsSave()
+  if (!r.ok) return r
+  await api.thermalGuardSet?.(on)
   const badge = document.getElementById('sidebar-thermal-badge')
   if (badge) badge.style.display = on ? 'inline' : 'none'
-  toast(tUI('settingsThermalGuard') + tUI(on ? 'featureEnabled' : 'featureDisabled'), '', on ? 'ok' : 'info')
+  return r
 }
 
 function updateThermalGuardBadge(d) {
@@ -1692,44 +1678,43 @@ function updateThermalGuardBadge(d) {
   }
 }
 
-function settingsToggleDiscordRpc(on) {
-  settings.discordRpcEnabled = on
-  api.saveSettings(settings)
-  api.setDiscordRpc(on)
-  toast(tUI('settingsDiscordRpc') + tUI(on ? 'featureEnabled' : 'featureDisabled'), '', on ? 'ok' : 'info')
+async function settingsToggleDiscordRpc(on) {
+  settings.discordRpcEnabled = !!on
+  const r = await settingsSave()
+  if (r.ok) await api.setDiscordRpc(on)
+  return r
 }
 
 function settingsToggleHideOnGame(on) {
-  settings.hideOnGame = on
-  api.saveSettings(settings)
-  toast(tUI('settingsHideOnGame') + tUI(on ? 'featureEnabled' : 'featureDisabled'), '', on ? 'ok' : 'info')
+  settings.hideOnGame = !!on
+  return settingsSave()
 }
 
 async function settingsToggleStartInTray(on) {
   settings.startInTray = on
   try {
     const r = await api.setStartInTray(on); if (r && r.ok === false) throw new Error(r.error || 'failed')
-    toast(tUI('settingsStartInTray') + tUI(on ? 'featureEnabled' : 'featureDisabled'), '', on ? 'ok' : 'info')
+    return { ok: true }
   } catch {
     settings.startInTray = !on
-    const c = document.getElementById('settings-start-tray-check'); if (c) c.checked = !on
-    toast(tUI('settingsStartInTray'), tUI('startupTaskFailed'), 'err')
+    return { ok: false }
   }
 }
 
 async function settingsToggleStartup(on) {
+  const before = { startAtLogin: settings.startAtLogin, startInTray: settings.startInTray }
   settings.startAtLogin = on
-  if (on) { settings.startInTray = true; const c = document.getElementById('settings-start-tray-check'); if (c) c.checked = true }   // turned on now: starts hidden in the tray (people who already had it keep their window until they choose otherwise)
-  api.saveSettings(settings)
+  if (on) settings.startInTray = true   // turned on now: starts hidden in the tray (people who already had it keep their window until they choose otherwise)
+  const saved = await settingsSave()
   try {
-    const sr = await api.setStartup(on); if (sr && sr.ok === false) throw new Error(sr.error || "startup task failed")
-    toast(on ? tUI('settingsStartup') + ' enabled' : tUI('settingsStartup') + ' disabled', '', on ? 'ok' : 'info')
+    if (!saved.ok) throw new Error('settings_write_failed')
+    const sr = await api.setStartup(on); if (sr && sr.ok === false) throw new Error(sr.error || 'startup task failed')
+    return { ok: true }
   } catch {
+    Object.assign(settings, before)
     settings.startAtLogin = !on
     api.saveSettings(settings)
-    const startupCheck = document.getElementById('settings-startup-check')
-    if (startupCheck) startupCheck.checked = !on
-    toast(tUI('settingsStartup'), tUI('startupTaskFailed'), 'err')
+    return { ok: false }
   }
 }
 
@@ -1744,29 +1729,25 @@ function initUiSounds() {
 }
 function settingsToggleTours(on) {
   settings.toursEnabled = !!on
-  api.saveSettings(settings)
+  return settingsSave()
 }
 function settingsToggleUiSounds(on) {
-  settings.uiSounds = on
-  api.saveSettings(settings)
-  toast(on ? tUI('settingsUiSounds') + ' enabled' : tUI('settingsUiSounds') + ' disabled', '', on ? 'ok' : 'info')
+  settings.uiSounds = !!on
+  return settingsSave()
 }
 
 function settingsSetScheme(v) {
   settings.colorScheme = v === 'light' || v === 'system' ? v : 'dark'
-  api.saveSettings(settings)
+  const saved = settingsSave()
   JylliTheme.applyScheme(settings.colorScheme)
-  document.querySelectorAll('[data-scheme]').forEach(b => b.classList.toggle('j-seg-active', b.dataset.scheme === settings.colorScheme))
+  saved.then(() => window.JylliSettingsPage?.refresh())   // also reached from the command palette while Settings is open
+  return saved
 }
 
 function settingsSetMotionMode(mode) {
   settings.motionMode = mode
-  api.saveSettings(settings)
   applyMotionMode(mode)
-  document.querySelectorAll('[id^="motion-"][id$="-btn"]').forEach(btn => {
-    const isActive = btn.id === `motion-${mode}-btn`
-    btn.classList.toggle('j-seg-active', isActive)
-  })
+  return settingsSave()
 }
 
 function applyMotionMode(mode) {
@@ -1774,64 +1755,27 @@ function applyMotionMode(mode) {
   for (const el of [document.documentElement, document.body]) { el.classList.remove(...cls); if (cls.includes('motion-' + mode)) el.classList.add('motion-' + mode) }
 }
 
-function settingsToggleAria(on) {
-  settings.ariaEnabled = on
-  api.saveSettings(settings)
-  if (on) {
-    api.ariaStart().catch(() => {})
-    toast(tUI('ariaTitle') + ' enabled', '', 'ok')
-  } else {
-    api.ariaStop().catch(() => {})
-    toast(tUI('ariaTitle') + ' disabled', '', 'info')
-  }
+async function settingsToggleAria(on) {
+  settings.ariaEnabled = !!on
+  const r = await settingsSave()
+  if (!r.ok) return r
+  await (on ? api.ariaStart() : api.ariaStop()).catch(() => {})
   // Refresh dashboard panel visibility if on dashboard
   if (currentPage === 'dashboard') ariaInitPanel()
+  return r
 }
 
-function settingsToggleFpsHud(on) {
-  settings.ariaFpsHudEnabled = on
-  api.saveSettings(settings)
-  api.toggleFpsHud(on).catch(() => {})
-  toast(tUI('ariaFpsHud') + (on ? ' enabled' : ' disabled'), '', on ? 'ok' : 'info')
+async function settingsToggleFpsHud(on) {
+  settings.ariaFpsHudEnabled = !!on
+  const saved = await settingsSave()
+  if (!saved.ok) return saved
+  const r = await api.toggleFpsHud(!!on).catch(() => null)
+  return { ok: !(r && r.ok === false) }
 }
 function dismissAvTip() {
   document.getElementById('av-tip-banner').style.display = 'none'
   settings.avTipDismissed = true
   saveSettingsDebounced()
-}
-
-async function runUpdateCheck() {
-  const btn = document.getElementById('settings-check-update-btn')
-  btn.disabled = true
-  btn.innerHTML = `<i class="fa fa-rotate fa-spin"></i> ${tUI('settingsCheckingUpdate')}`
-
-  const healthEl = document.getElementById('settings-health-result')
-  if (healthEl) { healthEl.style.opacity = '0'; healthEl.style.display = 'none'; healthEl.innerHTML = '' }
-
-  const [updateResult, healthResult] = await Promise.all([
-    api.checkUpdate().catch(() => ({ ok: false })),
-    api.runTweakHealth().catch(() => null)
-  ])
-
-  btn.disabled = false
-  btn.innerHTML = `<i class="fa fa-rotate"></i> ${tUI('settingsCheckUpdate')}`
-
-  if (healthEl && healthResult && healthResult.checked > 0) {
-    if (healthResult.reverted.length === 0) {
-      healthEl.innerHTML = `<span class="jx-96">${tUIf('healthOk', { n: healthResult.checked })}</span>`
-    } else {
-      const ids = JSON.stringify(healthResult.reverted)
-      healthEl.innerHTML = `<span class="jx-17">${tUIf('healthOff', { n: healthResult.reverted.length })} — <a href="#" style="color:var(--c-accent-fg)" onclick="reapplyReverted(${ids.replace(/"/g,"'")}); return false">${tUI('healthApply')}</a></span>`
-    }
-    if (healthResult.unknown?.length) healthEl.innerHTML += ` <span class="jx-96">${tUIf('healthUnknown', { n: healthResult.unknown.length })}</span>`
-    healthEl.style.transition = 'opacity 0.2s ease'
-    healthEl.style.display = 'block'
-    requestAnimationFrame(() => { healthEl.style.opacity = '1' })
-  }
-
-  if (!updateResult?.available) {
-    toast(tUI('updateUpToDate'), '', 'ok')
-  }
 }
 
 async function reapplyReverted(ids) {
@@ -1844,8 +1788,6 @@ async function reapplyReverted(ids) {
   }
   const failedN = ids.length - done
   toast(failedN ? tUI('tweakFailedTitle') : tUIf('tkReapplied', { n: done }), failedN ? `${done}/${ids.length} · ${firstErr}`.slice(0, 300) : '', failedN ? 'warn' : 'ok', failedN ? 8000 : 3500)
-  const healthEl = document.getElementById('settings-health-result')
-  if (healthEl) healthEl.innerHTML = `<span class="jx-96">${failedN ? tUIf('healthPartial', { done, total: ids.length }) : tUIf('healthDone', { n: done })}</span>`
 }
 
 async function autoHealthCheck() {
@@ -1873,16 +1815,6 @@ async function autoHealthCheck() {
   } catch {}
 }
 
-function resetAccentColor() {
-  const t = THEMES[settings.theme || 'jylli']
-  const picker = document.getElementById('accent-color-picker')
-  const swatch = document.getElementById('accent-swatch-circle')
-  if (picker) picker.value = t.accent
-  if (swatch) swatch.style.background = t.accent
-  applyTheme(settings.theme || 'jylli')
-  delete settings.accentColor
-  api.saveSettings(settings)
-}
 
 // ─── Debug Console ────────────────────────────────────────────────────────────
 let debugErrorCount = 0

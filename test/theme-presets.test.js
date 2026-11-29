@@ -32,7 +32,6 @@ test('every Liquid Glass rule is scoped to the preset attribute', () => {
   const rules = [...css.matchAll(/([^{}@]+)\{[^{}]*\}/g)].map(m => m[1].trim())
   assert.ok(rules.length > 10)
   for (const sel of rules) for (const part of sel.split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean)) {
-    if (/^\.j-theme\[data-theme="liquid"\]/.test(part)) continue   // the Settings swatch card
     assert.ok(part.startsWith(':root[data-material="liquid"]'), 'unscoped selector: ' + part)
   }
 })

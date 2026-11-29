@@ -71,7 +71,7 @@ test('Start hidden in the tray: --tray in the logon task, no window at start, a 
   assert.match(main, /const START_IN_TRAY = process\.argv\.includes\('--tray'\)/)
   assert.match(main, /if \(START_IN_TRAY\) \{[\s\S]{0,700}createTray\(\)[\s\S]{0,500}\} else \{\s+startupTrace\('createWindow starting'\)\s+createWindow\(\)/)
   assert.match(read('preload.js'), /setStartInTray/)
-  assert.match(read('js/pages/settings.js'), /settings-start-tray-check/)
+  assert.match(read('js/settings/views.js'), /settings-start-tray-check/)
   for (const f of ['js/lang/en.js', 'js/lang/fi.js']) assert.match(read(f), /settingsStartInTray:'/)
   // people who already had Start at Windows Startup keep their visible window: only an explicit "true" starts hidden
   assert.match(fn('setStartupTask'), /startInTray === true/)

@@ -3346,45 +3346,6 @@ body::before {
   margin-top: 0;
 }
 
-.tc-accent-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  background: var(--bg-card2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-}
-.tc-accent-swatch-wrap {
-  position: relative;
-  width: 32px; height: 32px;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.tc-accent-swatch-wrap input[type="color"] {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%; height: 100%;
-  cursor: pointer;
-  border: none;
-  padding: 0;
-}
-.tc-accent-swatch-circle {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  border: 2px solid rgba(var(--fx),0.18);
-  pointer-events: none;
-  transition:
-    transform  var(--dur-short) var(--ease-spring),
-    box-shadow var(--dur-short) var(--ease-fluid);
-}
-.tc-accent-swatch-wrap:hover .tc-accent-swatch-circle {
-  transform: scale(1.10);
-  box-shadow: none;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
    PERFORMANCE TAB — PREMIUM TRANSFORMATION
    All rules in this block override earlier declarations via cascade order.
