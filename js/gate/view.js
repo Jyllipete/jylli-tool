@@ -195,8 +195,7 @@
     function grant(p) {
       cancelRun()
       granted = { isPremium: p.isPremium === true, profile: p.profile || null }
-      if (p.discordUserId) { try { settings.discordUserId = p.discordUserId } catch {} }
-      const uid = p.discordUserId || (typeof settings !== 'undefined' && settings.discordUserId)
+      const uid = p.discordUserId || null
       avatar.hidden = false
       avatar.onerror = () => { avatar.onerror = () => { avatar.hidden = true }; avatar.src = P.avatarUrl(uid, null) }   // own picture failed to load: Discord's default one, then nothing
       avatar.src = P.avatarUrl(uid, p.profile)

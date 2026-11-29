@@ -219,6 +219,7 @@ contextBridge.exposeInMainWorld('api', {
   authPoll:           (state)       => ipcRenderer.invoke('auth-poll', state),
   authVerify:         ()            => ipcRenderer.invoke('auth-verify'),
   authLogout:         ()            => ipcRenderer.invoke('auth-logout'),
+  authAccount:        ()            => ipcRenderer.invoke('auth-account'),
   onAuthRequired:     (cb)          => on('auth-required', () => cb()),
   getPremiumUrl:      ()            => ipcRenderer.invoke('get-premium-url'),
   getCachedTier:      ()            => ipcRenderer.invoke('get-cached-tier'),

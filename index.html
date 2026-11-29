@@ -579,6 +579,7 @@
 <script src="js/shell.js"></script>
 <script src="js/premium.js"></script>
 <script src="js/concierge.js"></script>
+<script src="js/tweak-flags.js"></script>
 <script src="js/restore-nudge.js"></script>
 <script src="js/restore-nudge-ui.js"></script>
 <script src="lib/home/model.js"></script>
@@ -800,34 +801,23 @@ async function init(isPremium = false) {
     const currentBootMs = await api.getBootTime().catch(() => null)
     if (currentBootMs) {
       const prevBootMs = settings.lastBootTimeMs || 0
-      const REBOOT_IDS = ['hpet','tsc-sync','msi-mode','gpu-hwsch','cursor-max-rate',
-                          'spectre-meltdown','bcd-tweaks','global-timer-resolution','hypervisor-off','disable-mpo']
+
       // Same boot as last session — restore verified set from disk so bar stays hidden
       if (settings.rebootVerifiedMs === currentBootMs && Array.isArray(settings.verifiedRebootIds)) {
         for (const id of settings.verifiedRebootIds) window._verifiedThisBoot.add(id)
       }
       if (currentBootMs !== prevBootMs) {
         const states = await api.getTweakStates().catch(() => null)
-        const verifiedIds = []
-        for (const id of REBOOT_IDS) {
-          if (settings[`tweak_${id}`] === 'applied') {
-            if (states) {
-              if (states[id]) {
-                window._verifiedThisBoot.add(id)
-                verifiedIds.push(id)
-              } else {
-                settings[`tweak_${id}`] = 'default'
-              }
-            } else {
-              // getTweakStates failed — clear pending state so bar doesn't stick forever
-              settings[`tweak_${id}`] = 'default'
-            }
-          }
+        const check = JylliTweakFlags.verifyAfterReboot(settings, states)
+        // An unread one keeps its flag and hides the "restart needed" bar for this session only; it is read again at the next start.
+        for (const id of [...check.verified, ...check.unknown]) window._verifiedThisBoot.add(id)
+        for (const id of check.reset) settings[`tweak_${id}`] = 'default'
+        if (!check.unknown.length) {
+          settings.rebootVerifiedMs = currentBootMs
+          settings.verifiedRebootIds = check.verified
+          settings.lastBootTimeMs = currentBootMs
         }
-        settings.rebootVerifiedMs = currentBootMs
-        settings.verifiedRebootIds = verifiedIds
       }
-      settings.lastBootTimeMs = currentBootMs
       await api.saveSettings(settings).catch(() => {})
     }
   } catch {}
@@ -1828,11 +1818,12 @@ async function runUpdateCheck() {
 
   if (healthEl && healthResult && healthResult.checked > 0) {
     if (healthResult.reverted.length === 0) {
-      healthEl.innerHTML = `<span class="jx-96">✓ All ${healthResult.checked} verified tweaks still active</span>`
+      healthEl.innerHTML = `<span class="jx-96">${tUIf('healthOk', { n: healthResult.checked })}</span>`
     } else {
       const ids = JSON.stringify(healthResult.reverted)
-      healthEl.innerHTML = `<span class="jx-17">⚠ ${healthResult.reverted.length} tweak(s) reverted by Windows — <a href="#" style="color:var(--c-accent-fg)" onclick="reapplyReverted(${ids.replace(/"/g,"'")}); return false">re-apply now</a></span>`
+      healthEl.innerHTML = `<span class="jx-17">${tUIf('healthOff', { n: healthResult.reverted.length })} — <a href="#" style="color:var(--c-accent-fg)" onclick="reapplyReverted(${ids.replace(/"/g,"'")}); return false">${tUI('healthApply')}</a></span>`
     }
+    if (healthResult.unknown?.length) healthEl.innerHTML += ` <span class="jx-96">${tUIf('healthUnknown', { n: healthResult.unknown.length })}</span>`
     healthEl.style.transition = 'opacity 0.2s ease'
     healthEl.style.display = 'block'
     requestAnimationFrame(() => { healthEl.style.opacity = '1' })
@@ -1854,7 +1845,7 @@ async function reapplyReverted(ids) {
   const failedN = ids.length - done
   toast(failedN ? tUI('tweakFailedTitle') : tUIf('tkReapplied', { n: done }), failedN ? `${done}/${ids.length} · ${firstErr}`.slice(0, 300) : '', failedN ? 'warn' : 'ok', failedN ? 8000 : 3500)
   const healthEl = document.getElementById('settings-health-result')
-  if (healthEl) healthEl.innerHTML = failedN ? `<span class="jx-96">⚠ ${done}/${ids.length} tweak(s) re-applied</span>` : `<span class="jx-96">✓ ${done} tweak(s) re-applied</span>`
+  if (healthEl) healthEl.innerHTML = `<span class="jx-96">${failedN ? tUIf('healthPartial', { done, total: ids.length }) : tUIf('healthDone', { n: done })}</span>`
 }
 
 async function autoHealthCheck() {
@@ -1862,14 +1853,12 @@ async function autoHealthCheck() {
     const result = await api.runTweakHealth()
     if (!result || result.reverted.length === 0) return
     if (settings.healthSnoozedUntil && Date.now() < settings.healthSnoozedUntil) return
-    const names = result.reverted.map(id => {
-      const tw = SEARCH_INDEX?.find?.(t => t.id === id)
-      return tw?.name || id
-    })
+    const names = result.reverted.map(id => escHtml(tName(id) || SEARCH_INDEX?.find?.(t => t.id === id)?.name || id))
+    const n = result.reverted.length
     const confirmed = await showConfirm({
-      title: `${result.reverted.length} tweak${result.reverted.length > 1 ? 's' : ''} reverted by Windows`,
-      body: `Windows reset the following tweak${result.reverted.length > 1 ? 's' : ''} since your last session:<br><br><b>${names.join('<br>')}</b><br><br>Re-apply them now?`,
-      okText: 'Re-apply',
+      title: n === 1 ? tUI('healthTitle_1') : tUIf('healthTitle', { n }),
+      body: tUIf('healthBody', { names: names.join('<br>') }),
+      okText: tUI('healthApply'),
       okStyle: 'warning',
       icon: 'fa-rotate-left'
     }).catch(() => null)
@@ -3514,7 +3503,7 @@ function genCollapseSection(secId) {
 
 let _genSections = null
 
-const REBOOT_TWEAK_IDS = new Set(['hpet','tsc-sync','msi-mode','gpu-hwsch','cursor-max-rate','spectre-meltdown','bcd-tweaks','global-timer-resolution','hypervisor-off','disable-mpo'])
+const REBOOT_TWEAK_IDS = new Set(JylliTweakFlags.REBOOT_IDS)
 
 function genUpdateRebootBar() {
   const bar = document.getElementById('reboot-queue-bar')

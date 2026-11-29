@@ -441,6 +441,7 @@ app.on('web-contents-created', (_, contents) => {
   contents.on('will-attach-webview', e => e.preventDefault())
 })
 const { createAuth } = require('./lib/auth')
+const TweakHealth = require('./lib/tweak-health')
 const { createSnapshotStore } = require('./lib/snapshot')
 const { createJournalService } = require('./lib/journal-service')
 const { createRestorePointService } = require('./lib/restore-point')
@@ -1343,7 +1344,8 @@ app.whenReady().then(async () => {
   CHANGELOG_PATH      = path.join(userData, 'jt_changelog.json')
   CLEANUP_HISTORY_PATH = path.join(userData, 'jt_cleanup_history.json')
   APP_VERSION    = app.getVersion()
-  auth = createAuth({ BOT_URL, userDataDir: userData, safeStorage, userAgent: 'jylli-tool/' + APP_VERSION })
+  auth = createAuth({ BOT_URL, userDataDir: userData, safeStorage, userAgent: 'jylli-tool/' + APP_VERSION,
+    log: msg => { startupTrace('auth: ' + msg); try { fs.appendFileSync(LOG_PATH, `[${new Date().toISOString()}] AUTH ${msg}\n`) } catch {} } })
   await auth.ready   // stored session is decrypted (async safeStorage) before any window asks about premium
   snapshots = createSnapshotStore(path.join(userData, 'snapshots'))
   // What a crash, a forced shutdown or a power cut left behind is put back first, one owner after the other (before: four independent timers at 4, 5, 6 and
@@ -2264,32 +2266,28 @@ ipcMain.handle('get-boot-time', async () => {
 ipcMain.handle('get-tweak-states', async () => {
   const r = await runPS(`
     $gp  = { param($p,$n) try { (Get-ItemProperty -Path $p -Name $n -EA Stop).$n } catch { $null } }
-    $bcd = try { bcdedit /enum | Out-String } catch { '' }
+    # bcdedit prints its refusal as ordinary text: only a successful run counts as an answer.
+    $bcd = try { $o = bcdedit /enum | Out-String; if ($LASTEXITCODE -eq 0) { $o } else { '' } } catch { '' }
     $mm  = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management'
-    $netGuid = '{4d36e972-e325-11ce-bfc1-08002be10318}'
+    # Display adapters only: the same devices msi-mode writes to.
+    $gpuGuid  = '{4d36e968-e325-11ce-bfc1-08002be10318}'
     $msiFound = $false
-    $checked  = 0
+    $gpus     = 0
     Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\PCI' -EA SilentlyContinue | ForEach-Object {
-      if ($checked -ge 5) { return }
       Get-ChildItem $_.PSPath -EA SilentlyContinue | ForEach-Object {
-        if ($checked -ge 5) { return }
         $props = Get-ItemProperty -Path $_.PSPath -EA SilentlyContinue
-        if ($props.ClassGUID -eq $netGuid) { return }
+        if ($props.ClassGUID -ne $gpuGuid) { return }
+        $gpus++
         $msiPath = "$($_.PSPath)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties"
         if ((& $gp $msiPath 'MSISupported') -eq 1) { $msiFound = $true }
-        $checked++
       }
     }
     @(
-      "hpet=$(if($bcd -match 'useplatformtick.*Yes'){'1'}else{'0'})"
-      "tsc-sync=$(if($bcd -match 'tscsyncpolicy.*enhanced'){'1'}else{'0'})"
-      "bcd-tweaks=$(if($bcd -match 'bootmenupolicy.*Standard'){'1'}else{'0'})"
       "gpu-hwsch=$(if((& $gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 2){'1'}else{'0'})"
       "global-timer-resolution=$(if((& $gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel' 'GlobalTimerResolutionRequests') -eq 1){'1'}else{'0'})"
       "spectre-meltdown=$(if((& $gp $mm 'FeatureSettingsOverride') -eq 3){'1'}else{'0'})"
-      "cursor-max-rate=$(if((& $gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' 'MouseDataQueueSize') -eq 20){'1'}else{'0'})"
-      "msi-mode=$(if($msiFound){'1'}else{'0'})"
-      "hypervisor-off=$(if($bcd -match 'hypervisorlaunchtype\\s+Off'){'1'}else{'0'})"
+      "msi-mode=$(if($gpus -eq 0){'?'}elseif($msiFound){'1'}else{'0'})"
+      "hypervisor-off=$(if(-not $bcd){'?'}elseif($bcd -match 'hypervisorlaunchtype\\s+Off'){'1'}else{'0'})"
       "disable-mpo=$(if((& $gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' 'OverlayTestMode') -eq 5){'1'}else{'0'})"
     )
   `, 12000)
@@ -4277,7 +4275,12 @@ const TWEAKS = {
     category: 'cpu',
     safetyTier: 1,
     gamerImpact: 'high',
-    apply: async (s, ps) => { await ps('Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" -Name PowerThrottlingOff -Value 1 -Force'); s('Power throttling disabled.', 'ok') },
+    // A stock Windows has no PowerThrottling key: create it first (never with -Force on an existing key, that would empty it).
+    apply: async (s, ps) => {
+      await ps('if (-not (Test-Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling")) { New-Item -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" -Force | Out-Null }')
+      await ps('Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" -Name PowerThrottlingOff -Value 1 -Force')
+      s('Power throttling disabled.', 'ok')
+    },
     restore: async (s, ps) => { await ps('Remove-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" -Name PowerThrottlingOff -ErrorAction SilentlyContinue'); s('Power throttling restored.', 'ok') }
   },
   'hpet': {
@@ -7090,6 +7093,8 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
   'proximity-deny': {
     safetyTier: 1,
     apply: async (s, ps) => {
+      await ps('if (-not (Test-Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\proximity")) { New-Item -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\proximity" -Force | Out-Null }')
+      await ps('if (-not (Test-Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync")) { New-Item -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync" -Force | Out-Null }')
       await ps('Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\proximity" -Name Value -Value "Deny" -Force -EA SilentlyContinue')
       await ps('Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync" -Name Value -Value "Deny" -Force -EA SilentlyContinue')
       s('Proximity/device coupling denied — stops auto-discovery chatter on idle.', 'ok')
@@ -9120,6 +9125,9 @@ ipcMain.handle('auth-verify', async () => {
   }
 })
 
+// The linked Discord account for Settings. Read from the signed-in session: settings.json never carries it (PROTECTED_SETTINGS).
+ipcMain.handle('auth-account', () => auth ? auth.account() : { linked: false, discordUserId: null, profile: null })
+
 ipcMain.handle('auth-logout', async () => {
   auth.logout()
   _lastTier = null; _lastRefresh = null
@@ -9822,62 +9830,11 @@ ipcMain.handle('get-whats-new', (_, lang) => {
   }))
 })
 
-// ─── Tweak Health Verification ────────────────────────────────────────────────
-// One representative registry key per tweak. Tweaks using only services/bcdedit/one-time
-// ops are omitted — they won't be checked (honest rather than wrong).
-const TWEAK_VERIFY = {
-  'game-dvr':              { hive: 'HKCU', path: 'System\\GameConfigStore',                                                        name: 'GameDVR_Enabled',          expect: 0 },
-  'visual-effects':        { hive: 'HKCU', path: 'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects',           name: 'VisualFXSetting',          expect: 2 },
-  'mmcss':                 { hive: 'HKLM', path: 'SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile',      name: 'SystemResponsiveness',     expect: 10 },
-  'net-throttling':        { hive: 'HKLM', path: 'SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile',      name: 'NetworkThrottlingIndex',   expect: 4294967295 },
-  'power-throttling':      { hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling',                     name: 'PowerThrottlingOff',       expect: 1 },
-  'priority-sep':          { hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\PriorityControl',                                             name: 'Win32PrioritySeparation',  expect: 38 },
-  'tdr-delay':             { hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers',                            name: 'TdrDelay',                 expect: 10 },
-  'gpu-hwsch':             { hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers',                            name: 'HwSchMode',                expect: 2 },
-  'nvme-latency':          { hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\StorPort',                                   name: 'TelemetryPerformanceHighResolutionTimer', expect: 0 },
-  'telemetry':             { hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection',                         name: 'AllowTelemetry',           expect: 0 },
-  'disable-delivery-opt':  { hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization',                   name: 'DODownloadMode',           expect: 0 },
-  'qos-reserve':           { hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Windows\\Psched',                                 name: 'NonBestEffortLimit',       expect: 0 },
-  'disable-mouse-accel':   { hive: 'HKCU', path: 'Control Panel\\Mouse',                                                          name: 'MouseSpeed',               expect: '0' },
-  'disable-background-apps':{ hive: 'HKCU', path: 'Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications',    name: 'GlobalUserDisabled',       expect: 1 },
-  'cortana':               { hive: 'HKLM', path: 'SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search',                         name: 'AllowCortana',             expect: 0 },
-  'disable-hdcp':          { hive: 'HKLM', path: 'SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', classVendor: 'nvidia', name: 'RMHdcpKeyglobZero', expect: 1 },
-  'disable-auto-maintenance': { hive: 'HKLM', path: 'SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance',      name: 'MaintenanceDisabled',      expect: 1 },
-  'explorer-perf':         { hive: 'HKCU', path: 'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced',               name: 'LaunchTo',                 expect: 1 },
-}
-
+// ─── Tweak Health Verification (lib/tweak-health.js) ────────────────────────
 ipcMain.handle('run-tweak-health', () => tweakHealthCore())
+// Retired tweaks are never reported: nothing can apply them again. A value that could not be read is "unknown", not "reverted".
 async function tweakHealthCore() {
-  const settings = loadSettings()
-  const appliedIds = Object.entries(settings)
-    .filter(([k, v]) => k.startsWith('tweak_') && v === 'applied')
-    .map(([k]) => k.replace(/^tweak_/, ''))
-
-  const verifiable = appliedIds.filter(id => TWEAK_VERIFY[id])
-  const reverted = []
-
-  // PowerShell returns a DWORD above 2^31 as a negative Int32 (0xFFFFFFFF reads back as -1): compare as unsigned.
-  const norm = x => { const n = Number(x); return String(x).trim() !== '' && Number.isFinite(n) ? (n < 0 ? n + 4294967296 : n) : String(x).trim() }
-  for (const id of verifiable) {
-    const v = TWEAK_VERIFY[id]
-    try {
-      // Vendor-class tweaks (e.g. HDCP) live under one key per adapter: check every adapter of that vendor, and skip the check when there is none.
-      const subs = v.classVendor ? await gpuClassIndexes(runPS, v.classVendor) : ['']
-      if (!subs.length) continue
-      let allOk = true
-      for (const sub of subs) {
-        const p = sub ? v.path + String.fromCharCode(92) + sub : v.path
-        const script = `(Get-ItemProperty -Path "Registry::${v.hive}${String.fromCharCode(92)}${p}" -Name "${v.name}" -ErrorAction Stop)."${v.name}"`
-        const result = await runPS(script)
-        if (!result.ok || norm((result.out || '').trim()) !== norm(v.expect)) { allOk = false; break }
-      }
-      if (!allOk) reverted.push(id)
-    } catch {
-      reverted.push(id)
-    }
-  }
-
-  return { checked: verifiable.length, reverted }
+  return TweakHealth.check(loadSettings(), s => runPS(s), id => Object.prototype.hasOwnProperty.call(RETIRED_TWEAKS, id))
 }
 
 ipcMain.handle('detect-av', async () => {

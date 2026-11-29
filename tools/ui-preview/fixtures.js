@@ -127,6 +127,7 @@ function respond(name, args, ctx) {
     case 'saveSettings': return true
     case 'authVerify': return { ok: true, reason: 'ok', isPremium: premium }
     case 'getCachedTier': return premium
+    case 'authAccount': return { linked: true, discordUserId: '80351110224678912', profile: { name: 'Pete J', avatar: null } }
     case 'getTweakStates': return tweakStates
     case 'getProcesses': return processes
     case 'freezeGetPids': return { ok: true, frozenPids: [] }

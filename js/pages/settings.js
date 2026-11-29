@@ -96,7 +96,7 @@ function buildSettings(c) {
 
     ${section('account', 'settingsDiscordAccount', html`
       ${ui.group('', [
-        row(tUI('settingsLinkedAccount'), html`<span id="settings-discord-label">${tUI('settingsNotLinked')}</span>`, html`<button class="j-btn j-btn-sm" id="settings-discord-unlink-btn" type="button" onclick="settingsUnlinkDiscord()"><i class="fa-brands fa-discord" aria-hidden="true"></i>${tUI('settingsUnlink')}</button>`),
+        row(tUI('settingsLinkedAccount'), html`<span id="settings-discord-label">…</span>`, html`<button class="j-btn j-btn-sm" id="settings-discord-unlink-btn" type="button" onclick="settingsUnlinkDiscord()" disabled><i class="fa-brands fa-discord" aria-hidden="true"></i>${tUI('settingsUnlink')}</button>`),
       ])}`)}
 
     ${section('about', 'settingsAbout', html`
@@ -193,9 +193,7 @@ function buildSettings(c) {
   const verLabel = document.getElementById('settings-ver-label')
   if (verLabel) verLabel.textContent = appVersion || '…'
 
-  // Discord account label — read from in-memory settings (kept in sync with every save)
-  const discordLabel = document.getElementById('settings-discord-label')
-  if (discordLabel) discordLabel.textContent = settings.discordUserId ? `Discord ID: ${settings.discordUserId}` : tUI('settingsNotLinked')
+  settingsPaintAccount(c)
 
   // Tweak Fingerprint — evaluate hardware mismatches and show banner if needed
   const fpBanner = document.getElementById('fingerprint-banner')
@@ -289,6 +287,18 @@ function settingsSetApplyMode(v) {
 
 // Settings › Discord status: live state + a preview of exactly what Discord receives (the main process sends its own status).
 let _dpStatus = null
+// Which Discord account is linked. Main answers from the signed-in session, so it is the same after a restart or a tray reload.
+async function settingsPaintAccount(c) {
+  const label = c.querySelector('#settings-discord-label'), btn = c.querySelector('#settings-discord-unlink-btn')
+  if (!label) return
+  let a = null
+  try { a = await api.authAccount() } catch {}
+  if (!a || !label.isConnected) return
+  const name = a.profile && a.profile.name
+  label.textContent = !a.linked ? tUI('settingsNotLinked') : name ? `${name} · Discord ID: ${a.discordUserId}` : `Discord ID: ${a.discordUserId}`
+  if (btn) btn.disabled = !a.linked
+}
+
 function settingsDiscordInit(c) {
   const un = api.onDiscordPresenceStatus ? api.onDiscordPresenceStatus(st => settingsDiscordRender(st)) : null
   const tick = setInterval(settingsDiscordTick, 1000)
