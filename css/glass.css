@@ -19,8 +19,7 @@ body.world-on #app, body.world-on #body, body.world-on #main, body.world-on #pag
 body.world-on #app { position: relative; }
 body.world-on #body, body.world-on .j-statusbar { position: relative; z-index: 1; }
 /* titlebar sits above the page so its dropdown (More menu) is not painted over or made unclickable by #body */
-body.world-on .j-titlebar { position: relative; z-index: 50; }
-body.world-on .j-titlebar { background: rgba(10,10,14,.86); }
+body.world-on .j-titlebar { position: relative; z-index: 50; background: rgba(10,10,14,.86); }
 body.world-on .j-sidebar { background: linear-gradient(180deg, rgba(14,14,19,.9), rgba(9,9,13,.94)); }
 body.world-on .j-statusbar { background: rgba(10,10,14,.86); }
 body.world-on .j-section-head { background: linear-gradient(180deg, rgba(8,8,11,.78), rgba(8,8,11,.5) 70%, transparent); }
