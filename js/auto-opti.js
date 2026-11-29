@@ -147,7 +147,7 @@
     el.innerHTML =
       `<div class="ao-bg" aria-hidden="true"></div>
        <header class="ao-head">
-         <div class="ao-brand"><span class="ao-brand-mark"><i class="fa fa-bolt"></i></span><span id="ao-title">${esc(g('brand'))}</span></div>
+         <div class="ao-brand"><span class="ao-brand-mark"><span class="j-brandmark" aria-hidden="true"></span></span><span id="ao-title">${esc(g('brand'))}</span></div>
          <ol class="ao-trail" aria-label="${esc(g('trailLabel'))}">${TRAIL.map((s, i) => `<li data-s="${s}" data-state="todo">${esc(g('trail_' + s))}</li>`).join('')}</ol>
          <button type="button" class="j-btn j-btn-ghost ao-x" id="ao-close" aria-label="${esc(g('close'))}"><i class="fa fa-xmark"></i></button>
        </header>

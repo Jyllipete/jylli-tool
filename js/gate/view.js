@@ -40,7 +40,7 @@
 
     el.innerHTML = String(html`
       <div class="gt-bar">
-        <div class="gt-bar-brand"><svg class="gt-mark-sm" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M38 16v21a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8"/></svg><span>Jylli Tool</span></div>
+        <div class="gt-bar-brand"><span class="j-brandmark gt-mark-sm" aria-hidden="true"></span><span>Jylli Tool</span></div>
         <div class="gt-bar-sp"></div>
         <div class="gt-lang" role="group" aria-label="${T('b_lang')}" data-gl="b_lang" data-gl-attr="aria-label">
           <button type="button" class="gt-lang-btn" data-lang="en">EN</button><button type="button" class="gt-lang-btn" data-lang="fi">FI</button>
@@ -73,7 +73,7 @@
               <g id="gt-ticks">${raw(ticksSvg())}</g>
               <g id="gt-arcs">${raw(arcsSvg())}</g>
               <circle class="gt-core-ring" cx="160" cy="160" r="84"/>
-              <g class="gt-mark" transform="translate(160 160) scale(1.05) translate(-32 -32)"><path d="M38 16v21a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8" vector-effect="non-scaling-stroke"/></g>
+              <image class="gt-mark" href="assets/transparent.png" x="94" y="94" width="132" height="132"/>
             </svg>
             <img class="gt-avatar" id="gt-avatar" alt="" hidden>
             <div class="gt-count" id="gt-count" aria-hidden="true"></div>

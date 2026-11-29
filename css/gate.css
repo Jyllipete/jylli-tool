@@ -16,7 +16,7 @@
 .gt-bar { flex: none; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 0 0 16px; -webkit-app-region: drag; user-select: none; }
 .gt-bar button { -webkit-app-region: no-drag; }
 .gt-bar-brand { display: flex; align-items: center; gap: 8px; font: 600 var(--fs-2)/1 var(--font); color: var(--c-text-secondary); }
-.gt-mark-sm { width: 18px; height: 18px; fill: none; stroke: var(--c-text-secondary); stroke-width: 3.2; stroke-linecap: round; }
+.gt-mark-sm { width: 18px; height: 18px; flex: none; }
 .gt-bar-sp { flex: 1; }
 .gt-lang { display: flex; padding: 2px; gap: 2px; border: 1px solid var(--hairline-strong); border-radius: 8px; -webkit-app-region: no-drag; }
 .gt-lang-btn { height: 22px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--c-text-secondary); font: 500 var(--fs-1)/1 var(--font-mono); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
@@ -55,8 +55,8 @@
 #gt-arcs .gt-arc:nth-child(4) { transition-delay: calc(270ms * var(--motion-scale)); }
 @keyframes gt-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .gt-core-ring { fill: none; stroke: var(--hairline-strong); stroke-width: 1; }
-.gt-mark { fill: none; stroke: var(--c-text-primary); stroke-width: 2.4; stroke-linecap: round; transition: opacity calc(240ms * var(--motion-scale)) var(--ease-out); }
-.gt-mark circle { stroke: var(--c-text-secondary); }
+.gt-mark { filter: brightness(2.1); transition: opacity calc(240ms * var(--motion-scale)) var(--ease-out); }
+:root[data-scheme="light"] .gt-mark { filter: none; }
 .gt-sweep { transform-origin: 160px 160px; animation: gt-sweep 14s linear infinite; opacity: 0; transition: opacity calc(400ms * var(--motion-scale)) var(--ease-out); }
 .gt-sweep-arc { fill: none; stroke: var(--c-accent); stroke-width: 2.4; stroke-linecap: round; }
 .gt[data-state="idle"] .gt-sweep, .gt[data-state="expired"] .gt-sweep, .gt[data-state="noSession"] .gt-sweep { opacity: .9; }
