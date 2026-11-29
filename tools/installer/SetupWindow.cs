@@ -122,7 +122,6 @@ namespace JylliSetup
                 bi.EndInit();
                 bi.Freeze();
                 G<Border>("BrandMark").Background = new ImageBrush(bi) { Stretch = Stretch.UniformToFill };
-                w.Icon = bi;
             }
         }
 

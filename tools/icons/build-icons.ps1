@@ -1,6 +1,7 @@
 # Rebuilds the Windows icons and the NSIS wizard bitmaps from the two master images:
-#   assets/icon.png         the mark on its dark ground   -> assets/icon.ico, installer-sidebar.bmp, installer-header.bmp
-#   assets/transparent.png  the mark with no background   -> assets/transparent.ico
+#   assets/icon.png         the mark on its dark ground   -> installer-sidebar.bmp, installer-header.bmp
+#   assets/transparent.png  the mark with no background   -> assets/icon.ico (brightened, so it shows on a dark taskbar)
+#                                                            and assets/transparent.ico (as drawn)
 # Replace a master image, then run:  powershell -ExecutionPolicy Bypass -File tools/icons/build-icons.ps1
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -27,10 +28,29 @@ function Resize-Image($source, [int]$size, [double]$crop) {
     return $bmp
 }
 
-# An .ico with one PNG entry per size. Small sizes are cropped closer so the mark stays readable on a taskbar.
-function Write-Ico($source, $path, [double]$smallCrop) {
+# Lifts the colours of the transparent mark (a gamma below 1 raises the deep navy far more than the highlights) and gives the
+# darkest edge a slight violet floor. Shape and alpha are untouched.
+function Brighten($source, [double]$gamma, [double]$floor) {
+    $in = New-Object Drawing.Bitmap $source
+    $out = New-Object Drawing.Bitmap $in.Width, $in.Height, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    for ($y = 0; $y -lt $in.Height; $y++) {
+        for ($x = 0; $x -lt $in.Width; $x++) {
+            $p = $in.GetPixel($x, $y)
+            if ($p.A -eq 0) { continue }
+            $r = [Math]::Pow($p.R / 255.0, $gamma); $g = [Math]::Pow($p.G / 255.0, $gamma); $b = [Math]::Pow($p.B / 255.0, $gamma)
+            $fr = $floor * 0.55; $fg = $floor * 0.48
+            $out.SetPixel($x, $y, [Drawing.Color]::FromArgb($p.A,
+                [int](255 * ($fr + (1 - $fr) * $r)), [int](255 * ($fg + (1 - $fg) * $g)), [int](255 * ($floor + (1 - $floor) * $b))))
+        }
+    }
+    $in.Dispose()
+    return $out
+}
+
+# An .ico with one PNG entry per size. The crop trims the empty margin so the mark stays readable on a taskbar.
+function Write-Ico($source, $path, [double]$smallCrop, [double]$largeCrop) {
     $images = foreach ($s in $sizes) {
-        $bmp = Resize-Image $source $s $(if ($s -le 48) { $smallCrop } else { 1.0 })
+        $bmp = Resize-Image $source $s $(if ($s -le 48) { $smallCrop } else { $largeCrop })
         $ms = New-Object IO.MemoryStream
         $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png)
         $bmp.Dispose()
@@ -63,8 +83,8 @@ if ($dark.RawFormat.Guid -ne [Drawing.Imaging.ImageFormat]::Png.Guid) {
     Write-Host 'icon.png converted to PNG'
 }
 
-Write-Ico $dark (Join-Path $assets 'icon.ico') 0.8
-Write-Ico $clear (Join-Path $assets 'transparent.ico') 0.72
+Write-Ico (Brighten $clear 0.62 0.12) (Join-Path $assets 'icon.ico') 0.72 0.72     # exe, shortcuts, taskbar, tray, setup
+Write-Ico $clear (Join-Path $assets 'transparent.ico') 0.72 1.0
 
 # NSIS wizard bitmaps: the dark art fades into the wizard's ground so no square edge shows.
 function Add-Mark($base, $file, [int]$x, [int]$y, [int]$size) {

@@ -987,7 +987,7 @@ function createWindow(opts = {}) {
     transparent: false,
     backgroundColor: windowBg(),
     show: false,
-    icon: path.join(__dirname, 'assets', 'icon.png'),
+    icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -10284,7 +10284,7 @@ ipcMain.handle('open-arma-settings', () => {
     focusable: true,
     skipTaskbar: true,
     title: 'Arma Reforger Graphics Settings',
-    icon: path.join(__dirname, 'assets', 'icon.png'),
+    icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -12876,7 +12876,7 @@ function puOpenCockpit() {
     ...(onScreen ? { x: b.x, y: b.y } : {}),
     minWidth: 560, minHeight: 640,
     frame: false, transparent: false, backgroundColor: windowBg(), show: false, title: 'Pulse',
-    icon: path.join(__dirname, 'assets', 'icon.png'),
+    icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true, sandbox: true, devTools: false },
   })
   const win = pulseWindow

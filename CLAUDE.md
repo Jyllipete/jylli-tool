@@ -4,7 +4,7 @@
 - Start app: `npm start`   <!-- replace with your real command -->
 - Build/package: `npm run dist` (uninstaller → NSIS → branded `dist/Jylli-Tool-Installer.exe`; plain `npm run build` needs `npm run build:uninstaller` first)
 - Installer UI (`tools/installer`, WPF, C# 5): `powershell -File tools/installer/build.ps1 -Preview`, then `build/preview/Jylli-Tool-Setup-Preview.exe --selftest`, `--shot=<dir>` or `--scenario=update` (installs nothing). Release notes and accents come from `WHATS_NEW` and `js/theme-sync.js`
-- Logo: masters are `assets/icon.png` (dark ground) and `assets/transparent.png`; after replacing one run `powershell -File tools/icons/build-icons.ps1`. In-app marks use the `j-brandmark` class; the bot keeps copies in `jylli-bot/assets/mark*.png` (bump `PROFILE_REV`)
+- Logo: masters are `assets/icon.png` (dark ground) and `assets/transparent.png` (Windows icons = this one, brightened); after replacing one run `powershell -File tools/icons/build-icons.ps1`. In-app marks use the `j-brandmark` class; the bot keeps copies in `jylli-bot/assets/mark*.png` (bump `PROFILE_REV`)
 
 ## Large File Rules (index.html is >100KB)
 - NEVER Read `index.html` in full. Use Grep to find the section, then Read with `offset`/`limit`.
