@@ -9,7 +9,7 @@ LANG.en.gate = {
   st_browser: 'Browser opened', st_approve: 'Approve in Discord', st_verify: 'Membership checked', st_unlocked: 'Unlocked',
   s_idle: 'Ready when you are', s_expired: 'Your session ended. Sign in again to keep going.', s_opening: 'Opening your browser',
   s_waiting: 'Approve Jylli Tool in the browser tab that just opened.', s_verify: 'Checking your membership and key',
-  s_browserFailed: 'The browser did not open. Open the link yourself or copy it.',
+  s_browserFailed: 'The browser did not open. Open the link yourself, or copy it into a browser on this computer.',
   s_timeout: 'The sign-in window closed after 2 minutes. Nothing was changed.', s_offline: 'Could not reach the server. Check your connection. Jylli Tool tries again when you are back online.',
   s_checking: 'Checking your saved session', s_noSession: 'No saved session on this PC yet. Link Discord to start one.',
   s_denied: 'Not signed in',

@@ -246,6 +246,7 @@ contextBridge.exposeInMainWorld('api', {
   runBenchmark:       ()            => ipcRenderer.invoke('run-benchmark'),
   authStart:          ()            => ipcRenderer.invoke('auth-start'),
   authPoll:           (state)       => ipcRenderer.invoke('auth-poll', state),
+  authCancel:         ()            => ipcRenderer.invoke('auth-cancel'),
   authVerify:         ()            => ipcRenderer.invoke('auth-verify'),
   authLogout:         ()            => ipcRenderer.invoke('auth-logout'),
   authAccount:        ()            => ipcRenderer.invoke('auth-account'),

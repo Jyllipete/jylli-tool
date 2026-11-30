@@ -34,7 +34,7 @@
     if (reason === 'expired' || reason === 'state_expired' || reason === 'invalid_state') return 'expired'
     if (reason === 'cancelled') return 'cancelled'
     if (reason === 'banned') return 'banned'
-    if (reason === 'error') return 'error'
+    if (reason === 'error' || reason === 'mismatch') return 'error'
     return 'member'   // not_member, not_in_server and anything older bots send
   }
 

@@ -151,6 +151,8 @@
 
     // ── sign-in run ──
     function cancelRun() { run++; if (wake) wake(); clearTimeout(slowTimer); slow = false }
+    // given up on a sign-in: also close the listener the main process opened for it
+    function dropSignIn() { try { Promise.resolve(api.authCancel && api.authCancel()).catch(() => {}) } catch {} }
 
     async function start() {
       cancelRun(); const token = run
@@ -171,7 +173,7 @@
     async function pollLoop(token, authState) {
       let fails = 0
       while (token === run && !closed) {
-        if (Date.now() >= deadline) { setState('timeout'); return }
+        if (Date.now() >= deadline) { dropSignIn(); setState('timeout'); return }
         let p = null
         try { p = await api.authPoll(authState); fails = 0 } catch { fails++ }
         if (token !== run || closed) return
@@ -232,7 +234,7 @@
       if (!b) return
       switch (b.dataset.act) {
         case 'start': start(); break
-        case 'cancel': cancelRun(); setState(mode === 'expired' ? 'expired' : 'idle'); break
+        case 'cancel': cancelRun(); dropSignIn(); setState(mode === 'expired' ? 'expired' : 'idle'); break
         case 'join': try { api.openExternal(INVITE) } catch {} break
         case 'reopen': if (url) { try { api.openExternal(url) } catch {} } break
         case 'copy': copyLink(); break
@@ -241,7 +243,7 @@
     })
 
     function onKey(e) {
-      if (e.key === 'Escape' && (state === 'opening' || state === 'waiting' || state === 'browserFailed')) { e.preventDefault(); cancelRun(); setState(mode === 'expired' ? 'expired' : 'idle') }
+      if (e.key === 'Escape' && (state === 'opening' || state === 'waiting' || state === 'browserFailed')) { e.preventDefault(); cancelRun(); dropSignIn(); setState(mode === 'expired' ? 'expired' : 'idle') }
       else if (e.key === 'Enter' && !e.target.closest('button, a') && actions.querySelector('.gt-cta')) { e.preventDefault(); actions.querySelector('.gt-cta').click() }
     }
     const onFocus = () => { if (wake && (state === 'waiting' || state === 'browserFailed')) wake() }

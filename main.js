@@ -9201,6 +9201,8 @@ ipcMain.handle('auth-poll', async (_, state) => {
   } catch (e) { return { status: 'pending' } }
 })
 
+ipcMain.handle('auth-cancel', () => { if (auth) auth.cancelSignIn(); return { ok: true } })
+
 ipcMain.handle('auth-verify', async () => {
   startupTrace('IPC auth-verify handler entered')
   try {

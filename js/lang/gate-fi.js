@@ -8,7 +8,7 @@ LANG.fi.gate = {
   st_browser: 'Selain avattu', st_approve: 'Hyväksy Discordissa', st_verify: 'Jäsenyys tarkistettu', st_unlocked: 'Avattu',
   s_idle: 'Valmiina kun sinä olet', s_expired: 'Istuntosi päättyi. Kirjaudu uudelleen jatkaaksesi.', s_opening: 'Avataan selainta',
   s_waiting: 'Hyväksy Jylli Tool juuri avautuneessa selaimen välilehdessä.', s_verify: 'Tarkistetaan jäsenyyttäsi ja avainta',
-  s_browserFailed: 'Selain ei avautunut. Avaa linkki itse tai kopioi se.',
+  s_browserFailed: 'Selain ei avautunut. Avaa linkki itse tai kopioi se tämän tietokoneen selaimeen.',
   s_timeout: 'Kirjautumisikkuna sulkeutui 2 minuutin jälkeen. Mitään ei muutettu.', s_offline: 'Palvelimeen ei saatu yhteyttä. Tarkista yhteytesi. Jylli Tool yrittää uudelleen, kun olet taas verkossa.',
   s_checking: 'Tarkistetaan tallennettua istuntoa', s_noSession: 'Tällä koneella ei ole vielä tallennettua istuntoa. Yhdistä Discord aloittaaksesi.',
   s_denied: 'Ei kirjautunut',
