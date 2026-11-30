@@ -24,9 +24,9 @@ Redaction is `lib/privacy.js` `redact()`. It is pattern based: free text the app
 - Unit tests in both repos.
 - On DESKTOP-DBONSL1, a bundle built from this PC's real `ipconfig`, `getmac` and `netsh` output, journal and settings: user name, PC name, both IP addresses, both MAC addresses and the Wi-Fi name were absent. The check found the Wi-Fi name under "Profile" and the DNS suffix surviving; both were fixed.
 - Bot deployed 2026-11-30; the live route answers 401 without a session.
+- Live send 2026-11-30 (app from source, not elevated): "no open ticket" first, then posted into a real ticket. After closing it, the transcript showed the message, the summary and the file name marked "ei mukana transkriptissa", not linked (seen in a screenshot).
 
 ## Not verified
-- A real send from the signed-in app into a real ticket, and the transcript of that ticket.
 - The packaged, elevated app.
 
 Back to [[Home]]
