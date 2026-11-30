@@ -88,3 +88,9 @@ Second pass over all 191 tweak ids (51 were already retired). "Measured" = a ben
 - The NIC tweaks (`nic-*`) go through `Set-NetAdapter*`, which the journal cannot read, so their Restore still writes the driver default ("Enabled") when no snapshot exists. Snapshotting per adapter is not done yet.
 - Several fallback restores for old tweaks still write defaults when no journal entry exists (for example an install that applied them before the journal). They are no longer destructive (TRIM, page file).
 - Everything in this audit is verified by unit tests and code reading. It was not run on real hardware by this change.
+
+## Fixes tab (2026-11-30)
+- Removed: "Fullscreen Flicker Fix". No tweak existed (the button always answered "Failed"), and minimising the app was not evidence-based.
+- `lib/fixes/catalog.js` is the only list of fixes; a test checks each one has a tweak in main.js.
+- "NVIDIA Control Panel" now reports a failure when the panel is not found (it used to report success).
+- A fix that finishes means its commands reported no error, not that the problem is gone: most steps use SilentlyContinue. The tab says to check.

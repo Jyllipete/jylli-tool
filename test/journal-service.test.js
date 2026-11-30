@@ -140,3 +140,15 @@ test('restore puts back the recorded original, not the hardcoded default', async
   await svc.invokeTweak('mmcss', 'restore', () => {})
   assert.strictEqual(reg['HKLM\\S|M'].value, '9')   // the user's own value, not the built-in 2
 })
+
+test('the undo record keeps the control, and a batch undo leaves entries with nothing to put back', async () => {
+  const t = setup()
+  const real = t.svc.journal.record({ control: 'apps:x', batchId: 'bb', changes: [{ kind: 'reg', key: 'HKLM', name: 'C', before: { exists: false }, after: { exists: true, type: 'REG_DWORD', value: '1' } }] })
+  const empty = t.svc.journal.record({ control: 'cpumem:priority:y.exe', batchId: 'bb', changes: [] })
+  const r = await t.svc.undo({ batchId: 'bb' }, { force: true })
+  assert.strictEqual(r.ok, true)
+  assert.deepStrictEqual(r.results.map(x => x.entryId), [real.id])
+  assert.strictEqual(t.svc.journal.get(empty.id).undoneBy, undefined)
+  assert.strictEqual(t.svc.list({}).find(x => x.via === 'undo').control, 'apps:x')
+  assert.strictEqual((await t.svc.undo({ batchId: 'bb' }, { force: true })).error, 'nothing_to_undo')
+})

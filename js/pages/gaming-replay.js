@@ -1,148 +1,202 @@
 'use strict'
-// Gaming > Replay: recorded game sessions (frame bins from PresentMon + 1 Hz telemetry) with a scrubbable timeline, the twin
-// replaying heat and fan data from the recording, and rule-based advice that always shows its evidence. Series that were not
-// recorded are not offered; nothing is interpolated or filled in.
-const REPLAY_SERIES = [
-  ['gpu0.load', 'sensorKey_gpu0.load', '%'], ['cpu.load', 'sensorKey_cpu.load', '%'],
-  ['gpu0.temp.core', 'sensorKey_gpu0.temp.core', '°C'], ['gpu0.power', 'sensorKey_gpu0.power', 'W'],
-]
-const REPLAY = { session: null, t: 0, series: new Set(['gpu0.load']) }
+// Gaming > Replay: recorded game sessions (frame bins from PresentMon + 1 Hz telemetry) with a timeline you can move along, the twin
+// replaying heat and fan data from the recording, a comparison with the previous session of the same game, and rule-based advice that always
+// shows its evidence. Series that were not recorded are not offered; nothing is interpolated or filled in. Rules: js/replay/pure.js.
+;(function (root) {
+  const node = typeof module !== 'undefined' && module.exports
+  const P = node ? require('../replay/pure') : root.JylliReplayPure
+  if (node) { module.exports = { replaySummary: P.summary }; return }
 
-// Pure: totals for the hero from the session list (unit-tested)
-function replaySummary(list) {
-  const n = list.length
-  const sec = list.reduce((a, s) => a + (Number(s.durationSec) || 0), 0)
-  const games = new Set(list.map(s => s.game && s.game.name).filter(Boolean)).size
-  const best = list.reduce((m, s) => Math.max(m, Number(s.summary && s.summary.avgFps) || 0), 0)
-  return { n, minutes: Math.round(sec / 60), games, bestAvg: best || null }
-}
+  const T = (k, v) => root.tG('replay2', k, v)
+  const nameOf = s => P.gameOf(s) || T('unknownGame')
+  const when = ts => new Date(ts).toLocaleString(currentLang === 'fi' ? 'fi-FI' : undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  const length = sec => { const d = P.duration((sec || 0) / 60); return T(d.unit === 'h' ? 'hours' : 'minutes', { n: d.n }) }
+  const fpsText = v => (v == null ? '—' : v + ' FPS')
+  const reduced = () => document.documentElement.classList.contains('motion-reduced') || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
-async function buildReplay(c) {
-  const { html } = ui
-  const T = (k, v) => tG('repHero', k, v)
-  c.innerHTML = String(html`
-    <div class="tk-hero" id="rep-hero-host"></div>
-    <div class="tk-md-host"><div class="tk-md">
-      <div class="tk-md-list" id="replay-list-wrap">${ui.card({ title: tUI('replayTitle'), sub: tUI('replaySub'), body: html`<div id="replay-list">${ui.empty({ icon: 'film', title: tUI('replayLoading') })}</div>` })}</div>
-      <div class="tk-md-detail" id="replay-detail"></div>
-    </div></div>`)
-  const hero = JylliHero.mount(c.querySelector('#rep-hero-host'), {
-    id: 'replay-hero', eyebrow: '', title: tUI('replayTitle'), lead: tUI('replaySub'), dial: { label: T('dial'), unit: '' },
-    stats: [{ k: 'games', label: T('statGames') }, { k: 'time', label: T('statTime') }, { k: 'best', label: T('statBest') }],
-  })
-  hero.scanning(true)
-  hero.update({ value: '–', tone: 'idle', eyebrow: tUI('replayLoading') })
-  registerPageCleanup('replay', () => hero.destroy())
+  root.buildReplay = function buildReplay(c) {
+    const { html } = ui
+    const S = { list: null, open: null, session: null, advice: [], t: 0, series: new Set(), chart: null, disposed: false, opening: 0 }
+    c.innerHTML = String(html`
+      <div class="tk-hero" id="rep-hero-host"></div>
+      <div class="tk-md-host"><div class="tk-md">
+        <div class="tk-md-list" id="replay-list-wrap">${ui.card({ title: tUI('replayTitle'), sub: tUI('replaySub'), actions: ui.button({ label: T('openFolder'), icon: 'folder-open', size: 'sm', id: 'replay-folder' }), body: html`<div id="replay-list">${ui.empty({ icon: 'film', title: tUI('replayLoading') })}</div>` })}</div>
+        <div class="tk-md-detail" id="replay-detail"></div>
+      </div></div>`)
+    const box = c.querySelector('#replay-list'), detail = c.querySelector('#replay-detail')
+    const H = (k, v) => tG('repHero', k, v)
+    const hero = JylliHero.mount(c.querySelector('#rep-hero-host'), {
+      id: 'replay-hero', eyebrow: '', title: tUI('replayTitle'), lead: tUI('replaySub'), dial: { label: H('dial'), unit: '' },
+      stats: [{ k: 'games', label: H('statGames') }, { k: 'time', label: H('statTime') }, { k: 'best', label: H('statBest') }],
+    })
 
-  let list = null
-  try { list = await api.listSessions() } catch { list = null }
-  const box = document.getElementById('replay-list')
-  if (!box) return
-  hero.scanning(false)
-  // a failed read is an error with Retry, never "no recordings"
-  if (!Array.isArray(list)) {
-    hero.update({ value: '–', tone: 'idle', eyebrow: T('failed'), lead: T('failedLead') })
-    box.innerHTML = String(ui.error({ title: T('failed'), sub: T('failedLead'), action: ui.button({ label: tG('tab', 'retry'), variant: 'secondary', onclick: "showPage('replay')" }) }))
-    return
+    function closeDetail() {
+      if (S.chart) { S.chart.destroy(); S.chart = null }
+      S.open = null; S.session = null; detail.innerHTML = ''
+      try { JylliTelemetry.setOverride(null) } catch (e) { /* the twin is optional */ }
+    }
+
+    async function load() {
+      hero.scanning(true); hero.update({ value: '–', tone: 'idle', eyebrow: tUI('replayLoading') })
+      let list = null
+      try { list = await api.listSessions() } catch (e) { list = null }
+      if (S.disposed) return
+      hero.scanning(false)
+      // a failed read is an error with Retry, never "no recordings"
+      if (!Array.isArray(list)) {
+        hero.update({ value: '–', tone: 'idle', eyebrow: H('failed'), lead: H('failedLead') })
+        box.innerHTML = String(ui.error({ title: H('failed'), sub: H('failedLead'), action: ui.button({ label: tG('tab', 'retry'), variant: 'secondary', id: 'replay-retry' }) }))
+        return
+      }
+      S.list = list.filter(s => s && s.summary && s.game)
+      paintList()
+    }
+
+    function paintList() {
+      const list = S.list
+      if (!list.length) {
+        hero.update({ value: '0', tone: 'idle', eyebrow: H('none'), lead: tUI('replayEmpty'), stats: { games: '–', time: '–', best: '–' } })
+        box.innerHTML = String(ui.empty({ icon: 'film', title: tUI('replayEmpty'), action: ui.button({ label: T('openGames'), variant: 'secondary', id: 'replay-games' }) }))
+        return
+      }
+      const sum = P.summary(list), total = P.duration(sum.minutes)
+      hero.update({
+        value: String(sum.n), tone: 'accent', lead: tUI('replaySub'), eyebrow: H('latest', { game: nameOf(list[0]), when: new Date(list[0].startedAt).toLocaleDateString() }),
+        stats: { games: sum.games, time: T(total.unit === 'h' ? 'hours' : 'minutes', { n: total.n }), best: sum.bestAvg ? sum.bestAvg + ' FPS' : '–' },
+      })
+      box.innerHTML = `<ul class="rp-list">${list.map(s => `<li><button type="button" class="rp-item" data-open="${escAttr(s.id)}" aria-pressed="${s.id === S.open}">
+        <span class="rp-item-t"><b>${escHtml(nameOf(s))}</b><i>${escHtml(length(s.durationSec))}</i></span>
+        <span class="rp-item-s">${escHtml(when(s.startedAt))}</span>
+        <span class="rp-item-f"><b>${escHtml(fpsText(s.summary.avgFps))}</b> ${escHtml(tUI('replayLow1'))} ${escHtml(String(s.summary.low1Fps ?? '—'))}</span></button></li>`).join('')}</ul>`
+    }
+
+    function compareHtml(s) {
+      const cmp = P.compare(s, S.list)
+      if (!cmp) return html`<p class="rp-note">${T('cmpNone')}</p>`
+      const chip = (label, d) => {
+        if (!d) return ''
+        const dir = P.direction(d)
+        const text = dir === 'same' ? T('cmpSame', { before: d.before }) : T(dir === 'up' ? 'cmpUp' : 'cmpDown', { diff: Math.abs(d.diff), pct: Math.abs(d.pct), before: d.before })
+        return html`<div class="rp-cmp-i" data-dir="${dir}"><span>${label}</span><b><i class="fa fa-${dir === 'up' ? 'arrow-up' : dir === 'down' ? 'arrow-down' : 'equals'}" aria-hidden="true"></i> ${text}</b></div>`
+      }
+      return html`<section class="rp-cmp" aria-label="${T('cmpTitle', { game: nameOf(s) })}">
+        <h4>${T('cmpTitle', { game: nameOf(s) })}</h4><p class="rp-note">${T('cmpWhen', { when: when(cmp.prev.startedAt) })}</p>
+        <div class="rp-cmp-row">${chip(tUI('replayAvg'), cmp.avg)}${chip(tUI('replayLow1'), cmp.low1)}</div>
+        <p class="rp-note">${T('cmpCaveat')}</p></section>`
+    }
+
+    async function open(id) {
+      const token = ++S.opening
+      let r = null
+      try { r = await api.getSession(id) } catch (e) { r = null }
+      if (S.disposed || token !== S.opening) return
+      if (!r || !r.ok) { toast(H('failed'), H('openFailed'), 'err'); return }
+      closeDetail()
+      const s = r.session, sm = s.summary
+      S.open = id; S.session = s; S.advice = r.advice || []; S.t = 0
+      const have = P.SERIES.filter(d => P.recorded(s, d.key))
+      S.series = new Set(have.slice(0, 1).map(d => d.key))
+      box.querySelectorAll('[data-open]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.open === id)))
+      const recap = root.JylliShareCard && JylliShareCard.recap(s)
+      detail.innerHTML = String(ui.card({
+        title: html`${nameOf(s)} <span class="j-muted j-num">${when(s.startedAt)}</span>`,
+        actions: html`${ui.button({ label: tUI('shareCard'), icon: 'image', size: 'sm', id: 'replay-share' })}${ui.button({ label: T('export'), icon: 'file-export', size: 'sm', id: 'replay-export' })}${ui.button({ label: T('delete'), icon: 'trash', size: 'sm', variant: 'danger', id: 'replay-delete' })}`,
+        body: html`
+          <div class="j-home-chips">
+            ${ui.badge(tUI('replayAvg') + ' ' + fpsText(sm.avgFps))}
+            <span class="j-badge" title="${tUI('fpsLowTip')}">${tUI('replayLow1')} ${fpsText(sm.low1Fps)}</span>
+            <span class="j-badge" title="${tUI('fpsLowTip')}">${tUI('replayLow01')} ${fpsText(sm.low01Fps)}</span>
+            ${ui.badge(length(s.durationSec))}
+          </div>
+          ${recap ? html`<p class="j-muted" id="replay-recap">${tUIf('replayRecapDip', { fps: recap.dip.fps, t: P.clock(recap.dip.at) })} · ${tUIf('replayRecapSteady', { pct: recap.steadyPct })}</p>` : ''}
+          ${compareHtml(s)}
+          ${have.length ? html`<div class="j-twin-stage j-replay-stage"><div class="j-twin-slot" id="replay-twin-slot" data-twin-view="rig:home"></div></div>` : ''}
+          <ul class="rp-legend" aria-label="${T('legend')}"><li><span class="rp-key" data-line="fps" aria-hidden="true"></span>FPS (${T('leftAxis')})</li>${have.map(d => html`<li><label class="rp-check"><input type="checkbox" data-rs="${d.key}"${S.series.has(d.key) ? ' checked' : ''}> <span class="rp-key" data-line="${d.key.replace(/\W/g, '-')}" aria-hidden="true"></span>${tUI(d.label)} (${d.unit === 'W' ? '0–' + Math.round(P.topOf(s, d)) + ' W' : '0–100 ' + d.unit})</label></li>`)}</ul>
+          ${have.length ? '' : html`<p class="rp-note">${tUI('replayNoSensors')}</p>`}
+          <canvas id="replay-canvas" class="rp-canvas" role="img" aria-label="${tUI('replayChartAria')}"></canvas>
+          <input type="range" id="replay-scrub" min="0" max="${Math.max(0, s.bins.length - 1)}" value="0" step="1" aria-label="${tUI('replayScrub')}" class="j-replay-scrub">
+          <div id="replay-readout" class="j-muted j-num" role="status" aria-live="polite"></div>
+          <div class="j-stat-label j-home-label">${tUI('replayAdvice')}</div>
+          <div id="replay-advice">${S.advice.length ? S.advice.map(a => ui.callout(tUI('replayAdvice_' + a.id).replace(/\{(\w+)\}/g, (m, k) => a.evidence[k] ?? m), a.severity === 'warn' ? 'warn' : 'info')) : html`<span class="j-muted">${tUI('replayAdviceNone')}</span>`}</div>`,
+      }))
+      const canvas = detail.querySelector('#replay-canvas')
+      S.chart = JylliReplayChart.create(canvas)
+      S.chart.set(s, S.series)
+      const twin = detail.querySelector('#replay-twin-slot'); if (twin && root.JylliTwin) JylliTwin.attach(twin)
+      const point = e => { const t = S.chart.secondAt(e.clientX); detail.querySelector('#replay-scrub').value = t; seek(t) }
+      canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); point(e) })
+      canvas.addEventListener('pointermove', e => { if (e.buttons) point(e) })
+      seek(0)
+      if (detail.getBoundingClientRect().top > root.innerHeight * 0.6) detail.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })   // stacked layout only
+    }
+
+    function seek(t) {
+      const s = S.session
+      if (!s) return
+      S.t = t
+      S.chart.seek(t)
+      const b = s.bins[t] || {}
+      const parts = [P.clock(t), b.fps != null ? `${b.fps} FPS` : `FPS ${tUI('metricNA')}`]
+      for (const d of P.SERIES) { if (!S.series.has(d.key)) continue; const v = P.valueAt(s, d.key, t); parts.push(`${tUI(d.label)} ${v == null ? tUI('metricNA') : v + ' ' + d.unit}`) }
+      const ro = detail.querySelector('#replay-readout'); if (ro) ro.textContent = parts.join(' · ')
+      // The twin replays the recording: same visual rules as live, fed from the recorded values (null stays null).
+      if (root.JylliTelemetry) {
+        const snap = { v: 1, seq: 1000000 + t, t: Date.now(), s: {} }
+        for (const key of Object.keys(s.series)) snap.s[key] = [P.valueAt(s, key, t), 0, 'replay']
+        JylliTelemetry.setOverride(snap)
+      }
+    }
+
+    async function remove() {
+      const s = S.session
+      if (!s) return
+      try { await showConfirm({ title: T('deleteT'), body: escHtml(T('deleteB', { game: nameOf(s), when: when(s.startedAt) })), okText: T('delete'), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      let r = null
+      try { r = await api.replayDelete(s.id) } catch (e) { r = null }
+      if (S.disposed) return
+      if (!r || !r.ok) { toast(T('deleteFail'), '', 'err'); return }
+      const at = S.list.findIndex(x => x.id === s.id)
+      S.list = S.list.filter(x => x.id !== s.id)
+      closeDetail(); paintList()
+      toast(T('deleted'), '', 'ok')
+      const next = box.querySelectorAll('[data-open]')[Math.min(Math.max(at, 0), S.list.length - 1)]
+      if (next) next.focus()
+    }
+
+    c.addEventListener('click', onClick)
+    c.addEventListener('change', onChange)
+    c.addEventListener('input', onInput)
+    async function onClick(e) {
+      const item = e.target.closest('[data-open]')
+      if (item) return open(item.dataset.open)
+      const b = e.target.closest('button[id]')
+      if (!b) return
+      if (b.id === 'replay-retry') return load()
+      if (b.id === 'replay-games') return showPage('game-opti')
+      if (b.id === 'replay-folder') { const r = await api.replayOpenFolder().catch(() => null); if (!r || !r.ok) toast(T('folderFail'), '', 'err'); return }
+      if (b.id === 'replay-delete') return remove()
+      if (b.id === 'replay-share') { if (S.session && root.JylliShareCard) JylliShareCard.save(S.session, root.JylliTwin && JylliTwin.rig ? { gpu: ((JylliTwin.rig.gpus || [])[0] || {}).name, cpu: (JylliTwin.rig.cpu || {}).name } : null); return }
+      if (b.id === 'replay-export' && S.session) {
+        const r = await api.replayExport(S.session.id).catch(() => null)
+        if (r && r.ok) toast(T('exported'), r.file, 'ok'); else if (!r || r.reason !== 'cancelled') toast(T('exportFail'), '', 'err')
+      }
+    }
+    function onChange(e) {
+      const cb = e.target.closest('[data-rs]')
+      if (!cb || !S.chart) return
+      if (cb.checked) S.series.add(cb.dataset.rs); else S.series.delete(cb.dataset.rs)
+      S.chart.series(S.series); seek(S.t)
+    }
+    function onInput(e) { if (e.target.id === 'replay-scrub') seek(Number(e.target.value)) }
+
+    // a session that ends while the tab is open appears without a reload
+    const off = api.onSessionSaved ? api.onSessionSaved(() => load()) : null
+    registerPageCleanup('replay', () => {
+      S.disposed = true
+      closeDetail(); hero.destroy()
+      c.removeEventListener('click', onClick); c.removeEventListener('change', onChange); c.removeEventListener('input', onInput)
+      if (typeof off === 'function') off()
+    })
+    load()
   }
-  const sum = replaySummary(list)
-  if (!list.length) {
-    hero.update({ value: '0', tone: 'idle', eyebrow: T('none'), lead: tUI('replayEmpty'), stats: { games: '–', time: '–', best: '–' } })
-    box.innerHTML = String(ui.empty({ icon: 'film', title: tUI('replayEmpty') }))
-    return
-  }
-  hero.update({
-    value: String(sum.n), tone: 'accent', eyebrow: T('latest', { game: (list[0].game && list[0].game.name) || '?', when: new Date(list[0].startedAt).toLocaleDateString() }),
-    stats: { games: sum.games, time: sum.minutes >= 90 ? (sum.minutes / 60).toFixed(1) + ' h' : sum.minutes + ' min', best: sum.bestAvg ? sum.bestAvg + ' FPS' : '–' },
-  })
-  box.innerHTML = String(list.map(s => ui.row({
-    id: 'rp-s-' + String(s.id).replace(/[^0-9a-f]/g, ''),
-    title: html`${s.game && s.game.name || '?'} <span class="j-muted j-num">${Math.round(s.durationSec / 60)} min</span>`,
-    sub: html`<span class="j-num">${new Date(s.startedAt).toLocaleString()} · ${s.summary.avgFps} FPS · <span title="${tUI('fpsLowTip')}">${tUI('replayLow1')} ${s.summary.low1Fps ?? '—'}</span></span>`,
-    control: ui.button({ label: tUI('replayOpen'), size: 'sm', onclick: `replayOpen('${String(s.id).replace(/[^0-9a-f]/g, '')}')` }),
-  })).join(''))
-}
-
-async function replayOpen(id) {
-  const r = await api.getSession(id).catch(() => null)
-  const el = document.getElementById('replay-detail')
-  if (!el) return
-  if (!r || !r.ok) { toast(tG('repHero', 'failed'), tG('repHero', 'openFailed'), 'err'); return }
-  document.querySelectorAll('#replay-list .j-row').forEach(x => x.classList.toggle('tk-active', x.id === 'rp-s-' + id))
-  const s = r.session
-  REPLAY.session = s; REPLAY.t = 0
-  REPLAY.series = new Set(REPLAY_SERIES.filter(([k]) => s.series[k] && s.series[k].some(v => v != null)).map(x => x[0]).slice(0, 1))
-  const have = REPLAY_SERIES.filter(([k]) => s.series[k] && s.series[k].some(v => v != null))
-  const { html } = ui
-  const sm = s.summary
-  el.innerHTML = String(ui.card({
-    title: html`${s.game.name} <span class="j-muted j-num">${new Date(s.startedAt).toLocaleString()}</span>`,
-    body: html`
-      <div class="j-home-chips">
-        ${ui.badge(tUI('replayAvg') + ' ' + sm.avgFps + ' FPS')}
-        ${html`<span class="j-badge" title="${tUI('fpsLowTip')}">${tUI('replayLow1')} ${sm.low1Fps ?? '—'} FPS</span>`}
-        ${html`<span class="j-badge" title="${tUI('fpsLowTip')}">${tUI('replayLow01')} ${sm.low01Fps ?? '—'} FPS</span>`}
-        ${ui.badge(Math.round(s.durationSec / 60) + ' min')}
-      </div>
-      ${(() => { const r = window.JylliShareCard && JylliShareCard.recap(s); return r ? html`<p class="j-muted" id="replay-recap">${tUIf('replayRecapDip', { fps: r.dip.fps, t: JylliShareCard.clock(r.dip.at) })} · ${tUIf('replayRecapSteady', { pct: r.steadyPct })}</p>` : '' })()}
-      ${have.length ? html`<div class="j-twin-stage j-replay-stage"><div class="j-twin-slot" id="replay-twin-slot" data-twin-view="rig:home"></div></div>` : ''}
-      <canvas id="replay-canvas" class="j-replay-canvas" width="900" height="200" role="img" aria-label="${tUI('replayChartAria')}"></canvas>
-      <input type="range" id="replay-scrub" min="0" max="${Math.max(0, s.bins.length - 1)}" value="0" step="1" aria-label="${tUI('replayScrub')}" class="j-replay-scrub">
-      <div id="replay-readout" class="j-muted j-num" aria-live="polite"></div>
-      ${ui.button({ label: tUI('shareCard'), icon: 'image', size: 'sm', onclick: 'replayShareCard()' })}
-      <div class="j-home-chips" id="replay-series">${have.length ? have.map(([k, label]) => html`<label class="j-check"><input type="checkbox" data-rs="${k}" ${REPLAY.series.has(k) ? 'checked' : ''}> ${tUI(label)}</label>`) : html`<span class="j-muted">${tUI('replayNoSensors')}</span>`}</div>
-      <div class="j-stat-label j-home-label">${tUI('replayAdvice')}</div>
-      <div id="replay-advice">${r.advice.length ? r.advice.map(a => ui.callout(tUI('replayAdvice_' + a.id).replace(/\{(\w+)\}/g, (m, k) => a.evidence[k] ?? m), a.severity === 'warn' ? 'warn' : 'info')).join('') : html`<span class="j-muted">${tUI('replayAdviceNone')}</span>`}</div>`,
-  }))
-  el.querySelectorAll('[data-rs]').forEach(cb => { cb.onchange = () => { cb.checked ? REPLAY.series.add(cb.dataset.rs) : REPLAY.series.delete(cb.dataset.rs); replayDraw() } })
-  const sc = el.querySelector('#replay-scrub')
-  sc.oninput = () => { REPLAY.t = Number(sc.value); replayDraw() }
-  const tw = el.querySelector('#replay-twin-slot'); if (tw && window.JylliTwin) JylliTwin.attach(tw)
-  replayDraw()
-  if (el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: 'smooth', block: 'start' })   // stacked layout only; beside the list it is already in view
-}
-
-function replayValueAt(s, key, t) { const a = s.series[key]; return a && t < a.length ? a[t] : null }
-
-function replayDraw() {
-  const s = REPLAY.session, cv = document.getElementById('replay-canvas')
-  if (!s || !cv) return
-  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
-  ctx.clearRect(0, 0, W, H)
-  const fps = s.bins.map(b => b.fps), max = Math.max(60, ...fps.filter(v => v != null)) * 1.1
-  const x = i => (i / Math.max(1, s.bins.length - 1)) * (W - 8) + 4, y = v => H - 10 - (v / max) * (H - 20)
-  ctx.strokeStyle = css('--hairline-strong') || 'rgba(255,255,255,.12)'; ctx.lineWidth = 1
-  for (const g of [30, 60, 90, 120, 144, 240]) { if (g > max) break; ctx.beginPath(); ctx.moveTo(0, y(g)); ctx.lineTo(W, y(g)); ctx.stroke() }
-  ctx.strokeStyle = css('--c-accent') || 'rgb(139,124,246)'; ctx.lineWidth = 2; ctx.beginPath()
-  let pen = false
-  fps.forEach((v, i) => { if (v == null) { pen = false; return } pen ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)); pen = true })
-  ctx.stroke()
-  const colors = { 'gpu0.load': '--c-info', 'cpu.load': '--c-success', 'gpu0.temp.core': '--c-danger', 'gpu0.power': '--c-warning' }
-  for (const [k, , unit] of REPLAY_SERIES) {
-    if (!REPLAY.series.has(k)) continue
-    const a = s.series[k], hi = unit === '%' ? 100 : unit === '°C' ? 100 : Math.max(1, ...a.filter(v => v != null))
-    ctx.strokeStyle = css(colors[k]) || 'rgb(200,200,200)'; ctx.lineWidth = 1.2; ctx.beginPath(); pen = false
-    a.forEach((v, i) => { if (v == null) { pen = false; return } const yy = H - 10 - (v / hi) * (H - 20); pen ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy); pen = true })
-    ctx.stroke()
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(x(REPLAY.t), 0); ctx.lineTo(x(REPLAY.t), H); ctx.stroke()
-  const b = s.bins[REPLAY.t] || {}
-  const parts = [`${Math.floor(REPLAY.t / 60)}:${String(REPLAY.t % 60).padStart(2, '0')}`, b.fps != null ? `${b.fps} FPS` : `FPS ${tUI('metricNA')}`]
-  for (const [k, label, unit] of REPLAY_SERIES) { if (!REPLAY.series.has(k)) continue; const v = replayValueAt(s, k, REPLAY.t); parts.push(`${tUI(label)} ${v == null ? tUI('metricNA') : v + ' ' + unit}`) }
-  const ro = document.getElementById('replay-readout'); if (ro) ro.textContent = parts.join(' · ')
-  // The twin replays the recording: same visual rules as live, fed from the recorded values (null stays null).
-  if (window.JylliTelemetry) {
-    const snap = { v: 1, seq: 1000000 + REPLAY.t, t: Date.now(), s: {} }
-    for (const key of Object.keys(s.series)) { const v = replayValueAt(s, key, REPLAY.t); snap.s[key] = [v, 0, 'replay'] }
-    JylliTelemetry.setOverride(snap)
-  }
-}
-function replayShareCard() {
-  if (!REPLAY.session || !window.JylliShareCard) return
-  const rig = window.JylliTwin && JylliTwin.rig ? { gpu: ((JylliTwin.rig.gpus || [])[0] || {}).name, cpu: (JylliTwin.rig.cpu || {}).name } : null
-  JylliShareCard.save(REPLAY.session, rig)
-}
-function replayClose() { try { JylliTelemetry.setOverride(null) } catch {} }
-
-if (typeof module !== 'undefined' && module.exports) module.exports = { replaySummary }
+})(typeof window !== 'undefined' ? window : globalThis)

@@ -2461,7 +2461,6 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       'split-large-caches':'Ota käyttöön jaetut suuret välimuistit (CPU L3 -topologia)',
     },
     fixDescs: {
-      'fix-fullscreen-flicker': 'Pienentää Jylli Toolin tarjottimelle pelin aikana. Sovellus kyselee järjestelmätietoja 3 sekunnin välein ollessaan auki — piilottaminen tarjottimelle lopettaa kaiken taustatoiminnan ja poistaa kokoruudun kohdistushäiriöt.',
       'fix-fivem-fullscreen':   'Korjaa Alt+Enter-toiminnon / FiveM:n käynnistymisen ikkunatilassa. Asettaa Windowsin kokoruututila-yhteensopivuusliput ja kirjoittaa -fullscreen-lipun GTA V:n commandline.txt-tiedostoon.',
       'fix-valorant-cfg':       'Ottaa käyttöön Control Flow Guard (CFG) -suojauksen ja siihen liittyvät lieventämiset Valorant/Vanguard-peliä varten.',
       'fix-valorant-hvci':      'Ottaa käyttöön muistin eheyden (HVCI) Valorantin yhteensopivuutta varten.',
@@ -2480,7 +2479,6 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       'fix-lghub-restore':      'Ottaa Logitech G HUB -palvelun ja käynnistyksen uudelleen käyttöön, jos ne poistettiin käytöstä USB-virityksiä sovellettaessa. Käytä tätä, jos G HUB ei enää käynnisty Jylli Toolilla tehdyn virityksen jälkeen.',
     },
     fixNames: {
-      'fix-fullscreen-flicker': 'Kokoruudun välkkymisen korjaus',
       'fix-fivem-fullscreen':   'FiveM Kokoruututila -korjaus',
       'fix-valorant-cfg':       'Valorant CFG-korjaus',
       'fix-valorant-hvci':      'Valorant HVCI-muisti-eheyden korjaus',
@@ -2494,7 +2492,7 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       'fix-windows-defender':   'Windows Defender -nollaus',
       'fix-print-spooler':      'Tulostusjonon korjaus',
       'fix-search':             'Windows-haun korjaus',
-      'fix-usb-ghosting':       'Hiiren katoamisen / äänihälytysten korjaus',
+      'fix-usb-ghosting':       'Hiiren pätkimisen / äänipiippausten korjaus',
       'fix-phantom-hid':        'Poista phantom HID / USB-laitteet',
       'fix-lghub-restore':      'Palauta Logitech G HUB',
     },

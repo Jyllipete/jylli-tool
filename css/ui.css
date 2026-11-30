@@ -429,17 +429,6 @@
 }
 
 /* ═══ System > Processes ═══ */
-.j-hog-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-.j-hog { min-width: 150px; max-width: 190px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--r-sm); }
-.j-hog-frozen { border-color: var(--c-info-ring); }
-.j-hog-name { margin-bottom: 2px; font: 500 var(--fs-2)/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.j-hog-sub { margin-bottom: 8px; font-size: var(--fs-1); color: var(--c-text-tertiary); }
-.j-hog-state { color: var(--c-info); }
-.j-proc-wrap { max-height: 520px; border: 0; border-radius: 0; background: none; }
-.j-proc-val { margin-top: 3px; font-size: var(--fs-1); color: var(--c-text-tertiary); }
-.process-table .sort-arrow { margin-left: 4px; font-size:11px; opacity: .35; }
-.process-table th.sort-active .sort-arrow { opacity: 1; color: var(--c-accent); }
-.process-table .sort-arrow.asc { display: inline-block; transform: rotate(180deg); }
 .j-card-actions .j-input { width: 160px; height: 26px; font-size: var(--fs-2); }
 
 /* ═══ Legacy section cards (makeSection) in the current look ═══ */
@@ -549,7 +538,7 @@
 #page-content .qh-row.good::before { background: var(--c-success); } #page-content .qh-row.warn::before { background: var(--c-warning); } #page-content .qh-row.bad::before { background: var(--c-danger); }
 #page-content :is(.temp-y-label, .temp-stat, .temp-stat span, .net-hero-score-title, .cleanup-row-size-num.size-small) { color: var(--c-text-tertiary); opacity: 1; }
 #page-content input[type="range"] { min-height: 20px; }
-#page-content .fix-rec-badge, #page-content .sort-arrow { font-size: 11px; }
+#page-content .fix-rec-badge { font-size: 11px; }
 
 /* Spec chips moved to Home (This PC) and the status bar; the element stays only because init code fills it */
 
@@ -826,7 +815,6 @@
 .j-game-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 40px/1 var(--font); opacity: .35; }
 .j-game-card.has-cover .j-game-fallback { display: none; }
 .j-game-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 7px; font-size: var(--fs-1); line-height: 1.25; background: linear-gradient(transparent, rgba(0,0,0,.78)); }
-.j-replay-canvas { width: 100%; height: 200px; display: block; margin: 10px 0 4px; }
 .j-replay-scrub { width: 100%; accent-color: var(--c-accent); }
 .j-replay-stage { min-height: 220px; margin: 10px 0; border-radius: var(--r-md); border: 1px solid var(--twin-line); }
 

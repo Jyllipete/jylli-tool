@@ -2308,7 +2308,6 @@ launchRuleFailed:'Could not change this setting', tkUgOn:'Update Guard enabled',
     },
     fixDescs: {},
     fixNames: {
-      'fix-fullscreen-flicker': 'Fullscreen Flicker Fix',
       'fix-fivem-fullscreen':   'FiveM Fullscreen Fix',
       'fix-valorant-cfg':       'Valorant Fix CFG',
       'fix-valorant-hvci':      'Valorant HVCI Memory Integrity Fix',

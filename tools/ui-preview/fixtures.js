@@ -117,9 +117,9 @@ function respond(name, args, ctx) {
       const on = mode !== 'none'
       return { capabilities: { 'cpu.load': cap(on), 'cpu.temp.package': cap(mode === 'full'), 'gpu0.load': cap(on), 'gpu0.temp.core': cap(on), 'gpu0.fan.rpm': cap(mode === 'full'), 'net.rx': cap(on) }, context: { sensorRunning: mode === 'full' } }
     }
-    case 'getTweakMeta': { const T3 = ['spectre-meltdown', 'vbs-disable', 'hvci-offload', 'full-mitigation-wipe', 'defender-core-off', 'biometrics-off', 'bluetooth-hard-off', 'hypervisor-off']; return Object.entries(require('../../lib/tweak-risk').RISK).map(([id, risk]) => ({ id, name: id, safetyTier: T3.includes(id) ? 3 : 2, risk, retired: null })) }
+    case 'getTweakMeta': { const T3 = ['spectre-meltdown', 'vbs-disable', 'hvci-offload', 'full-mitigation-wipe', 'defender-core-off', 'biometrics-off', 'bluetooth-hard-off', 'hypervisor-off']; const R = require('../../lib/tweak-risk').RISK; return [...new Set([...Object.keys(R), ...((args && args[0]) || [])])].map(id => ({ id, name: id, safetyTier: T3.includes(id) ? 3 : 2, risk: R[id] || null, retired: null, hasRestore: !id.startsWith('fix-') })) }
     case 'getApplicability': return { ok: true, map: { 'gpu-per-app-preference': { show: true, state: 'recommended', why: null }, 'global-timer-resolution': { show: true, state: 'caution', why: 'batteryDrain' } } }
-    case 'journalList': return []
+    case 'journalList': case 'journalUndo': case 'getChangelog': case 'clearChangelog': case 'history2Export': case 'history2Info': return require('./history-fixture').respond(name, args, ctx)
     case 'isAdmin': case 'checkIsAdmin': return true
     case 'relaunchAdmin': return { ok: true }
     case 'getMetrics': return metrics(Date.now() / 3000)
@@ -132,13 +132,10 @@ function respond(name, args, ctx) {
     case 'authAccount': return { linked: true, discordUserId: '80351110224678912', profile: { name: 'Pete J', avatar: null } }
     case 'getTweakStates': return tweakStates
     case 'getProcesses': return processes
-    case 'freezeGetPids': return { ok: true, frozenPids: [] }
+    case 'proc2Scan': case 'proc2Kill': case 'proc2Freeze': case 'proc2Thaw': return require('./processes-fixture').respond(name, args, ctx)
     case 'getStartupItems': return startupItems
     case 'listRestorePoints': return restorePoints
     case 'getRestoreStatus': return { newestAt: now - 12 * 86400000, lastCreatedAt: null }
-    case 'getChangelog': return [
-      { id: 'game-dvr', action: 'apply', ts: now - 3600000 }, { id: 'mmcss', action: 'apply', ts: now - 3500000 }, { id: 'tcp-stack', action: 'restore', ts: now - 86400000 },
-    ]
     case 'listProfiles': return premium ? { 'Gaming Mode': { name: 'Gaming Mode', tweaks: { tweak_mmcss: 'applied', 'tweak_game-dvr': 'applied' }, savedAt: now - 86400000 } } : {}
     // Cleanup: the REAL model builder on synthetic scan numbers (a realistic gaming PC: open Discord/Chrome, personal files in Temp, Recycle Bin)
     case 'cleanup2Scan': {
@@ -185,7 +182,14 @@ function respond(name, args, ctx) {
     case 'getHealthScore': return { total: 78, breakdown: { temp: { score: 14, max: 20, label: 'Temps' }, startup: { score: 9, max: 20, label: 'Startup' }, tweaks: { score: 18, max: 20, label: 'Tweaks' } } }
     case 'getMetricsHistory': return Array.from({ length: 48 }, (_, i) => ({ ts: now - (48 - i) * 1800000, cpu: 20 + Math.round(15 * Math.abs(Math.sin(i / 4))), ram: 42 + Math.round(6 * Math.sin(i / 7)) }))
     case 'getPremiumUrl': return 'https://jyllitool.netlify.app/'
-    case 'detectGames': return [{ id: 'fortnite', installed: true, isRunning: false, installPath: 'C:/Games/Fortnite', lastPlayed: '10/24/2026' }, { id: 'cs2', installed: true, isRunning: false, installPath: 'D:/Steam/cs2', lastPlayed: '10/25/2026' }]
+    // Optimize > Fixes: ?fx=ok | partial | fail | rp decides how a run ends
+    case 'fixes2State': return { ok: true, runs: { 'fix-audio': { ts: now - 2 * 86400000, status: 'ok' }, 'fix-search': { ts: null, status: 'ok' }, 'fix-print-spooler': { ts: now - 3600000, status: 'partial' } } }
+    case 'checkLghub': return { present: true }
+    case 'runFix': return ctx.fx === 'rp' ? { ok: false, restorePointRequired: true, guidance: 'Turn on System Protection for drive C:.' }
+      : ctx.fx === 'partial' ? { ok: false, partial: true, failures: [{ err: 'Access is denied.' }, { err: 'The service did not respond in time.' }] }
+      : ctx.fx === 'fail' ? { ok: false, error: 'The command could not be started.' } : { ok: true }
+    case 'listSessions': case 'getSession': case 'replayDelete': case 'replayExport': case 'replayOpenFolder': return require('./replay-fixture').respond(name, args, ctx)
+    case 'detectGames': return [{ id: 'valorant', installed: true }, { id: 'fortnite', installed: true, isRunning: false, installPath: 'C:/Games/Fortnite', lastPlayed: '10/24/2026' }, { id: 'cs2', installed: true, isRunning: false, installPath: 'D:/Steam/cs2', lastPlayed: '10/25/2026' }]
     case 'listGameBundles': return { 'Comp CS2': { name: 'Comp CS2', gameId: 'cs2', tweakProfileName: 'Gaming Mode', pulsePreset: 'cs2' } }
     case 'getGameWatcherStatus': return { running: false }
     case 'pulseGetPresets': return [{ id: 'fivem', name: 'FiveM', exe: 'FiveM_GTAProcess' }, { id: 'valorant', name: 'Valorant', exe: 'VALORANT-Win64-Shipping' }, { id: 'fortnite', name: 'Fortnite', exe: 'FortniteClient' }]

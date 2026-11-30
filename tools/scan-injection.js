@@ -10,7 +10,6 @@ const sinkRe = /\b(runPS|runCmd|exec|execSync|spawn|execFile|ps|cmd)\s*\(/
 // Handlers reviewed and known safe (the value is validated or never reaches a shell). Keep this list short and justified.
 const REVIEWED = new Map([
   ['enable-service', 'id validated by /^[\\w\\-]{1,256}$/ and start restricted to an allowlist'],
-  ['kill-process', 'assertPositiveInt'],
 ])
 
 const starts = []

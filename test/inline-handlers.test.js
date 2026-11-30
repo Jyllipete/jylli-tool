@@ -1,6 +1,5 @@
-// Regression guard: every function an inline onclick="name(" handler calls, and every function the page builders start
-// (startPfHogRail ...), must be defined somewhere in the app's scripts. A refactor once deleted the CPU hog rail from
-// index.html while the Processes tab still called it, and the tab showed "startPfHogRail is not defined".
+// Regression guard: every function an inline onclick="name(" handler calls must be defined somewhere in the app's scripts.
+// A refactor once deleted functions from index.html while a tab still called them, and the tab showed "... is not defined".
 const test = require('node:test')
 const assert = require('node:assert')
 const fs = require('fs'), path = require('path')
@@ -15,8 +14,4 @@ test('every inline onclick handler calls a function that exists', () => {
   const used = new Set([...src.matchAll(/onclick="\s*([A-Za-z_$][\w$]*)\(/g)].map(m => m[1]).filter(n => !skip.has(n)))
   const missing = [...used].filter(n => !defined(n))
   assert.deepStrictEqual(missing, [], 'undefined inline handlers: ' + missing.join(', '))
-})
-
-test('the Processes tab hog rail is fully defined', () => {
-  for (const n of ['startPfHogRail', 'stopPfHogRail', '_pfUpdateHogRail', 'pfToggleFreeze', 'pfShowSessionReport', 'pfHogCardHtml', '_pfFrozenLocal', 'doKillProcess']) assert.ok(defined(n), n + ' is not defined')
 })

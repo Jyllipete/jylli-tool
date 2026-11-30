@@ -1848,20 +1848,6 @@ canvas.radar-canvas { width: 180px; height: 180px; }
 .wizard-status.err  { background: var(--danger-bg);  color: var(--danger);  border: 1px solid var(--c-danger-muted); }
 .wizard-btns { display: flex; gap: 10px; justify-content: flex-end; }
 
-/* ─── PROCESS MANAGER ────────────────────────────────────────────────────── */
-.process-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-.process-table th { text-align: left; padding: 7px 12px; color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-card); cursor: pointer; }
-.process-table th:hover { color: var(--gray); }
-.process-table td { padding: 6px 12px; border-bottom: 1px solid var(--border2); color: var(--gray); }
-.process-table tr:hover td { background: rgba(var(--pink-rgb),0.03); color: var(--white); }
-.process-table td:first-child { color: var(--white); font-weight: 600; font-size: 11px; }
-.cpu-bar-cell { width: 80px; }
-.kill-btn { padding: 2px 8px; border-radius: 4px; background: var(--danger-bg); color: var(--danger); border: 1px solid var(--c-danger-muted); font-size: 11px; cursor: pointer; transition: background 0.12s; }
-.kill-btn:hover { background: var(--danger); color: white; }
-.process-table th.sort-active { color: var(--white); }
-.sort-arrow { opacity: 0.25; font-style: normal; margin-left: 4px; display: inline-block; font-size: 11px; transition: transform 0.15s; }
-.process-table th.sort-active .sort-arrow { opacity: 1; }
-.sort-arrow.asc { transform: rotate(180deg); }
 
 /* ─── STARTUP MANAGER ────────────────────────────────────────────────────── */
 .startup-row { display: flex; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--border2); gap: 12px; transition: background 0.12s; }

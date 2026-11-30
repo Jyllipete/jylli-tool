@@ -26,6 +26,10 @@
 <link rel="stylesheet" href="css/games.css">
 <link rel="stylesheet" href="css/gameauto.css">
 <link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/processes.css">
+<link rel="stylesheet" href="css/history.css">
+<link rel="stylesheet" href="css/fixes.css">
+<link rel="stylesheet" href="css/replay.css">
 <link rel="stylesheet" href="css/startup.css">
 <link rel="stylesheet" href="css/scheduler.css">
 <link rel="stylesheet" href="css/restore.css">
@@ -536,6 +540,14 @@
 <script src="js/lang/gameauto-fi.js"></script>
 <script src="js/lang/apps-en.js"></script>
 <script src="js/lang/apps-fi.js"></script>
+<script src="js/lang/processes-en.js"></script>
+<script src="js/lang/processes-fi.js"></script>
+<script src="js/lang/history-en.js"></script>
+<script src="js/lang/history-fi.js"></script>
+<script src="js/lang/fixes-en.js"></script>
+<script src="js/lang/fixes-fi.js"></script>
+<script src="js/lang/replay-en.js"></script>
+<script src="js/lang/replay-fi.js"></script>
 <script src="js/lang/startup-en.js"></script>
 <script src="js/lang/startup-fi.js"></script>
 <script src="js/lang/scheduler-en.js"></script>
@@ -562,7 +574,9 @@
 <script src="js/routes.js"></script>
 <script src="js/score.js"></script>
 <script src="js/stage.js"></script>
-<script src="js/journal-view.js"></script>
+<script src="js/history/pure.js"></script>
+<script src="js/history/views.js"></script>
+<script src="js/history/page.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/ui4/odometer.js"></script>
 <script src="js/ui4/provenance.js"></script>
@@ -613,9 +627,13 @@
 <script src="js/pages/settings.js"></script>
 <script src="js/pages/system-processes.js"></script>
 <script src="js/pages/system-history.js"></script>
+<script src="js/replay/pure.js"></script>
+<script src="js/replay/chart.js"></script>
 <script src="js/pages/gaming-replay.js"></script>
 <script src="js/pages/games-carousel.js"></script>
 <script src="js/pages/system-scheduler.js"></script>
+<script src="lib/fixes/catalog.js"></script>
+<script src="js/fixes/page.js"></script>
 <script src="js/pages/optimize-fixes.js"></script>
 <script src="js/pages/system-diagnostics.js"></script>
 <script src="js/pages/gaming-pulse.js"></script>
@@ -697,6 +715,12 @@
 <script src="js/apps/pure.js"></script>
 <script src="js/apps/views.js"></script>
 <script src="js/apps/page.js"></script>
+<script src="lib/apps/known.js"></script>
+<script src="lib/processes/protect.js"></script>
+<script src="lib/processes/model.js"></script>
+<script src="js/processes/pure.js"></script>
+<script src="js/processes/views.js"></script>
+<script src="js/processes/page.js"></script>
 <script src="js/startup/pure.js"></script>
 <script src="js/startup/views.js"></script>
 <script src="js/startup/page.js"></script>
@@ -802,7 +826,7 @@ window.addEventListener('beforeunload', () => {
 // Pages with live data (dashboard, process-manager, pulse, latency-monitor, bios-tuner)
 // are excluded and always rebuild.
 const _PAGE_CACHE = new Map()
-const _PAGE_CACHE_NO_STORE = new Set(['dashboard', 'process-manager', 'pulse', 'latency-monitor', 'bios-tuner', 'preflight', 'hardware', 'fivem', 'game-opti', 'scheduler', 'settings', 'debloater', 'performance', 'gaming', 'privacy-cleanup'])
+const _PAGE_CACHE_NO_STORE = new Set(['dashboard', 'process-manager', 'changelog', 'replay', 'pulse', 'latency-monitor', 'bios-tuner', 'preflight', 'hardware', 'fivem', 'game-opti', 'scheduler', 'settings', 'debloater', 'performance', 'gaming', 'privacy-cleanup'])
 function invalidatePageCache(...pages) {
   if (pages.length === 0) _PAGE_CACHE.clear()
   else pages.forEach(p => _PAGE_CACHE.delete(p))
@@ -1122,15 +1146,6 @@ async function init(isPremium = false) {
     window._gameRunning = false
     Shell.state(pulseIsActive ? 'pulse' : 'idle')
     toast(tUI('gameExitedMsg'), d.name || d.exe, 'info', 4000)
-    // ProcessFreeze: collect savings and show report
-    const savings = {}
-    Object.entries(_pfFrozenLocal).forEach(([pid, s]) => {
-      const ms = Math.round((Date.now() - s.frozenAt) * (s.lastCpu / 100))
-      if (ms > 0) savings[s.name] = ms
-    })
-    if (Object.keys(savings).length > 0) pfShowSessionReport(savings)
-    _pfFrozenLocal = {}
-    stopPfHogRail()
   })
 
   // First launch: Arrival (js/arrival.js) starts once the splash is gone
@@ -2037,53 +2052,6 @@ function syncPulseUIState() {
   Shell.state(pulseIsActive ? 'pulse' : (window._gameRunning ? 'game' : 'idle'))
 }
 
-let procData = [], procSort = { key: 'ram', dir: -1 }
-
-async function loadProcesses(btn) {
-  if (btn) { btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${tUI('pmLoading')}`; btn.disabled = true }
-  try {
-    const procs = await api.getProcesses()
-    procData = Array.isArray(procs) ? procs : []
-    renderProcessTable(procData)
-    const count = document.getElementById('proc-count')
-    if (count) count.textContent = tUI('pmProcessCount').replace('{n}', procData.length)
-  } catch {
-    procData = []
-    const tbody = document.getElementById('proc-tbody')
-    if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="j-center">${tUI('pmLoadError')}</td></tr>`
-  } finally {
-    if (btn) { btn.innerHTML = `<i class="fa fa-arrows-rotate"></i> ${tUI('startupRefresh')}`; btn.disabled = false }
-  }
-}
-
-function sortProcesses(key) {
-  if (procSort.key === key) procSort.dir *= -1
-  else { procSort.key = key; procSort.dir = -1 }
-  renderProcessTable(procData)
-}
-
-function filterProcesses(val) {
-  const q = val.toLowerCase()
-  renderProcessTable(q ? procData.filter(p => p.Name?.toLowerCase().includes(q)) : procData)
-}
-
-function _updateSortIndicators() {
-  ;['name','cpu','ram'].forEach(k => {
-    const th = document.getElementById(`th-${k}`)
-    const sa = document.getElementById(`sa-${k}`)
-    if (!th || !sa) return
-    th.classList.toggle('sort-active', procSort.key === k)
-    sa.classList.toggle('asc', procSort.key === k && procSort.dir === 1)
-  })
-}
-
-async function doKillProcess(pid, name) {
-  try { await showConfirm({ title: tUI('killProcessTitle'), body: `<strong class="jx-9">${escHtml(name)}</strong> (PID ${Number(pid) || 0}) ${tUI('killProcessBody')}`, okText: tUI('killProcessOk'), okStyle: 'danger', icon: 'fa-skull' }) } catch { return }
-  const r = await api.killProcess(pid)
-  toast(r.ok ? tUI('pmKilledToast').replace('{name}', name) : tUI('pmKillFailedToast').replace('{name}', name), '', r.ok ? 'ok' : 'err')
-  loadProcesses()
-}
-
 // ─── Page: Startup Manager ────────────────────────────────────────────────────
 // Known high-impact startup names to disable with the Recommended button
 const STARTUP_RECOMMENDED_DISABLE = [
@@ -2108,197 +2076,6 @@ const STARTUP_RECOMMENDED_DISABLE = [
 
 // ─── Page: Changelog ──────────────────────────────────────────────────────────
 // ─── Page: Fixes ──────────────────────────────────────────────────────────────
-const FIXES_DEFS = [
-  {
-    id: 'fix-fullscreen-flicker', name: 'Fullscreen Flicker Fix', icon: '<i class="fa fa-display jx-11"></i>', category: 'gaming',
-    desc: 'Minimizes Jylli Tool to tray while you game. The app polls system metrics every 3 seconds while open — hiding it to tray stops all background activity and eliminates fullscreen focus interference.',
-    handler: async (s) => { await api.minimize() }
-  },
-  {
-    id: 'fix-valorant-cfg', name: 'Valorant Fix CFG', icon: '<i class="fa fa-shield-halved jx-21"></i>', category: 'gaming',
-    desc: 'Enables Control Flow Guard (CFG) and related mitigations for Valorant/Vanguard',
-    handler: async (s) => {
-      await api.runTweak('fix-valorant-cfg', 'apply')
-    }
-  },
-  {
-    id: 'fix-valorant-hvci', name: 'Valorant HVCI Memory Integrity Fix', icon: '<i class="fa fa-memory jx-21"></i>', category: 'gaming',
-    desc: 'Enables Memory Integrity (HVCI) for Valorant compatibility',
-    handler: async (s) => { await api.runTweak('fix-valorant-hvci', 'apply') }
-  },
-  {
-    id: 'fix-nvidia-cp', name: 'NVIDIA Control Panel (No Microsoft Store)', icon: '<i class="fa fa-display jx-14"></i>', category: 'gaming',
-    desc: 'Launches NVIDIA Control Panel without needing Microsoft Store by copying and running the AppX package directly',
-    handler: async (s) => { await api.runTweak('fix-nvidia-cp', 'apply') }
-  },
-  {
-    id: 'fix-wifi', name: 'WiFi Fix', icon: '<i class="fa fa-wifi jx-10"></i>', category: 'hardware',
-    desc: 'Sets WLAN AutoConfig and WinHttpAutoProxySvc services to Automatic startup, fixing common WiFi connectivity issues',
-    handler: async (s) => { await api.runTweak('fix-wifi', 'apply') }
-  },
-  {
-    id: 'fix-bluetooth', name: 'Bluetooth Fix', icon: '<i class="fa fa-bluetooth jx-10"></i>', category: 'hardware',
-    desc: 'Configures Bluetooth related services to their correct startup types, fixing common Bluetooth pairing and connectivity issues',
-    handler: async (s) => { await api.runTweak('fix-bluetooth', 'apply') }
-  },
-  {
-    id: 'fix-usb-ghosting', name: 'Mouse Ghosting / Audio Beeping Fix', icon: '<i class="fa fa-computer-mouse jx-10"></i>', category: 'hardware',
-    desc: 'Restores USB selective suspend settings that can cause mouse ghosting, audio beeping, or USB dropouts. Use this if you applied the USB tweaks and started experiencing these issues.',
-    handler: async (s) => { await api.runTweak('fix-usb-ghosting', 'apply') }
-  },
-  {
-    id: 'fix-phantom-hid', name: 'Remove Phantom HID / USB Devices', icon: '<i class="fa fa-usb jx-10"></i>', category: 'hardware',
-    desc: 'Removes ghost USB/HID devices (Status: Unknown) left behind by uninstalled software such as Logitech G HUB and keyboard drivers. These invisible devices cause mouse beeping and input stutters at boot.',
-    handler: async (s) => { await api.runTweak('fix-phantom-hid', 'apply') }
-  },
-  {
-    id: 'fix-lghub-restore', name: 'Restore Logitech G HUB', icon: '<i class="fa fa-gamepad jx-10"></i>', category: 'hardware',
-    desc: 'Re-enables the Logitech G HUB service and startup entry that were disabled when USB tweaks were applied. Use this if G HUB stopped launching after using Jylli Tool.',
-    handler: async (s) => { await api.runTweak('fix-lghub-restore', 'apply') }
-  },
-  {
-    id: 'fix-2502', name: 'Error 2502/2503 Fix', icon: '<i class="fa fa-triangle-exclamation jx-10"></i>', category: 'system',
-    desc: 'Fixes Windows Installer errors 2502 and 2503 by creating the Temp folder if missing and granting proper permissions to temp directories',
-    handler: async (s) => { await api.runTweak('fix-2502', 'apply') }
-  },
-  {
-    id: 'fix-ms-store', name: 'Microsoft Store/Update Fix', icon: '<i class="fa fa-shop jx-10"></i>', category: 'system',
-    desc: 'Restores Microsoft Store, Windows Update, and related services to their default state and re-registers Store apps',
-    handler: async (s) => { await api.runTweak('fix-ms-store', 'apply') }
-  },
-  {
-    id: 'fix-audio', name: 'Audio Fix', icon: '<i class="fa fa-volume-high jx-10"></i>', category: 'system',
-    desc: 'Resets Windows Audio services and re-registers audio DLLs to fix common no-sound or audio stuttering issues',
-    handler: async (s) => { await api.runTweak('fix-audio', 'apply') }
-  },
-  {
-    id: 'fix-winsock', name: 'Network Stack Reset', icon: '<i class="fa fa-network-wired jx-10"></i>', category: 'system',
-    desc: 'Resets Winsock catalog and TCP/IP stack. Fixes internet connectivity issues after tweaks or software changes. Requires reboot.',
-    handler: async (s) => { await api.runTweak('fix-winsock', 'apply') }
-  },
-  {
-    id: 'fix-windows-defender', name: 'Windows Defender Reset', icon: '<i class="fa fa-shield jx-10"></i>', category: 'system',
-    desc: 'Re-enables and resets Windows Defender to default state. Use if antivirus stopped working after tweaks.',
-    handler: async (s) => { await api.runTweak('fix-windows-defender', 'apply') }
-  },
-  {
-    id: 'fix-print-spooler', name: 'Print Spooler Fix', icon: '<i class="fa fa-print jx-10"></i>', category: 'system',
-    desc: 'Clears the print queue and restarts the Print Spooler service to fix stuck print jobs',
-    handler: async (s) => { await api.runTweak('fix-print-spooler', 'apply') }
-  },
-  {
-    id: 'fix-search', name: 'Windows Search Fix', icon: '<i class="fa fa-magnifying-glass jx-10"></i>', category: 'system',
-    desc: 'Restarts Windows Search indexing service and rebuilds the search index. Fixes Start menu search returning no results.',
-    handler: async (s) => { await api.runTweak('fix-search', 'apply') }
-  },
-]
-
-async function _fixBadgeRecommended(settings) {
-  const addBadge = (id) => {
-    if (settings[`fix_${id}`] === 'applied') return
-    const slot = document.querySelector(`#fix-card-${id} .fix-badge-slot`)
-    if (!slot || slot.querySelector('.fix-rec-badge')) return
-    const badge = document.createElement('span')
-    badge.className = 'j-badge j-badge-warn fix-rec-badge'
-    badge.textContent = `★ ${tUI('fixRecommended')}`
-    slot.appendChild(badge)
-  }
-
-  // GPU-based: NVIDIA Control Panel
-  if ((sysInfo.gpu || '').toLowerCase().includes('nvidia')) addBadge('fix-nvidia-cp')
-
-  // WiFi-based
-  if (sysInfo.isWifi) addBadge('fix-wifi')
-
-  // USB tweaks applied → ghosting fixes recommended
-  if (settings['tweak_usb-suspend'] === 'applied') {
-    addBadge('fix-usb-ghosting')
-    addBadge('fix-phantom-hid')
-  }
-
-  // Game-based recommendations
-  try {
-    const games = await api.detectGames()
-    const installed = new Set(games.filter(g => g.installed).map(g => g.id))
-    if (installed.has('valorant')) { addBadge('fix-valorant-cfg'); addBadge('fix-valorant-hvci') }
-  } catch {}
-  // Re-trigger active search so newly injected badges don't stay hidden if user already typed
-  const _searchInput = document.getElementById('fix-search-input')
-  if (_searchInput?.value) _searchInput.dispatchEvent(new Event('input'))
-}
-
-async function runFix(id, btn) {
-  const fix = FIXES_DEFS.find(f => f.id === id)
-  if (!fix) return
-
-  // Guard: if this is a USB/HID fix and G HUB is running, warn the user first
-  if (id === 'fix-usb-ghosting' || id === 'fix-phantom-hid') {
-    const lghub = await api.checkLghub?.().catch(() => null)
-    if (lghub?.present) {
-      try {
-        await showConfirm({
-          title: tUI('fixLghubTitle'),
-          body: tUI('fixLghubDesc'),
-          okText: tUI('confirm'),
-          okStyle: 'warning',
-          icon: 'fa-triangle-exclamation'
-        })
-      } catch {
-        return
-      }
-    }
-  }
-
-  btn.disabled = true
-  btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${tUI('fixRunning')}`
-  try {
-    const r = await api.runFix(id)
-    if (r?.ok) {
-      btn.innerHTML = `<i class="fa fa-check"></i> ${tUI('fixDone')}`
-      btn.className = 'j-btn j-btn-sm j-btn-ghost fix-run-btn'
-      toast(tUI('tkFixApplied'), fix.name, 'ok')
-      if (id !== 'fix-fullscreen-flicker') {
-        const s = await api.loadSettings().catch(() => ({}))
-        s[`fix_${id}`] = 'applied'
-        await api.saveSettings(s).catch(() => {})
-        const slot = document.querySelector(`#fix-card-${id} .fix-badge-slot`)
-        if (slot && !slot.querySelector('.fix-applied-badge')) {
-          slot.querySelectorAll('.fix-rec-badge').forEach(b => b.remove())
-          const badge = document.createElement('span')
-          badge.className = 'j-badge j-badge-ok fix-applied-badge'
-          badge.textContent = `✓ ${tUI('fixApplied')}`
-          slot.appendChild(badge)
-          if (window._fixesRefresh) window._fixesRefresh()
-        }
-        setTimeout(() => { btn.className = 'j-btn j-btn-sm j-btn-ghost fix-run-btn' }, 1500)
-      }
-      if (id === 'fix-wifi' || id === 'fix-winsock') {
-        try {
-          await showConfirm({
-            title: tUI('fixRebootTitle'),
-            body: tUI('fixRebootBody'),
-            okText: tUI('fixRebootNow'),
-            okStyle: 'warning',
-            icon: 'fa-rotate-right'
-          })
-          await api.runFix('reboot-now')
-        } catch {
-          toast(tUI('fixRebootLaterTitle'), tUI('fixRebootLaterBody'), 'warn', 6000)
-        }
-      }
-    } else {
-      btn.innerHTML = `<i class="fa fa-xmark"></i> ${tUI('fixFailed')}`
-      btn.className = 'btn btn-danger btn-sm fix-run-btn'
-      toast(tUI('tkFixFailed'), r?.error || tUI('tkUnknownError'), 'err')
-    }
-  } catch (e) {
-    btn.innerHTML = `<i class="fa fa-xmark"></i> ${tUI('fixError')}`
-    btn.className = 'btn btn-danger btn-sm fix-run-btn'
-    toast(tUI('fixError'), e.message, 'err')
-  }
-  btn.disabled = false
-}
-
 // ─── Page: Pre-Flight Diagnostic ──────────────────────────────────────────────
 
 async function beginDduReinstall() {
@@ -2341,25 +2118,6 @@ async function beginDduReinstall() {
   }
 }
 
-async function doClearChangelog() {
-  try { await showConfirm({ title: tUI('clearHistoryTitle'), body: tUI('clearHistoryBody'), okText: tUI('logClear'), okStyle: 'warning', icon: 'fa-trash' }) } catch { return }
-  await api.clearChangelog()
-  toast(tUI('historyCleared'), '', 'ok')
-  loadChangelogPage()
-}
-
-async function undoTweakEntry(tweakId, action) {
-  const r = await api.runTweak(tweakId, action)
-  if (r && r.ok === false) {
-    toast(tUIf('tkFailedName', { name: tweakId }), r.error || '', 'err')
-    return
-  }
-  await api.addChangelogEntry({ id: tweakId, action }).catch(() => {})
-  const friendly = tweakId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-  toast(action === 'restore' ? `Undone: ${friendly}` : `Re-applied: ${friendly}`, '', action === 'restore' ? 'info' : 'ok')
-  loadChangelogPage()
-}
-
 function openTweakDiff(id, ts) {
   let log = []
   try { log = JSON.parse(localStorage.getItem('tweak_diff_log') || '[]') } catch {}
@@ -2394,9 +2152,9 @@ function openTweakDiff(id, ts) {
     bodyEl.innerHTML = `
       <table class="tweak-diff-table">
         <thead><tr>
-          <th>Registry Key</th>
-          <th>Before</th>
-          <th>After</th>
+          <th>${tG('hist2', 'colKey')}</th>
+          <th>${tG('hist2', 'colBefore')}</th>
+          <th>${tG('hist2', 'colAfter')}</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>`

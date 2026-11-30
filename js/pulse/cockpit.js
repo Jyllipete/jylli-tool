@@ -163,7 +163,8 @@
     const pid = Number(k.dataset.kill)
     if (S.confirmPid !== pid) { S.confirmPid = pid; paintProcs(); setTimeout(() => { if (S.confirmPid === pid) { S.confirmPid = null; paintProcs() } }, 3000); return }
     S.confirmPid = null
-    await A.killProcess(pid).catch(() => null)
+    const p = S.procs.find(x => x.Id === pid)
+    await A.killProcess(pid, p ? { name: p.Name, st: p.St } : null).catch(() => null)
     loadProcs()
   })
   $('ck-proc-refresh').addEventListener('click', loadProcs)

@@ -37,6 +37,9 @@ contextBridge.exposeInMainWorld('api', {
   getPowerPlan:         ()           => ipcRenderer.invoke('get-power-plan'),
   getGamesRegistry:     (o)          => ipcRenderer.invoke('get-games-registry', o),
   getGameCover:         (id)         => ipcRenderer.invoke('get-game-cover', id),
+  replayDelete:       (id)         => ipcRenderer.invoke('replay-delete', id),
+  replayExport:       (id)         => ipcRenderer.invoke('replay-export', id),
+  replayOpenFolder:   ()           => ipcRenderer.invoke('replay-open-folder'),
   listSessions:         ()           => ipcRenderer.invoke('list-sessions'),
   getSession:           (id)         => ipcRenderer.invoke('get-session', id),
   onSessionSaved:       (cb)         => on('session-saved', cb),
@@ -58,6 +61,8 @@ contextBridge.exposeInMainWorld('api', {
   onBatchProgress:    (cb)         => on('batch-progress', cb),
   onSettingsPatch:    (cb)         => on('settings-patch', cb),
   journalList:        (opts)       => ipcRenderer.invoke('journal-list', opts),
+  history2Export:     (opts)       => ipcRenderer.invoke('history2-export', opts),
+  history2Info:       ()           => ipcRenderer.invoke('history2-info'),
   journalUndo:        (req)        => ipcRenderer.invoke('journal-undo', req),
   createRestorePoint: (desc)       => ipcRenderer.invoke('create-restore-point', desc),
   listRestorePoints:  ()           => ipcRenderer.invoke('list-restore-points'),
@@ -85,7 +90,13 @@ contextBridge.exposeInMainWorld('api', {
   aoDismissVerify:    ()           => ipcRenderer.invoke('auto-opti-dismiss-verify'),
   applyGameTweak:     (id, action, installPath) => ipcRenderer.invoke('apply-game-tweak', { gameId: id, action, installPath }),
   getProcesses:       ()           => ipcRenderer.invoke('get-processes'),
-  killProcess:        (pid)        => ipcRenderer.invoke('kill-process', pid),
+  killProcess:        (pid, who)   => ipcRenderer.invoke('kill-process', pid, who),
+  // Processes tab (lib/processes)
+  proc2Scan:          (opts)       => ipcRenderer.invoke('proc2-scan', opts),
+  proc2Kill:          (targets)    => ipcRenderer.invoke('proc2-kill', targets),
+  proc2Freeze:        (targets)    => ipcRenderer.invoke('proc2-freeze', targets),
+  proc2Thaw:          (pids)       => ipcRenderer.invoke('proc2-thaw', pids),
+  onProc2Changed:     (cb)         => { const h = (_, d) => cb(d); ipcRenderer.on('proc2-changed', h); return () => ipcRenderer.removeListener('proc2-changed', h) },
   openPulseWindow:    ()           => ipcRenderer.invoke('open-pulse-window'),
   closePulseWindow:   ()           => ipcRenderer.invoke('close-pulse-window'),
   openArmaSettings:     ()           => ipcRenderer.invoke('open-arma-settings'),
@@ -196,6 +207,7 @@ contextBridge.exposeInMainWorld('api', {
   onDiscordPresenceStatus: (cb)          => on('discord-presence-status', cb),
   onDiscordReady:     (cb)         => on('discord-rpc-ready', () => cb()),
   submitBugReport:    (data)       => ipcRenderer.invoke('submit-bug-report', data),
+  fixes2State:        ()           => ipcRenderer.invoke('fixes2-state'),
   runFix:             (id)         => ipcRenderer.invoke('run-fix', id),
   runWindowsHealth:   ()           => ipcRenderer.invoke('run-windows-health'),
   runPreflightScan:   ()           => ipcRenderer.invoke('run-preflight-scan'),
@@ -308,12 +320,6 @@ contextBridge.exposeInMainWorld('api', {
   offUpdateDownloaded:      ()       => ipcRenderer.removeAllListeners('update-downloaded'),
   offTrayPulseChanged:      ()       => ipcRenderer.removeAllListeners('tray-pulse-changed'),
   offPingResultV2:          ()       => ipcRenderer.removeAllListeners('ping-result-v2'),
-
-  // Process Freeze/Defrost
-  freezeGetPids:        ()           => ipcRenderer.invoke('freeze-get-pids'),
-  freezeProcess:        (pid)        => ipcRenderer.invoke('freeze-process', pid),
-  freezeSetStat:        (opts)       => ipcRenderer.invoke('freeze-set-stat', opts),
-  defrostProcess:       (pid)        => ipcRenderer.invoke('defrost-process', pid),
 
   // CPU Affinity / IRQ Pinning
 

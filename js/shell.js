@@ -33,7 +33,7 @@
     apps: c => buildAppOptimizer(c),
     fivem: c => JylliFivemPage.mount(c),
     latency: c => JylliLatencyPage.mount(c),
-    replay: c => { registerPageCleanup('replay', replayClose); return buildReplay(c) },
+    replay: c => buildReplay(c),
     cleanup: c => buildCleanup(c),
     debloat: c => buildDebloater(c),
     startup: c => buildStartupManager(c),

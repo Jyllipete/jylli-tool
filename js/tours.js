@@ -64,9 +64,9 @@
       T('latency-culprits', ['Who is taking the time', 'Drivers by their longest routine. Open one to see what it is, what usually helps and where its settings are.'], ['Kuka vie ajan', 'Ajurit pisimmän rutiinin mukaan. Avaa ajuri, niin näet, mikä se on, mikä yleensä auttaa ja missä sen asetukset ovat.']),
       T('latency-record', ['Record and compare', 'Under Recordings, measure while you play, change one thing, record again and compare the two.'], ['Tallenna ja vertaa', 'Tallenteet-näkymässä mittaat pelatessa, muutat yhden asian, tallennat uudelleen ja vertaat.']),
     ] },
-    replay: { v: 1, tag: { 'replay-timeline': '#replay-list', 'replay-compare': '#replay-detail' }, stops: [
+    replay: { v: 2, tag: { 'replay-timeline': '#replay-list', 'replay-compare': '#replay-detail' }, stops: [
       T('replay-timeline', ['Past sessions', 'Each gaming session is saved here. Choose one to look back at it.'], ['Aiemmat istunnot', 'Jokainen pelisessio tallentuu tänne. Valitse yksi katsoaksesi sitä.']),
-      T('replay-compare', ['Look at one session', 'Scrub through frame rate, temperatures and load, and read what we noticed.'], ['Tarkastele yhtä istuntoa', 'Selaa kuvataajuutta, lämpötiloja ja kuormaa, ja lue havaintomme.']),
+      T('replay-compare', ['Look at one session', 'Move along frame rate, temperatures and load, compare with your previous session of the same game, and read what we noticed.'], ['Tarkastele yhtä istuntoa', 'Selaa kuvataajuutta, lämpötiloja ja kuormaa, vertaa saman pelin edelliseen istuntoon ja lue havaintomme.']),
     ] },
     cleanup: { v: 3, tag: { 'cleanup-hero': '.cu-stage', 'cleanup-categories': '.cu-lanes' }, stops: [
       T('cleanup-hero', ['How much can go', 'The ring is measured the moment you open the tab: what is safe to clear, what is worth a look, and how much of your drive it is. Nothing is deleted until you press Clean.'], ['Kuinka paljon voi poistua', 'Rengas mitataan heti, kun avaat välilehden: mikä on turvallista poistaa, mikä kannattaa katsoa ja kuinka suuri osa levystäsi se on. Mitään ei poisteta ennen kuin painat Siivoa.']),
@@ -87,10 +87,10 @@
       T('diagnostics-results', ['Findings with evidence', 'Every problem shows what was measured and where it came from, and offers a fix or a shortcut to the right tab.'], ['Löydökset todisteineen', 'Jokaisesta ongelmasta näkyy, mitä mitattiin ja mistä tieto tuli, sekä korjaus tai oikotie oikealle välilehdelle.']),
       T('diagnostics-drivers', ['Drivers and devices', 'Devices with errors and outdated drivers. We only list them; installing is up to you.'], ['Ajurit ja laitteet', 'Virheelliset laitteet ja vanhentuneet ajurit. Listaamme ne vain; asennus on sinun päätettävissäsi.']),
     ] },
-    processes: { v: 2, tag: { 'processes-hogs': '#pf-hog-cards', 'processes-list': '#proc-table', 'processes-filter': '#proc-filter' }, stops: [
-      T('processes-hogs', ['Heavy hitters', 'Processes using unusual amounts of CPU or memory right now.'], ['Raskaat prosessit', 'Prosessit, jotka käyttävät juuri nyt poikkeuksellisen paljon suoritinta tai muistia.']),
-      T('processes-filter', ['Find a process', 'Filter by name. Freeze a heavy process from the rail above, or end it from its row.'], ['Etsi prosessi', 'Suodata nimellä. Jäädytä raskas prosessi yllä olevasta palkista tai lopeta se sen riviltä.']),
-      T('processes-list', ['Take care here', 'Ending a system process can make Windows unstable. If you are unsure, leave it alone.'], ['Varovaisuutta', 'Järjestelmäprosessin lopettaminen voi tehdä Windowsista epävakaan. Jos olet epävarma, jätä se rauhaan.']),
+    processes: { v: 3, tag: { 'processes-hogs': '.px-rail', 'processes-list': '.px-list', 'processes-filter': '.px-tools' }, stops: [
+      T('processes-hogs', ['Busy right now', 'Programs using the most CPU. Freeze one to pause it without closing it; it wakes up when your game closes.'], ['Kuormittaa nyt', 'Eniten suoritinta käyttävät ohjelmat. Jäädytys keskeyttää ohjelman sulkematta sitä, ja se herää, kun peli sulkeutuu.']),
+      T('processes-filter', ['Find a program', 'Search by name or PID, and switch between whole programs and single processes. Press a name to see what it is.'], ['Etsi ohjelma', 'Hae nimellä tai PID:llä ja vaihda ohjelmien ja yksittäisten prosessien välillä. Paina nimeä nähdäksesi, mikä se on.']),
+      T('processes-list', ['What is protected', 'Windows, security and anti-cheat processes cannot be ended or frozen. Ending any program loses its unsaved work.'], ['Mikä on suojattu', 'Windowsin, suojauksen ja huijauksenestön prosesseja ei voi lopettaa eikä jäädyttää. Ohjelman lopettaminen hävittää sen tallentamattomat tiedot.']),
     ] },
     bios: { v: 1, tag: { 'bios-board': '.bw-strip', 'bios-scan': '#bw-grid' }, stops: [
       T('bios-board', ['Your board and BIOS', 'What your motherboard and firmware report, and which engine reads it.'], ['Emolevysi ja BIOS', 'Mitä emolevysi ja laiteohjelmistosi ilmoittavat ja mikä moottori niitä lukee.']),
@@ -104,9 +104,9 @@
       T('restore-create', ['Create a restore point', 'A snapshot of Windows you can return to. Jylli Tool checks in Windows that it really exists.'], ['Luo palautuspiste', 'Tilannevedos Windowsista, johon voit palata. Jylli Tool varmistaa Windowsista, että se todella on olemassa.']),
       T('restore-list', ['Roll back', 'Open a point to see what it would undo, then restore it if something goes wrong. Your files stay as they are.'], ['Palaa takaisin', 'Avaa piste nähdäksesi, mitä se kumoaisi, ja palauta se, jos jokin menee pieleen. Tiedostosi pysyvät ennallaan.']),
     ] },
-    history: { v: 2, tag: { 'history-journal': '#journal-box', 'history-list': '#changelog-list' }, stops: [
-      T('history-journal', ['Everything we changed', 'A journal of every change, with the option to undo it.'], ['Kaikki muuttamamme', 'Loki jokaisesta muutoksesta, ja mahdollisuus perua se.']),
-      T('history-list', ['Every apply and restore', 'The plain event log of what was applied or restored, newest first.'], ['Jokainen käyttöönotto ja palautus', 'Selkeä tapahtumaloki siitä, mitä otettiin käyttöön tai palautettiin, uusin ensin.']),
+    history: { v: 3, tag: { 'history-journal': '.hs-stage', 'history-list': '.hs-older' }, stops: [
+      T('history-journal', ['Everything we changed', 'Every change with the value before and after. Undo one, a batch or a whole session, or export the list.'], ['Kaikki muuttamamme', 'Jokainen muutos ennen- ja jälkeen-arvoineen. Kumoa yksi, erä tai koko istunto, tai vie lista.']),
+      T('history-list', ['The older log', 'The simple list of switches you applied or restored, kept for reference.'], ['Vanhempi loki', 'Yksinkertainen lista käyttöön ottamistasi ja palauttamistasi kytkimistä, säilytetty viitteeksi.']),
     ] },
     settings: { v: 1, stops: [
       T('settings-general', ['Start-up and behaviour', 'Language, when the app starts and how changes are applied. The search at the top finds any setting.'], ['Käynnistys ja toiminta', 'Kieli, sovelluksen käynnistys ja muutosten käyttöönotto. Yläreunan haku löytää minkä tahansa asetuksen.']),

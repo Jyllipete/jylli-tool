@@ -20,6 +20,8 @@ Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverifie
 - [[HOME_EVIDENCE]]: Home "Helm" (Jylli Index, Next Best Move, Proof Ledger)
 - [[SCHEDULER_EVIDENCE]]: Scheduler "Rhythm" (routines, run receipts, task scripts, what ran on a real PC)
 - [[LATENCY_EVIDENCE]]: Latency "Cadence" (kernel DPC/ISR trace, driver stalls, recordings, before and after)
+- [[PROCESSES_EVIDENCE]]: Processes tab (protected list, verified end / freeze / resume, what ran on a real PC)
+- [[HISTORY_EVIDENCE]]: History tab (journal as the only truth, undo, export)
 
 ## Working notes
 - [[Roadmap]]: what is next, what is blocked

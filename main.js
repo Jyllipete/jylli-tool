@@ -356,6 +356,7 @@ function liveGameReason(reason, on, exe) {
     try { powerSvc().gameStarted() } catch {}
     try { latencySvc().gameStarted(latGame(exe)) } catch {}
   } else if (before && !after) {
+    try { processesSvc().gameEnded().catch(() => {}) } catch {}     // programs frozen for the game wake up again
     try { if (_cpumem) _cpumem.gameEnded() } catch {}
     try { if (_gpu) _gpu.gameEnded() } catch {}
     try { if (_power) _power.gameEnded() } catch {}
@@ -1358,6 +1359,7 @@ app.whenReady().then(async () => {
   // Only then does the Game Watcher start again if it was on, and a Competitive Mode shortcut (--compete) run.
   setTimeout(async () => {
     const step = async fn => { try { await fn() } catch { /* each one is retried at the next start */ } }
+    await step(() => processesSvc().recover())     // a program left suspended is the most urgent thing to put back
     await step(() => pulseRecover())
     await step(() => appsSvc().recover())
     await step(() => competeSvc().recover())
@@ -1420,25 +1422,6 @@ powerMonitor.on('resume', async () => {
     })
   } catch {}
 })
-// A frozen process never wakes up by itself — resume everything we suspended before Jylli Tool exits.
-async function resumeAllFrozen() {
-  const ids = Array.from(_frozenPids).filter(n => Number.isInteger(n) && n > 4)
-  if (!ids.length) return
-  await runPS(`
-if (-not ([System.Management.Automation.PSTypeName]'ProcFreeze').Type) {
-  Add-Type @"
-using System; using System.Runtime.InteropServices;
-public class ProcFreeze {
-  [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr h);
-  [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr h);
-}
-"@ -EA SilentlyContinue
-}
-foreach ($id in @(${ids.join(',')})) { try { [ProcFreeze]::NtResumeProcess((Get-Process -Id $id -EA Stop).Handle) | Out-Null } catch {} }
-  `, 6000).catch(() => {})
-  _frozenPids.clear(); _frozenAt.clear()
-}
-
 // Every background timer / child process Jylli Tool starts. Windows does not kill children when the parent exits.
 function shutdownBackground() {
   for (const t of [...(presence ? presence.timers() : []), _contextDetectorTimer, _sensorHzTimer, _metricsInterval, _tierRefreshInterval, _hudPingInterval,
@@ -1480,7 +1463,7 @@ app.on('will-quit', (e) => {
   const sessionEndPromise = duration > 10000
     ? webhookSessionEnd(duration, sessionPageVisits, sessionTweaksCount)
     : Promise.resolve()
-  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), resumeAllFrozen(), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null),
+  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null),
     // a game in progress: the session ends the normal way (Game Shield programs restart, Windows Update is released, an automatic boost stops), then a boost the user started is put back
     (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => (_pulseOwner ? _pulseOwner.idle() : null)).then(() => (pulseActivePreset ? pulseRestoreAll(() => {}).catch(() => {}) : null)).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
   const timeout = new Promise(resolve => setTimeout(resolve, 6500))
@@ -3518,7 +3501,30 @@ function sessionRecFinish() {
   _puGameExe = null
 }
 ipcMain.handle('list-sessions', () => SessionRec.list(SESSIONS_DIR(), fs, path))
-ipcMain.handle('get-session', (_, id) => { const s = SessionRec.load(SESSIONS_DIR(), id, fs, path); return s ? { ok: true, session: s, advice: SessionRec.advice(s) } : { ok: false } })
+ipcMain.handle('get-session', (_, id) => {
+  const s = SessionRec.load(SESSIONS_DIR(), id, fs, path)
+  if (!s || !s.summary || !s.game || !Array.isArray(s.bins)) return { ok: false }
+  let advice = []
+  try { advice = SessionRec.advice(s) } catch (e) { debugLog('[replay] advice failed: ' + e.message) }
+  return { ok: true, session: { ...s, series: s.series || {} }, advice }
+})
+// Replay: delete, export and "open folder". The page sends only a session id; every path is built here.
+ipcMain.handle('replay-delete', (_, id) => ({ ok: SessionRec.remove(SESSIONS_DIR(), id, fs, path) }))
+ipcMain.handle('replay-export', async (_, id) => {
+  try {
+    const s = SessionRec.load(SESSIONS_DIR(), id, fs, path)
+    if (!s) return { ok: false, reason: 'missing' }
+    const game = String((s.game && s.game.name) || 'game').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 40) || 'game'
+    const name = `jylli-tool-session-${game}-${new Date(s.startedAt || Date.now()).toISOString().slice(0, 10)}.json`
+    const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'JSON', extensions: ['json'] }] })
+    if (r.canceled || !r.filePath) return { ok: false, reason: 'cancelled' }
+    writeFileAtomic(r.filePath, JSON.stringify(s))
+    return { ok: true, file: path.basename(r.filePath) }
+  } catch (e) { debugLog('[replay] export failed: ' + e.message); return { ok: false, reason: 'write-failed' } }
+})
+ipcMain.handle('replay-open-folder', async () => {
+  try { fs.mkdirSync(SESSIONS_DIR(), { recursive: true }); const err = await shell.openPath(SESSIONS_DIR()); return { ok: !err } } catch { return { ok: false } }
+})
 
 ipcMain.handle('get-power-plan', async () => {
   const r = await runCmd('powercfg /getactivescheme')
@@ -3540,6 +3546,23 @@ ipcMain.handle('journal-undo', (_, req) => {
   if (!Object.keys(target).length) return { ok: false, error: 'invalid_target' }
   return journalSvc().undo(target, { force: req?.force === true })
 })
+
+const HistoryExport = require('./lib/history-export')
+// History: the change journal saved where the user picks (System > History > Export). Built here from the journal itself, never from page content.
+ipcMain.handle('history2-export', async (_, req) => {
+  try {
+    const format = req && req.format === 'json' ? 'json' : 'csv'
+    const entries = journalSvc().list({ limit: 20000 })
+    if (!entries.length) return { ok: false, reason: 'empty' }
+    const name = `jylli-tool-history-${new Date().toISOString().slice(0, 10)}.${format}`
+    const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: format.toUpperCase(), extensions: [format] }] })
+    if (r.canceled || !r.filePath) return { ok: false, reason: 'cancelled' }
+    const text = format === 'json' ? HistoryExport.toJson(entries, { app: 'Jylli Tool ' + APP_VERSION }) : HistoryExport.toCsv(entries, id => TWEAKS[id]?.name || null)
+    writeFileAtomic(r.filePath, text)
+    return { ok: true, count: entries.length, file: path.basename(r.filePath) }
+  } catch (e) { debugLog('[history] export failed: ' + e.message); return { ok: false, reason: 'write-failed' } }
+})
+ipcMain.handle('history2-info', () => ({ changelogFile: CHANGELOG_PATH, journalFile: path.join(app.getPath('userData'), 'jt_journal.jsonl') }))
 
 // ─── Power plan helpers (Intel/AMD Max Performance) ────────────────────────────────────────────────
 const POWER_GUID_RX = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
@@ -6466,7 +6489,7 @@ const TWEAKS = {
           if (Test-Path $exe) { Start-Process $exe; Write-Output "OK" } else { Write-Output "NOT_FOUND" }
         `)
         if (r2.out.trim() === 'OK') s('NVIDIA Control Panel launched.', 'ok')
-        else s('NVIDIA Control Panel not found. Install the latest NVIDIA driver.', 'warn')
+        else throw new Error('NVIDIA Control Panel not found. Install the latest NVIDIA driver.')
       }
     },
     restore: async (s) => s('No restore needed for this fix.', 'info')
@@ -6675,7 +6698,7 @@ const TWEAKS = {
     gamerImpact: 'low',
     apply: async (s, _, cmd) => {
       s('Rebooting in 5 seconds…', 'info')
-      await cmd('shutdown /r /t 5 /c "Jylli Tool: reboot to complete Wi-Fi fix"')
+      await cmd('shutdown /r /t 5 /c "Jylli Tool: restarting to finish a repair"')
     },
     restore: async () => {}
   },
@@ -8431,6 +8454,12 @@ Write-Output $n`, 20000)
 }
 
 // ─── Fix IPC handler ──────────────────────────────────────────────────────────
+// Optimize > Fixes: when each fix last ran and how it ended (lib/fixes/history.js, jt_fixes.json). The page never writes it.
+const FixHistory = require('./lib/fixes/history')
+const fixState = () => FixHistory.load(cuRead('jt_fixes.json', null), loadSettings())
+function noteFixRun(id, result) { try { if (id.startsWith('fix-')) cuWrite('jt_fixes.json', FixHistory.record(fixState(), id, result, Date.now())) } catch (e) { debugLog('[fixes] history not saved: ' + e.message) } return result }
+ipcMain.handle('fixes2-state', () => ({ ok: true, runs: fixState().runs }))
+
 ipcMain.handle('run-fix', async (_, fixId) => {
   const send = (msg, level = 'info') => {
     sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
@@ -8441,11 +8470,11 @@ ipcMain.handle('run-fix', async (_, fixId) => {
     const blocked = await guardRestorePoint(fixId, send); if (blocked) return blocked
     let failed = null
     await invokeTweak(fixId, 'apply', send, { onFailures: f => { failed = f } })
-    if (failed) return { ok: false, partial: true, error: failed.map(f => f.err).join('; ').slice(0, 300), failures: failed }
-    return { ok: true }
+    if (failed) return noteFixRun(fixId, { ok: false, partial: true, error: failed.map(f => f.err).join('; ').slice(0, 300), failures: failed })
+    return noteFixRun(fixId, { ok: true })
   } catch (e) {
     send(`Fix error: ${e.message}`, 'err')
-    return { ok: false, error: e.message }
+    return noteFixRun(String(fixId), { ok: false, error: e.message })
   }
 })
 
@@ -10217,38 +10246,35 @@ async function applyGameTweakImpl({ gameId, action, installPath }) {
 }
 ipcMain.handle('apply-game-tweak', (_, req) => applyGameTweakImpl(req || {}))
 
-// Clean temp files
-// ─── Process Manager ──────────────────────────────────────────────────────────
-ipcMain.handle('get-processes', async () => {
-  // Get-Process.CPU is cumulative CPU *seconds*; the UI shows a percentage, so take the live per-process % from the perf counters
-  // (CIM class names are not localised, unlike Get-Counter paths) and divide by the logical core count.
-  const r = await runPS(`
-    $cores = [Environment]::ProcessorCount
-    $perf = @{}
-    Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -EA SilentlyContinue | ForEach-Object { $perf[[int]$_.IDProcess] = $_.PercentProcessorTime }
-    Get-Process | Where-Object {$_.CPU -ne $null} |
-    Select-Object Name, Id,
-      @{N='CPU';E={ $v = $perf[[int]$_.Id]; if ($null -eq $v) { 0 } else { [math]::Round([math]::Min(100, $v / $cores), 1) } }},
-      @{N='RAM';E={[math]::Round($_.WorkingSet64/1MB,1)}},
-      @{N='Path';E={try{$_.MainModule.FileName}catch{''}}} |
-    Sort-Object RAM -Descending | Select-Object -First 80 |
-    ConvertTo-Json -Depth 2
-  `, 15000)
-  try { return JSON.parse(r.out) } catch { return [] }
-})
-
-ipcMain.handle('kill-process', async (_, pid) => {
+// ─── Processes ───────────────────────────────────────────────────────────────
+// lib/processes: one read-only probe, verified end / freeze / resume, and the frozen programs remembered in jt_processes.json so none is left
+// suspended: they resume when the game ends, when Jylli Tool closes and at the next start after a crash.
+const Processes = require('./lib/processes')
+let _processes = null
+function processesSvc() {
+  if (!_processes) {
+    _processes = Processes.create({
+      runPS: (s, ms) => runPS(s, ms),
+      isPremium: () => !!auth && auth.isPremium(),
+      isGameRunning: () => _liveGameReasons.size > 0 || !!_systemContext.gameRunning,
+      ownPids: () => [process.pid, ...app.getAppMetrics().map(m => m.pid)],
+      state: { read: () => cuRead('jt_processes.json', null), write: v => cuWrite('jt_processes.json', v) },
+      emit: cuSend,
+      log: (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() }),
+    })
+  }
+  return _processes
+}
+ipcMain.handle('proc2-scan', (_, req) => processesSvc().scan({ force: !!(req && req.force) }))
+ipcMain.handle('proc2-kill', (_, targets) => processesSvc().kill(targets))
+ipcMain.handle('proc2-freeze', (_, targets) => { if (!requiresPremium('proc2-freeze')) return { ok: false, done: 0, total: 0, results: [], reason: 'premium_required' }; return processesSvc().freeze(targets) })
+ipcMain.handle('proc2-thaw', (_, pids) => processesSvc().thaw(Array.isArray(pids) ? pids : null))
+// Older callers (Pulse Cockpit, CPU & Memory lab) keep their shapes.
+ipcMain.handle('get-processes', () => processesSvc().legacyList())
+ipcMain.handle('kill-process', async (_, pid, who) => {
   const n = assertPositiveInt(pid, 'pid')
-  if (n <= 4 || n === process.pid) return { ok: false, reason: 'protected' }
-  const r = await runPS(`
-$p = Get-Process -Id ${n} -ErrorAction SilentlyContinue
-if (-not $p) { 'GONE'; exit 0 }
-$protected = @('system','idle','registry','smss','csrss','wininit','winlogon','services','lsass','lsm','svchost','dwm','fontdrvhost','memory compression','securityhealthservice','msmpeng','nissrv','explorer')
-if ($protected -contains $p.ProcessName.ToLower()) { 'PROTECTED'; exit 0 }
-Stop-Process -Id ${n} -Force -ErrorAction SilentlyContinue
-'KILLED'`)
-  if (/PROTECTED/.test(r.out)) return { ok: false, reason: 'protected' }
-  return { ok: r.ok }
+  const r = await processesSvc().kill([{ pid: n, name: who && who.name, st: who && who.st }])
+  return { ok: r.ok, reason: r.reason }
 })
 
 let _boostDeprioritised = []
@@ -11864,7 +11890,7 @@ let CHANGELOG_PATH = null
 let CLEANUP_HISTORY_PATH = null
 
 function loadChangelog() {
-  try { if (fs.existsSync(CHANGELOG_PATH)) return JSON.parse(fs.readFileSync(CHANGELOG_PATH, 'utf8')) } catch {}
+  try { if (fs.existsSync(CHANGELOG_PATH)) { const l = JSON.parse(fs.readFileSync(CHANGELOG_PATH, 'utf8')); if (Array.isArray(l)) return l.filter(e => e && typeof e.id === 'string') } } catch {}
   return []
 }
 function saveChangelog(log) {
@@ -11878,8 +11904,12 @@ function saveChangelog(log) {
 
 ipcMain.handle('get-changelog', () => loadChangelog())
 ipcMain.handle('add-changelog-entry', (_, entry) => {
+  // Only the two fields the older log shows are kept, from a known shape: the page cannot write anything else into the file.
+  const id = entry && typeof entry.id === 'string' && /^[\w.:-]{1,80}$/.test(entry.id) ? entry.id : null
+  const action = entry && (entry.action === 'apply' || entry.action === 'restore') ? entry.action : null
+  if (!id || !action) return { ok: false, error: 'invalid_entry' }
   const log = loadChangelog()
-  log.unshift({ ...entry, ts: new Date().toISOString() })
+  log.unshift({ id, action, ts: new Date().toISOString() })
   if (log.length > 200) log.splice(200)
   return saveChangelog(log) ? { ok: true } : { ok: false, error: 'changelog_write_failed' }
 })
@@ -13657,7 +13687,6 @@ Write-Output "GPU_VRAM_USED=$gpuVram"
 
 // ─── Thermal Throttle Detective ──────────────────────────────────────────────
 let _thermalTimer = null
-const _frozenPids = new Set()  // tracks PIDs suspended by freeze-process
 ipcMain.handle('thermal-start', () => { _thermalPaused = false; return startThermalTimer() })
 function startThermalTimer() {
   if (_thermalTimer) return {}
@@ -14161,71 +14190,6 @@ ipcMain.handle('aria-stop',  () => {
 ipcMain.handle('get-aria-insights', () => {
   if (!requiresPremium('get-aria-insights')) return []
   return _ariaInsights.slice(-20).reverse()  // newest first, max 20
-})
-
-// ─── Process Freeze/Defrost ───────────────────────────────────────────────────
-ipcMain.handle('freeze-get-pids', async () => {
-  if (!requiresPremium('freeze-get-pids')) return { ok: false, reason: 'premium_required' }
-  // Returns frozenPids array (PIDs currently suspended via NtSuspendProcess or similar)
-  // We track frozen PIDs in memory; on first call the set is empty
-  const frozenPids = Array.from(_frozenPids || [])
-  return { ok: true, frozenPids }
-})
-
-// Suspending any of these hangs the desktop, the audio stack or the security stack.
-const FREEZE_DENY_RX = '^(System|Idle|Registry|smss|csrss|wininit|winlogon|lsass|lsm|services|svchost|dwm|explorer|audiodg|fontdrvhost|sihost|ctfmon|taskhostw|conhost|MsMpEng|NisSrv|SecurityHealthService|WmiPrvSE|RuntimeBroker|ShellExperienceHost|StartMenuExperienceHost|SearchHost|TextInputHost|Memory Compression|electron|Jylli.*)$'
-const _frozenAt = new Map()
-ipcMain.handle('freeze-process', async (_, pid) => {
-  if (!requiresPremium('freeze-process')) return { ok: false, reason: 'premium_required' }
-  const safePid = parseInt(pid)
-  if (!safePid || safePid <= 4 || safePid === process.pid) return { ok: false, error: 'invalid_pid' }
-  // Use NtSuspendProcess via inline C# — works on all Windows versions without Sysinternals
-  const r = await runPS(`
-if (-not ([System.Management.Automation.PSTypeName]'ProcFreeze').Type) {
-  Add-Type @"
-using System; using System.Runtime.InteropServices;
-public class ProcFreeze {
-  [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr h);
-  [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr h);
-}
-"@ -EA SilentlyContinue
-}
-$p = Get-Process -Id ${safePid} -EA Stop
-if ($p.ProcessName -match ${V.psQuote(FREEZE_DENY_RX)}) { Write-Output 'PROTECTED'; exit 0 }
-[ProcFreeze]::NtSuspendProcess($p.Handle) | Out-Null
-Write-Output 'FROZEN'
-  `, 8000)
-  if (/PROTECTED/.test(r.out)) return { ok: false, error: 'protected_process' }
-  const ok = r.ok && /FROZEN/.test(r.out)
-  if (ok) { _frozenPids.add(safePid); _frozenAt.set(safePid, Date.now()) }
-  return { ok, error: ok ? null : (r.err || 'suspend_failed') }
-})
-
-ipcMain.handle('freeze-set-stat', async (_, { pid, name, cpuPct } = {}) => {
-  if (!requiresPremium('freeze-set-stat')) return { ok: false, reason: 'premium_required' }
-  return { ok: true, pid, name, cpuPct }
-})
-
-ipcMain.handle('defrost-process', async (_, pid) => {
-  if (!requiresPremium('defrost-process')) return { ok: false, reason: 'premium_required' }
-  const safePid = parseInt(pid)
-  if (!safePid) return { ok: false, error: 'invalid_pid' }
-  const frozeAt = _frozenAt.get(safePid) || null
-  const r = await runPS(`
-if (-not ([System.Management.Automation.PSTypeName]'ProcFreeze').Type) {
-  Add-Type @"
-using System; using System.Runtime.InteropServices;
-public class ProcFreeze {
-  [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr h);
-  [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr h);
-}
-"@ -EA SilentlyContinue
-}
-$h = (Get-Process -Id ${safePid} -EA Stop).Handle
-[ProcFreeze]::NtResumeProcess($h)
-  `, 8000)
-  if (r.ok) { _frozenPids.delete(safePid); _frozenAt.delete(safePid) }
-  return { ok: r.ok, savedMs: frozeAt ? Date.now() - frozeAt : 0, error: r.ok ? null : (r.err || 'resume_failed') }
 })
 
 // (The old CPU affinity pin and regex topology handlers were replaced by the CPU & Memory tab: lib/cpumem/affinity.js + `// ─── CPU & Memory`.)
