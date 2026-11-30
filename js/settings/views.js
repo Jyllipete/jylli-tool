@@ -159,7 +159,7 @@
   V.backup = c => V.group([
     V.actionRow(c, { id: 'backup', title: c.T('backupT'), desc: c.T('backupS'), control: V.button(c, { act: 'export', text: c.T('backupExport'), icon: 'file-export', busy: c.S.busy === 'export' }) + V.button(c, { act: 'import', text: c.T('backupImport'), icon: 'file-import', busy: c.S.busy === 'import' }) }),
   ])
-  V.report = c => V.actionRow(c, { id: 'report', title: c.U('exportReportLabel'), desc: c.U('exportReportDesc'), control: V.button(c, { act: 'report', text: c.U('exportReportBtn'), icon: 'file-arrow-down', busy: c.S.busy === 'report' }) })
+  V.report = c => V.actionRow(c, { id: 'report', title: root.tG('support2', 'rowT'), desc: root.tG('support2', 'rowS'), control: V.button(c, { act: 'report', text: root.tG('support2', 'create'), icon: 'life-ring', busy: c.S.busy === 'report' }) })
   V.reset = (c, n) => V.group([
     V.actionRow(c, { id: 'reset', title: c.T('resetT'), desc: n ? c.T('resetCount', { n }) : c.T('resetNone'), control: V.button(c, { act: 'reset-section', arg: 'all', fk: 'reset-all', text: c.T('resetAll'), icon: 'rotate-left', warn: true, disabled: !n }) }),
   ])

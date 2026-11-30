@@ -64,7 +64,10 @@ const { createFrames } = require('./lib/pm-frames')
 let _trayHidden = false, _trayUnloaded = false, _trayUnloadTimer = null, _trayResumePage = null, _trayUiReady = false
 const _uiLogBuf = []
 /** A log line for the page; kept (last 200) while the page is unloaded and replayed when it is back. */
+// The log pane's lines are also kept for the support bundle (lib/support/activity.js).
+const activityLog = require('./lib/support/activity').create({ read: f => require('fs').readFileSync(f, 'utf8'), write: (f, t) => require('fs').writeFileSync(f, t, 'utf8') })
 function sendLog(p) {
+  try { activityLog.add(p) } catch {}
   try {
     if (_trayUnloaded) { _uiLogBuf.push(p); if (_uiLogBuf.length > 200) _uiLogBuf.shift(); return }
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('log', p)
@@ -704,6 +707,7 @@ ipcMain.handle('submit-bug-report', (_, data) => {
 // Wire up global error handlers
 const _recentCrashes = []
 process.on('uncaughtException',  (err) => {
+  try { activityLog.add({ level: 'error', msg: 'App error: ' + (err?.message || err) }); activityLog.flush() } catch {}
   webhookError('crash', err)
   debugLog('[uncaughtException] ' + (err?.stack || err))
   const now = Date.now()
@@ -711,7 +715,7 @@ process.on('uncaughtException',  (err) => {
   while (_recentCrashes.length && now - _recentCrashes[0] > 60000) _recentCrashes.shift()
   if (_recentCrashes.length >= 5) { try { shutdownBackground() } catch {}; setTimeout(() => app.exit(1), 800) }   // 5 crashes in a minute = give up cleanly
 })
-process.on('unhandledRejection', (err) => { webhookError('unhandledRejection', err) })
+process.on('unhandledRejection', (err) => { try { activityLog.add({ level: 'error', msg: 'Unhandled error: ' + (err?.message || err) }) } catch {}; webhookError('unhandledRejection', err) })
 
 // ─── LibreHardwareMonitor lifecycle ──────────────────────────────────────────
 let _lhmProcess = null
@@ -1347,6 +1351,7 @@ app.whenReady().then(async () => {
   ANALYTICS_PATH      = path.join(userData, 'jt_analytics.json')
   PROFILES_PATH       = path.join(userData, 'jt_profiles.json')
   CHANGELOG_PATH      = path.join(userData, 'jt_changelog.json')
+  activityLog.attach(path.join(userData, 'jt_activity.log'))
   CLEANUP_HISTORY_PATH = path.join(userData, 'jt_cleanup_history.json')
   APP_VERSION    = app.getVersion()
   auth = createAuth({ BOT_URL, userDataDir: userData, safeStorage, userAgent: 'jylli-tool/' + APP_VERSION,
@@ -1424,6 +1429,7 @@ powerMonitor.on('resume', async () => {
 })
 // Every background timer / child process Jylli Tool starts. Windows does not kill children when the parent exits.
 function shutdownBackground() {
+  activityLog.flush()
   for (const t of [...(presence ? presence.timers() : []), _contextDetectorTimer, _sensorHzTimer, _metricsInterval, _tierRefreshInterval, _hudPingInterval,
                    _thermalTimer, _latTimer, _historySamplerTimer, _ariaTimer, _ariaFpsTimer]) {
     try { if (t) { clearInterval(t); clearTimeout(t) } } catch {}
@@ -3301,7 +3307,7 @@ function journalSvc() {
       file: path.join(app.getPath('userData'), 'jt_journal.jsonl'),
       runPS, runCmd, tweaks: TWEAKS, hasTweak, isPlanExcluded, requiresPremium,
       createRestorePoint: async () => { const r = await createRestorePointInternal(() => {}); return { ...r, name: 'JylliTool_AutoOpti' } },
-      emit: (ch, payload) => mainWindow?.webContents.send(ch, payload),
+      emit: (ch, payload) => { if (ch === 'log') activityLog.add(payload); mainWindow?.webContents.send(ch, payload) },
       loadSettings, saveSettings, writeLog: debugLog,
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
       handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
@@ -6746,7 +6752,6 @@ const TWEAKS = {
         }
       `)
       await cmd('sc start WSearch')
-      await ps('Update-Help -EA SilentlyContinue')
       s('Windows Search index rebuilt. Indexing will continue in the background — it may take a few minutes.', 'ok')
     },
     restore: async (s) => s('Search fix does not need reverting.', 'info')
@@ -6959,6 +6964,9 @@ public class DeviceRemover {
   [DllImport("setupapi.dll", CharSet=CharSet.Auto, SetLastError=true)]
   public static extern bool SetupDiGetDeviceInstanceId(IntPtr DeviceInfoSet, ref SP_DEVINFO_DATA DeviceInfoData, StringBuilder DeviceInstanceId, uint DeviceInstanceIdSize, out uint RequiredSize);
 
+  [DllImport("cfgmgr32.dll")]
+  public static extern int CM_Get_DevNode_Status(out uint Status, out uint ProblemNumber, uint DevInst, uint Flags);
+
   public const uint DIGCF_ALLCLASSES = 0x04;
 
   [StructLayout(LayoutKind.Sequential)]
@@ -6984,10 +6992,12 @@ public class DeviceRemover {
       string id = sb.ToString().ToUpperInvariant();
       bool match = false;
       foreach (var p in patterns) { if (id.Contains(p.ToUpperInvariant())) { match = true; break; } }
-      if (match) {
+      uint ds, problem;
+      // only entries for devices that are NOT there: a device that is plugged in right now has a live device node and is never removed
+      if (match && CM_Get_DevNode_Status(out ds, out problem, info.DevInst, 0) != 0) {
         bool ok = SetupDiRemoveDevice(devs, ref info);
         results.Add((ok ? "REMOVED" : "FAIL") + "|" + sb.ToString());
-        i = 0;
+        if (ok) i = 0;     // a device that cannot be removed would otherwise be found again for ever
       }
     }
     SetupDiDestroyDeviceInfoList(devs);
@@ -6995,11 +7005,11 @@ public class DeviceRemover {
   }
 }
 "@ -Language CSharp -ErrorAction Stop
-$patterns = @('VID_36A7&PID_A881','VID_045E&PID_0B12','VID_045E&PID_02FF','VID_046D&PID_C232','LGHUBDEVICE')
+$patterns = @(${require('./lib/fixes/catalog').PHANTOM_PATTERNS.map(p => `'${p}'`).join(',')})
 $r = [DeviceRemover]::RemovePhantomDevices($patterns)
 if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Write-Output $x } }
       `)
-      const lines = (result.out || '').split(/\r?\n/).filter(Boolean)
+      const lines = [...new Set((result.out || '').split(/\r?\n/).filter(Boolean))]   // a device that cannot be removed can be listed twice
       if (lines.includes('NONE_FOUND') || lines.length === 0) {
         s('No phantom devices found — system looks clean.', 'ok')
         return
@@ -8457,8 +8467,13 @@ Write-Output $n`, 20000)
 // Optimize > Fixes: when each fix last ran and how it ended (lib/fixes/history.js, jt_fixes.json). The page never writes it.
 const FixHistory = require('./lib/fixes/history')
 const fixState = () => FixHistory.load(cuRead('jt_fixes.json', null), loadSettings())
-function noteFixRun(id, result) { try { if (id.startsWith('fix-')) cuWrite('jt_fixes.json', FixHistory.record(fixState(), id, result, Date.now())) } catch (e) { debugLog('[fixes] history not saved: ' + e.message) } return result }
+function noteFixRun(id, result) { if (_fixCheck) _fixCheck.invalidate(); try { if (id.startsWith('fix-')) cuWrite('jt_fixes.json', FixHistory.record(fixState(), id, result, Date.now())) } catch (e) { debugLog('[fixes] history not saved: ' + e.message) } return result }
 ipcMain.handle('fixes2-state', () => ({ ok: true, runs: fixState().runs }))
+// Does this PC look like it needs a fix? One read-only probe (lib/fixes/check.js), remembered for a minute and dropped after any fix runs.
+const FixCheck = require('./lib/fixes/check')
+let _fixCheck = null
+const fixCheckSvc = () => _fixCheck || (_fixCheck = FixCheck.create({ runPS: (s, ms) => runPS(s, ms) }))
+ipcMain.handle('fixes2-check', (_, req) => fixCheckSvc().check({ force: !!(req && req.force) }))
 
 ipcMain.handle('run-fix', async (_, fixId) => {
   const send = (msg, level = 'info') => {
@@ -13190,43 +13205,66 @@ ipcMain.handle('cleanup2-trash', async (_, paths) => {
   return { ok: true, freed, failed }
 })
 
-ipcMain.handle('export-report', async () => {
-  try {
-    const settings  = loadSettings()
-    const changelog = (() => {
-      try { return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'jt_changelog.json'), 'utf8')) } catch { return [] }
-    })()
-    const { winVer, ram, cpu, gpu } = getSystemFields()
-    const lines = [
-      `Jylli Tool — System Report`,
-      `Generated: ${new Date().toLocaleString()}`,
-      `Version:   ${APP_VERSION}`,
-      ``,
-      `── System Info ──────────────────────────────`,
-      `OS:  ${winVer}`,
-      `CPU: ${cpu}`,
-      `RAM: ${ram}`,
-      ...(gpu ? [`GPU: ${gpu}`] : []),
-      ``,
-      `── Applied Tweaks (last 50) ─────────────────`,
-      ...changelog.slice(0, 50).map(e => `  [${e.action?.toUpperCase() || 'APPLY'}] ${e.id || e.name || '—'}  ${e.ts ? new Date(e.ts).toLocaleString() : ''}`),
-      changelog.length === 0 ? '  (none)' : '',
-      ``,
-      `── Settings Snapshot ─────────────────────────`,
-      `Language: ${settings.language || 'en'}`,
-      `Theme:    ${settings.theme || 'default'}`,
-      `Advanced mode: ${settings.advancedMode ? 'yes' : 'no'}`,
-    ]
-    const content = lines.join('\r\n')
-    const desktop = path.join(os.homedir(), 'Desktop')
-    const dateStr = new Date().toISOString().slice(0, 10)
-    const outPath = path.join(desktop, `JylliReport_${dateStr}.txt`)
-    fs.writeFileSync(outPath, content, 'utf8')
-    shell.openPath(desktop)
-    return { ok: true, path: outPath }
-  } catch (e) {
-    return { ok: false, error: e.message }
+// ─── Support bundle ──────────────────────────────────────────────────────────
+// What a helper needs, as one text file the user previews, saves, or sends into their own Discord ticket. lib/support/bundle.js decides what it
+// contains and redacts it; the page never supplies any of the content. docs/SUPPORT_EVIDENCE.md.
+const SupportBundle = require('./lib/support/bundle')
+async function buildSupportBundle() {
+  const safe = (fn, fallback) => { try { return fn() } catch { return fallback } }
+  const settings = loadSettings()
+  const system = { ...getSystemFields() }
+  system.admin = await checkAdmin().catch(() => null)
+  const caps = cachedSysInfo || {}
+  if (!system.gpu && caps.gpu) system.gpu = String(caps.gpu)
+  if (system.diskType == null && caps.diskType) system.diskType = String(caps.diskType)
+  let userName = process.env.USERNAME || ''
+  try { userName = os.userInfo().username || userName } catch {}
+  // the Wi-Fi name in use right now, so it can be removed wherever it was written down
+  const wlan = await runCmd('netsh wlan show interfaces', 8000).catch(() => null)
+  const networkNames = [caps.wifiSsid, safe(() => require('./lib/network/detect').parseWlan(String(wlan.out).split('\n')).ssid, null)].filter(Boolean)
+  const input = {
+    appVersion: APP_VERSION, now: Date.now(), lang: settings.language === 'fi' ? 'fi' : 'en', who: { userName, hostName: os.hostname(), networkNames }, system,
+    account: { premium: !!auth && auth.isPremium(), signedIn: !!auth && auth.hasSession() },
+    diagnostics: safe(() => diagSvc().cached().report, null),
+    fixRuns: safe(() => fixState().runs, {}),
+    fixChecks: safe(() => _fixCheck && _fixCheck.cached() && _fixCheck.cached().verdicts, null),
+    frozen: safe(() => processesSvc().frozenList(), []),
+    journal: safe(() => journalSvc().list({ limit: 200 }), []),
+    tweakName: id => TWEAKS[id]?.name || null,
+    settings: safe(() => SettingsModel.exportDoc(settings, { app: APP_VERSION }).values, {}),
+    activity: activityLog.lines(),
+    appLog: safe(() => fs.readFileSync(LOG_PATH, 'utf8').split(/\r?\n/).filter(Boolean).slice(-60), []),
   }
+  return { input, bundle: SupportBundle.build(input) }
+}
+ipcMain.handle('support2-build', async () => {
+  const { input, bundle } = await buildSupportBundle()
+  return { ok: true, ...bundle, signedIn: input.account.signedIn }
+})
+ipcMain.handle('support2-save', async () => {
+  try {
+    const { bundle } = await buildSupportBundle()
+    const name = `jylli-tool-support-${new Date().toISOString().slice(0, 10)}.txt`
+    const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'Text', extensions: ['txt'] }] })
+    if (r.canceled || !r.filePath) return { ok: false, reason: 'cancelled' }
+    writeFileAtomic(r.filePath, bundle.text)
+    shell.showItemInFolder(r.filePath)
+    return { ok: true, file: path.basename(r.filePath) }
+  } catch (e) { debugLog('[support] save failed: ' + e.message); return { ok: false, reason: 'write-failed' } }
+})
+let _supportSending = false
+ipcMain.handle('support2-send', async () => {
+  if (!auth || !auth.hasSession()) return { ok: false, reason: 'not_signed_in' }
+  if (_supportSending) return { ok: false, reason: 'busy' }
+  _supportSending = true
+  try {
+    const { input, bundle } = await buildSupportBundle()
+    let res = null
+    try { res = await auth.authorized('POST', '/v2/support-bundle', { text: bundle.text, summary: bundle.summary, lang: input.lang, version: APP_VERSION }) } catch { res = null }
+    const out = SupportBundle.sendResult(res)
+    sendLog({ msg: out.ok ? 'Support bundle sent to your Discord ticket.' : `Support bundle was not sent (${out.reason}).`, level: out.ok ? 'ok' : 'warn', ts: new Date().toLocaleTimeString() })
+    return out
+  } finally { _supportSending = false }
 })
 
 ipcMain.handle('clean-ram', async () => {

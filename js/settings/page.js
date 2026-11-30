@@ -78,7 +78,7 @@
     ['tours-actions', 'sound', G('tour', 'reset') + ' ' + G('tour', 'welcomeAgain'), 'tour welcome onboarding kierros tervetulo'],
     ['sensors', 'sensors', T('sec_sensors') + ' ' + P.SENSOR_GROUPS.map(g => g[1].map(k => U('sensorKey_' + k)).join(' ')).join(' '), 'sensor driver temperature fan cpu gpu ram disk anturi lämpötila'],
     ['account', 'account', T('sec_account') + ' ' + U('settingsUnlink'), 'discord account login unlink premium tili kirjaudu'],
-    ['report', 'privacy', U('exportReportLabel'), 'report support export raportti tuki'],
+    ['report', 'privacy', root.tG('support2', 'rowT'), 'report support bundle ticket export raportti tuki tukipaketti tiketti'],
     ['backup', 'privacy', T('backupT') + ' ' + T('backupExport') + ' ' + T('backupImport'), 'backup restore import export transfer varmuuskopio tuo vie'],
     ['data', 'privacy', T('dataT') + ' ' + T('dataOpen'), 'data folder storage disk size logs kansio tallennus'],
     ['reset', 'privacy', T('resetT'), 'reset default factory palauta oletus'],
@@ -493,9 +493,11 @@
       unlink: () => root.settingsUnlinkDiscord(),
       report: async () => {
         S.busy = 'report'; paintSection('privacy')
-        const r = await ask(() => root.api.exportReport())
+        const r = await ask(() => root.api.support2Build())
         S.busy = null; paintSection('privacy')
-        toast(U('exportReportTitle'), U(r && r.ok ? 'exportReportOk' : 'exportReportFail'), r && r.ok ? 'ok' : 'err')
+        const again = document.querySelector('[data-act="report"]'); if (again) again.focus({ preventScroll: true })   // the sheet gives focus back to it
+        if (r && r.ok) root.JylliSupportSheet.open({ el, T, esc }, r)
+        else toast(root.tG('support2', 'sheetT'), root.tG('support2', 'buildFail'), 'err')
       },
       export: async () => {
         S.busy = 'export'; paintSection('privacy')

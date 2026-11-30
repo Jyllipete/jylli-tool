@@ -19,6 +19,9 @@
 .fx-main p { margin: 0; max-width: 76ch; font-size: 13px; line-height: 1.5; color: var(--c-text-secondary); }
 .fx-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .fx-tags:empty { display: none; }
+.fx-chk { display: flex; align-items: baseline; gap: 7px; font-size: var(--font-size-sm, 12px); line-height: 1.45; color: var(--c-text-tertiary); }
+.fx-chk[data-st="needed"] { color: var(--c-warning); font-weight: 600; }
+.fx-chk[data-st="fine"] i { color: var(--c-success); }
 .fx-last { font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
 .fx-last[data-st="partial"], .fx-last[data-st="failed"] { color: var(--c-warning); }
 .fx .fx-run { min-width: 112px; }

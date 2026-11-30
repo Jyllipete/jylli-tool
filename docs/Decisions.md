@@ -11,5 +11,7 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-11-30: History shows the change journal as the only truth, with source names, search, export and honest undo errors; the older log is kept collapsed. See [[HISTORY_EVIDENCE]].
 - 2026-11-30: Fixes say when they last ran and how it ended instead of "Applied". "Fullscreen Flicker Fix" was removed: it had no tweak behind it and always failed. Fixes that reset or delete something ask first. See [[TWEAK_EVIDENCE]].
 - 2026-11-30: Replay can export and delete recordings and compares a session with the previous one of the same game. A change under 3 % reads as "about the same".
+- 2026-11-30: Fixes show a read-only check (needed / fine / cannot tell). Things people change on purpose (USB power saving, Memory Integrity) and unplugged devices are reported but never called "needed". Why: a suggestion must not nag about a deliberate choice. See [[TWEAK_EVIDENCE]].
+- 2026-11-30: Support bundle replaces "Export report": previewed, redacted in main, saved or sent to the user's own ticket. See [[SUPPORT_EVIDENCE]].
 
 Back to [[Home]]

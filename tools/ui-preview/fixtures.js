@@ -185,10 +185,16 @@ function respond(name, args, ctx) {
     // Optimize > Fixes: ?fx=ok | partial | fail | rp decides how a run ends
     case 'fixes2State': return { ok: true, runs: { 'fix-audio': { ts: now - 2 * 86400000, status: 'ok' }, 'fix-search': { ts: null, status: 'ok' }, 'fix-print-spooler': { ts: now - 3600000, status: 'partial' } } }
     case 'checkLghub': return { present: true }
+    case 'fixes2Check': {
+      const C = require('../../lib/fixes/check'), on = { run: true, start: 'Automatic' }, off = { run: false, start: 'Disabled' }
+      if (ctx.fx === 'checkfail') return { ok: false, verdicts: C.verdicts(null) }
+      return { ok: true, verdicts: C.verdicts({ svc: { Wlansvc: on, bthserv: on, LGHUBUpdaterService: off, AudioSrv: on, AudioEndpointBuilder: on, Spooler: on, WSearch: off, wuauserv: on, BITS: on, cryptSvc: on }, net: [{ wifi: true, status: 'Up' }], inet: true, bt: 3, phantom: 11, usb: { ac: 0, dc: 1 }, temp: true, store: true, defender: { rt: true, mode: 'Normal' }, spoolFiles: 4, vanguard: true, cfg: 'NOTSET', hvci: 0 }) }
+    }
     case 'runFix': return ctx.fx === 'rp' ? { ok: false, restorePointRequired: true, guidance: 'Turn on System Protection for drive C:.' }
       : ctx.fx === 'partial' ? { ok: false, partial: true, failures: [{ err: 'Access is denied.' }, { err: 'The service did not respond in time.' }] }
       : ctx.fx === 'fail' ? { ok: false, error: 'The command could not be started.' } : { ok: true }
     case 'listSessions': case 'getSession': case 'replayDelete': case 'replayExport': case 'replayOpenFolder': return require('./replay-fixture').respond(name, args, ctx)
+    case 'support2Build': case 'support2Save': case 'support2Send': return require('./support-fixture').respond(name, args, ctx)
     case 'detectGames': return [{ id: 'valorant', installed: true }, { id: 'fortnite', installed: true, isRunning: false, installPath: 'C:/Games/Fortnite', lastPlayed: '10/24/2026' }, { id: 'cs2', installed: true, isRunning: false, installPath: 'D:/Steam/cs2', lastPlayed: '10/25/2026' }]
     case 'listGameBundles': return { 'Comp CS2': { name: 'Comp CS2', gameId: 'cs2', tweakProfileName: 'Gaming Mode', pulsePreset: 'cs2' } }
     case 'getGameWatcherStatus': return { running: false }

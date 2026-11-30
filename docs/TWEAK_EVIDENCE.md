@@ -94,3 +94,8 @@ Second pass over all 191 tweak ids (51 were already retired). "Measured" = a ben
 - `lib/fixes/catalog.js` is the only list of fixes; a test checks each one has a tweak in main.js.
 - "NVIDIA Control Panel" now reports a failure when the panel is not found (it used to report success).
 - A fix that finishes means its commands reported no error, not that the problem is gone: most steps use SilentlyContinue. The tab says to check.
+
+## Fix checks and two fix bugs (2026-11-30)
+- `lib/fixes/check.js` reads what each fix would write. "Needed" only when that is visibly off; anything unread is "cannot tell", never "fine".
+- "Remove Phantom HID" removed every device matching its ids, **including connected ones**, and could loop on a device it failed to remove. It now removes only entries without a live device node, and moves on after a failure. Dry run on DESKTOP-DBONSL1: with a match-everything pattern, 21 entries selected, none of them present. The real removal was not run.
+- "Windows Search Fix" ran `Update-Help` (a PowerShell help download, unrelated). Removed; the fix now asks first, because it deletes the search index.

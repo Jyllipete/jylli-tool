@@ -22,6 +22,7 @@ Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverifie
 - [[LATENCY_EVIDENCE]]: Latency "Cadence" (kernel DPC/ISR trace, driver stalls, recordings, before and after)
 - [[PROCESSES_EVIDENCE]]: Processes tab (protected list, verified end / freeze / resume, what ran on a real PC)
 - [[HISTORY_EVIDENCE]]: History tab (journal as the only truth, undo, export)
+- [[SUPPORT_EVIDENCE]]: Support bundle (what is in it, what is left out, how it is sent)
 
 ## Working notes
 - [[Roadmap]]: what is next, what is blocked

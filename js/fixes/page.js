@@ -27,7 +27,7 @@
     const F = root.JylliFixes
     const host = el('div', 'jk nt fx')
     c.appendChild(host)
-    const S = { ready: false, runs: {}, rec: [], tiers: {}, lghub: false, q: '', disposed: false }
+    const S = { ready: false, runs: {}, rec: [], tiers: {}, lghub: false, q: '', disposed: false, hints: {}, verdicts: null, checking: true, checkFailed: false }
     const name = id => (LANG[currentLang] && LANG[currentLang].fixNames && LANG[currentLang].fixNames[id]) || LANG.en.fixNames[id] || id
     const desc = id => root.tFixDesc(id) || ''
 
@@ -46,6 +46,8 @@
       if (S.disposed) return
       S.runs = (state && state.runs) || {}
       paint()
+      // The Windows check takes a few seconds: the list waits for it briefly, and it fills in whenever it arrives.
+      const checking = check()
       const [, games, settings, meta, lghub] = await Promise.all([
         within(root._bootFinished, 6000, null),
         within(root.api.detectGames(), 6000, []),
@@ -55,22 +57,40 @@
       ])
       if (S.disposed) return
       const info = typeof sysInfo !== 'undefined' && sysInfo ? sysInfo : {}
-      S.rec = F.recommend({ gpu: info.gpu, isWifi: !!info.isWifi, usbTweakApplied: !!settings && settings['tweak_usb-suspend'] === 'applied', games: (Array.isArray(games) ? games : []).filter(g => g.installed).map(g => g.id) })
+      S.hints = { gpu: info.gpu, isWifi: !!info.isWifi, usbTweakApplied: !!settings && settings['tweak_usb-suspend'] === 'applied', games: (Array.isArray(games) ? games : []).filter(g => g.installed).map(g => g.id) }
       for (const m of Array.isArray(meta) ? meta : []) S.tiers[m.id] = m.safetyTier
       S.lghub = !!(lghub && lghub.present)
+      await within(checking, 6000, null)
+      if (S.disposed) return
       S.ready = true
-      paint()
+      suggest(); paint()
+    }
+
+    const suggest = () => { S.rec = F.recommend(S.hints, S.verdicts) }
+    async function check(force) {
+      S.checking = true
+      let r = null
+      try { r = await root.api.fixes2Check({ force: !!force }) } catch (e) { r = null }
+      if (S.disposed) return
+      S.checking = false
+      S.checkFailed = !(r && r.ok)
+      S.verdicts = r && r.ok ? r.verdicts : null
+      if (S.ready) { suggest(); paint() }
     }
 
     function paint() { if (S.disposed) return; paintStage(); paintBanner(); paintList() }
 
     function paintStage() {
       const n = S.rec.length, ran = F.FIXES.filter(f => S.runs[f.id]).length
+      const count = state => (S.verdicts ? F.FIXES.filter(f => S.verdicts[f.id] && S.verdicts[f.id].state === state).length : 0)
+      const need = count('needed'), fineN = count('fine')
+      const busy = !S.ready || (S.checking && !S.verdicts)
+      const title = !S.ready ? T('vLoad') : need ? T(need === 1 ? 'vNeed_1' : 'vNeed', { n: need }) : n ? T(n === 1 ? 'vRec_1' : 'vRec', { n }) : T('vNone')
       const fact = (icon, text) => `<span class="nt-fact"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(text)}</span>`
-      stage.dataset.state = S.ready ? 'ready' : 'scan'
-      stage.innerHTML = `<div class="nt-verdict" data-tone="${S.ready && n ? '' : 'idle'}"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(T(S.ready ? 'eyeReady' : 'eyeLoad'))}</div>
-        <h2 class="nt-title">${esc(!S.ready ? T('vLoad') : n ? T(n === 1 ? 'vRec_1' : 'vRec', { n }) : T('vNone'))}</h2><p class="nt-lead">${esc(T('lead'))}</p>
-        <div class="nt-facts-row">${fact('screwdriver-wrench', T('factTotal', { n: F.FIXES.length }))}${ran ? fact('clock-rotate-left', T('factRan', { n: ran })) : ''}</div></div>`
+      stage.dataset.state = busy ? 'scan' : 'ready'
+      stage.innerHTML = `<div class="nt-verdict" data-tone="${S.ready && need ? 'warn' : S.ready && n ? '' : 'idle'}"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(T(!S.ready ? 'eyeLoad' : S.checking ? 'eyeCheck' : S.checkFailed ? 'checkFail' : 'eyeReady'))}</div>
+        <h2 class="nt-title">${esc(title)}</h2><p class="nt-lead">${esc(T('lead'))}</p>
+        <div class="nt-facts-row">${fact('screwdriver-wrench', T('factTotal', { n: F.FIXES.length }))}${fineN ? fact('circle-check', T('factFine', { n: fineN })) : ''}${ran ? fact('clock-rotate-left', T('factRan', { n: ran })) : ''}</div></div>`
     }
 
     function paintBanner() {
@@ -93,6 +113,16 @@
       return `<div class="fx-result" data-tone="${tone}" role="${tone === 'bad' ? 'alert' : 'status'}"><b>${esc(title)}</b>${body}${actions ? `<div class="fx-result-a">${actions}</div>` : ''}</div>`
     }
 
+    /** What the read-only check saw for this fix, in one line. */
+    function checkLine(id) {
+      const x = S.verdicts && S.verdicts[id]
+      if (!x) return ''
+      if (x.why === 'unread') return `<span class="fx-chk" data-st="unknown"><i class="fa fa-circle-question" aria-hidden="true"></i>${esc(T('chkNone'))}</span>`
+      const key = x.state === 'needed' ? 'chkNeeded' : x.state === 'fine' ? 'chkFine' : 'chkInfo'
+      const icon = x.state === 'needed' ? 'triangle-exclamation' : x.state === 'fine' ? 'circle-check' : 'circle-question'
+      return `<span class="fx-chk" data-st="${esc(x.state)}"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(T(key, { why: T('chk_' + x.why, x.vars) }))}</span>`
+    }
+
     function rowHtml(f, why) {
       const n = name(f.id), busy = running.id === f.id, locked = !!running.id
       const tags = []
@@ -102,7 +132,7 @@
       const last = lastLine(S.runs[f.id], Date.now(), T)
       return `<li class="fx-row fix-card" id="fix-card-${esc(f.id)}">
         <span class="fx-ico" aria-hidden="true"><i class="fa fa-${f.icon}"></i></span>
-        <div class="fx-main"><h4>${esc(n)}</h4><p>${esc(desc(f.id))}</p><div class="fx-tags">${tags.join('')}</div>${last ? `<span class="fx-last" data-st="${esc(S.runs[f.id].status)}">${esc(last)}</span>` : ''}</div>
+        <div class="fx-main"><h4>${esc(n)}</h4><p>${esc(desc(f.id))}</p>${checkLine(f.id)}<div class="fx-tags">${tags.join('')}</div>${last ? `<span class="fx-last" data-st="${esc(S.runs[f.id].status)}">${esc(last)}</span>` : ''}</div>
         <button type="button" class="nt-sec sm fx-run" id="fix-btn-${esc(f.id)}" data-act="run" data-id="${esc(f.id)}" aria-label="${esc(T('runA', { name: n }))}"${locked ? ' aria-disabled="true"' : ''}><i class="fa fa-${busy ? 'circle-notch fa-spin' : 'play'}" aria-hidden="true"></i><span>${esc(T(busy ? 'running' : S.runs[f.id] ? 'again' : 'run'))}</span></button>
         ${resultHtml(f.id)}</li>`
     }
@@ -166,6 +196,7 @@
       if (S.disposed) return
       if (state && state.runs) S.runs = state.runs
       paintStage(); paintList()
+      check(true)
     }
 
     function destroy() {
