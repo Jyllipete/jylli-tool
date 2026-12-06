@@ -58,7 +58,7 @@ function respond(name, args, ctx) {
     return Object.assign({ ok: true, file: 'gaming-pc.json' }, M.importPlan(settingsFor(ctx), doc, { premium: ctx.premium }))
   }
   if (name === 'settings2OpenData') return { ok: true }
-  if (name === 'runTweakHealth') return { checked: 14, reverted: st === 'first' ? [] : ['game-mode', 'power-throttling'], unknown: [] }
+  if (name === 'runTweakHealth') return { checked: 14, reverted: st === 'drift' ? ['game-mode', 'power-throttling'] : [], unknown: [] }   // the startup "no longer active" dialog covered every shot: now only --state st=drift raises it
   if (name === 'checkUpdate') return { ok: true, available: false }
   if (!ctx.st) return undefined
   if (name === 'loadSettings' || name === 'getSettings') return { language: ctx.lang, onboardingDone: true, toursEnabled: false, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, healthSnoozedUntil: 4102444800000, isPremium: ctx.premium, ...settingsFor(ctx) }
