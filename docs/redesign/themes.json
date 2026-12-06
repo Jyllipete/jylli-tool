@@ -1,0 +1,1311 @@
+{
+ "generated": "2026-12-06",
+ "hueMin": 28,
+ "hueShiftMax": 35,
+ "neutral": {
+  "dark": {
+   "bg": 0.15,
+   "layer": 0.18,
+   "card": 0.208,
+   "raised": 0.246,
+   "hover": 0.275,
+   "line": 0.3,
+   "lineStrong": 0.47,
+   "t1": 0.955,
+   "t2": 0.815,
+   "t3": 0.7
+  },
+  "light": {
+   "bg": 0.955,
+   "layer": 0.975,
+   "card": 0.995,
+   "raised": 0.945,
+   "hover": 0.925,
+   "line": 0.905,
+   "lineStrong": 0.64,
+   "t1": 0.2,
+   "t2": 0.38,
+   "t3": 0.47
+  }
+ },
+ "themes": {
+  "jylli": {
+   "id": "jylli",
+   "name": {
+    "en": "Jylli",
+    "fi": "Jylli"
+   },
+   "kind": "brand",
+   "note": "today's brand violet (--c-accent #8B7CF6, on-accent #0B0A14)",
+   "ramp": [
+    "#221454",
+    "#3B208C",
+    "#5537BC",
+    "#6F56E1",
+    "#8B7CF6",
+    "#AAA3FE",
+    "#CECDF6"
+   ],
+   "given": {
+    "5": "#8B7CF6"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#0B0A10",
+      "layer": "#111117",
+      "card": "#17171D",
+      "raised": "#202026",
+      "hover": "#27272D",
+      "sunken": "#06060B",
+      "line": "#2D2D34",
+      "lineStrong": "#65656D",
+      "t1": "#EFEFF8",
+      "t2": "#C1C1CA",
+      "t3": "#9D9DA6",
+      "accent": "#8B7CF6",
+      "onAccent": "#080810",
+      "accentHover": "#9588FF",
+      "accentPress": "#8273EC",
+      "accentSoft": "#2A2740",
+      "accentText": "#978CF9",
+      "focus": "#978CF9",
+      "select": "#8B7CF6",
+      "chart1": "#978CF9",
+      "chart2": "#95459D",
+      "chart3": "#FBFBFF",
+      "gradFrom": "#221454",
+      "gradTo": "#5537BC",
+      "gradTextFrom": "#221454",
+      "gradTextTo": "#5537BC",
+      "onGradient": "#FDFDFF",
+      "ink": "#080810",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#3DD68C",
+       "soft": "#1C322D",
+       "fill": "#02BC74",
+       "onFill": "#080810",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#362B1E",
+       "fill": "#D68D00",
+       "onFill": "#080810",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#362026",
+       "fill": "#F5585C",
+       "onFill": "#080810",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#1E2A3D",
+       "fill": "#4C9EFF",
+       "onFill": "#080810",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#EFEFF5",
+      "layer": "#F6F6FC",
+      "card": "#FDFDFF",
+      "raised": "#ECECF2",
+      "hover": "#E5E5EB",
+      "sunken": "#E7E7ED",
+      "line": "#DFDFE5",
+      "lineStrong": "#88888E",
+      "t1": "#16161A",
+      "t2": "#424247",
+      "t3": "#5A5A5F",
+      "accent": "#6F56E1",
+      "onAccent": "#FDFDFF",
+      "accentHover": "#664BD5",
+      "accentPress": "#5D3FC9",
+      "accentSoft": "#ECE9FB",
+      "accentText": "#5537BC",
+      "focus": "#5537BC",
+      "select": "#6F56E1",
+      "chart1": "#5537BC",
+      "chart2": "#BF55C9",
+      "chart3": "#2D2D32",
+      "gradFrom": "#AAA3FE",
+      "gradTo": "#CECDF6",
+      "gradTextFrom": "#AAA3FE",
+      "gradTextTo": "#CECDF6",
+      "onGradient": "#16161A",
+      "ink": "#09080E",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#137333",
+       "soft": "#E6EFEB",
+       "fill": "#137333",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F4EBE6",
+       "fill": "#A34A08",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F8E7E9",
+       "fill": "#C62222",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#0064D1",
+       "soft": "#E4EEFA",
+       "fill": "#0064D1",
+       "onFill": "#FDFDFF",
+       "shiftDeg": -6,
+       "hue": 257
+      }
+     }
+    }
+   }
+  },
+  "fern": {
+   "id": "fern",
+   "name": {
+    "en": "Fern",
+    "fi": "Saniainen"
+   },
+   "kind": "ramp",
+   "note": null,
+   "ramp": [
+    "#1B3515",
+    "#28541D",
+    "#3C732F",
+    "#57914A",
+    "#79AF6E",
+    "#A2CB99",
+    "#D3E6CF"
+   ],
+   "given": {
+    "1": "#1B3515",
+    "2": "#28541D",
+    "3": "#3C732F",
+    "4": "#57914A",
+    "5": "#79AF6E",
+    "6": "#A2CB99",
+    "7": "#D3E6CF"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#090C08",
+      "layer": "#0F130E",
+      "card": "#151914",
+      "raised": "#1E221D",
+      "hover": "#252924",
+      "sunken": "#050704",
+      "line": "#2B2F2A",
+      "lineStrong": "#636861",
+      "t1": "#ECF2EB",
+      "t2": "#BFC4BD",
+      "t3": "#9BA099",
+      "accent": "#57914A",
+      "onAccent": "#060B05",
+      "accentHover": "#619C54",
+      "accentPress": "#4E8841",
+      "accentSoft": "#202C1D",
+      "accentText": "#79AF6E",
+      "focus": "#79AF6E",
+      "select": "#57914A",
+      "chart1": "#79AF6E",
+      "chart2": "#007E6C",
+      "chart3": "#F8FEF6",
+      "gradFrom": "#1B3515",
+      "gradTo": "#3C732F",
+      "gradTextFrom": "#1B3515",
+      "gradTextTo": "#3C732F",
+      "onGradient": "#FBFEFB",
+      "ink": "#060B05",
+      "white": "#FBFEFB"
+     },
+     "status": {
+      "ok": {
+       "text": "#00D6A6",
+       "soft": "#123328",
+       "fill": "#00BA90",
+       "onFill": "#060B05",
+       "shiftDeg": 12,
+       "hue": 169
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#342D16",
+       "fill": "#D68D00",
+       "onFill": "#060B05",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#34221E",
+       "fill": "#F5585C",
+       "onFill": "#060B05",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#1D2C35",
+       "fill": "#4C9EFF",
+       "onFill": "#060B05",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#EEF1ED",
+      "layer": "#F5F8F4",
+      "card": "#FBFEFB",
+      "raised": "#EBEEEA",
+      "hover": "#E4E7E3",
+      "sunken": "#E6E9E5",
+      "line": "#DEE1DD",
+      "lineStrong": "#878A87",
+      "t1": "#151714",
+      "t2": "#414340",
+      "t3": "#595C58",
+      "accent": "#3C732F",
+      "onAccent": "#FCFEFC",
+      "accentHover": "#326925",
+      "accentPress": "#285F1A",
+      "accentSoft": "#E4EDE3",
+      "accentText": "#376B2B",
+      "focus": "#376B2B",
+      "select": "#3C732F",
+      "chart1": "#376B2B",
+      "chart2": "#24A48E",
+      "chart3": "#2C2F2C",
+      "gradFrom": "#A2CB99",
+      "gradTo": "#D3E6CF",
+      "gradTextFrom": "#A2CB99",
+      "gradTextTo": "#D3E6CF",
+      "onGradient": "#151714",
+      "ink": "#070A07",
+      "white": "#FCFEFC"
+     },
+     "status": {
+      "ok": {
+       "text": "#007156",
+       "soft": "#E2F0EB",
+       "fill": "#007156",
+       "onFill": "#FCFEFC",
+       "shiftDeg": 20,
+       "hue": 169
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F2ECE3",
+       "fill": "#A34A08",
+       "onFill": "#FCFEFC",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F6E8E5",
+       "fill": "#C62222",
+       "onFill": "#FCFEFC",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#1E5BE3",
+       "soft": "#E5EEF9",
+       "fill": "#1E5BE3",
+       "onFill": "#FCFEFC",
+       "shiftDeg": 0,
+       "hue": 263
+      }
+     }
+    }
+   }
+  },
+  "mauve": {
+   "id": "mauve",
+   "name": {
+    "en": "Mauve",
+    "fi": "Malva"
+   },
+   "kind": "ramp",
+   "note": null,
+   "ramp": [
+    "#3E2337",
+    "#623656",
+    "#854E75",
+    "#A56A94",
+    "#C28AB1",
+    "#DBAECD",
+    "#EDD9E6"
+   ],
+   "given": {
+    "1": "#3E2337",
+    "2": "#623656",
+    "3": "#854E75",
+    "4": "#A56A94",
+    "5": "#C28AB1",
+    "6": "#DBAECD",
+    "7": "#EDD9E6"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#0E090D",
+      "layer": "#151013",
+      "card": "#1B161A",
+      "raised": "#241F23",
+      "hover": "#2B262A",
+      "sunken": "#090508",
+      "line": "#322C30",
+      "lineStrong": "#6B6468",
+      "t1": "#F5EDF3",
+      "t2": "#C8C0C5",
+      "t3": "#A39CA1",
+      "accent": "#A56A94",
+      "onAccent": "#0E070C",
+      "accentHover": "#B0749F",
+      "accentPress": "#A16690",
+      "accentSoft": "#31232E",
+      "accentText": "#C28AB1",
+      "focus": "#C28AB1",
+      "select": "#A56A94",
+      "chart1": "#C28AB1",
+      "chart2": "#97575B",
+      "chart3": "#FFFAFD",
+      "gradFrom": "#3E2337",
+      "gradTo": "#854E75",
+      "gradTextFrom": "#3E2337",
+      "gradTextTo": "#854E75",
+      "onGradient": "#FFFDFE",
+      "ink": "#0E070C",
+      "white": "#FFFDFE"
+     },
+     "status": {
+      "ok": {
+       "text": "#3DD68C",
+       "soft": "#20312A",
+       "fill": "#02BC74",
+       "onFill": "#0E070C",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#3A2A1B",
+       "fill": "#D68D00",
+       "onFill": "#0E070C",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#3A1F23",
+       "fill": "#F5585C",
+       "onFill": "#0E070C",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#22293A",
+       "fill": "#4C9EFF",
+       "onFill": "#0E070C",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#F2EFF1",
+      "layer": "#F9F6F8",
+      "card": "#FFFDFE",
+      "raised": "#EFECEE",
+      "hover": "#E8E5E7",
+      "sunken": "#EAE7E9",
+      "line": "#E2DEE0",
+      "lineStrong": "#8B888A",
+      "t1": "#171517",
+      "t2": "#444143",
+      "t3": "#5D5A5C",
+      "accent": "#854E75",
+      "onAccent": "#FEFDFE",
+      "accentHover": "#7A446B",
+      "accentPress": "#703B61",
+      "accentSoft": "#F0E8EE",
+      "accentText": "#854E75",
+      "focus": "#854E75",
+      "select": "#854E75",
+      "chart1": "#854E75",
+      "chart2": "#C77E82",
+      "chart3": "#2F2D2E",
+      "gradFrom": "#DBAECD",
+      "gradTo": "#EDD9E6",
+      "gradTextFrom": "#DBAECD",
+      "gradTextTo": "#EDD9E6",
+      "onGradient": "#171517",
+      "ink": "#0B080A",
+      "white": "#FEFDFE"
+     },
+     "status": {
+      "ok": {
+       "text": "#137333",
+       "soft": "#E7EFEA",
+       "fill": "#137333",
+       "onFill": "#FEFDFE",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F6EBE5",
+       "fill": "#A34A08",
+       "onFill": "#FEFDFE",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F9E7E8",
+       "fill": "#C62222",
+       "onFill": "#FEFDFE",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#1E5BE3",
+       "soft": "#E9EDFB",
+       "fill": "#1E5BE3",
+       "onFill": "#FEFDFE",
+       "shiftDeg": 0,
+       "hue": 263
+      }
+     }
+    }
+   }
+  },
+  "ultramarine": {
+   "id": "ultramarine",
+   "name": {
+    "en": "Ultramarine",
+    "fi": "Ultramariini"
+   },
+   "kind": "ramp",
+   "note": null,
+   "ramp": [
+    "#162960",
+    "#203D99",
+    "#3157CA",
+    "#4A76F0",
+    "#729AFC",
+    "#A0BDFE",
+    "#D2E0FE"
+   ],
+   "given": {
+    "1": "#162960",
+    "2": "#203D99",
+    "3": "#3157CA",
+    "4": "#4A76F0",
+    "5": "#729AFC",
+    "6": "#A0BDFE",
+    "7": "#D2E0FE"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#090B10",
+      "layer": "#0F1217",
+      "card": "#15181D",
+      "raised": "#1E2127",
+      "hover": "#25282E",
+      "sunken": "#05060B",
+      "line": "#2B2E34",
+      "lineStrong": "#63666D",
+      "t1": "#ECF0F9",
+      "t2": "#BFC2CB",
+      "t3": "#9B9EA6",
+      "accent": "#4A76F0",
+      "onAccent": "#060911",
+      "accentHover": "#5481FC",
+      "accentPress": "#4671EB",
+      "accentSoft": "#1D273F",
+      "accentText": "#729AFC",
+      "focus": "#729AFC",
+      "select": "#4A76F0",
+      "chart1": "#729AFC",
+      "chart2": "#7F51B2",
+      "chart3": "#FAFCFF",
+      "gradFrom": "#162960",
+      "gradTo": "#3157CA",
+      "gradTextFrom": "#162960",
+      "gradTextTo": "#3157CA",
+      "onGradient": "#FDFDFF",
+      "ink": "#060911",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#3DD68C",
+       "soft": "#1B332D",
+       "fill": "#02BC74",
+       "onFill": "#060911",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#342C1E",
+       "fill": "#D68D00",
+       "onFill": "#060911",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#342126",
+       "fill": "#F5585C",
+       "onFill": "#060911",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#00A8EE",
+       "soft": "#122C3A",
+       "fill": "#00A8EE",
+       "onFill": "#060911",
+       "shiftDeg": -17,
+       "hue": 237
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#EEF0F5",
+      "layer": "#F4F7FC",
+      "card": "#FDFDFF",
+      "raised": "#EAEDF2",
+      "hover": "#E4E6EB",
+      "sunken": "#E5E8ED",
+      "line": "#DDE0E4",
+      "lineStrong": "#87898D",
+      "t1": "#141619",
+      "t2": "#404246",
+      "t3": "#595B5F",
+      "accent": "#3157CA",
+      "onAccent": "#FDFDFF",
+      "accentHover": "#284CBE",
+      "accentPress": "#2041B2",
+      "accentSoft": "#E5E9F9",
+      "accentText": "#3056C8",
+      "focus": "#3056C8",
+      "select": "#3157CA",
+      "chart1": "#3056C8",
+      "chart2": "#AD72ED",
+      "chart3": "#2C2E31",
+      "gradFrom": "#A0BDFE",
+      "gradTo": "#D2E0FE",
+      "gradTextFrom": "#A0BDFE",
+      "gradTextTo": "#D2E0FE",
+      "onGradient": "#141619",
+      "ink": "#07090E",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#137333",
+       "soft": "#E6EFEB",
+       "fill": "#137333",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F4EBE6",
+       "fill": "#A34A08",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F8E7E9",
+       "fill": "#C62222",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#006D9C",
+       "soft": "#E4EFF5",
+       "fill": "#006D9C",
+       "onFill": "#FDFDFF",
+       "shiftDeg": -26,
+       "hue": 237
+      }
+     }
+    }
+   }
+  },
+  "fog": {
+   "id": "fog",
+   "name": {
+    "en": "Fog",
+    "fi": "Sumu"
+   },
+   "kind": "gradient",
+   "note": null,
+   "ramp": [
+    "#3A3F47",
+    "#525A68",
+    "#6D7788",
+    "#8A95A7",
+    "#A9B4C6",
+    "#CBD2DE",
+    "#EEF1F6"
+   ],
+   "given": {
+    "5": "#A9B4C6",
+    "7": "#EEF1F6"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#0A0B0D",
+      "layer": "#111213",
+      "card": "#17181A",
+      "raised": "#202123",
+      "hover": "#26282A",
+      "sunken": "#060708",
+      "line": "#2D2E30",
+      "lineStrong": "#656668",
+      "t1": "#EEF0F3",
+      "t2": "#C1C2C5",
+      "t3": "#9D9EA1",
+      "accent": "#EEF1F6",
+      "onAccent": "#08090C",
+      "accentHover": "#E1E4E9",
+      "accentPress": "#D4D7DC",
+      "accentSoft": "#393B3D",
+      "accentText": "#A9B4C6",
+      "focus": "#A9B4C6",
+      "select": "#A9B4C6",
+      "chart1": "#A9B4C6",
+      "chart2": "#817C8F",
+      "chart3": "#FAFCFF",
+      "gradFrom": "#3A3F47",
+      "gradTo": "#6D7788",
+      "gradTextFrom": "#393E46",
+      "gradTextTo": "#6B7586",
+      "onGradient": "#FDFDFF",
+      "ink": "#08090C",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#3DD68C",
+       "soft": "#1C332A",
+       "fill": "#02BC74",
+       "onFill": "#08090C",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#362C1B",
+       "fill": "#D68D00",
+       "onFill": "#08090C",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#362123",
+       "fill": "#F5585C",
+       "onFill": "#08090C",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#1E2B3A",
+       "fill": "#4C9EFF",
+       "onFill": "#08090C",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#EEF0F3",
+      "layer": "#F5F7F9",
+      "card": "#FCFDFF",
+      "raised": "#EBEDEF",
+      "hover": "#E5E6E9",
+      "sunken": "#E6E8EA",
+      "line": "#DEE0E2",
+      "lineStrong": "#88898C",
+      "t1": "#151618",
+      "t2": "#414244",
+      "t3": "#595B5D",
+      "accent": "#3A3F47",
+      "onAccent": "#FDFDFF",
+      "accentHover": "#31363E",
+      "accentPress": "#282D35",
+      "accentSoft": "#E5E6E9",
+      "accentText": "#555E6C",
+      "focus": "#555E6C",
+      "select": "#3A3F47",
+      "chart1": "#555E6C",
+      "chart2": "#908C9D",
+      "chart3": "#2D2E30",
+      "gradFrom": "#EEF1F6",
+      "gradTo": "#A9B4C6",
+      "gradTextFrom": "#CBD2DE",
+      "gradTextTo": "#EEF1F6",
+      "onGradient": "#151618",
+      "ink": "#08090C",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#137333",
+       "soft": "#E5EFEB",
+       "fill": "#137333",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F3EBE6",
+       "fill": "#A34A08",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F7E7E9",
+       "fill": "#C62222",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#1E5BE3",
+       "soft": "#E6EDFC",
+       "fill": "#1E5BE3",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 263
+      }
+     }
+    }
+   }
+  },
+  "apricot": {
+   "id": "apricot",
+   "name": {
+    "en": "Apricot",
+    "fi": "Aprikoosi"
+   },
+   "kind": "gradient",
+   "note": null,
+   "ramp": [
+    "#531C05",
+    "#7F2A00",
+    "#AC3C00",
+    "#D15926",
+    "#EE7D52",
+    "#FBB185",
+    "#FFE3CC"
+   ],
+   "given": {
+    "5": "#EE7D52",
+    "7": "#FFE3CC"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#100A07",
+      "layer": "#16100E",
+      "card": "#1D1614",
+      "raised": "#261F1C",
+      "hover": "#2D2623",
+      "sunken": "#0A0504",
+      "line": "#332C29",
+      "lineStrong": "#6D6461",
+      "t1": "#F8EEEA",
+      "t2": "#CAC0BD",
+      "t3": "#A59C99",
+      "accent": "#EE7D52",
+      "onAccent": "#100705",
+      "accentHover": "#FA885D",
+      "accentPress": "#E47449",
+      "accentSoft": "#3E261E",
+      "accentText": "#EE7D52",
+      "focus": "#EE7D52",
+      "select": "#EE7D52",
+      "chart1": "#EE7D52",
+      "chart2": "#916500",
+      "chart3": "#FFFBF9",
+      "gradFrom": "#531C05",
+      "gradTo": "#AC3C00",
+      "gradTextFrom": "#531C05",
+      "gradTextTo": "#AC3C00",
+      "onGradient": "#FFFDFC",
+      "ink": "#100705",
+      "white": "#FFFDFC"
+     },
+     "status": {
+      "ok": {
+       "text": "#3DD68C",
+       "soft": "#213125",
+       "fill": "#02BC74",
+       "onFill": "#100705",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#3B2A16",
+       "fill": "#D68D00",
+       "onFill": "#100705",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F35675",
+       "soft": "#3B1F22",
+       "fill": "#F35675",
+       "onFill": "#100705",
+       "shiftDeg": -10,
+       "hue": 12
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#242935",
+       "fill": "#4C9EFF",
+       "onFill": "#100705",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#F4EFEB",
+      "layer": "#FAF6F2",
+      "card": "#FFFDFB",
+      "raised": "#F0ECE8",
+      "hover": "#EAE5E2",
+      "sunken": "#EBE7E3",
+      "line": "#E3DFDB",
+      "lineStrong": "#8C8885",
+      "t1": "#181513",
+      "t2": "#45423F",
+      "t3": "#5E5A57",
+      "accent": "#EE7D52",
+      "onAccent": "#0C0805",
+      "accentHover": "#E27247",
+      "accentPress": "#D6673C",
+      "accentSoft": "#FDEEE7",
+      "accentText": "#AC3C00",
+      "focus": "#AC3C00",
+      "select": "#D65F2E",
+      "chart1": "#AC3C00",
+      "chart2": "#BF8600",
+      "chart3": "#302D2A",
+      "gradFrom": "#FFE3CC",
+      "gradTo": "#EE7D52",
+      "gradTextFrom": "#FBB185",
+      "gradTextTo": "#FFE3CC",
+      "onGradient": "#181513",
+      "ink": "#0C0805",
+      "white": "#FFFDFB"
+     },
+     "status": {
+      "ok": {
+       "text": "#137333",
+       "soft": "#E7EFE7",
+       "fill": "#137333",
+       "onFill": "#FFFDFB",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#8F5A00",
+       "soft": "#F4EDE2",
+       "fill": "#8F5A00",
+       "onFill": "#FFFDFB",
+       "shiftDeg": 22,
+       "hue": 70
+      },
+      "danger": {
+       "text": "#C41D4D",
+       "soft": "#F9E7EA",
+       "fill": "#C41D4D",
+       "onFill": "#FFFDFB",
+       "shiftDeg": -15,
+       "hue": 12
+      },
+      "info": {
+       "text": "#1E5BE3",
+       "soft": "#E9EDF9",
+       "fill": "#1E5BE3",
+       "onFill": "#FFFDFB",
+       "shiftDeg": 0,
+       "hue": 263
+      }
+     }
+    }
+   }
+  },
+  "moss": {
+   "id": "moss",
+   "name": {
+    "en": "Moss",
+    "fi": "Sammal"
+   },
+   "kind": "gradient",
+   "note": null,
+   "ramp": [
+    "#2F3F28",
+    "#435D37",
+    "#5F7A52",
+    "#7A9763",
+    "#9CB383",
+    "#C0CEA9",
+    "#E3E9D6"
+   ],
+   "given": {
+    "3": "#5F7A52",
+    "7": "#E3E9D6"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#090C08",
+      "layer": "#10130E",
+      "card": "#161915",
+      "raised": "#1F221D",
+      "hover": "#252924",
+      "sunken": "#050704",
+      "line": "#2C2F2A",
+      "lineStrong": "#646762",
+      "t1": "#EDF2EB",
+      "t2": "#C0C4BE",
+      "t3": "#9CA09A",
+      "accent": "#7A9763",
+      "onAccent": "#070A05",
+      "accentHover": "#84A26D",
+      "accentPress": "#718E5A",
+      "accentSoft": "#262D21",
+      "accentText": "#9CB383",
+      "focus": "#9CB383",
+      "select": "#7A9763",
+      "chart1": "#9CB383",
+      "chart2": "#4A846D",
+      "chart3": "#F9FDF7",
+      "gradFrom": "#2F3F28",
+      "gradTo": "#5F7A52",
+      "gradTextFrom": "#2F3F28",
+      "gradTextTo": "#5F7A52",
+      "onGradient": "#FCFEFB",
+      "ink": "#070A05",
+      "white": "#FCFEFB"
+     },
+     "status": {
+      "ok": {
+       "text": "#26D795",
+       "soft": "#183427",
+       "fill": "#00BB7F",
+       "onFill": "#070A05",
+       "shiftDeg": 4,
+       "hue": 161
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#352D17",
+       "fill": "#D68D00",
+       "onFill": "#070A05",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#35221F",
+       "fill": "#F5585C",
+       "onFill": "#070A05",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#1E2C36",
+       "fill": "#4C9EFF",
+       "onFill": "#070A05",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#EFF0ED",
+      "layer": "#F6F7F4",
+      "card": "#FDFEFB",
+      "raised": "#ECEDEA",
+      "hover": "#E6E7E4",
+      "sunken": "#E7E8E5",
+      "line": "#DFE0DD",
+      "lineStrong": "#898987",
+      "t1": "#161614",
+      "t2": "#424340",
+      "t3": "#5A5B59",
+      "accent": "#5F7A52",
+      "onAccent": "#FDFEFC",
+      "accentHover": "#557048",
+      "accentPress": "#4B663F",
+      "accentSoft": "#EAEEE7",
+      "accentText": "#4D6741",
+      "focus": "#4D6741",
+      "select": "#5F7A52",
+      "chart1": "#4D6741",
+      "chart2": "#639D8D",
+      "chart3": "#2D2E2C",
+      "gradFrom": "#E3E9D6",
+      "gradTo": "#5F7A52",
+      "gradTextFrom": "#C0CEA9",
+      "gradTextTo": "#E3E9D6",
+      "onGradient": "#161614",
+      "ink": "#090907",
+      "white": "#FDFEFC"
+     },
+     "status": {
+      "ok": {
+       "text": "#007251",
+       "soft": "#E4F0EA",
+       "fill": "#007251",
+       "onFill": "#FDFEFC",
+       "shiftDeg": 16,
+       "hue": 165
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F4ECE3",
+       "fill": "#A34A08",
+       "onFill": "#FDFEFC",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F8E8E5",
+       "fill": "#C62222",
+       "onFill": "#FDFEFC",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#1E5BE3",
+       "soft": "#E7EEF9",
+       "fill": "#1E5BE3",
+       "onFill": "#FDFEFC",
+       "shiftDeg": 0,
+       "hue": 263
+      }
+     }
+    }
+   }
+  },
+  "dusk": {
+   "id": "dusk",
+   "name": {
+    "en": "Dusk",
+    "fi": "Hämärä"
+   },
+   "kind": "gradient",
+   "note": null,
+   "ramp": [
+    "#23253A",
+    "#3A3F59",
+    "#515B7C",
+    "#6A799C",
+    "#8D99AE",
+    "#ABB8CF",
+    "#D4D9E4"
+   ],
+   "given": {
+    "1": "#23253A",
+    "5": "#8D99AE"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#0A0B0F",
+      "layer": "#111115",
+      "card": "#17171C",
+      "raised": "#202025",
+      "hover": "#27272C",
+      "sunken": "#060609",
+      "line": "#2D2D32",
+      "lineStrong": "#65666B",
+      "t1": "#EFF0F6",
+      "t2": "#C1C2C8",
+      "t3": "#9D9EA4",
+      "accent": "#D4D9E4",
+      "onAccent": "#08090E",
+      "accentHover": "#C7CCD7",
+      "accentPress": "#BABFCA",
+      "accentSoft": "#35363C",
+      "accentText": "#9FACC2",
+      "focus": "#9FACC2",
+      "select": "#8D99AE",
+      "chart1": "#9FACC2",
+      "chart2": "#7A748A",
+      "chart3": "#FBFBFF",
+      "gradFrom": "#23253A",
+      "gradTo": "#515B7C",
+      "gradTextFrom": "#23253A",
+      "gradTextTo": "#515B7C",
+      "onGradient": "#FDFDFF",
+      "ink": "#08090E",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#3DD68C",
+       "soft": "#1C322C",
+       "fill": "#02BC74",
+       "onFill": "#08090E",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#F5A524",
+       "soft": "#362B1D",
+       "fill": "#D68D00",
+       "onFill": "#08090E",
+       "shiftDeg": 0,
+       "hue": 72
+      },
+      "danger": {
+       "text": "#F5585C",
+       "soft": "#362025",
+       "fill": "#F5585C",
+       "onFill": "#08090E",
+       "shiftDeg": 0,
+       "hue": 23
+      },
+      "info": {
+       "text": "#4C9EFF",
+       "soft": "#1E2A3C",
+       "fill": "#4C9EFF",
+       "onFill": "#08090E",
+       "shiftDeg": 0,
+       "hue": 254
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#EFF0F3",
+      "layer": "#F5F7FA",
+      "card": "#FDFDFF",
+      "raised": "#EBEDEF",
+      "hover": "#E5E6E9",
+      "sunken": "#E6E8EB",
+      "line": "#DEE0E2",
+      "lineStrong": "#88898C",
+      "t1": "#151618",
+      "t2": "#414245",
+      "t3": "#5A5B5D",
+      "accent": "#23253A",
+      "onAccent": "#FDFDFF",
+      "accentHover": "#1B1D31",
+      "accentPress": "#131428",
+      "accentSoft": "#E3E3E7",
+      "accentText": "#515B7C",
+      "focus": "#515B7C",
+      "select": "#23253A",
+      "chart1": "#515B7C",
+      "chart2": "#9885A8",
+      "chart3": "#2D2E30",
+      "gradFrom": "#8D99AE",
+      "gradTo": "#23253A",
+      "gradTextFrom": "#ABB8CF",
+      "gradTextTo": "#D4D9E4",
+      "onGradient": "#151618",
+      "ink": "#08090C",
+      "white": "#FDFDFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#137333",
+       "soft": "#E6EFEB",
+       "fill": "#137333",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#A34A08",
+       "soft": "#F4EBE6",
+       "fill": "#A34A08",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 49
+      },
+      "danger": {
+       "text": "#C62222",
+       "soft": "#F8E7E9",
+       "fill": "#C62222",
+       "onFill": "#FDFDFF",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#0069B6",
+       "soft": "#E4EEF8",
+       "fill": "#0069B6",
+       "onFill": "#FDFDFF",
+       "shiftDeg": -13,
+       "hue": 250
+      }
+     }
+    }
+   }
+  }
+ }
+}
