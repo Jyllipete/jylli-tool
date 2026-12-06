@@ -26,3 +26,6 @@ tools/promo/out/
 .idea/
 .env
 .env.*
+
+# redesign: full-size screenshot sets stay local (curated WebP set is committed under before/ and after/)
+docs/redesign/shots/
