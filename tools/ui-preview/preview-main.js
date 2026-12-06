@@ -41,6 +41,12 @@ const POWERP = !!arg('power', false)   // --power: shoot every Power tab scene o
 const LATENCY = !!arg('latency', false)   // --latency: shoot every Latency scene on the real lib/latency service (--lt-state spiky|calm|counters|limit|recording|empty|first|fail)
 const BOOT = !!arg('boot', false)   // --boot: shoot the boot scan while it runs (--bt-state first|returning|changed|slow|fail)
 const GALLERY = !!arg('gallery', false)   // shoot tools/ui-preview/gallery.html (every component) instead of the app
+// --state ga=running,rs=stale,lock=denied : any fixture key that serve.js reads from /app?..., copied into ctx (the harness otherwise reaches only the per-runner flags)
+const STATE = {}
+if (arg('state', null) && arg('state') !== true) for (const kv of String(arg('state')).split(',')) { const i = kv.indexOf('='); if (i > 0) STATE[kv.slice(0, i).trim()] = kv.slice(i + 1).trim() }
+// --file <repo-relative.html> [--query a=b&c=d] [--wait 800] : shoot any repo HTML file (full page height, capped at 6000 px) instead of the app, e.g. design-5-preview.html
+const FILE = arg('file', null) && arg('file') !== true ? String(arg('file')) : null
+const QUERY = arg('query', null) && arg('query') !== true ? String(arg('query')) : ''
 
 const PAGES = ['dashboard', 'preflight', 'fixes', 'restore-points', 'performance', 'gaming', 'network', 'privacy-cleanup', 'startup-manager', 'process-manager',
   'latency-monitor', 'bios-tuner', 'pulse', 'fivem', 'scheduler', 'changelog', 'settings', 'devices']
@@ -420,7 +426,9 @@ async function makeWindow(file, ctx, [w, h]) {
   const logs = []
   win.webContents.on('console-message', (_e, level, message, line, source) => { if (level >= 2) logs.push(`[${level === 3 ? 'error' : 'warn'}] ${message} (${path.basename(source || '')}:${line})`) })
   win.webContents.on('render-process-gone', (_e, d) => logs.push(`[crash] ${d.reason}`))
-  await win.loadFile(path.join(ROOT, file), { query: { lang: ctx.lang, scheme: SCHEME } })
+  const extra = {}
+  if (ctx.__query) for (const [k, v] of new URLSearchParams(ctx.__query)) extra[k] = v
+  await win.loadFile(path.join(ROOT, file), { query: { lang: ctx.lang, scheme: SCHEME, ...extra } })
   if (Number(arg('zoom', 0))) win.webContents.setZoomFactor(Number(arg('zoom')))   // --zoom 1.36 with a bigger --size: same layout, more pixels (sharp stills for video zooms)
   return { win, logs }
 }
@@ -516,9 +524,25 @@ async function main() {
     await shot(win, path.join(OUT, TAG, 'gallery.png'))
     logs.forEach(l => report.push(l)); console.log(report.join('\n') || 'gallery ok'); win.destroy(); app.exit(0); return
   }
+  if (FILE) {
+    if (!/\.html?$/i.test(FILE) || FILE.includes('..') || path.isAbsolute(FILE)) { console.error('--file needs a repo-relative .html path'); app.exit(1); return }
+    for (const lang of LANGS) for (const size of SIZES) {
+      const { win, logs } = await makeWindow(FILE, { lang, premium: true, __query: QUERY, ...STATE }, size)
+      await sleep(Number(arg('wait', 800)) || 800)
+      const h = await win.webContents.executeJavaScript('document.documentElement.scrollHeight').catch(() => size[1])
+      const zoom = Number(arg('zoom', 0)) || 1
+      win.setContentSize(size[0], Math.min(Math.max(size[1], Math.ceil(h * zoom)), 6000)); await sleep(400)
+      await shot(win, path.join(OUT, TAG, `${lang}-${SCHEME}-${size.join('x')}`, path.basename(FILE).replace(/\.html?$/i, '') + '.png'))
+      logs.forEach(l => report.push(`${FILE} (${lang}): ${l}`))
+      win.destroy()
+    }
+    const lines = [`# UI preview ${TAG} (file ${FILE})`, `output: ${OUT}`, '', ...report]
+    fs.mkdirSync(path.join(OUT, TAG), { recursive: true }); fs.writeFileSync(path.join(OUT, TAG, 'report.txt'), lines.join('\n')); console.log(lines.join('\n')); app.exit(0); return
+  }
   for (const lang of LANGS) for (const tier of TIERS) for (const size of SIZES) {
     const name = `${TAG}/${lang}-${tier}-${size.join('x')}`
     const ctx = { hm: HOME || arg('hm-state', null) ? String(arg('hm-state', 'attention')) : null, lang, premium: tier === 'premium', accent: ACCENT && ACCENT !== true ? ACCENT : null, arrival: !!arg('arrival', false), tours: !!arg('tours', false), debloat: arg('db-state', null), sc: arg('sc-state', null), nt: NET2 || arg('nt-state', null) ? String(arg('nt-state', 'ethernet')) : null, cm: CPUMEM || arg('cm-state', null) ? String(arg('cm-state', 'x3d')) : null, gp: GPUP || arg('gp-state', null) ? String(arg('gp-state', 'nvidia')) : null, pw: POWERP || arg('pw-state', null) ? String(arg('pw-state', 'desktop')) : null, wn: WIN2 || arg('wn-state', null) ? String(arg('wn-state', 'open')) : null, dx: arg('dx-state', null), pu: arg('pu-state', null), fv: arg('fv-state', null), bt: BOOT ? String(arg('bt-state', 'first')) : null, lt: LATENCY || arg('lt-state', null) ? String(arg('lt-state', 'spiky')) : null }   // --arrival: first-launch flow; --tours: guided tours on (off by default so shots stay clean)
+    Object.assign(ctx, STATE)   // --state wins over the per-runner defaults above
     const { win, logs } = await makeWindow('index.html', ctx, size)
     if (BOOT) { await bootShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }
     const ready = await appReady(win)
