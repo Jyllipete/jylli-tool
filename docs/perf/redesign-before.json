@@ -1,0 +1,80 @@
+﻿{
+    "date":  "2026-12-06T13:17:24",
+    "cores":  8,
+    "scenarios":  {
+                      "normalStart":  {
+                                          "startupMarksMs":  {
+                                                                 "ready":  932,
+                                                                 "shown":  4116
+                                                             },
+                                          "visible":  {
+                                                          "seconds":  90,
+                                                          "samples":  18,
+                                                          "spawnsPerMin":  18.7,
+                                                          "spawnsByExePerMin":  {
+                                                                                    "powershell":  12.7,
+                                                                                    "tasklist":  6
+                                                                                },
+                                                          "appCpuPct":  2.65,
+                                                          "mainCpuMsPerSec":  28.7,
+                                                          "workingSetMB":  441,
+                                                          "lastTray":  {
+                                                                           "hidden":  false,
+                                                                           "unloaded":  false,
+                                                                           "telemetry":  false,
+                                                                           "sensor":  true,
+                                                                           "lhm":  false
+                                                                       },
+                                                          "wmiPrvSeCpuSec":  0
+                                                      },
+                                          "hidden":  {
+                                                         "seconds":  90,
+                                                         "samples":  18,
+                                                         "spawnsPerMin":  6,
+                                                         "spawnsByExePerMin":  {
+                                                                                   "tasklist":  6
+                                                                               },
+                                                         "appCpuPct":  0.18,
+                                                         "mainCpuMsPerSec":  15.1,
+                                                         "workingSetMB":  29,
+                                                         "lastTray":  {
+                                                                          "hidden":  true,
+                                                                          "unloaded":  true,
+                                                                          "telemetry":  false,
+                                                                          "sensor":  false,
+                                                                          "lhm":  false
+                                                                      },
+                                                         "wmiPrvSeCpuSec":  0
+                                                     }
+                                      },
+                      "trayStart":  {
+                                        "startupMarksMs":  {
+                                                               "ready":  261
+                                                           },
+                                        "hidden":  {
+                                                       "seconds":  90,
+                                                       "samples":  18,
+                                                       "spawnsPerMin":  18,
+                                                       "spawnsByExePerMin":  {
+                                                                                 "powershell":  12,
+                                                                                 "tasklist":  6
+                                                                             },
+                                                       "appCpuPct":  0.21,
+                                                       "mainCpuMsPerSec":  18.2,
+                                                       "workingSetMB":  227,
+                                                       "lastTray":  {
+                                                                        "hidden":  true,
+                                                                        "unloaded":  true,
+                                                                        "telemetry":  false,
+                                                                        "sensor":  false,
+                                                                        "lhm":  false
+                                                                    },
+                                                       "wmiPrvSeCpuSec":  0
+                                                   }
+                                    }
+                  },
+    "control":  {
+                    "seconds":  60,
+                    "wmiPrvSeCpuSec":  0
+                }
+}
