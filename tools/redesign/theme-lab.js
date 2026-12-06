@@ -277,7 +277,7 @@ function report({ results, checks }) {
   }
   L.push('## Contrast: worst ratio per theme and mode', '', '| Theme | Mode | Text on surfaces (min) | Accent text (min) | On-accent (min) | UI parts (min) | Status text (min) | Gradient text (min) |', '|---|---|---|---|---|---|---|---|')
   const worst = (T, M, re) => Math.min(...checks.filter(c => c.theme === T && c.mode === M && re.test(c.name)).map(c => c.ratio))
-  for (const t of THEMES) for (const m of ['dark', 'light']) L.push(`| ${t.name.en} | ${m} | ${worst(t.id, m, /^text[123] on/)} | ${worst(t.id, m, /^accent text/)} | ${worst(t.id, m, /^on-accent/)} | ${worst(t.id, m, /^(focus|selection|input border|chart)/)} | ${worst(t.id, m, /text on (bg|layer|card|raised|its tint)$/.test.bind(/(?:)/) ? /^(ok|warn|danger|info) text/ : /x/)} | ${worst(t.id, m, /^gradient text/)} |`)
+  for (const t of THEMES) for (const m of ['dark', 'light']) L.push(`| ${t.name.en} | ${m} | ${worst(t.id, m, /^text[123] on/)} | ${worst(t.id, m, /^accent text/)} | ${worst(t.id, m, /^on-accent/)} | ${worst(t.id, m, /^(focus|selection|input border)/)} | ${worst(t.id, m, /text on (bg|layer|card|raised|its tint)$/.test.bind(/(?:)/) ? /^(ok|warn|danger|info) text/ : /x/)} | ${worst(t.id, m, /^gradient text/)} |`)
   L.push('', '## Hue distance, accent ↔ status (degrees; "shift" = how far the status colour was moved for this theme)', '', '| Theme | Mode | ok | warn | danger | info |', '|---|---|---|---|---|---|')
   for (const t of THEMES) for (const m of ['dark', 'light']) {
     const cell = s => { const c = checks.find(x => x.theme === t.id && x.mode === m && x.name === `hue distance accent ↔ ${s}`); return c.ratio >= 360 ? 'neutral accent' : `${c.ratio}°${c.shift ? ` (shift ${c.shift > 0 ? '+' : ''}${c.shift}°)` : ''}` }
