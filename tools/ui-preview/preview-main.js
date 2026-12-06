@@ -44,6 +44,10 @@ const GALLERY = !!arg('gallery', false)   // shoot tools/ui-preview/gallery.html
 // --state ga=running,rs=stale,lock=denied : any fixture key that serve.js reads from /app?..., copied into ctx (the harness otherwise reaches only the per-runner flags)
 const STATE = {}
 if (arg('state', null) && arg('state') !== true) for (const kv of String(arg('state')).split(',')) { const i = kv.indexOf('='); if (i > 0) STATE[kv.slice(0, i).trim()] = kv.slice(i + 1).trim() }
+// --variants "ga=full|ga=running,tier=x" : one window per variant (each is a --state set), shot into <name>-<variant>/ ; --pages also takes page:tab (showPage(page, tab), file page-tab.png)
+const VARIANTS = arg('variants', null) && arg('variants') !== true ? String(arg('variants')).split('|').map(v => { const o = {}; for (const kv of v.split(',')) { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i).trim()] = kv.slice(i + 1).trim() } return o }) : [null]
+// --coverage : CSS rule-usage tracking over the whole --pages loop of each window -> coverage.json + a summary in report.txt (which rules of which stylesheet were ever matched)
+const COVERAGE = !!arg('coverage', false)
 // --file <repo-relative.html> [--query a=b&c=d] [--wait 800] : shoot any repo HTML file (full page height, capped at 6000 px) instead of the app, e.g. design-5-preview.html
 const FILE = arg('file', null) && arg('file') !== true ? String(arg('file')) : null
 const QUERY = arg('query', null) && arg('query') !== true ? String(arg('query')) : ''
@@ -433,6 +437,20 @@ async function makeWindow(file, ctx, [w, h]) {
   return { win, logs }
 }
 
+async function covStart(win) {
+  const d = win.webContents.debugger, sheets = new Map()
+  d.attach('1.3')
+  d.on('message', (_e, m, p) => { if (m === 'CSS.styleSheetAdded') sheets.set(p.header.styleSheetId, p.header.sourceURL || p.header.styleSheetId) })
+  await d.sendCommand('DOM.enable'); await d.sendCommand('CSS.enable'); await d.sendCommand('CSS.startRuleUsageTracking')
+  return { d, sheets }
+}
+async function covStop({ d, sheets }) {
+  const r = await d.sendCommand('CSS.stopRuleUsageTracking'), per = {}
+  for (const u of r.ruleUsage) { const k = String(sheets.get(u.styleSheetId) || u.styleSheetId).replace(/^.*?[\\/](css[\\/][^?#]+).*$/, '$1'); const o = per[k] = per[k] || { rules: 0, used: 0, bytes: 0, usedBytes: 0 }; o.rules++; o.bytes += u.endOffset - u.startOffset; if (u.used) { o.used++; o.usedBytes += u.endOffset - u.startOffset } }
+  try { d.detach() } catch {}
+  return per
+}
+
 async function shot(win, file) {
   if (NOSHOT) return
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -539,11 +557,18 @@ async function main() {
     const lines = [`# UI preview ${TAG} (file ${FILE})`, `output: ${OUT}`, '', ...report]
     fs.mkdirSync(path.join(OUT, TAG), { recursive: true }); fs.writeFileSync(path.join(OUT, TAG, 'report.txt'), lines.join('\n')); console.log(lines.join('\n')); app.exit(0); return
   }
-  for (const lang of LANGS) for (const tier of TIERS) for (const size of SIZES) {
-    const name = `${TAG}/${lang}-${tier}-${size.join('x')}`
+  for (const lang of LANGS) for (const tier of TIERS) for (const size of SIZES) for (const variant of VARIANTS) {
+    const name = `${TAG}/${lang}-${tier}-${size.join('x')}` + (variant ? '-' + Object.entries(variant).map(([k, v]) => k + '_' + v).join('_') : '')
     const ctx = { hm: HOME || arg('hm-state', null) ? String(arg('hm-state', 'attention')) : null, lang, premium: tier === 'premium', accent: ACCENT && ACCENT !== true ? ACCENT : null, arrival: !!arg('arrival', false), tours: !!arg('tours', false), debloat: arg('db-state', null), sc: arg('sc-state', null), nt: NET2 || arg('nt-state', null) ? String(arg('nt-state', 'ethernet')) : null, cm: CPUMEM || arg('cm-state', null) ? String(arg('cm-state', 'x3d')) : null, gp: GPUP || arg('gp-state', null) ? String(arg('gp-state', 'nvidia')) : null, pw: POWERP || arg('pw-state', null) ? String(arg('pw-state', 'desktop')) : null, wn: WIN2 || arg('wn-state', null) ? String(arg('wn-state', 'open')) : null, dx: arg('dx-state', null), pu: arg('pu-state', null), fv: arg('fv-state', null), bt: BOOT ? String(arg('bt-state', 'first')) : null, lt: LATENCY || arg('lt-state', null) ? String(arg('lt-state', 'spiky')) : null }   // --arrival: first-launch flow; --tours: guided tours on (off by default so shots stay clean)
-    Object.assign(ctx, STATE)   // --state wins over the per-runner defaults above
+    Object.assign(ctx, STATE, variant || {})   // --state / --variants win over the per-runner defaults above
     const { win, logs } = await makeWindow('index.html', ctx, size)
+    if (ctx.lock) {   // Discord gate scene (lock=idle|denied|...): the app never boots, the sign-in screen is the page
+      const t0 = Date.now(); while (Date.now() - t0 < 15000 && !(await win.webContents.executeJavaScript("!!document.getElementById('lock-screen')").catch(() => false))) await sleep(200)
+      await sleep(1600)
+      await shot(win, path.join(OUT, name, `lock-${ctx.lock}.png`))
+      if (LINT) { const r = await win.webContents.executeJavaScript(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push(`LINT ${name}/lock-${ctx.lock}: ${r}`) }
+      logs.forEach(l => report.push(`${name}: ${l}`)); win.destroy(); continue
+    }
     if (BOOT) { await bootShots(win, path.join(OUT, name), logs, report, ctx); win.destroy(); continue }
     const ready = await appReady(win)
     if (!ready) { report.push(`${name}: APP NEVER BECAME READY`); logs.forEach(l => report.push('   ' + l)); win.destroy(); continue }
@@ -561,15 +586,18 @@ async function main() {
     if (WIN2) { await windowsShots(win, path.join(OUT, name), logs, report); win.destroy(); continue }
     if (DEBLOAT) { await debloatShots(win, path.join(OUT, name), logs, report); win.destroy(); continue }
     if (AUTO_OPTI) { await (arg('ao-max', false) ? autoOptiMaxShots : autoOptiShots)(win, path.join(OUT, name), logs, report); win.destroy(); continue }
-    for (const page of (ONLY_PAGES || (HOME ? ['dashboard'] : PAGES))) {
+    const cov = COVERAGE ? await covStart(win) : null
+    for (const spec of (ONLY_PAGES || (HOME ? ['dashboard'] : PAGES))) {
       logs.length = 0
-      await win.webContents.executeJavaScript(`showPage(${JSON.stringify(page)})`).catch(e => logs.push('[showPage] ' + e.message))
+      const [page, pageTab] = spec.split(':')   // page:tab opens a tab of a shared page (hardware:gpu)
+      await win.webContents.executeJavaScript(`showPage(${JSON.stringify(page)}${pageTab ? ', ' + JSON.stringify(pageTab) : ''})`).catch(e => logs.push('[showPage] ' + e.message))
       await sleep(1100)
-      await shot(win, path.join(OUT, name, `${page}.png`))
+      await shot(win, path.join(OUT, name, `${page}${pageTab ? '-' + pageTab : ''}.png`))
       if (page === 'settings') { await win.webContents.executeJavaScript("document.getElementById('set-sec-discord')?.scrollIntoView({ block: 'start' })").catch(() => {}); await sleep(500); await shot(win, path.join(OUT, name, 'settings-discord.png')) }
       if (LINT) { const r = await win.webContents.executeJavaScript(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push(`LINT ${name}/${page}: ${r}`) }
       if (logs.length) { report.push(`${name}/${page}:`); logs.forEach(l => report.push('   ' + l)) }
     }
+    if (cov) { const per = await covStop(cov); fs.mkdirSync(path.join(OUT, name), { recursive: true }); fs.writeFileSync(path.join(OUT, name, 'coverage.json'), JSON.stringify(per, null, 1)); report.push(`COVERAGE ${name}:`); for (const [k, v] of Object.entries(per).sort((a, b) => b[1].bytes - a[1].bytes)) report.push(`   ${k}: ${v.used}/${v.rules} rules used (${Math.round(100 * v.used / v.rules)}%), ${v.usedBytes}/${v.bytes} bytes`) }
     for (const [oname, js] of OVERLAYS) {
       logs.length = 0
       const out = await win.webContents.executeJavaScript(js).catch(e => { logs.push('[overlay] ' + e.message) })

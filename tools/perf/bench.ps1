@@ -47,7 +47,7 @@ $result.control = [ordered]@{ seconds = $Control; wmiPrvSeCpuSec = [math]::Round
 function Run-Scenario($name, $extraArgs) {
   $ud = Join-Path ([IO.Path]::GetTempPath()) ('jt-bench-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
   New-Item -ItemType Directory $ud | Out-Null
-  $argList = @($repo.Path, '--perf-log', "--user-data-dir=$ud") + $extraArgs
+  $argList = @('"' + $repo.Path + '"', '--perf-log', "--user-data-dir=`"$ud`"") + $extraArgs
   $p = Start-Process -FilePath $electron -ArgumentList $argList -PassThru -WindowStyle Normal
   try {
     Start-Sleep -Seconds $Settle
