@@ -9,7 +9,7 @@ const { build } = require('../tools/installer/gen-data')
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
 
 test('installer data: reads the notes and accents of this checkout', () => {
-  const lines = build(read('main.js'), read('js/theme-sync.js')).trim().split('\n').map(l => l.split('\t'))
+  const lines = build(read('main.js'), read('js/theme-data.js')).trim().split('\n').map(l => l.split('\t'))
   const version = JSON.parse(read('package.json')).version
   assert.ok(lines.some(l => l[0] === 'A' && l[1] === 'jylli' && /^#[0-9A-F]{6}$/i.test(l[2])), 'default accent')
   const from = lines.findIndex(l => l[0] === 'V' && l[1] === version)
@@ -24,7 +24,7 @@ test('installer data: reads the notes and accents of this checkout', () => {
 })
 
 test('installer data: splits the kind from the text and keeps tabs out', () => {
-  const out = build("const WHATS_NEW = [\n  { version: '9.0.0', date: 'x', items: ['New — A\\tB', 'Pulse — window'], items_fi: ['Korjaus — C'] },\n]\n", "const ACCENTS = { jylli: '#8B7CF6' }")
+  const out = build("const WHATS_NEW = [\n  { version: '9.0.0', date: 'x', items: ['New — A\\tB', 'Pulse — window'], items_fi: ['Korjaus — C'] },\n]\n", '  const D = {"themes":[{"id":"jylli","swatch":{"dark":"#8B7CF6","light":"#5537BC"}}]}\n')
   assert.deepStrictEqual(out.trim().split('\n'), [
     'A\tjylli\t#8B7CF6', 'V\t9.0.0\tx', 'I\ten\tnew\tA B', 'I\ten\t\tPulse — window', 'I\tfi\tfix\tC',
   ])

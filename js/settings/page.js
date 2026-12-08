@@ -31,8 +31,7 @@
     hideOnGame: v => root.settingsToggleHideOnGame(v),
     applyMode: v => { settings.applyMode = v; if (v === 'immediate' && root.JylliStage && JylliStage.count) JylliStage.discard(); return save() },
     advancedMode: v => { if (!!settings.advancedMode !== v) root.toggleAdvancedMode(); return { ok: true } },
-    theme: v => { settings.theme = v; delete settings.accentColor; root.applyTheme(v); return save() },
-    accentColor: v => { if (v) { settings.accentColor = v; root.applyAccentColor(v) } else { delete settings.accentColor; root.applyTheme(settings.theme || 'jylli', { animate: false }) } return save() },
+    theme: v => { settings.theme = v; root.applyTheme(v); return save() },
     colorScheme: v => root.settingsSetScheme(v),
     motionMode: v => root.settingsSetMotionMode(v),
     uiMode: async v => {
@@ -164,9 +163,9 @@
       return true
     }
     // Swatch colours come from THEMES (their one source) through a stylesheet of their own, so no colour goes into the markup.
-    function paintSwatches(accent) {
-      const now = /^#[0-9a-f]{6}$/i.test(accent || '') ? accent : settings.accentColor || THEMES[settings.theme || 'jylli'].accent
-      swatches.textContent = SC.THEME_IDS.filter(id => THEMES[id]).map(id => `.st .st-theme[data-theme="${id}"]{--swatch:${THEMES[id].accent}}`).join('') + `.st .st-swatch span{--swatch:${now}}`
+    function paintSwatches() {
+      const scheme = root.JylliTheme ? JylliTheme.scheme() : 'dark'
+      swatches.textContent = JylliThemeData.themes.map(t => `.st .st-theme[data-theme="${t.id}"]{--swatch:${t.swatch[scheme]}}`).join('')
     }
     /** Sizes that must be set through the DOM. */
     function dress(n) {
@@ -175,8 +174,6 @@
     }
 
     // ── what each section shows ──
-    const surfaceColour = () => getComputedStyle(document.documentElement).getPropertyValue('--surface-1').trim()
-    const accentRatio = hex => P.contrast(hex, surfaceColour())
     function row(key, hits) {
       const e = SC.get(key)
       if (hits && !hits.has(key)) return null
@@ -214,13 +211,7 @@
       appearance: h => {
         const parts = []
         if (!h || h.has('theme')) parts.push(`<div class="st-block"><div class="st-block-h"><span class="st-name">${esc(T('theme'))}</span><span class="st-desc">${esc(T('themeHint'))}</span></div>${V.themes(ctx, settings.theme || 'jylli')}</div>`)
-        const list = []
-        if (!h || h.has('accentColor')) {
-          const e = SC.get('accentColor'), themeAccent = THEMES[settings.theme || 'jylli'].accent
-          const ratio = accentRatio(settings.accentColor || themeAccent)
-          list.push(V.row(ctx, e, { value: M.read(settings, e), control: V.accent(ctx, settings.accentColor, themeAccent, ratio), note: V.accentNote(ctx, ratio), noteTone: ratio != null && ratio < 3 ? 'warn' : 'quiet' }))
-        }
-        parts.push(V.group(list.concat(rows(['colorScheme', 'motionMode', 'uiMode', 'visuals3d'], h))))
+        parts.push(V.group(rows(['colorScheme', 'motionMode', 'uiMode', 'visuals3d'], h)))
         return parts.join('')
       },
       sound: h => {
@@ -474,7 +465,7 @@
     const ACT = {
       toggle: b => change(b.dataset.key, b.getAttribute('aria-checked') !== 'true'),
       seg: b => change(b.dataset.key, b.dataset.val),
-      theme: b => { previewing = false; if (b.dataset.theme === (settings.theme || 'jylli')) { if (settings.accentColor) change('accentColor', null); return } change('theme', b.dataset.theme) },
+      theme: b => { previewing = false; if (b.dataset.theme === (settings.theme || 'jylli')) return; change('theme', b.dataset.theme) },
       'reset-key': b => change(b.dataset.key, SC.get(b.dataset.key).def),
       'reset-section': b => reset(b.dataset.arg),
       goto: b => { if (S.q) search(''); goto(b.dataset.arg) },
@@ -546,23 +537,15 @@
     })
 
     // Themes preview while pointed at or focused; the saved theme comes back on leave.
-    const restoreTheme = () => { if (!previewing) return; previewing = false; root.applyTheme(settings.theme || 'jylli', { animate: false }); if (settings.accentColor) root.applyAccentColor(settings.accentColor) }
-    const preview = e => { const b = e.target.closest('.st-theme'); if (!b) return; previewing = true; root.applyTheme(b.dataset.theme, { animate: false }) }
+    const restoreTheme = () => { if (!previewing) return; previewing = false; root.applyTheme(settings.theme || 'jylli') }
+    const preview = e => { const b = e.target.closest('.st-theme'); if (!b) return; previewing = true; root.applyTheme(b.dataset.theme) }
     const leave = e => { const b = e.target.closest('.st-theme'); if (b && !b.contains(e.relatedTarget) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.st-theme'))) restoreTheme() }
     host.addEventListener('pointerover', preview); host.addEventListener('focusin', preview)
     host.addEventListener('pointerout', leave); host.addEventListener('focusout', leave)
 
-    // The colour dialog stays open while it is used: only the swatch and the hex follow, the row repaints when the colour is chosen.
     host.addEventListener('input', e => {
       if (e.target === searchIn) return search(searchIn.value)
-      if (e.target.id !== 'accent-color-picker') return
-      const hex = e.target.value
-      root.applyAccentColor(hex)
-      const row = e.target.closest('.st-row')
-      paintSwatches(hex)
-      row.querySelector('[data-hex]').textContent = hex.toUpperCase()
     })
-    host.addEventListener('change', e => { if (e.target.id === 'accent-color-picker') change('accentColor', e.target.value.toLowerCase()) })
     form.addEventListener('submit', e => {
       e.preventDefault()
       const m = Q.match(searchItems(), S.q)

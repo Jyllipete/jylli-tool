@@ -18,7 +18,7 @@ LANG.en.settings2 = {
   sub_about: 'Version, updates and facts for support.',
 
   theme: 'Theme', themeColour: 'Theme colour', themeHint: 'The accent colour used across the app. Point at a theme to try it.',
-  themeDesc_jylli: 'The signature indigo', themeDesc_midnight: 'Electric blue', themeDesc_forest: 'Calm green', themeDesc_violet: 'Rich purple', themeDesc_slate: 'Cool cyan on grey', themeDesc_amber: 'Warm gold', themeDesc_rose: 'Soft rose', themeDesc_neon: 'High-contrast cyan', themeDesc_liquid: 'Translucent, light-catching chrome',
+  themeDesc_jylli: 'The signature violet', themeDesc_fern: 'Deep, calm green', themeDesc_mauve: 'Soft plum', themeDesc_ultramarine: 'Clear, strong blue', themeDesc_fog: 'Light, cool grey', themeDesc_apricot: 'Warm orange', themeDesc_moss: 'Muted olive green', themeDesc_dusk: 'Deep blue-grey',
   d_language: 'The language of the app and of your Discord status.',
   d_silentMode: 'While a game session runs, Windows notifications are off, your Discord status is hidden and Jylli Tool gets a higher priority. Needs game watching to be on.',
 
@@ -32,8 +32,6 @@ LANG.en.settings2 = {
   startupDev: 'Only the installed app can add itself to Windows start-up.',
   startupBroken: 'Switched on, but Windows has no start-up task for Jylli Tool.',
   lowResNote: 'Applies while Jylli Tool is in the tray.',
-  contrastOk: 'Readable on this background ({r}:1)', contrastLow: 'Hard to read on this background ({r}:1). Aim for 3:1 or more.',
-
   tAccount: 'Account', tStartup: 'Start with Windows', tVersion: 'Version',
   up_idle: 'Not checked yet', up_checking: 'Checking…', up_current: 'Up to date', up_available: '{v} available', up_downloading: 'Downloading {p}%', up_ready: 'Restart to update', up_error: 'Check failed', up_unsupported: 'Development build',
   su_on: 'On', su_off: 'Off', su_broken: 'Needs repair', su_dev: 'Not in this build',

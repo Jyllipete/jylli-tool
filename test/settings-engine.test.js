@@ -18,7 +18,7 @@ const main = read('main.js')
 test('schema: unique keys, known sections, defaults accepted by their own type', () => {
   const keys = SC.LIST.map(e => e.key)
   assert.equal(new Set(keys).size, keys.length)
-  assert.ok(keys.length >= 25)
+  assert.ok(keys.length >= 24)
   for (const e of SC.LIST) {
     assert.ok(SC.SECTIONS.includes(e.section), e.key)
     assert.ok(M.coerce(e, e.def).ok, 'default of ' + e.key)
@@ -27,10 +27,7 @@ test('schema: unique keys, known sections, defaults accepted by their own type',
 })
 
 test('schema: theme ids match the app theme list', () => {
-  const html = read('index.html')
-  const block = html.slice(html.indexOf('const THEMES = {'), html.indexOf('function applyTheme'))
-  const ids = [...block.matchAll(/^ {2}([a-z]+):\s+\{ label/gm)].map(m => m[1])
-  assert.deepEqual(SC.THEME_IDS, ids)
+  assert.deepEqual(SC.THEME_IDS, require('../js/theme-data.js').ids)
 })
 
 test('schema: nothing exportable is protected or written by main alone', () => {
@@ -47,27 +44,37 @@ test('read: stored value, else default; presence prefs come from their object', 
 })
 
 test('sanitize drops invalid listed values and keeps everything else', () => {
-  const out = M.sanitize({ colorScheme: 'sepia', uiSounds: 'yes', accentColor: '#ABCDEF', theme: 'amber', 'tweak_x': 'applied', concierge: { a: 1 } })
-  assert.deepEqual(out, { accentColor: '#abcdef', theme: 'amber', tweak_x: 'applied', concierge: { a: 1 } })
+  const out = M.sanitize({ colorScheme: 'sepia', uiSounds: 'yes', theme: 'apricot', 'tweak_x': 'applied', concierge: { a: 1 } })
+  assert.deepEqual(out, { theme: 'apricot', tweak_x: 'applied', concierge: { a: 1 } })
   assert.deepEqual(M.sanitize(null), {})
-  assert.deepEqual(M.sanitize({ accentColor: 'url(x)' }), {})
+  assert.deepEqual(M.sanitize({ theme: 'url(x)' }), {})
+  // settings migration: an old theme id is stored as its successor
+  assert.deepEqual(M.sanitize({ theme: 'amber' }), { theme: 'apricot' })
+  assert.deepEqual(M.sanitize({ theme: 'liquid' }), { theme: 'jylli' })
 })
 
 test('changed and changedBySection count tracked differences only', () => {
-  const s = { theme: 'amber', uiSounds: true, toursEnabled: false, language: 'fi' }
+  const s = { theme: 'apricot', uiSounds: true, toursEnabled: false, language: 'fi' }
   assert.deepEqual(M.changed(s).sort(), ['theme', 'uiSounds'])
   assert.deepEqual(M.changedBySection(s), { appearance: 1, sound: 1 })
 })
 
 test('export then import onto defaults restores the same values', () => {
-  const s = { theme: 'amber', accentColor: '#112233', startAtLogin: true, startInTray: true, analyticsConsent: true, discordPresence: { detail: 'minimal' }, authToken: 'x' }
+  const s = { theme: 'apricot', startAtLogin: true, startInTray: true, analyticsConsent: true, discordPresence: { detail: 'minimal' }, authToken: 'x' }
   const doc = M.exportDoc(s, { app: '1.6.2', now: 0 })
   assert.equal(doc.format, 'jylli-settings')
   assert.ok(!('analyticsConsent' in doc.values) && !('authToken' in doc.values))
   const plan = M.importPlan({}, JSON.parse(JSON.stringify(doc)), { premium: false })
   const keys = plan.changes.map(c => c.key)
-  assert.deepEqual(keys, ['startAtLogin', 'startInTray', 'theme', 'accentColor', 'discordPresence.detail'])
+  assert.deepEqual(keys, ['startAtLogin', 'startInTray', 'theme', 'discordPresence.detail'])
   assert.equal(plan.rejected.length, 0)
+})
+
+test('import of an older export migrates its theme and ignores the removed accent colour', () => {
+  const plan = M.importPlan({}, { format: 'jylli-settings', values: { theme: 'forest', accentColor: '#112233' } }, { premium: false })
+  const theme = plan.changes.find(c => c.key === 'theme')
+  assert.equal(theme.to, 'fern')
+  assert.ok(!plan.changes.some(c => c.key === 'accentColor'))
 })
 
 test('import rejects unknown, invalid, consent and premium values', () => {
@@ -88,11 +95,11 @@ test('parseImport explains why a file is refused', () => {
 })
 
 test('reset plan covers one section or all, skips language and tours, and inverts', () => {
-  const s = { language: 'fi', toursEnabled: false, theme: 'rose', uiSounds: true, startAtLogin: true }
+  const s = { language: 'fi', toursEnabled: false, theme: 'mauve', uiSounds: true, startAtLogin: true }
   assert.deepEqual(M.resetPlan(s, 'appearance').map(c => c.key), ['theme'])
   const all = M.resetPlan(s, 'all')
   assert.deepEqual(all.map(c => c.key), ['startAtLogin', 'theme', 'uiSounds'])
-  assert.deepEqual(M.invert(all).find(c => c.key === 'theme'), { key: 'theme', from: 'jylli', to: 'rose' })
+  assert.deepEqual(M.invert(all).find(c => c.key === 'theme'), { key: 'theme', from: 'jylli', to: 'mauve' })
 })
 
 test('search needs every word, ignores accents and marks hits', () => {

@@ -204,7 +204,7 @@ namespace JylliSetup
             Action<string, string, string, Action<SetupWindow>, double, Size?> shot = delegate(string name, string scenario, string lang, Action<SetupWindow> arrange, double dpi, Size? area)
             {
                 FakeSystem sys;
-                SetupWindow sw = Create(scenario, lang, name.Contains("amber") ? "amber" : name.Contains("blue") ? "midnight" : null, false, out sys, name.Contains("running"));
+                SetupWindow sw = Create(scenario, lang, name.Contains("amber") ? "apricot" : name.Contains("blue") ? "ultramarine" : null, false, out sys, name.Contains("running"));
                 if (area != null) sw.FitToScreen(area.Value);
                 Window w = sw.Window;
                 w.WindowStartupLocation = WindowStartupLocation.Manual;

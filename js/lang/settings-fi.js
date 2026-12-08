@@ -16,7 +16,7 @@ LANG.fi.settings2 = {
   sub_about: 'Versio, päivitykset ja tiedot tukea varten.',
 
   theme: 'Teema', themeColour: 'Teeman väri', themeHint: 'Koko sovelluksen korostusväri. Vie osoitin teeman päälle kokeillaksesi sitä.',
-  themeDesc_jylli: 'Tunnusomainen indigo', themeDesc_midnight: 'Sähkönsininen', themeDesc_forest: 'Rauhallinen vihreä', themeDesc_violet: 'Syvä violetti', themeDesc_slate: 'Viileä syaani harmaalla', themeDesc_amber: 'Lämmin kulta', themeDesc_rose: 'Pehmeä ruusu', themeDesc_neon: 'Kirkas syaani', themeDesc_liquid: 'Läpikuultava, valoa taittava pinta',
+  themeDesc_jylli: 'Tunnusomainen violetti', themeDesc_fern: 'Syvä, rauhallinen vihreä', themeDesc_mauve: 'Pehmeä luumu', themeDesc_ultramarine: 'Kirkas, vahva sininen', themeDesc_fog: 'Vaalea, viileä harmaa', themeDesc_apricot: 'Lämmin oranssi', themeDesc_moss: 'Hillitty oliivinvihreä', themeDesc_dusk: 'Syvä siniharmaa',
   d_language: 'Sovelluksen ja Discord-tilasi kieli.',
   d_silentMode: 'Pelisession ajan Windowsin ilmoitukset ovat pois, Discord-tilasi piilossa ja Jylli Tool saa korkeamman prioriteetin. Vaatii, että pelien seuranta on päällä.',
 
@@ -30,8 +30,6 @@ LANG.fi.settings2 = {
   startupDev: 'Vain asennettu sovellus voi lisätä itsensä Windowsin käynnistykseen.',
   startupBroken: 'Päällä, mutta Windowsissa ei ole Jylli Toolin käynnistystehtävää.',
   lowResNote: 'Vaikuttaa, kun Jylli Tool on ilmaisinalueella.',
-  contrastOk: 'Erottuu tätä taustaa vasten ({r}:1)', contrastLow: 'Erottuu huonosti tätä taustaa vasten ({r}:1). Tavoittele vähintään 3:1.',
-
   tAccount: 'Tili', tStartup: 'Käynnistys Windowsin mukana', tVersion: 'Versio',
   up_idle: 'Ei vielä tarkistettu', up_checking: 'Tarkistetaan…', up_current: 'Ajan tasalla', up_available: '{v} saatavilla', up_downloading: 'Ladataan {p} %', up_ready: 'Käynnistä uudelleen', up_error: 'Tarkistus epäonnistui', up_unsupported: 'Kehitysversio',
   su_on: 'Päällä', su_off: 'Pois', su_broken: 'Vaatii korjauksen', su_dev: 'Ei tässä versiossa',

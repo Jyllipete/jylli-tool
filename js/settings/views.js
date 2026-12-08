@@ -102,13 +102,6 @@
     }).join('')}</div>`
   }
 
-  V.accent = function (c, value, themeAccent, ratio) {
-    const hex = value || themeAccent
-    const low = ratio != null && ratio < 3
-    return `<div class="st-accent"><label class="st-swatch" id="accent-swatch-wrap"><span id="accent-swatch-circle"></span><input type="color" id="accent-color-picker" value="${c.esc(String(hex).toLowerCase())}" aria-label="${c.esc(c.U('settingsCustomAccent'))}" data-fk="accent"></label>
-      <span class="st-hex mono" data-hex>${c.esc(String(hex).toUpperCase())}</span></div>`
-  }
-  V.accentNote = (c, ratio) => (ratio == null ? '' : c.T(ratio < 3 ? 'contrastLow' : 'contrastOk', { r: ratio.toFixed(1) }))
 
   // ── sensors ──
   V.sensors = function (c) {
