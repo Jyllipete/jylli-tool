@@ -4,11 +4,11 @@ Brief: the owner's "full UI/UX rebuild" brief (pasted in chat, 2026-12-06). Sour
 If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 
 - Branch: `redesign`, cut from `949f8e9` (local `main` is 48 commits stale, so the engine diff is measured from `949f8e9`, see [[OPEN_QUESTIONS]]).
-- Phase now: **Phase 1 checkpoint reached (2026-12-08). Waiting for the owner's approval. No app code changes until then.**
+- Phase now: **Phase 2 (foundation and guardrails), approved by the owner 2026-12-08.**
 
 ## Decisions (owner)
 - Screenshots: full sets local (`docs/redesign/shots/`, gitignored), curated WebP set committed (`before/`, `preview/`).
-- Checkpoint answers (2026-12-08): keep both Fog and Dusk (tune apart, no merge); only Pulse keeps its codename; Latency, Processes and Firmware shown to everyone (no Advanced gate) while the structure stays clean; share card kept flat (delegated to me); installer previews approved. Recorded in the spec. **Explicit go for Phase 2 (app code) not yet given.**
+- Checkpoint answers (2026-12-08): keep both Fog and Dusk (tune apart, no merge); only Pulse keeps its codename; Latency, Processes and Firmware shown to everyone (no Advanced gate) while the structure stays clean; share card kept flat (delegated to me); installer previews approved. Recorded in the spec. Phase 2 approved 2026-12-08.
 - Icon set: Fluent System Icons. The preview uses 51 icons copied into `tools/redesign/icons/` (MIT); the package becomes a devDependency in Phase 2, not before.
 
 ## Done
@@ -27,8 +27,13 @@ If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 - CSS coverage run (`--coverage`) not run; the diagnosis rests on the census instead.
 - Home with the 3D rig not measured (`--gl`); first task of Phase 2.
 
-## Next (after approval)
-Phase 2: tokens CSS from `themes.json`, icon sprite script + devDependency, component gallery, guardrails in `npm run check`, window chrome, settings schema migration with tests.
+## Phase 2
+- [x] Theme layer (857d1e5): `theme-lab.js` emits `css/theme.css` (--j-* tokens, 8 themes x dark/light, plus a --c-accent* bridge for unmigrated pages) and `js/theme-data.js`; `--verify` runs in `npm run check`. Settings migration in `lib/settings/schema.js` + `model.js` (approved exception): old ids read and save as successors; `accentColor` removed. Liquid Glass removed. Fog/Dusk tuned apart (1222 checks, 0 failing).
+- [ ] Measure Home with and without the 3D rig.
+- [ ] Icons: Fluent devDependency, sprite script, FA mapping table.
+- [ ] Component layer + gallery in the harness (all states, theme switch).
+- [ ] Guardrails in `npm run check` (warn now, fail per migrated page).
+- [ ] Window chrome (titleBarOverlay, Snap Layouts, Mica + Win10 fallback); every main.js line explained here.
 
 ## Open issues
 See [[OPEN_QUESTIONS]] and the spec's open questions.
