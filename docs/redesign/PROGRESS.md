@@ -4,24 +4,29 @@ Brief: the owner's "full UI/UX rebuild" brief (pasted in chat, 2026-12-06). Sour
 If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 
 - Branch: `redesign`, cut from `949f8e9` (local `main` is 48 commits stale, so the engine diff is measured from `949f8e9`, see [[OPEN_QUESTIONS]]).
-- Phase now: **Phase 0 finishing, Phase 1 started**. No app code changes before the checkpoint is approved.
+- Phase now: **Phase 1 checkpoint reached (2026-12-08). Waiting for the owner's approval. No app code changes until then.**
 
 ## Decisions (owner)
-- Screenshots: full sets local (`docs/redesign/shots/`, gitignored), curated WebP set committed.
-- Icon set: Fluent System Icons (`@fluentui/svg-icons`, devDependency, only used icons go into an inline sprite). Not installed yet.
+- Screenshots: full sets local (`docs/redesign/shots/`, gitignored), curated WebP set committed (`before/`, `preview/`).
+- Icon set: Fluent System Icons. The preview uses 51 icons copied into `tools/redesign/icons/` (MIT); the package becomes a devDependency in Phase 2, not before.
 
 ## Done
 - Step 0: branch, docs folder, vault note.
-- Harness: `--state k=v`, `--variants`, `--file`, `--query`, `--coverage`, `--pages page:tab`, gate scenes (`tools/ui-preview/preview-main.js`).
-- `tools/redesign/shoot-matrix.js` (137 runs: 25 tabs, all fixture states, flows, overlays, EN/FI, dark/light). Not run yet.
-- Census: `tools/redesign/census.js` -> [[00-census]].
-- Inventory: [[00-inventory]] (761 rows, parts A-D in `inventory/`).
-- Theme lab: `tools/redesign/theme-lab.js` -> `themes.json`, [[theme-report]] (8 themes x 2 modes, 1216 checks, 0 failing; the ratio maths reproduces the owner's figures).
+- Harness: `--state k=v`, `--variants`, `--file`, `--query`, `--coverage`, `--pages page:tab`, gate scenes (`tools/ui-preview/preview-main.js`). The settings fixture no longer raises the startup drift dialog unless `--state st=drift` (it covered every shot).
+- Perf baseline: `docs/perf/redesign-before.json`.
+- "Before" matrix: `node tools/redesign/shoot-matrix.js --jobs 3`, 137 runs, 3,242 PNGs in `shots/before/`. 12 scene runs (scene-windows, scene-network, scene-cpumem, all 4 lang/scheme) stopped at a late step (`timeout: .wn-receipt` etc.); their earlier steps are shot and the tabs themselves are covered by the `tabs` job. A `--force` re-run hit the same wall; left as is.
+- Census [[00-census]], inventory [[00-inventory]] (761 rows), diagnosis [[00-diagnosis]] (25 ranked problems).
+- Theme lab: `themes.json`, [[theme-report]] (1216 checks, 0 failing). Report bug fixed: the "UI parts" column had included chart-distance checks.
+- Spec [[01-design-spec]] and generated mapping [[01-mapping]] (`node tools/redesign/map-check.js`, 761/761 rows mapped: rebuild 569, merge 153, demote 27, cut 12).
+- Preview: `design-5-preview.html` (built by `node tools/redesign/build-preview.js` from `tools/redesign/preview-template.html`), 7 screens, 8 themes x 2 schemes x FI/EN. Shot by `node tools/redesign/shoot-preview.js` (80 shots, 0 failed, reviewed; fixes: nav class collision, missing `.grow`/`.sp` rules, units and labels). Curated WebP in `preview/`.
 
-## Next
-1. Perf baseline (`tools/perf/bench.ps1 -Out docs/perf/redesign-before.json -Tray`; needs ELECTRON_RUN_AS_NODE unset; opens the dev app window for ~8 min, not elevated, fresh profile).
-2. Run the matrix: `node tools/redesign/shoot-matrix.js --jobs 3` (after the bench, never during it); then CSS coverage run (`--coverage`), then `00-diagnosis.md` (25 worst problems from the shots).
-3. `01-design-spec.md`, `design-5-preview.html`, checkpoint report. Wait for approval.
+## Not done (Phase 1 scope)
+- CSS coverage run (`--coverage`) not run; the diagnosis rests on the census instead.
+- Home with the 3D rig not measured (`--gl`); first task of Phase 2.
+- Installer "before" shots (`tools/installer/build.ps1 -Preview`) not taken (open question 5 in the spec).
+
+## Next (after approval)
+Phase 2: tokens CSS from `themes.json`, icon sprite script + devDependency, component gallery, guardrails in `npm run check`, window chrome, settings schema migration with tests.
 
 ## Open issues
-See [[OPEN_QUESTIONS]]. Bench script bug found and fixed: it did not quote the repo path (space in "Jylli Tool"), which popped an Electron error dialog.
+See [[OPEN_QUESTIONS]] and the spec's open questions.
