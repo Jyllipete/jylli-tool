@@ -1,0 +1,66 @@
+'use strict'
+// Font Awesome name (as the app and the engine catalogs use it, without "fa-") -> Fluent System Icons base name.
+// The catalogs under lib/ are read-only and keep their FA names, so the renderer maps them at runtime through
+// js/icons.js, which tools/redesign/build-icons.js generates from this table. One weight: 20 px Regular, plus
+// Filled where FILLED lists it (selected navigation state).
+module.exports.MAP = {
+  'angles-left': 'chevron_double_left', 'angles-right': 'chevron_double_right',
+  'arrow-down': 'arrow_down', 'arrow-left': 'arrow_left', 'arrow-right': 'arrow_right', 'arrow-up': 'arrow_up',
+  'arrow-pointer': 'cursor', 'arrow-rotate-right': 'arrow_clockwise', 'arrows-rotate': 'arrow_sync',
+  'arrow-up-right-from-square': 'open', 'up-right-from-square': 'open',
+  'arrows-left-right': 'arrow_bidirectional_left_right', 'arrows-turn-to-dots': 'arrow_routing',
+  'ban': 'prohibited', 'bars': 'navigation', 'battery-full': 'battery_10', 'battery-half': 'battery_5',
+  'bell': 'alert', 'bell-slash': 'alert_off', 'bluetooth-b': 'bluetooth', 'bolt': 'flash', 'bolt-lightning': 'flash',
+  'bomb': 'warning', 'book': 'book', 'book-open': 'book_open', 'box-archive': 'archive', 'box-open': 'box',
+  'brain': 'brain_circuit', 'broom': 'broom', 'bug': 'bug', 'bug-slash': 'bug_prohibited', 'building': 'building',
+  'bullhorn': 'megaphone', 'bullseye': 'target', 'calendar-check': 'calendar_checkmark', 'calendar-xmark': 'calendar_cancel',
+  'camera-retro': 'camera', 'car': 'vehicle_car', 'car-side': 'vehicle_car_profile_ltr',
+  'chart-bar': 'data_bar_vertical', 'chart-line': 'data_trending', 'chart-pie': 'data_pie', 'chart-simple': 'data_histogram',
+  'check': 'checkmark', 'check-circle': 'checkmark_circle', 'circle-check': 'checkmark_circle',
+  'chevron-down': 'chevron_down', 'chevron-right': 'chevron_right', 'circle': 'circle', 'circle-dot': 'record',
+  'circle-exclamation': 'error_circle', 'circle-half-stroke': 'dark_theme', 'circle-info': 'info', 'circle-notch': 'arrow_sync',
+  'circle-question': 'question_circle', 'circle-up': 'arrow_circle_up', 'circle-xmark': 'dismiss_circle', 'city': 'city',
+  'clipboard-list': 'clipboard_task_list_ltr', 'clock': 'clock', 'clock-rotate-left': 'history', 'cloud': 'cloud',
+  'cloud-arrow-down': 'cloud_arrow_down', 'code': 'code', 'code-compare': 'branch_compare', 'comment': 'comment',
+  'comment-slash': 'comment_off', 'comments': 'comment_multiple', 'compress': 'arrow_minimize', 'computer-mouse': 'cursor_click',
+  'copy': 'copy', 'crosshairs': 'scan', 'crown': 'premium', 'cube': 'cube', 'cubes': 'cube_multiple', 'desktop': 'desktop',
+  'diagram-project': 'flowchart', 'display': 'desktop', 'door-open': 'door_arrow_right', 'download': 'arrow_download',
+  'dragon': 'animal_turtle', 'ellipsis': 'more_horizontal', 'equals': 'equal_off', 'eraser': 'eraser', 'ethernet': 'plug_connected', 'expand': 'arrow_maximize',
+  'eye': 'eye', 'eye-slash': 'eye_off', 'feather': 'leaf_two', 'file-arrow-down': 'document_arrow_down',
+  'file-export': 'document_arrow_right', 'file-import': 'document_arrow_left', 'file-lines': 'document_text',
+  'file-shield': 'document_lock', 'film': 'filmstrip', 'filter': 'filter', 'fingerprint': 'fingerprint', 'flag': 'flag',
+  'floppy-disk': 'save', 'folder': 'folder', 'folder-minus': 'folder_prohibited', 'folder-open': 'folder_open',
+  'font': 'text_font', 'forward-step': 'next', 'gamepad': 'xbox_controller', 'gauge': 'gauge', 'gauge-high': 'top_speed',
+  'tachometer-alt': 'gauge', 'gear': 'settings', 'gears': 'settings', 'gem': 'diamond', 'ghost': 'eye_off',
+  'glasses': 'glasses', 'globe': 'globe', 'grid-2': 'grid', 'hand-pointer': 'hand_left', 'hard-drive': 'hard_drive',
+  'headphones': 'headphones', 'headset': 'headset', 'heart-pulse': 'heart_pulse', 'helmet-safety': 'hat_graduation',
+  'hourglass-half': 'hourglass_half', 'house': 'home', 'house-lock': 'lock_shield', 'image': 'image', 'inbox': 'mail_inbox',
+  'keyboard': 'keyboard', 'laptop': 'laptop', 'layer-group': 'layer', 'leaf': 'leaf_one', 'life-ring': 'person_support',
+  'lightbulb': 'lightbulb', 'list': 'text_bullet_list_ltr', 'list-check': 'task_list_ltr', 'lock': 'lock_closed',
+  'lock-open': 'lock_open', 'unlock': 'lock_open', 'magnifying-glass': 'search', 'magnifying-glass-chart': 'data_usage',
+  'magnifying-glass-minus': 'zoom_out', 'map': 'map', 'map-location-dot': 'location', 'memory': 'ram', 'microchip': 'developer_board',
+  'microphone-slash': 'mic_off', 'minus': 'subtract', 'mobile-screen': 'phone', 'moon': 'weather_moon', 'mountain-sun': 'image',
+  'music': 'music_note_2', 'network-wired': 'plug_connected', 'palette': 'color', 'paper-plane': 'send', 'pause': 'pause',
+  'pen': 'edit', 'pencil': 'edit', 'pen-to-square': 'edit', 'phone': 'call', 'phone-slash': 'call_prohibited', 'play': 'play',
+  'plug': 'plug_disconnected', 'plug-circle-bolt': 'plug_connected_add', 'plug-circle-exclamation': 'plug_disconnected',
+  'plug-circle-xmark': 'plug_disconnected', 'plus': 'add', 'power-off': 'power', 'print': 'print', 'puzzle-piece': 'puzzle_piece',
+  'rectangle-ad': 'megaphone_off', 'right-from-bracket': 'sign_out', 'right-to-bracket': 'arrow_enter', 'robot': 'bot',
+  'rocket': 'rocket', 'rotate': 'arrow_sync', 'rotate-left': 'arrow_undo', 'rotate-right': 'arrow_redo', 'route': 'arrow_routing',
+  'satellite-dish': 'cellular_data_1', 'scale-balanced': 'scales', 'screwdriver-wrench': 'wrench_screwdriver', 'server': 'server',
+  'shield': 'shield', 'shield-exclamation': 'shield_error', 'shield-halved': 'shield_checkmark', 'shield-virus': 'shield_error',
+  'shop': 'building_shop', 'store': 'building_shop', 'shuffle': 'arrow_shuffle', 'skull': 'emoji_sad', 'sliders': 'options',
+  'snowflake': 'weather_snowflake', 'sort': 'arrow_sort', 'spinner': 'spinner_ios', 'star': 'star', 'stethoscope': 'stethoscope',
+  'stop': 'stop', 'stopwatch': 'timer', 'table-cells': 'grid', 'table-cells-large': 'grid', 'temperature-half': 'temperature',
+  'temperature-high': 'temperature', 'thermometer-empty': 'temperature', 'terminal': 'window_console', 'thumbs-up': 'thumb_like',
+  'thumbtack': 'pin', 'toggle-on': 'toggle_right', 'tower-broadcast': 'live', 'trash': 'delete', 'trash-can': 'delete',
+  'tree': 'tree_deciduous', 'triangle-exclamation': 'warning', 'trophy': 'trophy', 'tv': 'tv', 'user': 'person',
+  'user-shield': 'person_lock', 'users': 'people', 'video': 'video', 'volume-high': 'speaker_2', 'volume-xmark': 'speaker_mute',
+  'wand-magic-sparkles': 'sparkle', 'wand-sparkles': 'sparkle', 'wave-square': 'pulse', 'wifi': 'wifi_1', 'wind': 'weather_squalls',
+  'window-maximize': 'maximize', 'window-restore': 'square_multiple', 'wrench': 'wrench', 'xmark': 'dismiss',
+  // brands have no Fluent equivalent; generic stand-ins (brand marks stay as images where they are shown)
+  'discord': 'chat', 'windows': 'window',
+}
+// Fluent icons the new components use by their own name, beyond the mapped ones.
+module.exports.EXTRA = ['chevron_up', 'chevron_left', 'more_vertical', 'checkmark_circle', 'arrow_sync', 'window', 'subtract', 'square', 'square_multiple', 'dismiss', 'gauge', 'games', 'broom', 'home', 'settings', 'desktop', 'shield', 'heart_pulse', 'history', 'question_circle', 'info', 'warning', 'error_circle']
+// Filled weight only for these (selected navigation item).
+module.exports.FILLED = ['home', 'gauge', 'games', 'broom', 'desktop', 'settings', 'heart_pulse', 'history', 'shield']

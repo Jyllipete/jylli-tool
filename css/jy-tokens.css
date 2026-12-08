@@ -1,0 +1,30 @@
+/* Design 5 tokens that do not change per theme: type, radii, spacing, motion, elevation.
+ * Colours per theme and scheme come from css/theme.css (generated). These two files and css/tokens.css
+ * are the only places a colour literal may appear (tools/check-design.js). */
+:root {
+  --jy-font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --jy-font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --jy-font-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --jy-fs-1: 12px; --jy-fs-2: 13px; --jy-fs-3: 14px; --jy-fs-4: 16px; --jy-fs-5: 20px; --jy-fs-6: 28px; --jy-fs-7: 40px;
+  --jy-r1: 4px; --jy-r2: 8px;
+  --jy-s1: 4px; --jy-s2: 8px; --jy-s3: 12px; --jy-s4: 16px; --jy-s5: 20px; --jy-s6: 24px; --jy-s8: 32px;
+  --jy-h-compact: 32px; --jy-h-default: 36px;
+  --jy-ease: cubic-bezier(.2, 0, 0, 1);
+  --jy-t-fast: 120ms; --jy-t-med: 200ms;
+  --jy-hold-destructive: 1200ms; --jy-hold-reversible: 650ms;
+  --jy-scrim: rgba(0, 0, 0, .45);
+  --jy-shadow-menu: 0 8px 24px rgba(0, 0, 0, .25);
+  --jy-shadow-dialog: 0 16px 48px rgba(0, 0, 0, .35);
+  --jy-shadow-sticky: 0 -8px 24px rgba(0, 0, 0, .08);
+  --jy-ink-bg: var(--j-t1); --jy-ink-fg: var(--j-bg);
+  --jy-caption-close: #C42B1C;
+  --jy-caption-close-fg: #FFFFFF;
+}
+:root[data-scheme="light"] {
+  --jy-ink-bg: var(--j-t1); --jy-ink-fg: var(--j-card);
+  --jy-scrim: rgba(0, 0, 0, .32);
+  --jy-shadow-menu: 0 8px 24px rgba(0, 0, 0, .14);
+  --jy-shadow-dialog: 0 16px 48px rgba(0, 0, 0, .2);
+}
+@media (prefers-reduced-motion: reduce) { :root { --jy-t-fast: 0ms; --jy-t-med: 0ms; } }
+:root[data-motion="reduced"] { --jy-t-fast: 0ms; --jy-t-med: 0ms; }

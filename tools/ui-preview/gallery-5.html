@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<title>Jylli design 5 gallery</title>
+<link rel="stylesheet" href="../../css/jy-tokens.css">
+<link rel="stylesheet" href="../../css/theme.css">
+<link rel="stylesheet" href="../../css/jy-base.css">
+<link rel="stylesheet" href="../../css/jy-controls.css">
+<link rel="stylesheet" href="../../css/jy-feedback.css">
+<style>
+  /* gallery frame only (not part of the app) */
+  html, body { margin: 0; background: var(--j-bg); }
+  .gl-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 8px 24px; background: var(--j-layer); border-bottom: 1px solid var(--j-line); }
+  .gl-bar select { height: 32px; background: var(--j-card); color: var(--j-t1); border: 1px solid var(--j-line-strong); border-radius: var(--jy-r1); padding: 0 6px; }
+  .gl-main { padding: 8px 24px 48px; max-width: 1240px; }
+  .gl-sec { margin-top: 28px; }
+  .gl-sec > h2 { margin-bottom: 12px; }
+  .gl-k { width: 150px; flex: none; color: var(--j-t3); font: var(--jy-fs-1) var(--jy-font-mono); }
+  .gl-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--j-line); }
+  .gl-line:first-of-type { border-top: 0; }
+  .gl-sw { width: 100%; height: 40px; border-radius: var(--jy-r1); border: 1px solid var(--j-line); }
+  .gl-tok { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .gl-tok > div { font: 11px var(--jy-font-mono); color: var(--j-t2); }
+  .gl-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .gl-icons > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: var(--jy-r1); background: var(--j-card); border: 1px solid var(--j-line); font: 10.5px var(--jy-font-mono); color: var(--j-t2); overflow-wrap: anywhere; text-align: center; }
+  .gl-box { position: relative; height: 260px; border: 1px dashed var(--j-line); border-radius: var(--jy-r2); overflow: hidden; }
+  .gl-box .jy-scrim { position: absolute; }
+  .gl-sheet { display: flex; justify-content: flex-end; height: 300px; background: var(--j-layer); border: 1px dashed var(--j-line); border-radius: var(--jy-r2); overflow: hidden; }
+  /* token swatches: each class names the token it shows */
+  .tk-bg { background: var(--j-bg); } .tk-layer { background: var(--j-layer); } .tk-card { background: var(--j-card); } .tk-raised { background: var(--j-raised); } .tk-hover { background: var(--j-hover); } .tk-sunken { background: var(--j-sunken); } .tk-line { background: var(--j-line); } .tk-line-strong { background: var(--j-line-strong); }
+  .tk-t1 { background: var(--j-t1); } .tk-t2 { background: var(--j-t2); } .tk-t3 { background: var(--j-t3); }
+  .tk-accent { background: var(--j-accent); } .tk-accent-hover { background: var(--j-accent-hover); } .tk-accent-press { background: var(--j-accent-press); } .tk-accent-soft { background: var(--j-accent-soft); } .tk-accent-text { background: var(--j-accent-text); } .tk-focus { background: var(--j-focus); }
+  .tk-ok { background: var(--j-ok); } .tk-warn { background: var(--j-warn); } .tk-danger { background: var(--j-danger); } .tk-info { background: var(--j-info); }
+  .tk-chart1 { background: var(--j-chart1); } .tk-chart2 { background: var(--j-chart2); } .tk-grad { background: linear-gradient(90deg, var(--j-grad-from), var(--j-grad-to)); }
+</style>
+</head>
+<body class="jy">
+<div class="gl-bar">
+  <b>Design 5</b>
+  <select id="gl-theme" aria-label="Theme"></select>
+  <span id="gl-scheme"></span>
+  <span id="gl-lang"></span>
+  <span class="jy-grow"></span>
+  <span class="jy-t3 jy-small" id="gl-tag"></span>
+</div>
+<main class="gl-main" id="g"></main>
+<script src="../../js/theme-data.js"></script>
+<script src="../../js/icons.js"></script>
+<script src="../../js/ui/jy.js"></script>
+<script src="gallery-5.js"></script>
+</body>
+</html>
