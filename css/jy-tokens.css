@@ -11,7 +11,7 @@
   --jy-h-compact: 32px; --jy-h-default: 36px;
   --jy-ease: cubic-bezier(.2, 0, 0, 1);
   --jy-t-fast: 120ms; --jy-t-med: 200ms;
-  --jy-hold-destructive: 1200ms; --jy-hold-reversible: 650ms;
+  --jy-hold-destructive: 1200ms; --jy-hold-reversible: 650ms; --jy-hold-ms: var(--jy-hold-destructive);
   --jy-scrim: rgba(0, 0, 0, .45);
   --jy-shadow-menu: 0 8px 24px rgba(0, 0, 0, .25);
   --jy-shadow-dialog: 0 16px 48px rgba(0, 0, 0, .35);
