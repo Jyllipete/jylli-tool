@@ -32,7 +32,7 @@ System       Checkup · Latency · Processes · Firmware · Changes
 Settings
 ```
 
-20 destinations instead of 25 tabs; depth 2 instead of 3. Latency, Processes and Firmware stay marked advanced (hidden unless Advanced is on), as today.
+20 destinations instead of 25 tabs; depth 2 instead of 3. Latency, Processes and Firmware are **shown to everyone** (owner decision 2026-12-08: no hiding when the structure is clean). With five pages under System the sidebar stays short, so the Advanced gate on navigation goes; if it turns out cluttered in Phase 3 shots, this is revisited with the owner, not silently re-hidden.
 
 Always visible in the shell (title bar and status bar), because trust must not be three pages deep:
 
@@ -55,7 +55,7 @@ Every row of the mapping is in `01-mapping.md`; the structural decisions are:
 | Merge | Replay | Gaming > Pulse > Sessions | A recording is a session |
 | Merge | Game automation (Pulse > Rules and Games > Automation) + Apps ("Backstage") | Gaming > Automation | Same engine, three entry points today |
 | Move | Scheduler (System) | Clean > Schedule | Scheduled work sits next to what it schedules (Cleanup, Startup) |
-| Demote | Latency, Processes | System, Advanced | Specialist tools; kept as they are functionally |
+| Keep visible | Latency, Processes, Firmware | System (no Advanced gate) | Owner decision: shown when the structure is clean |
 | Plain names | Vitals, Lean, Uplink, Backstage, Headroom, Cadence, Lifeline, Proof Ledger, Jylli Index, Next Best Move | Health / Lighter / FiveM / Apps during games / Headroom stays only if it names a metric / Latency / Restore points / Change history / Score (labelled with what it measures) / Next step | A codename costs the reader a lesson and adds no meaning. **Pulse** stays: it is the product name. |
 | Cut | 3D rig (`world.js`, `twin/*`, `three.bundle.js` 771 KB), glass tiers, Liquid Glass, `uiMode` (4 modes), `accentColor`, `visuals3d` | nothing | See 3.1 |
 | Cut (dead) | `spw*` wizard and its 201-key LANG group, `makeCard`, hidden Aria panels, dead preload keys, "Reforger window with no entry point" (gets one, see mapping) | nothing | No callers |
@@ -63,7 +63,7 @@ Every row of the mapping is in `01-mapping.md`; the structural decisions are:
 
 ### 3.1 The 3D rig, glass and the visual modes
 
-- **Rig: cut.** It costs 771 KB of bundle and a WebGL loop, it is dark-only, 20 files depend on it, and it puts a rotating render where the first useful information should be. Measured: the idle baseline is `docs/perf/redesign-before.json` (visible 2.65 % CPU, 441 MB on the Discord gate; tray 0.21 %, 227 MB). **Home with the rig is not measured yet**; that number is Phase 2's first task, and the cut stands on the structural reasons above, not on that figure. What replaces it: a flat, honest summary (health, what changed, next step) and, optionally, a static flat illustration for the share card.
+- **Rig: cut.** It costs 771 KB of bundle and a WebGL loop, it is dark-only, 20 files depend on it, and it puts a rotating render where the first useful information should be. Measured: the idle baseline is `docs/perf/redesign-before.json` (visible 2.65 % CPU, 441 MB on the Discord gate; tray 0.21 %, 227 MB). **Home with the rig is not measured yet**; that number is Phase 2's first task, and the cut stands on the structural reasons above, not on that figure. What replaces it: a flat, honest summary (health, what changed, next step) and a flat share card (see 10).
 - **Glass and Liquid Glass: cut.** Backdrop blur is the most expensive paint on a gaming PC, only looks right on dark, and is the reason the HUDs need blur budgets. Replaced by Mica on the window frame (Windows 11) and opaque layered surfaces.
 - **Visual modes: cut.** `uiMode` only toggled body classes. A theme changes colour only; reduced motion and a "calm" density follow the OS (`prefers-reduced-motion`) and the existing `motionMode` setting.
 
@@ -101,7 +101,7 @@ The owner's measured figures are reproduced by the same maths (Fern 5.7, Mauve 6
 
 ### 4.3 Fog and Dusk: decision needed
 
-Both are blue-grey neutrals and, in dark mode, their accents (`#EEF1F6` and `#D4D9E4`) and surfaces are nearly the same. **Recommendation: keep both, but separate them by temperature and depth**: Fog is the light, cool, paper-like theme (light mode is its home; dark is a restrained variant), Dusk is the deep indigo-slate theme (dark is its home). Phase 2 measures the OKLCH ΔE between each pair of surfaces in dark and light; **if any pair is under 0.04 they merge into one theme "Fog"** and Dusk becomes an alias. Owner decision wanted (open question 1).
+Both are blue-grey neutrals and, in dark mode, their accents (`#EEF1F6` and `#D4D9E4`) and surfaces are nearly the same. **Recommendation: keep both, but separate them by temperature and depth**: Fog is the light, cool, paper-like theme (light mode is its home; dark is a restrained variant), Dusk is the deep indigo-slate theme (dark is its home). Phase 2 measures the OKLCH ΔE between each pair of surfaces in dark and light; **if any pair measures under 0.04 the themes are re-tuned until they clear it**; they are not merged (owner decision 2026-12-08).
 
 ### 4.4 Migration of the old settings
 
@@ -194,8 +194,8 @@ Each page answers the brief's three questions: *what is the user here to do, wha
 | **Startup** | Control startup items | List with impact | Undo kept |
 | **Schedule** | Run maintenance on a timetable | Timetable, last results | Premium gate kept |
 | **Checkup** | Find and fix problems | Findings → Fixes (with verify) → Hardware | Fix receipts in Changes |
-| **Latency** | Measure input/system latency | Existing views | Advanced only |
-| **Processes** | See and act on processes | Existing list | Advanced only |
+| **Latency** | Measure input/system latency | Existing views | Read-only measurements |
+| **Processes** | See and act on processes | Existing list | Existing confirms kept |
 | **Firmware** | Read and write BIOS settings | Easy/Workstation | **WRITES_VERIFIED locks, WRITE typed confirm, Premium gate unchanged** |
 | **Changes** | See and undo what changed | Timeline (one list), restore points, receipts | One undo path |
 | **Settings** | App preferences | Appearance (theme colour + scheme only), startup, Discord, privacy, updates, support bundle | Settings export/import kept |
@@ -206,7 +206,7 @@ Each page answers the brief's three questions: *what is the user here to do, wha
 - **Installer / uninstaller (WPF).** `Ui.xaml` colours replaced by values generated from `themes.json`; Segoe UI Variable is native to WPF; previewed only with `-Preview` and `--shot`, never installed.
 - **Tray.** Menu strings localised (EN and FI; hard-coded English today); the icon follows the taskbar theme.
 - **Release banner and promo.** Both keep working through the route compatibility layer; their selectors are updated in Phase 5 and re-run.
-- **Share card.** Rendered flat (no WebGL), same data.
+- **Share card.** Kept, rendered flat (2D canvas, no WebGL), same data and same sharing flow. Decided by me as delegated (2026-12-08): it is a user-facing feature people use to show results, and a flat card is cheap; retiring it would remove a feature only to save effort.
 - **Discord gate, boot, first launch, What's New.** Same states, new components. The Discord gate keeps all 14 lock states.
 
 ## 11. Copy, EN and FI
@@ -251,7 +251,7 @@ Structural gains: -771 KB JS (three), no WebGL loop, no backdrop blur, one CSS l
 
 1. **Home without the rig has no hero.** The risk is a flat dashboard that feels emptier than today. Mitigation: one strong health statement, the next step, and the preview's Home mockup, to be judged by the owner.
 2. **Depth-2 navigation means long pages.** In-page sections and an index must be good enough that people do not miss tabs; scroll restoration is a hard requirement.
-3. **Fog and Dusk may be one theme.** The measured ΔE decides, not taste.
+3. **Fog and Dusk are close relatives.** The owner keeps both, so Phase 2 must make them visibly different (temperature, neutral tint, accent depth) and prove it by measurement.
 4. **Windows integration is unverified here.** `titleBarOverlay` and Mica behaviour on Electron 45 / Windows 11 26200 are assumptions until Phase 2.
 5. **Mica depends on the OS.** Windows 10 gets a solid fallback, so the app looks less rich there by design.
 6. **Segoe UI Variable on older Windows 10** may be missing; the fallback is Segoe UI, which changes metrics slightly (tested at 100/150 % only on this machine).
@@ -274,7 +274,15 @@ Counted from code and the shot matrix; re-counted on the built screens in Phase 
 | Free space | Clean > Cleanup > scan > select > confirm > hold | Same steps; one hold; result in Changes |
 | Create a restore point | Home button (1) | Shell button (1), age always visible |
 
-## Open questions for the owner
+## Owner decisions at the checkpoint (2026-12-08)
+
+1. **Fog and Dusk:** keep both. Phase 2 still separates them by temperature and depth (Fog light and cool, Dusk deep indigo-slate) and checks they measure apart; they are not merged.
+2. **Codenames:** Pulse stays; all others go to plain names.
+3. **Advanced pages:** shown to everyone if the structure stays clean (it does: System has five pages). The navigation Advanced gate goes.
+4. **Share card:** delegated; kept, rendered flat (section 10).
+5. **Installer previews:** approved; 46 "before" states (EN and FI, 150 %, small screen, accents) shot with `tools/installer/build.ps1 -Preview` and `--shot`, nothing installed. Kept local only, because they show the local user folder path.
+
+## Open questions (resolved, kept for the record)
 
 1. **Fog vs Dusk:** keep both with separated temperature (recommended, auto-merge below ΔE 0.04) or merge now?
 2. **Codenames:** any worth keeping besides Pulse?

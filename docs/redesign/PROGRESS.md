@@ -8,6 +8,7 @@ If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 
 ## Decisions (owner)
 - Screenshots: full sets local (`docs/redesign/shots/`, gitignored), curated WebP set committed (`before/`, `preview/`).
+- Checkpoint answers (2026-12-08): keep both Fog and Dusk (tune apart, no merge); only Pulse keeps its codename; Latency, Processes and Firmware shown to everyone (no Advanced gate) while the structure stays clean; share card kept flat (delegated to me); installer previews approved. Recorded in the spec. **Explicit go for Phase 2 (app code) not yet given.**
 - Icon set: Fluent System Icons. The preview uses 51 icons copied into `tools/redesign/icons/` (MIT); the package becomes a devDependency in Phase 2, not before.
 
 ## Done
@@ -20,10 +21,11 @@ If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 - Spec [[01-design-spec]] and generated mapping [[01-mapping]] (`node tools/redesign/map-check.js`, 761/761 rows mapped: rebuild 569, merge 153, demote 27, cut 12).
 - Preview: `design-5-preview.html` (built by `node tools/redesign/build-preview.js` from `tools/redesign/preview-template.html`), 7 screens, 8 themes x 2 schemes x FI/EN. Shot by `node tools/redesign/shoot-preview.js` (80 shots, 0 failed, reviewed; fixes: nav class collision, missing `.grow`/`.sp` rules, units and labels). Curated WebP in `preview/`.
 
+- Installer before shots: 46 states via `build.ps1 -Preview` + `--shot` in `shots/before/installer/` (local only: they show the user folder path).
+
 ## Not done (Phase 1 scope)
 - CSS coverage run (`--coverage`) not run; the diagnosis rests on the census instead.
 - Home with the 3D rig not measured (`--gl`); first task of Phase 2.
-- Installer "before" shots (`tools/installer/build.ps1 -Preview`) not taken (open question 5 in the spec).
 
 ## Next (after approval)
 Phase 2: tokens CSS from `themes.json`, icon sprite script + devDependency, component gallery, guardrails in `npm run check`, window chrome, settings schema migration with tests.
