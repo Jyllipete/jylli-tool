@@ -63,7 +63,7 @@ Every row of the mapping is in `01-mapping.md`; the structural decisions are:
 
 ### 3.1 The 3D rig, glass and the visual modes
 
-- **Rig: cut.** It costs 771 KB of bundle and a WebGL loop, it is dark-only, 20 files depend on it, and it puts a rotating render where the first useful information should be. Measured: the idle baseline is `docs/perf/redesign-before.json` (visible 2.65 % CPU, 441 MB on the Discord gate; tray 0.21 %, 227 MB). **Home with the rig is not measured yet**; that number is Phase 2's first task, and the cut stands on the structural reasons above, not on that figure. What replaces it: a flat, honest summary (health, what changed, next step) and a flat share card (see 10).
+- **Rig: cut.** It costs 771 KB of bundle and a WebGL loop, it is dark-only, 20 files depend on it, and it puts a rotating render where the first useful information should be. Measured: the idle baseline is `docs/perf/redesign-before.json` (visible 2.65 % CPU, 441 MB on the Discord gate; tray 0.21 %, 227 MB). Home measured 2026-12-08 (harness, visible 1280x820 window, 30 s, `--home --gl --rig on|off --metrics 30`): **rig on 12.2 % CPU average (peak 55.5 %), 919 MB working set (peak 1,177 MB); rig off 1.5 % CPU (peak 2.3 %), 714 MB.** The rig costs about 8x the idle CPU and about 200 MB. What replaces it: a flat, honest summary (health, what changed, next step) and a flat share card (see 10).
 - **Glass and Liquid Glass: cut.** Backdrop blur is the most expensive paint on a gaming PC, only looks right on dark, and is the reason the HUDs need blur budgets. Replaced by Mica on the window frame (Windows 11) and opaque layered surfaces.
 - **Visual modes: cut.** `uiMode` only toggled body classes. A theme changes colour only; reduced motion and a "calm" density follow the OS (`prefers-reduced-motion`) and the existing `motionMode` setting.
 
@@ -258,7 +258,7 @@ Structural gains: -771 KB JS (three), no WebGL loop, no backdrop blur, one CSS l
 7. **Plain names lose some brand.** Dropping codenames reduces personality; the cost is accepted because the diagnosis found learning cost without meaning. The owner may want to keep two.
 8. **Merging Latency and Replay and moving the Scheduler changes where people look.** The palette and deep-link compatibility soften it; release notes must say so.
 9. **The scale of the rewrite.** 204 JS files and a 5,201-line `index.html` is a lot of surface. The ratchet (14.3) bounds the risk but does not remove the time.
-10. **Home-with-rig performance is not measured**, so the claim "the cut makes it lighter" is structural, not yet numeric.
+10. ~~Home-with-rig performance is not measured~~ Measured in Phase 2 (see 3.1): the rig costs about 8x idle CPU and about 200 MB.
 
 ## Core flows: steps today and after
 

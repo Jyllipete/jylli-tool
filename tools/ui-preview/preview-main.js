@@ -597,6 +597,19 @@ async function main() {
       if (LINT) { const r = await win.webContents.executeJavaScript(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push(`LINT ${name}/${page}: ${r}`) }
       if (logs.length) { report.push(`${name}/${page}:`); logs.forEach(l => report.push('   ' + l)) }
     }
+    if (arg('metrics', false)) {   // --metrics <s>: sample app.getAppMetrics() on the last page for s seconds (CPU % summed over processes, working set MB)
+      const secs = Number(arg('metrics', 20)) || 20, rows = []
+      if (arg('rig', null) === 'off') { await win.webContents.executeJavaScript("settings.visuals3d='off'; JylliWorld.apply(); showPage('dashboard')").catch(e => report.push('rig off failed: ' + e.message)); await sleep(1500) }
+      if (arg('gl', false)) { win.showInactive(); await sleep(1500) }   // a hidden window renders no frames, which would hide the rig's cost
+      await win.webContents.executeJavaScript("window.__fps = 0; (function t() { window.__fps++; requestAnimationFrame(t) })()").catch(() => {})
+      const rig = await win.webContents.executeJavaScript("document.body.classList.contains('world-on')").catch(() => null)
+      app.getAppMetrics(); await sleep(1000)
+      for (let i = 0; i < secs; i++) { const m = app.getAppMetrics(); rows.push({ cpu: m.reduce((a, p) => a + p.cpu.percentCPUUsage, 0), mb: m.reduce((a, p) => a + p.memory.workingSetSize, 0) / 1024, gpu: m.filter(p => p.type === 'GPU').reduce((a, p) => a + p.cpu.percentCPUUsage, 0) }); await sleep(1000) }
+      const avg = k => +(rows.reduce((a, r) => a + r[k], 0) / rows.length).toFixed(2), max = k => +Math.max(...rows.map(r => r[k])).toFixed(1)
+      const frames = await win.webContents.executeJavaScript('window.__fps').catch(() => 0)
+      const res = { rig, framesPerSec: +(frames / (secs + 1)).toFixed(1), seconds: secs, cpuAvg: avg('cpu'), cpuMax: max('cpu'), gpuProcCpuAvg: avg('gpu'), workingSetMbAvg: Math.round(avg('mb')), workingSetMbMax: Math.round(max('mb')) }
+      fs.mkdirSync(path.join(OUT, name), { recursive: true }); fs.writeFileSync(path.join(OUT, name, 'metrics.json'), JSON.stringify(res, null, 1)); report.push(`METRICS ${name}: ${JSON.stringify(res)}`)
+    }
     if (cov) { const per = await covStop(cov); fs.mkdirSync(path.join(OUT, name), { recursive: true }); fs.writeFileSync(path.join(OUT, name, 'coverage.json'), JSON.stringify(per, null, 1)); report.push(`COVERAGE ${name}:`); for (const [k, v] of Object.entries(per).sort((a, b) => b[1].bytes - a[1].bytes)) report.push(`   ${k}: ${v.used}/${v.rules} rules used (${Math.round(100 * v.used / v.rules)}%), ${v.usedBytes}/${v.bytes} bytes`) }
     for (const [oname, js] of OVERLAYS) {
       logs.length = 0

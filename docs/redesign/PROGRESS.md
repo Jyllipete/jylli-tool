@@ -25,11 +25,10 @@ If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 
 ## Not done (Phase 1 scope)
 - CSS coverage run (`--coverage`) not run; the diagnosis rests on the census instead.
-- Home with the 3D rig not measured (`--gl`); first task of Phase 2.
 
 ## Phase 2
 - [x] Theme layer (857d1e5): `theme-lab.js` emits `css/theme.css` (--j-* tokens, 8 themes x dark/light, plus a --c-accent* bridge for unmigrated pages) and `js/theme-data.js`; `--verify` runs in `npm run check`. Settings migration in `lib/settings/schema.js` + `model.js` (approved exception): old ids read and save as successors; `accentColor` removed. Liquid Glass removed. Fog/Dusk tuned apart (1222 checks, 0 failing).
-- [ ] Measure Home with and without the 3D rig.
+- [x] Home with and without the 3D rig (harness `--metrics`, visible window, 30 s): rig on 12.2 % CPU avg / 55.5 % peak, 919 MB; rig off 1.5 % / 2.3 %, 714 MB. Recorded in the spec 3.1.
 - [ ] Icons: Fluent devDependency, sprite script, FA mapping table.
 - [ ] Component layer + gallery in the harness (all states, theme switch).
 - [ ] Guardrails in `npm run check` (warn now, fail per migrated page).
