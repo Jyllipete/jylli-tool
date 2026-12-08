@@ -18,7 +18,7 @@ If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 - "Before" matrix: `node tools/redesign/shoot-matrix.js --jobs 3`, 137 runs, 3,242 PNGs in `shots/before/`. 12 scene runs (scene-windows, scene-network, scene-cpumem, all 4 lang/scheme) stopped at a late step (`timeout: .wn-receipt` etc.); their earlier steps are shot and the tabs themselves are covered by the `tabs` job. A `--force` re-run hit the same wall; left as is.
 - Census [[00-census]], inventory [[00-inventory]] (761 rows), diagnosis [[00-diagnosis]] (25 ranked problems).
 - Theme lab: `themes.json`, [[theme-report]] (1216 checks, 0 failing). Report bug fixed: the "UI parts" column had included chart-distance checks.
-- Spec [[01-design-spec]] and generated mapping [[01-mapping]] (`node tools/redesign/map-check.js`, 761/761 rows mapped: rebuild 569, merge 153, demote 27, cut 12).
+- Spec [[01-design-spec]] and generated mapping [[01-mapping]] (`node tools/redesign/map-check.js`, 761/761 rows mapped: rebuild 596, merge 153, cut 12; no demotions after the owner kept advanced pages visible).
 - Preview: `design-5-preview.html` (built by `node tools/redesign/build-preview.js` from `tools/redesign/preview-template.html`), 7 screens, 8 themes x 2 schemes x FI/EN. Shot by `node tools/redesign/shoot-preview.js` (80 shots, 0 failed, reviewed; fixes: nav class collision, missing `.grow`/`.sp` rules, units and labels). Curated WebP in `preview/`.
 
 - Installer before shots: 46 states via `build.ps1 -Preview` + `--shot` in `shots/before/installer/` (local only: they show the user folder path).
