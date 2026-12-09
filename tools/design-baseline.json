@@ -56,7 +56,7 @@
  },
  "css/inline-extract.css": {
   "hex": 2,
-  "legacyClass": 743
+  "legacyClass": 179
  },
  "css/network.css": {
   "hex": 2
@@ -76,9 +76,9 @@
   "hex": 1
  },
  "css/style.css": {
-  "hex": 74,
+  "hex": 48,
   "legacyClass": 49,
-  "fontAwesome": 2
+  "fontAwesome": 1
  },
  "css/tab-kit.css": {
   "legacyClass": 2

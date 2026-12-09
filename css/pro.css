@@ -58,7 +58,7 @@ body::before, body::after { display: none !important; }            /* noise text
 .header-btn-icon.adv-on { color: var(--c-accent-fg); background: var(--c-accent-muted); border-color: transparent; }
 
 #admin-badge { height: 24px; padding: 0 9px; border-radius: 7px; font-size: 11px; font-weight: 650; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 5px; background: var(--c-success-muted); color: var(--c-success); border: 1px solid var(--c-success-ring); }
-#admin-badge.no-admin, #admin-badge:not(.admin) { background: var(--c-warning-muted); color: var(--c-warning); border-color: var(--c-warning-ring); }
+#admin-badge:not(.admin) { background: var(--c-warning-muted); color: var(--c-warning); border-color: var(--c-warning-ring); }
 #btn-close:hover { background: var(--c-danger); color: #fff; }
 
 /* ── Sidebar ──────────────────────────────────────────────────────────────────────────────────── */
@@ -78,7 +78,7 @@ body::before, body::after { display: none !important; }            /* noise text
 #page-content { padding: 8px 32px 36px; }              /* it repeated the page title/subtitle already shown in the header */
 
 /* ── Surfaces ─────────────────────────────────────────────────────────────────────────────────── */
-.section-card, .db-panel, .info-card, .pf-card, .panel, .card {
+.section-card, .db-panel, .panel, .card {
   background: var(--c-bg-elevated) !important; background-image: none !important;
   border: 1px solid var(--c-border-subtle); border-radius: var(--r-lg);
   box-shadow: var(--pro-hairline-top), 0 1px 2px rgba(0,0,0,0.3);
@@ -86,8 +86,8 @@ body::before, body::after { display: none !important; }            /* noise text
 }
 .section-card:hover, .db-panel:hover { border-color: var(--c-border-default); }
 .section-card::after, .db-panel::after { display: none; }
-.section-card-header, .section-header { border-bottom: 1px solid var(--c-border-subtle); }
-.section-title, .db-panel-title { font-size: 13px; font-weight: 650; letter-spacing: -0.015em; }
+.section-header { border-bottom: 1px solid var(--c-border-subtle); }
+.section-title { font-size: 13px; font-weight: 650; letter-spacing: -0.015em; }
 .section-accent, .section-card > .section-accent { display: none; }
 
 /* ── Buttons ──────────────────────────────────────────────────────────────────────────────────── */
@@ -137,7 +137,7 @@ input:checked + .pill-slider:before, .tc-toggle input:checked + .tc-slider:befor
 input:disabled + .pill-slider, input:disabled + .tc-slider { opacity: 0.4; }
 
 /* ── Form controls ────────────────────────────────────────────────────────────────────────────── */
-input[type="text"], input[type="search"], input[type="number"], input[type="password"], select, textarea, .styled-select, .input {
+input[type="text"], input[type="search"], input[type="number"], input[type="password"], select, textarea, .input {
   height: 34px; padding: 0 12px; border-radius: 9px; font-family: inherit; font-size: 12.5px; color: var(--c-text-primary);
   background: rgba(var(--fx),0.035); border: 1px solid var(--c-border-default); box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
   transition: border-color .15s, background .15s, box-shadow .15s;
@@ -169,8 +169,8 @@ input[type="range"] { accent-color: var(--c-accent); }
 .tip .tip-icon { opacity: 0.9; }
 
 /* ── Dialogs ──────────────────────────────────────────────────────────────────────────────────── */
-.modal-overlay, #cmd-palette-overlay, #auto-opti-modal, #onboarding-overlay { background: var(--c-overlay); backdrop-filter: none; }
-.modal, .modal-sheet, .wizard-card, #cmd-palette {
+.modal-overlay, #cmd-palette-overlay { background: var(--c-overlay); backdrop-filter: none; }
+.modal, .modal-sheet, #cmd-palette {
   background: var(--c-bg-elevated); border: 1px solid var(--c-border-default); border-radius: var(--r-lg);
   box-shadow: var(--shadow-modal);
 }
@@ -199,15 +199,8 @@ input[type="range"] { accent-color: var(--c-accent); }
 .tweak-card:hover { transform: none; border-color: var(--c-border-strong, rgba(var(--fx),0.16)); box-shadow: none; }
 .tweak-card::before, .tweak-card.tc-applied::before { background: none; }
 .tweak-card.tc-applied { border-color: rgba(var(--c-success-rgb),0.32); }
-.qw-card, .qw-card.qw-done { background: var(--c-bg-elevated); box-shadow: none; border: 1px solid var(--c-border-subtle); }
-.qw-card:hover { transform: none; box-shadow: none; border-color: var(--c-border-strong); }
-.qw-card.qw-done { border-left: 3px solid rgba(var(--c-success-rgb),0.55); }
 
 /* ── Pulse launch rules: inline 9–10px type was unreadable; scale up and lift the dark rail colours ── */
-#pulse-launch-rules .lr-card [style*="font-size:11px"] { font-size: 12.5px !important; filter: brightness(1.45); }
-#pulse-launch-rules .lr-card [style*="font-size:11px"] { font-size: 11.5px !important; color: var(--c-text-tertiary) !important; }
-#pulse-launch-rules .pulse-section-label, #pulse-launch-rules-armed { font-size: 11px !important; }
-#pulse-launch-rules .lr-card { padding-top: 11px; padding-bottom: 11px; }
 
 /* ── Language picker: letter codes instead of flag emoji (Windows renders those as "GB"/"FI") ── */
 .lang-btn { background: var(--c-bg-elevated); border: 1px solid var(--c-border-default); display: flex; align-items: center; gap: 12px; }
