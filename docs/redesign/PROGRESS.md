@@ -92,3 +92,4 @@ style.css and pro.css are deleted. tools/redesign/split-legacy.js split them los
 - tools/redesign/resolve-aliases.js rewrote 3,747 uses of 56 alias variables (--pink, --c-success, --surface-1, ...) to the final --j-* token; 9 unused definitions left jy-core.css. The generated bridge in theme.css/tokens.css still defines them (generator-owned).
 - tools/redesign/icon-twins.js: icon rules also style inline svg icons; the Fixes search icon sits in its box again.
 - Left: old class names (.btn, .toggle-*, .section-*) still live in jy-core/forms/dialogs; packaged-app check (Mica, live Undo) needs the real build.
+- Real-app check (2026-12-09, fresh profile via --user-data-dir, no clicks, nothing signed in): the packaged-style window opens to the Discord gate with the new look, drawn caption buttons and rounded frame. Past the gate (live Undo, "Game running", Mica on the main shell) needs a signed-in session, which only the owner can do; those three stay unchecked.
