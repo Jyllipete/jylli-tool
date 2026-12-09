@@ -39,11 +39,7 @@
 
     el.innerHTML = `
       <section class="hm-hero" id="db-hero" data-tone="idle" data-verify="1">
-        <div class="j-twin-stage hm-stage" id="home-twin-stage" data-tour="home-rig">
-          <div class="j-twin-slot" id="home-twin-slot" data-twin-view="rig:home"></div>
-          <div class="j-twin-hint" id="twin-hint">${tUI('twinHint')}</div>
-          <div class="j-twin-inspector" id="twin-inspector" role="region" aria-label="${esc(tUI('twinInspector'))}" aria-live="polite" hidden></div>
-          <ul class="j-twin-parts" id="twin-parts" aria-label="${esc(tUI('twinPartsList'))}"></ul>
+        <div class="hm-stage" id="home-twin-stage" data-tour="home-rig">
           <div class="hm-cap" id="db-identity-card"></div>
           <div class="hm-pop hm-pop-cap" id="hm-notes" role="region" aria-label="${esc(T('notesTitle'))}" hidden></div>
         </div>
@@ -105,7 +101,7 @@
     current = null
     const on = (target, ev, fn, o) => { target.addEventListener(ev, fn, o); S.off.push(() => target.removeEventListener(ev, fn, o)) }
     // the "drag to rotate" hint has done its job once the rig has been touched
-    { const stage = q('#home-twin-stage'); if (stage) on(stage, 'pointerdown', () => { const h = q('#twin-hint'); if (h) h.hidden = true }, { once: true }) }
+
     const agoText = a => (a ? T(a.key, { n: a.n }) : '')
 
     // ── paint: hero ──
