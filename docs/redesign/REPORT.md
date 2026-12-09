@@ -1,7 +1,7 @@
 # Jylli Tool UI/UX rebuild: report (2026-12-09)
 
-Branch `redesign`, cut from `949f8e9`. 30 commits. `npm test` 1663 pass / 0 fail, `npm run check` clean at the last commit.
-`git diff 949f8e9..redesign --shortstat`: 311 files, +10.6k / -41.7k lines.
+Branch `redesign`, cut from `949f8e9`. 34 commits. `npm test` 1663 pass / 0 fail, `npm run check` clean at the last commit.
+`git diff 949f8e9..redesign --shortstat`: 394 files, +12.1k / -43.8k lines.
 
 ## What is done
 
@@ -20,11 +20,19 @@ Branch `redesign`, cut from `949f8e9`. 30 commits. `npm test` 1663 pass / 0 fail
 - `main.js`: windows use `titleBarStyle: 'hidden'` + `titleBarOverlay`, Mica where supported, caption symbols follow scheme changes (`chromeOpts`, `chromeTrack`, `chromeRefresh`); Pulse's native close asks first while a boost runs (approved IPC `pulse2-close-request`, one line in `preload.js`).
 - No IPC channel or payload removed or changed. Catalogs, PowerShell scripts, journal and state files untouched.
 
+## Page migration (second pass, same day)
+
+33 of 34 guarded pages are guard-clean and fail-hard in `npm run check` (no hex colours, no fixed inline styles, no legacy classes, no Font Awesome names in their files). What changed to get there:
+- `tools/redesign/fa-to-svg.js` turned ~600 `<i class="fa ...">` in JS into `JylliIcons.svg(name)`; `JylliIcons.swap` handles run-time icon swaps; `name spin` spins one. The shell's static markup and toasts use the same sprite.
+- Static colours and fixed inline styles moved into the page stylesheets and tokens; computed values (`style="left:${x}%"`) stay, the guard allows them. HUD colour swatches are literal user data and are exempt.
+- The Smart Profile Wizard (never reachable: nothing called `spwOpen`) and its 169 EN/FI language lines are deleted.
+- Guard bug fixed: a trailing `**` glob matched only directories, so the page guards had been looking at almost no files.
+
 ## Not done (honest list)
 
-- **Page markup is not rewritten page by page onto the `jy-` components.** Pages follow the new theme, flat language, icons and shell through the bridge layers, but still carry legacy classes, inline styles and hex colours: the design-guard baseline (`tools/design-baseline.json`) counts them (hex 142, inline styles 179, legacy classes 506, FA class tokens 929) and only ratchets down. Only the shell chrome is flipped to fail-hard; 1 of 34 pages is migrated.
-- Therefore `css/style.css`, `pro.css` and `inline-extract.css` still exist (smaller) and the guard's fail-hard flip for pages (Phase 6 end state) is not reached.
-- Navigation merges proposed in the spec (Changes & undo merge, Replay/Latency into Pulse sessions, Fixes next to Diagnostics) and the 24 tours -> 1-2 hints are not implemented.
+- **The shell (`index.html`) is the one page still unflipped.** Left in it: ~160 `jx-N` classes (extracted inline styles, defined in `css/inline-extract.css`), 3 links to the legacy stylesheets (`style.css` 146 KB, `pro.css` 18 KB, `inline-extract.css` 17 KB), 7 inline styles in script strings and 3 in `js/shell.js` (show/hide toggled by JS). Until those go the legacy CSS stays shipped, so "every older layer deleted" is not yet true.
+- Some feature pages still use their own class prefixes (nt-, cm-, pw-...) instead of the `jy-` components; they are token-clean but not rebuilt on the shared components.
+- Navigation merges proposed in the spec (Changes & undo, Replay/Latency into Pulse sessions, Fixes next to Diagnostics) and the 24 tours -> 1-2 hints are not implemented.
 - Real-app look (Mica, live Undo, "Game running") not checked in the packaged app; banner template and installer neutrals still use the jylli palette.
 - `tools/og-image/` is untracked and not mine; it is not committed.
 
