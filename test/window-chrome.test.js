@@ -11,14 +11,22 @@ test('main, Arma settings and FPS HUD settings use chromeOpts with their title b
   assert.match(main, /minHeight: 660,\r?\n\s+\.\.\.chromeOpts\(40\)/)
   assert.match(main, /minHeight: 520,\r?\n\s+\.\.\.chromeOpts\(44\)/)
   assert.match(main, /width: 480, height: 560, \.\.\.chromeOpts\(40\)/)
-  assert.strictEqual((main.match(/chromeTrack\(/g) || []).length, 3)   // one call per window
+  assert.strictEqual((main.match(/chromeTrack\(/g) || []).length, 4)   // one call per window
 })
 
-test('Pulse keeps its own caption buttons: its close asks first while a boost runs', () => {
-  const pulse = main.slice(main.indexOf('pulseWindow = new BrowserWindow({'), main.indexOf('const win = pulseWindow'))
-  assert.match(pulse, /frame: false/)
-  assert.doesNotMatch(pulse, /chromeOpts/)
-  assert.match(read('js/pulse/cockpit.js'), /S\.boost\.active\) \{ \$\('ck-keep'\)\.hidden = false/)
+test('Pulse uses native buttons, and its native close still asks first while a boost runs', () => {
+  const pulse = main.slice(main.indexOf('pulseWindow = new BrowserWindow({'), main.indexOf('const wcId = win.webContents.id'))
+  assert.ok(pulse.includes('...chromeOpts(40)'))
+  assert.ok(!pulse.includes('frame: false'))
+  // close is held back and handed to the page unless the page itself confirmed, the app is quitting, or the page is dead
+  assert.ok(pulse.includes("win.on('close', e => { if (win.__puCloseOk || puQuitting || win.webContents.isCrashed()) return; e.preventDefault(); win.webContents.send('pulse2-close-request') })"))
+  assert.ok(main.includes("pulseWindow.__puCloseOk = true; pulseWindow.close()"))
+  assert.ok(main.includes("app.on('before-quit', () => { puQuitting = true })"))
+  assert.ok(read('preload.js').includes("onPulse2CloseRequest:   (cb)     => on('pulse2-close-request', cb),"))
+  const ck = read('js/pulse/cockpit.js')
+  assert.ok(ck.includes("const askClose = () => { if (S.boost.active) { $('ck-keep').hidden = false; $('ck-keep-yes').focus() } else A.pulse2CloseCockpit() }"))
+  assert.ok(ck.includes("$('ck-close').addEventListener('click', askClose)"))
+  assert.ok(ck.includes('A.onPulse2CloseRequest(askClose)'))
 })
 
 test('Mica only on Windows 11 22H2+, a solid background otherwise, and a save cannot fail because of chrome', () => {
@@ -30,7 +38,7 @@ test('Mica only on Windows 11 22H2+, a solid background otherwise, and a save ca
 
 test('the page hides its own caption buttons only when Windows draws them', () => {
   assert.match(read('js/theme-sync.js'), /toggleAttribute\('data-wco', !!\(o && o\.visible\)\)/)
-  for (const f of ['index.html', 'arma-settings.html', 'fps-hud-settings.html']) assert.match(read(f), /css\/jy-chrome\.css/, f)
-  assert.doesNotMatch(read('pulse.html'), /jy-chrome\.css/)
+  for (const f of ['index.html', 'arma-settings.html', 'fps-hud-settings.html', 'pulse.html']) assert.match(read(f), /css\/jy-chrome\.css/, f)
   assert.match(read('css/jy-chrome.css'), /:root\[data-wco\] \.j-winbtns/)
+  assert.match(read('css/jy-chrome.css'), /:root\[data-wco\] #ck-close/)
 })

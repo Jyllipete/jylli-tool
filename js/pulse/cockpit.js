@@ -106,7 +106,9 @@
   $('ck-hud').addEventListener('click', () => A.pulse2Hud().then(() => { S.hudOn = !S.hudOn; paintTitle() }))
   $('ck-pin').addEventListener('click', () => A.pulse2SetPrefs({ pin: !(S.prefs && S.prefs.pin) }).then(r => { if (r && r.ok) { S.prefs = r.prefs; paintTitle() } }))
   $('ck-min').addEventListener('click', () => A.minimize())
-  $('ck-close').addEventListener('click', () => { if (S.boost.active) { $('ck-keep').hidden = false; $('ck-keep-yes').focus() } else A.pulse2CloseCockpit() })
+  const askClose = () => { if (S.boost.active) { $('ck-keep').hidden = false; $('ck-keep-yes').focus() } else A.pulse2CloseCockpit() }
+  $('ck-close').addEventListener('click', askClose)
+  if (A.onPulse2CloseRequest) A.onPulse2CloseRequest(askClose)   // the native close button asks the same question
   $('ck-keep-yes').addEventListener('click', () => A.pulse2CloseCockpit())
   $('ck-keep-no').addEventListener('click', async () => { await A.pulse2Unboost().catch(() => null); A.pulse2CloseCockpit() })
   $('ck-keep-cancel').addEventListener('click', () => { $('ck-keep').hidden = true })

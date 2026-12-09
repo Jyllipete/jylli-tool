@@ -12968,11 +12968,14 @@ function puOpenCockpit() {
     width: onScreen ? Math.max(560, b.width) : 1000, height: onScreen ? Math.max(640, b.height) : 720,
     ...(onScreen ? { x: b.x, y: b.y } : {}),
     minWidth: 560, minHeight: 640,
-    frame: false, transparent: false, backgroundColor: windowBg(), show: false, title: 'Pulse',
+    ...chromeOpts(40), show: false, title: 'Pulse',
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true, sandbox: true, devTools: false },
   })
   const win = pulseWindow
+  chromeTrack(win)
+  // native close button: ask the window first (it shows its keep-the-boost question); app quit and a dead page close at once
+  win.on('close', e => { if (win.__puCloseOk || puQuitting || win.webContents.isCrashed()) return; e.preventDefault(); win.webContents.send('pulse2-close-request') })
   const wcId = win.webContents.id
   win.loadFile('pulse.html', { query: puWinQuery() })
   win.once('ready-to-show', () => { win.show(); if (prefs.pin) win.setAlwaysOnTop(true, 'floating') })
@@ -13048,7 +13051,7 @@ pu2Handle('pulse2-prefs', (a, s) => s.prefs())
 pu2Handle('pulse2-set-prefs', (a, s) => { const r = s.setPrefs(a); puHudApply(); if (pulseWindow && !pulseWindow.isDestroyed()) pulseWindow.setAlwaysOnTop(!!r.prefs.pin, 'floating'); puKeysSync(); return r })
 pu2Handle('pulse2-open-cockpit', () => puOpenCockpit())
 pu2Handle('pulse2-hud', (a) => (a.on === false ? puCloseHud() : a.on === true ? puOpenHud() : puToggleHud()))
-pu2Handle('pulse2-close-cockpit', () => { if (pulseWindow && !pulseWindow.isDestroyed()) pulseWindow.close(); return { ok: true } })
+pu2Handle('pulse2-close-cockpit', () => { if (pulseWindow && !pulseWindow.isDestroyed()) { pulseWindow.__puCloseOk = true; pulseWindow.close() } return { ok: true } })
 
 app.on('will-quit', () => { try { puKeys.unregisterAll() } catch {} })
 
@@ -13477,6 +13480,8 @@ const chromeOpts = (height) => ({ titleBarStyle: 'hidden', titleBarOverlay: { ..
 const chromeTrack = (win) => { chromeWindows.add(win); win.once('closed', () => chromeWindows.delete(win)); return win }
 function chromeRefresh() { for (const w of chromeWindows) { if (w.isDestroyed()) continue; try { w.setTitleBarOverlay(chromeColors()); if (!chromeMica()) w.setBackgroundColor(windowBg()) } catch {} } }
 nativeTheme.on('updated', chromeRefresh)
+let puQuitting = false
+app.on('before-quit', () => { puQuitting = true })   // a quitting app never waits for the Pulse close question
 ipcMain.handle('bios-hyper-v', async (_, { action } = {}) => {
   if (!requiresPremium('bios-hyper-v')) return { ok: false, reason: 'premium_required' }
   const cmd = action === 'apply' ? 'bcdedit /set hypervisorlaunchtype off' : 'bcdedit /set hypervisorlaunchtype auto'

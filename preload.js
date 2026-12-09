@@ -130,6 +130,7 @@ contextBridge.exposeInMainWorld('api', {
   pulse2Hud:              (on)     => ipcRenderer.invoke('pulse2-hud', { on }),
   onPulse2Live:           (cb)     => on('pulse2-live', cb),
   onPulse2Event:          (cb)     => on('pulse2-event', cb),
+  onPulse2CloseRequest:   (cb)     => on('pulse2-close-request', cb),
   autodetectAomAnswers:   ()       => ipcRenderer.invoke('autodetect-aom-answers'),
   onDeviceRemoveProgress: (cb)     => on('device-remove-progress', cb),
   offDeviceRemoveProgress: ()      => ipcRenderer.removeAllListeners('device-remove-progress'),
