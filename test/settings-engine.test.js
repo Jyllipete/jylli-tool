@@ -18,7 +18,7 @@ const main = read('main.js')
 test('schema: unique keys, known sections, defaults accepted by their own type', () => {
   const keys = SC.LIST.map(e => e.key)
   assert.equal(new Set(keys).size, keys.length)
-  assert.ok(keys.length >= 24)
+  assert.ok(keys.length >= 22)   // 24 until the Visual style and 3D visuals settings went with the 3D stage (redesign)
   for (const e of SC.LIST) {
     assert.ok(SC.SECTIONS.includes(e.section), e.key)
     assert.ok(M.coerce(e, e.def).ok, 'default of ' + e.key)

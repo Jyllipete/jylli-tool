@@ -11,7 +11,7 @@
     return { rebuild: prev == null || shape(prev) !== shape(next), cells }
   }
 
-  const enabled = () => !!(root.JylliWorld && root.JylliWorld.rolling())
+  const enabled = () => false
 
   function set(el, text) {
     if (el._jxText === text) return

@@ -58,7 +58,7 @@
   }
 
   function save(s, rig) {
-    let img = null; try { img = root.JylliTwin && JylliTwin.snapshot && JylliTwin.snapshot() } catch {}
+    const img = null
     const cv = draw(document.createElement('canvas'), s, rig, img)
     cv.toBlob(b => {
       if (!b) return

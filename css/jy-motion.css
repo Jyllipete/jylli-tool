@@ -1,0 +1,70 @@
+/* Motion and small shared behaviours that outlived the glass layer (redesign Phase 6): odometer digits, provenance tip, hold fill,
+   toast layout and entry, status pulses. The glass, 3D stage and rig rules are deleted. Toast and dialog colours are in css/jy-shell.css. */
+
+/* numbers */
+.jx-odo { display: inline-flex; vertical-align: baseline; height: 1em; line-height: 1; overflow: hidden; font-variant-numeric: tabular-nums; }
+.jx-od { display: inline-block; height: 1em; overflow: hidden; }
+.jx-od[data-d] { width: .62em; text-align: center; }
+.jx-od > i { display: block; font-style: normal; line-height: 1; transition: transform calc(620ms * var(--motion-scale, 1)) cubic-bezier(.2,.9,.25,1.06); }
+.jx-pending { animation: jx-shimmer 1s ease-in-out infinite; }
+@keyframes jx-shimmer { 50% { opacity: .4; } }
+[data-metric] { cursor: help; }
+
+/* provenance tag: where a number came from and how old it is */
+#jx-prov { position: fixed; z-index: 9000; pointer-events: none; padding: 7px 11px; border-radius: 9px; font: 400 11.5px/1.35 var(--font); background: var(--j-t1); color: var(--j-layer); box-shadow: var(--jy-shadow-menu); opacity: 0; transform: translateY(4px); transition: opacity 120ms, transform 120ms; max-width: 300px; }
+#jx-prov.show { opacity: 1; transform: none; }
+#jx-prov b { display: block; font-weight: 600; }
+#jx-prov span { color: var(--j-t3); }
+
+/* hold to apply */
+.jx-hold { --p: 0; position: relative; overflow: hidden; user-select: none; }
+.jx-hold::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(var(--c-accent-rgb), .55), var(--c-accent)); transform-origin: left; transform: scaleX(var(--p)); mix-blend-mode: normal; opacity: .85; pointer-events: none; }
+.jx-hold > * { position: relative; z-index: 1; }
+.jx-hold.jx-holding { transform: scale(.99); }
+
+
+/* Toasts: bottom centre, newest on top. */
+#toast-container { top: auto; right: auto; left: 50%; bottom: 44px; transform: translateX(-50%); width: min(440px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; align-items: stretch; pointer-events: none; }
+
+#toast-container > * { pointer-events: auto; }
+.toast, .toast.ok, .toast.err, .toast.warn, .toast.info {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 10px 12px 14px; border-radius: 14px; width: 100%;
+  animation: jx-toast-in 360ms var(--ease-out, ease) both;
+}
+.toast::before, .toast::after { content: none; }
+.toast.out { animation: jx-toast-out 180ms ease-in both; }
+.toast .toast-icon-wrap, .toast.ok .toast-icon-wrap, .toast.err .toast-icon-wrap, .toast.warn .toast-icon-wrap, .toast.info .toast-icon-wrap { width: 20px; height: 20px; margin-top: 1px; background: none; border: 0; border-radius: 0; font-size: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
+.toast.ok .toast-icon-wrap { color: var(--c-success); } .toast.err .toast-icon-wrap { color: var(--c-danger); } .toast.warn .toast-icon-wrap { color: var(--c-warning); } .toast.info .toast-icon-wrap { color: var(--c-accent-fg, var(--c-accent)); }
+.toast .toast-title { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; color: var(--c-text-primary); line-height: 1.35; overflow-wrap: anywhere; }
+.toast .toast-msg { font-size: 12.5px; color: var(--c-text-secondary); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+.toast .toast-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.toast .toast-action { border: 0; font: 600 12.5px var(--font); padding: 5px 12px; border-radius: 8px; cursor: pointer; }
+.toast .toast-part { border: 0; background: none; color: var(--c-text-secondary); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; margin-left: auto; }
+.toast .toast-bar, .toast.ok .toast-bar, .toast.err .toast-bar, .toast.warn .toast-bar, .toast.info .toast-bar { height: 2px; border-radius: 1px; margin-top: 9px; background: rgba(255,255,255,.28); transform-origin: left; animation: jx-toast-bar linear forwards; }
+.toast .toast-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 8px; background: none; color: var(--c-text-tertiary); cursor: pointer; }
+.toast[hidden] { display: none !important; }
+#toast-more { align-self: center; font-size: 12px; color: var(--c-text-secondary); padding: 3px 12px; border-radius: 99px; background: var(--j-raised); border: 1px solid var(--j-line-strong); }
+@keyframes jx-toast-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes jx-toast-out { to { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes jx-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast.out { animation-duration: 1ms; } .toast .toast-bar { animation: none; } }
+body.game-live #toast-container { bottom: 44px; }
+
+/* ── pulses on the compositor: the ring is a static pseudo-element whose opacity fades, instead of animating box-shadow (a repaint every frame) ── */
+@keyframes jxRing { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
+#badge-boost, .aria-pulse, .btn-urgent-admin, .btn-urgent-warn, [style*="xmp-pulse"] { position: relative; }
+#badge-boost::after, .aria-pulse::after, .btn-urgent-admin::after, .btn-urgent-warn::after, [style*="xmp-pulse"]::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; animation: jxRing 2s ease-in-out infinite; }
+#badge-boost { animation: none; }
+#badge-boost::after { box-shadow: 0 0 0 4px var(--cyan-glow); }
+.aria-pulse { animation: none; }
+.aria-pulse::after { box-shadow: 0 0 0 4px rgba(var(--c-accent-rgb), .35); animation-duration: 1.8s; }
+
+.btn-urgent-admin, .btn-urgent-warn { animation: none; }
+.btn-urgent-admin::after { box-shadow: 0 0 0 1px rgba(var(--c-danger-rgb), .35); }
+.btn-urgent-warn::after { box-shadow: 0 0 0 1px rgba(var(--c-warning-rgb), .35); animation-duration: 2.5s; }
+[style*="xmp-pulse"] { animation: none !important; }
+[style*="xmp-pulse"]::after { box-shadow: 0 0 0 4px rgba(184,120,0,.3); }
+/* the over-budget bar flashes by opacity rather than a brightness/saturate filter */
+@keyframes bbFlash { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { #badge-boost::after, .aria-pulse::after, .btn-urgent-admin::after, .btn-urgent-warn::after, [style*="xmp-pulse"]::after { animation: none; } }

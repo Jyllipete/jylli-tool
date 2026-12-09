@@ -272,7 +272,7 @@
       close(); onConfirm(typed)
     }
     if (root.JylliHold) root.JylliHold.attach(go, 650, run)
-    go.addEventListener('click', () => { if (!(root.JylliWorld && root.JylliWorld.holdToApply())) run() })
+    go.addEventListener('click', () => { if (!(root.JylliFriction && root.JylliFriction.holdToApply())) run() })
     ;(typedEl || go).focus()
   }
 

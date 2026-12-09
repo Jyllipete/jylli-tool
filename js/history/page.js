@@ -147,7 +147,6 @@
       S.busy = null
       if (S.disposed) return
       if (res && res.ok) {
-        try { root.JylliWorld && root.JylliWorld.undoPulse(null, list) } catch (e) { /* decoration */ }
         try { root.JylliSound && root.JylliSound.play('undo') } catch (e) { /* no sound */ }
         const n = (res.results || []).length
         root.toast(T(n === 1 ? 'undoneN_1' : 'undoneN', { n }), (res.results || []).some(r => r.fallback) ? T('undoneFallback') : T('undoneS'), 'ok')

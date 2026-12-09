@@ -64,13 +64,6 @@
       b.onclick = () => { try { opts.action.run && opts.action.run() } finally { close() } }
       acts.appendChild(b)
     }
-    if (opts.part && root.JylliTwin) {
-      const p = document.createElement('button'); p.type = 'button'; p.className = 'toast-part'; p.innerHTML = '<i class="fa fa-microchip" aria-hidden="true"></i>'
-      p.setAttribute('aria-label', typeof tUI === 'function' ? tUI('toastShowPart') : 'Show the part')
-      const flash = () => { try { JylliTwin.pulse(opts.part) } catch {} }
-      p.onmouseenter = flash; p.onfocus = flash; p.onclick = () => { try { JylliTwin.select(opts.part) } catch {} }
-      acts.appendChild(p)
-    }
     if (!acts.children.length) acts.remove()
     const bar = t.querySelector('.toast-bar'); bar.style.animationDuration = `${duration}ms`
 

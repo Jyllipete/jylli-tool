@@ -290,7 +290,6 @@
       if (!out || !out.ok) { S.phase = 'ready'; try { root.toast('', T('runFailed'), 'warn', 4000) } catch (e) { /* ignore */ } paintVerdict(); doScan({}); return }
       S.receipt = out.receipt; S.phase = 'done'
       core.state('done'); core.label(T('freed')); core.value(out.receipt.total); core.ripple()
-      try { if (root.JylliWorld && out.receipt.total > 0) { root.JylliWorld.freedBurst(out.receipt.total); root.JylliWorld.driveFreed(out.receipt.total) } } catch (e) { /* world off */ }
       paintVerdict(); paintReceipt()
       doScan({ quiet: true })
     }

@@ -658,7 +658,6 @@
     S.timers.push(setInterval(tick, 1000))
 
     // ── start ──
-    twinInit()
     ariaInitPanel()
     if (root._pendingFrameSession) showFrameSession(root._pendingFrameSession)
     buildGameCarousel(q('#hm-games'))

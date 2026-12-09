@@ -343,7 +343,7 @@ async function debloatShots(win, dir, logs, report) {
     await shot(win, path.join(dir, 'debloat-5-' + v + '.png'))
   }
   await js("document.querySelector('.db-bar [data-id=\"lean\"]')?.click()"); await sleep(500)
-  await js('window.JylliWorld && (JylliWorld.holdToApply = () => false), 0'); await js("(document.querySelector('.db-verdict [data-act=\"clean\"]'))?.click()"); await sleep(600)
+  await js('window.JylliFriction && (JylliFriction.holdToApply = () => false), 0'); await js("(document.querySelector('.db-verdict [data-act=\"clean\"]'))?.click()"); await sleep(600)
   await shot(win, path.join(dir, 'debloat-6-confirm.png'))
   await js("document.getElementById('confirm-modal-ok')?.click()").catch(() => {}); await sleep(1500)
   await shot(win, path.join(dir, 'debloat-7-receipt.png'))
@@ -601,10 +601,9 @@ async function main() {
     }
     if (arg('metrics', false)) {   // --metrics <s>: sample app.getAppMetrics() on the last page for s seconds (CPU % summed over processes, working set MB)
       const secs = Number(arg('metrics', 20)) || 20, rows = []
-      if (arg('rig', null) === 'off') { await win.webContents.executeJavaScript("settings.visuals3d='off'; JylliWorld.apply(); showPage('dashboard')").catch(e => report.push('rig off failed: ' + e.message)); await sleep(1500) }
       if (arg('gl', false)) { win.showInactive(); await sleep(1500) }   // a hidden window renders no frames, which would hide the rig's cost
       await win.webContents.executeJavaScript("window.__fps = 0; (function t() { window.__fps++; requestAnimationFrame(t) })()").catch(() => {})
-      const rig = await win.webContents.executeJavaScript("document.body.classList.contains('world-on')").catch(() => null)
+      const rig = false
       app.getAppMetrics(); await sleep(1000)
       for (let i = 0; i < secs; i++) { const m = app.getAppMetrics(); rows.push({ cpu: m.reduce((a, p) => a + p.cpu.percentCPUUsage, 0), mb: m.reduce((a, p) => a + p.memory.workingSetSize, 0) / 1024, gpu: m.filter(p => p.type === 'GPU').reduce((a, p) => a + p.cpu.percentCPUUsage, 0) }); await sleep(1000) }
       const avg = k => +(rows.reduce((a, r) => a + r[k], 0) / rows.length).toFixed(2), max = k => +Math.max(...rows.map(r => r[k])).toFixed(1)

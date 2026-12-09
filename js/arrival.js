@@ -350,11 +350,6 @@
     root.settings.uiSounds = e.target.checked; save()
     if (e.target.checked) play('welcome')
   }
-  function onOver(e) {
-    const c = e.target.closest && e.target.closest('[data-shot]'); if (!c || !root.JylliWorld || !root.JylliTwin) return
-    try { root.JylliWorld.enabled() && root.JylliTwin.shot(c.dataset.shot) } catch {}
-  }
-
   function onKey(e) {
     if (!A) return
     const el = rootEl()
@@ -385,7 +380,7 @@
     root.settings.arrival = Object.assign({}, saved, { v: 1, scene: A.scene, profile: A.profile, startedAt: (saved && saved.startedAt) || Date.now(), completedAt: opts.rerun ? null : (saved && saved.completedAt) || null })
     save()
     el.style.display = 'flex'; el.classList.add('open'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true')
-    if (!el._wired) { el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('mouseover', onOver); el.addEventListener('focusin', onOver); el._wired = true }
+    if (!el._wired) { el.addEventListener('click', onClick); el.addEventListener('change', onChange); el._wired = true }
     document.addEventListener('keydown', onKey, true)
     if (A.scene >= 2) startPrep()
     await render(true)

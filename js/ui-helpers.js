@@ -284,9 +284,8 @@ function showUndoSnackbar(id, name, journalId) {
   _lastAppliedTweak = id
   _lastJournalId = journalId || null
   window._journalUndoTarget = journalId ? { entryId: journalId } : null
-  window._lastUndoParts = window.JylliWorld ? [JylliWorld.partFor(id)] : null
   if (window.JylliToast) JylliToast.dismissTag('undo')
-  toast(`${tUI('undoApplied')}: ${name}`, '', 'ok', 8000, { tag: 'undo', part: window.JylliWorld ? JylliWorld.partFor(id) : null, action: { label: tUI('chronoUndo'), run: () => undoLastTweak() } })
+  toast(`${tUI('undoApplied')}: ${name}`, '', 'ok', 8000, { tag: 'undo', action: { label: tUI('chronoUndo'), run: () => undoLastTweak() } })
 }
 function hideUndoSnackbar() {
   if (window.JylliToast) JylliToast.dismissTag('undo')
@@ -306,7 +305,6 @@ async function undoLastTweak() {
       if (ok) res = await api.journalUndo({ target, force: true })
       else return
     }
-    if (res && res.ok && window.JylliWorld) { try { JylliWorld.undoPulse(window._lastUndoParts, document.getElementById('page-content')) } catch {} }
     if (res && res.ok) { try { JylliSound.play('undo') } catch {} toast(tUI('undoDone'), '', 'ok'); try { invalidatePageCache(currentPage); showPage(currentPage) } catch {} }
     else toast(tUI('undoFailed'), '', 'err')
     _lastAppliedTweak = null

@@ -16,7 +16,7 @@
 <title>Jylli Tool</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/pro.css">
-<link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/jy-motion.css">
 <link rel="stylesheet" href="css/tour.css">
 <link rel="stylesheet" href="css/arrival.css">
 <link rel="stylesheet" href="css/auto-opti.css">
@@ -157,7 +157,6 @@
   </div>
 
   <!-- Stage: the rig assembles here as each detection result arrives (js/boot-stage.js); leader lines run from the rows to the parts -->
-  <div class="boot-stage j-twin-slot" id="boot-twin-slot" role="img" aria-label="Your PC being identified"></div>
   <svg class="boot-leaders" id="boot-leaders" aria-hidden="true"></svg>
 
   <!-- Center column: headline, one row per read, identity card, escape hatches -->
@@ -456,8 +455,6 @@
   </div>
 </div>
 
-<!-- world: the persistent 3D stage behind everything (css/glass.css, js/world.js); outside #app because its entrance animation would turn fixed into relative -->
-<div id="world" aria-hidden="true"><div class="j-twin-slot" id="world-slot" data-twin-view="rig:home"></div><div id="world-vignette"></div></div>
 <div id="app" class="hidden">
   <!-- Title bar -->
   <div class="j-titlebar">
@@ -594,21 +591,10 @@
 <script src="js/ui4/provenance.js"></script>
 <script src="js/ui4/hold.js"></script>
 <script src="js/ui4/toast.js"></script>
-<script src="js/world.js"></script>
 <script src="js/symptoms.js"></script>
-<script src="js/chronoline.js"></script>
-<script src="js/callouts.js"></script>
 <script src="js/sharecard.js"></script>
 <script src="js/regions.js"></script>
 <script src="js/telemetry.js"></script>
-<script src="js/twin/layout.js"></script>
-<script src="js/twin/mapping.js"></script>
-<script src="js/twin/motion.js"></script>
-<script src="js/twin/fallback.js"></script>
-<script src="js/twin/kit.js"></script>
-<script src="js/twin/engine.js"></script>
-<script src="js/twin/host.js"></script>
-<script src="js/boot-stage.js"></script>
 <script src="js/boot/pure.js"></script>
 <script src="js/boot/sequence.js"></script>
 <script src="js/icons.js"></script>
@@ -619,6 +605,7 @@
 <script src="js/tweak-flags.js"></script>
 <script src="js/restore-nudge.js"></script>
 <script src="js/restore-nudge-ui.js"></script>
+<script src="js/chronoline.js"></script>
 <script src="lib/home/model.js"></script>
 <script src="lib/home/moves.js"></script>
 <script src="lib/home/proof.js"></script>
@@ -626,6 +613,7 @@
 <script src="lib/home/trace.js"></script>
 <script src="lib/home/processes.js"></script>
 <script src="js/home/pure.js"></script>
+<script src="js/friction.js"></script>
 <script src="js/home/views.js"></script>
 <script src="js/home/trace-view.js"></script>
 <script src="js/home/page.js"></script>
@@ -966,17 +954,10 @@ async function init(isPremium = false) {
       el.classList.remove('complete', 'handoff', 'handoff-done')
       _bootResolve()
     }
-    // With the boot stage running, the rig's canvas travels to Home first (js/boot-stage.js); otherwise the old slide-out.
-    if (window.JylliBootStage && JylliBootStage.active) {
-      JylliBootStage.finish().then(hide, hide)
-      setTimeout(hide, 3000)   // never leave the overlay up if the handoff stalls
-      return
-    }
     el.classList.add('complete')
     setTimeout(hide, 1050)
   }
 
-  if (!_resumePage) { try { window.JylliBootStage && JylliBootStage.start() } catch (e) { api.startupTrace?.(`boot stage failed to start: ${e?.message}`) } }
   api.offAutoOptiProgress()
   api.onAutoOptiProgress(({ step, total, label, id, status }) => {
     if (window._aomProgressHandler) { window._aomProgressHandler({ step, total, label, id, status }); return }
@@ -1463,7 +1444,6 @@ function showPage(page, tabId) {
   currentPage = page
   try { api.uiPageChanged && api.uiPageChanged(page) } catch (e) {}
   if (route) Shell.render(route)
-  if (route) { try { JylliWorld.route(route) } catch {} }
 
   if (metricsInterval && page !== 'dashboard' && page !== 'process-manager') { clearInterval(metricsInterval); metricsInterval = null }
   if (page === 'dashboard' || page === 'process-manager') startMetrics()
@@ -1491,7 +1471,6 @@ function showPage(page, tabId) {
       if (window._navToken !== navToken) return
     }
     c.classList.remove('page-exit')
-    try { JylliTwin.park() } catch {}   // move the persistent 3D canvas out before this page's DOM is replaced
     // Run any registered cleanup for the page we just left
     if (leavingPage && leavingPage !== page && _pageCleanupFns[leavingPage]) {
       try { _pageCleanupFns[leavingPage]() } catch {}
@@ -1554,7 +1533,6 @@ function initPersonalization() {
   if (theme !== settings.theme || 'accentColor' in settings) { settings.theme = theme; delete settings.accentColor; api.saveSettings(settings).catch(() => {}) }
   applyTheme(theme)
   applyMotionMode(settings.motionMode || 'default')
-  try { JylliWorld.apply() } catch {}
   initAdvancedMode()
   initLanguage()
 }
@@ -1584,7 +1562,6 @@ async function setLanguage(lang) {
   await api.saveSettings(settings).catch(() => {})
   invalidatePageCache()
   applyI18n()
-  try { window.JylliChrono && JylliChrono.labels() } catch {}   // the Timeline is built once, so it relabels itself on a language switch
   showPage(currentPage)
 }
 
@@ -2496,7 +2473,6 @@ async function applyTweak(id, action = 'apply') {
   let result
   try { result = await api.runTweak(id, action) } catch (e) { result = { ok: false, error: String(e?.message || e) } }   // a rejected IPC call must not leave the UI stuck on "Running…"
   if (!result) result = { ok: false }
-  if (result.ok && action === 'apply' && window.JylliWorld) { try { JylliWorld.pulseTweak(id, applyBtn) } catch {} }   // light from the button into the part
 
   // Tweak Diff: snapshot after and persist to tweak_diff_log in localStorage
   if (_diffBefore && result.ok) {

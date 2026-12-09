@@ -9,7 +9,7 @@
   function attach(btn, ms, done) {
     if (!btn || btn._jxHold) return
     btn._jxHold = true
-    const needHold = () => !!(root.JylliWorld && root.JylliWorld.holdToApply())
+    const needHold = () => !!(root.JylliFriction && root.JylliFriction.holdToApply())
     btn.classList.add('jx-hold')
     let raf = 0, t0 = 0, on = false, fired = false
     const set = p => btn.style.setProperty('--p', p)

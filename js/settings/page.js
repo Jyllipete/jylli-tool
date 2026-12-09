@@ -34,15 +34,6 @@
     theme: v => { settings.theme = v; root.applyTheme(v); return save() },
     colorScheme: v => root.settingsSetScheme(v),
     motionMode: v => root.settingsSetMotionMode(v),
-    uiMode: async v => {
-      settings.uiMode = v
-      const r = await save()
-      const was = document.body.classList.contains('world-on')
-      try { JylliWorld.apply() } catch (e) { /* the world layer is optional */ }
-      if (was !== document.body.classList.contains('world-on')) { try { root.showPage(currentPage) } catch (e) { /* the page re-attaches its twin slot */ } }
-      return r
-    },
-    visuals3d: v => { settings.visuals3d = v; try { JylliTwin.applySetting() } catch (e) { /* no 3D layer */ } return save() },
     uiSounds: v => root.settingsToggleUiSounds(v),
     toursEnabled: v => root.settingsToggleTours(v),
     silentModeEnabled: v => root.settingsToggleSilentMode(v),
@@ -187,31 +178,19 @@
       }
       if (key === 'lowResourceMode' && value) o.note = T('lowResNote')
       if (key === 'ariaFpsHudEnabled' && !o.locked) o.control = V.button(ctx, { act: 'hud-config', text: U('ariaFpsHudConfigure'), icon: 'sliders' }) + V.switchCtl(ctx, e, value)
-      if (key === 'visuals3d') o.note = visuals3dStatus()
-      if (key === 'uiMode') o.note = stageStats()
       if (key === 'discordRpcEnabled') o.value = settings.discordRpcEnabled !== false
       return V.row(ctx, e, o)
     }
     const rows = (keys, hits) => keys.map(k => row(k, hits)).filter(Boolean)
     const block = (id, html, hits) => (!hits || hits.has('block:' + id) ? html() : '')
 
-    function visuals3dStatus() {
-      const tw = root.JylliTwin
-      if (!tw) return ''
-      const why = { 'off-by-setting': 'twinWhyOff', 'webgl-unavailable': 'twinWhyWebgl', 'software-renderer': 'twinWhySoftware', 'too-slow': 'twinWhySlow', 'bundle-missing': 'twinWhyBundle', 'context-lost': 'twinWhyLost', 'quality-static': 'twinWhyOff' }
-      return tw.state === 'live' ? U('twinStateLive') + ' (' + tw.quality + ')' : tw.state === 'static' ? U(why[tw.reason] || 'twinWhyOff') : ''
-    }
-    function stageStats() {
-      const s = root.JylliTwin && JylliTwin.stats
-      return s && (s.gameRendered || s.gameSkipped) ? tUIf('stageStats', { r: s.gameRendered, s: s.gameSkipped }) : ''
-    }
 
     const BODY = {
       general: h => V.group(rows(['language', 'startAtLogin', 'startInTray', 'hideOnGame'], h)) + V.group(rows(['applyMode', 'advancedMode'], h)),
       appearance: h => {
         const parts = []
         if (!h || h.has('theme')) parts.push(`<div class="st-block"><div class="st-block-h"><span class="st-name">${esc(T('theme'))}</span><span class="st-desc">${esc(T('themeHint'))}</span></div>${V.themes(ctx, settings.theme || 'jylli')}</div>`)
-        parts.push(V.group(rows(['colorScheme', 'motionMode', 'uiMode', 'visuals3d'], h)))
+        parts.push(V.group(rows(['colorScheme', 'motionMode'], h)))
         return parts.join('')
       },
       sound: h => {

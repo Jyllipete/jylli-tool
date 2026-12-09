@@ -123,8 +123,6 @@
     const d = dock(); d.querySelectorAll('button').forEach(b => { b.disabled = true })
     const btn = d.querySelector('#stage-apply'); if (btn) btn.textContent = tUI('stageApplying')
     // the light leaves the button for the part each change touches while the batch runs
-    lastParts = root.JylliWorld ? JylliWorld.partsFor(items.map(i => i.tweakId)) : []
-    const lit = root.JylliWorld ? JylliWorld.pulseTo(btn, JylliWorld.partsFor(items.map(i => i.tweakId))) : Promise.resolve()
     try { root.api.setProgress && root.api.setProgress(2) } catch {}   // taskbar: indeterminate while the batch runs
     let res = null
     try { res = await root.api.applyBatch({ items, via: 'stage', restorePoint: 'auto', label: 'staged' }) } catch (e) { res = { ok: false, error: String(e && e.message || e) } }
@@ -141,7 +139,6 @@
     if ([...okIds].some(id => meta[id] && meta[id].reboot)) markRebootNeeded()
     try { invalidatePageCache(currentPage) } catch {}
     try { root.JylliSound && JylliSound.play(okIds.size ? 'apply' : 'warning') } catch {}
-    if (okIds.size && root.JylliChrono) { await lit; try { JylliChrono.noteApplied({ batchId: res.batchId, n: okIds.size, parts: JylliWorld.partsFor([...okIds]) }) } catch {} }
     if (okIds.size) {
       const extra = failed.length ? t('stageFailedSome', { n: failed.length }) : '', extraType = failed.length ? 'warn' : 'ok'
       if (res.batchId) showBatchUndo(res.batchId, okIds.size, extra, extraType)   // the Undo lives inside this one toast
@@ -152,9 +149,8 @@
 
   function showBatchUndo(batchId, n, extra, extraType) {
     root._journalUndoTarget = { batchId }
-    root._lastUndoParts = root.JylliWorld ? lastParts : null
     if (root.JylliToast) JylliToast.dismissTag('undo')
-    toast(t('stageDone', { n }), extra || '', extraType || 'ok', 12000, { tag: 'undo', part: lastParts[0] || null, action: { label: tUI('chronoUndo'), run: () => root.undoLastTweak && root.undoLastTweak() } })
+    toast(t('stageDone', { n }), extra || '', extraType || 'ok', 12000, { tag: 'undo', action: { label: tUI('chronoUndo'), run: () => root.undoLastTweak && root.undoLastTweak() } })
   }
 
   document.addEventListener('keydown', e => {

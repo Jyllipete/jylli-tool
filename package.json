@@ -7,7 +7,7 @@
     "start": "electron .",
     "build": "electron-builder --win --x64",
     "pack": "electron-builder --dir",
-    "check": "node tools/check.js && node tools/scan-injection.js && node tools/check-ui.js && node tools/check-design.js && node tools/redesign/theme-lab.js --verify && node tools/redesign/build-icons.js --verify && node tools/redesign/build-fa-bridge.js --verify && node tools/check-contrast.js && node tools/check-keys.js && node tools/check-vendor.js && node tools/journal-coverage.js --check",
+    "check": "node tools/check.js && node tools/scan-injection.js && node tools/check-ui.js && node tools/check-design.js && node tools/redesign/theme-lab.js --verify && node tools/redesign/build-icons.js --verify && node tools/redesign/build-fa-bridge.js --verify && node tools/check-contrast.js && node tools/check-keys.js && node tools/journal-coverage.js --check",
     "test": "node --test \"test/**/*.test.js\"",
     "preview": "electron tools/ui-preview/preview-main.js",
     "build:uninstaller": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/installer/build.ps1 -Uninstaller",
@@ -79,8 +79,7 @@
     "electron": "^45.0.0",
     "electron-builder": "^26.18.0",
     "esbuild": "0.24.2",
-    "ffmpeg-static": "^5.3.0",
-    "three": "0.170.0"
+    "ffmpeg-static": "^5.3.0"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.2.0",

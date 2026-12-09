@@ -23,8 +23,6 @@
       case 'applyMode': return U('applyMode_' + v)
       case 'colorScheme': return U('scheme' + cap(v))
       case 'motionMode': return U('motion' + cap(v))
-      case 'uiMode': return U('uiMode_' + v)
-      case 'visuals3d': return U('visuals3d_' + v)
       case 'discordPresence.detail': return U(v === 'full' ? 'dpFull' : 'dpMinimal')
       case 'discordPresence.whenHidden': return U(v === 'clear' ? 'dpTrayClear' : 'dpTrayKeep')
       default: return String(v)
@@ -32,7 +30,7 @@
   }
 
   const SWITCH_IDS = { startAtLogin: 'settings-startup-check', startInTray: 'settings-start-tray-check', hideOnGame: 'settings-hide-on-game-check', advancedMode: 'settings-adv-check' }
-  const SEG_ATTR = { applyMode: 'data-applymode', colorScheme: 'data-scheme', uiMode: 'data-uimode', visuals3d: 'data-v3d', 'discordPresence.detail': 'data-dp-detail', 'discordPresence.whenHidden': 'data-dp-hidden' }
+  const SEG_ATTR = { applyMode: 'data-applymode', colorScheme: 'data-scheme', 'discordPresence.detail': 'data-dp-detail', 'discordPresence.whenHidden': 'data-dp-hidden' }
 
   V.switchCtl = function (c, e, value, disabled) {
     const id = SWITCH_IDS[e.key] ? ` id="${SWITCH_IDS[e.key]}"` : ''

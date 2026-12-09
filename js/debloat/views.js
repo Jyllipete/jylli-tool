@@ -76,7 +76,7 @@
   const loadingHtml = (ctx, k) => `<div class="db-wait"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i><span>${ctx.esc(ctx.T(k))}</span></div>`
   const errHtml = (ctx, retry) => `<div class="db-wait err"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i><span>${ctx.esc(ctx.T('loadFailed'))}</span><button type="button" class="db-sec sm" data-retry>${ctx.esc(ctx.T('retry'))}</button></div>`
   const when = (ctx, ts) => { const d = Math.floor((Date.now() - ts) / DAY); return d < 1 ? ctx.T('agoToday') : d < 60 ? ctx.T('agoDays', { n: d }) : d < 700 ? ctx.T('agoMonths', { n: Math.round(d / 30) }) : ctx.T('agoYears', { n: Math.round(d / 365) }) }
-  const holdOr = (btn, run) => { if (root.JylliHold) root.JylliHold.attach(btn, 650, run); btn.addEventListener('click', () => { if (!(root.JylliWorld && root.JylliWorld.holdToApply && root.JylliWorld.holdToApply())) run() }) }
+  const holdOr = (btn, run) => { if (root.JylliHold) root.JylliHold.attach(btn, 650, run); btn.addEventListener('click', () => { if (!(root.JylliFriction && root.JylliFriction.holdToApply())) run() }) }
   const label = (ctx, id) => id.startsWith('shell:') ? ctx.T('shellEntry', { id: id.slice(6) }) : ctx.nameOf(id)
 
   // ───────────────────────── Ad map ─────────────────────────

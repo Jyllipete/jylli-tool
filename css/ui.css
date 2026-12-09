@@ -723,39 +723,9 @@
 .j-legend-item > span:last-child { color: var(--c-text-tertiary); }
 
 /* ═══ 3D twin stage (js/twin, js/pages/home.js) ═══ */
-#page-content .j-home-hero-twin { display: grid; grid-template-columns: minmax(300px, 1.25fr) minmax(300px, 1fr); gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
 .j-home-hero-side { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 22px 26px; min-width: 0; }
 .j-home-hero-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
-.j-home-hero-twin .j-home-hero-actions { min-width: 0; }
-.j-twin-stage { position: relative; min-height: 300px; background: radial-gradient(ellipse at 42% 62%, color-mix(in oklab, var(--c-accent, #8B7CF6) 16%, var(--twin-bg-a)) 0%, var(--twin-bg-a) 48%, var(--twin-bg-b) 100%); color: var(--twin-text); border-right: 1px solid var(--twin-line); }
-.j-twin-slot { position: absolute; inset: 0; }
-.j-twin-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity calc(400ms * var(--motion-scale)) var(--ease-out); cursor: grab; touch-action: none; }
-.j-twin-live .j-twin-canvas { opacity: 1; }
-.j-twin-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity calc(400ms * var(--motion-scale)) var(--ease-out); }
-.j-twin-live .j-twin-fallback { opacity: 0; pointer-events: none; }
-.j-twin-svg { width: 100%; height: 100%; max-height: 100%; }
-.j-twin-svg .j-twin-part { fill: rgba(255,255,255,0.05); stroke: rgba(255,255,255,0.28); stroke-width: 1; }
-.j-twin-svg .j-twin-decor { fill: none; stroke: rgba(255,255,255,0.16); }
-.j-twin-svg .j-twin-ghost { fill: none; stroke-dasharray: 4 4; stroke: rgba(255,255,255,0.22); }
-.j-twin-svg [data-heat="cool"] { stroke: var(--c-accent); }
-.j-twin-svg [data-heat="warm"] { stroke: var(--c-warning); }
-.j-twin-svg [data-heat="hot"] { stroke: var(--c-danger); }
-.j-twin-hint { position: absolute; left: 14px; bottom: 12px; font-size: var(--fs-1); color: var(--twin-text-dim); pointer-events: none; }
-.j-twin-assembly ~ .j-twin-hint, .j-twin-stage:has(.j-twin-assembly) .j-twin-hint { opacity: 0; }   /* the assembly/auto-optimize bar sits in the same corner */
-.j-twin-inspector { position: absolute; right: 12px; top: 12px; width: min(250px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 12px 14px; background: rgba(14,14,18,0.86); border: 1px solid var(--twin-line); border-radius: var(--r-md); backdrop-filter: blur(6px); font-size: var(--fs-2); }
-.j-twin-inspector[hidden], .j-twin-hint[hidden] { display: none; }
-.j-twin-insp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.j-twin-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-top: 1px solid var(--twin-line); }
-.j-twin-row > span:first-child { color: var(--twin-text-dim); }
-.j-twin-row > span:last-child { text-align: right; min-width: 6ch; font-variant-numeric: tabular-nums; }
-.j-twin-ghost-note { margin-bottom: 8px; padding: 6px 8px; border: 1px dashed var(--twin-line); border-radius: var(--r-sm); color: var(--twin-text-dim); }
-.j-twin-parts { position: absolute; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; max-width: 60%; opacity: 0; }
-.j-twin-parts:focus-within, .j-twin-parts:hover { opacity: 1; }
-.j-metric-na { color: var(--twin-text-dim); }
-@media (max-width: 1100px) { #page-content .j-home-hero-twin { grid-template-columns: 1fr; } .j-twin-stage { min-height: 260px; border-right: 0; border-bottom: 1px solid var(--twin-line); } }
 
-.j-twin-assembly { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(14,14,18,0.86); border: 1px solid var(--twin-line); border-radius: var(--r-md); font-size: var(--fs-2); color: var(--twin-text); }
-.j-twin-assembly > span { flex: 1; min-width: 0; }
 
 /* ═══ Stage dock + review sheet (js/stage.js) ═══ */
 .j-stage-dock { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface-1); border-top: 1px solid var(--hairline-strong); font-size: var(--fs-2); flex: none; }
@@ -797,12 +767,6 @@
 .j-net-live { min-width: 10ch; }
 .j-net-stage { min-height: 420px; }
 .j-net-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.j-net-labels { position: absolute; inset: 0; pointer-events: none; }
-.j-net-label { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-2); text-align: center; color: var(--twin-text); text-shadow: 0 1px 3px rgba(0,0,0,.6); white-space: nowrap; }
-.j-net-label span { color: var(--twin-text-dim); font-size: var(--fs-1); }
-.j-net-label:nth-child(1) { left: 16%; bottom: 10px; transform: translateX(-50%); }
-.j-net-label:nth-child(2) { left: 50%; bottom: 10px; transform: translateX(-50%); }
-.j-net-label:nth-child(3) { left: 84%; bottom: 10px; transform: translateX(-50%); }
 .j-net-foot { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(240px, 1.2fr); gap: 20px; padding: 16px 20px; }
 .j-net-hist { margin-top: 6px; }
 @media (max-width: 900px) { .j-net-foot { grid-template-columns: 1fr; } .j-net-strip { gap: 14px; } }
@@ -824,9 +788,6 @@
 #j-sidebar:focus-visible, #page-content:focus-visible, #stage-dock:focus-visible, #j-statusbar:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 .j-journal-entry-row { display: flex; align-items: flex-start; gap: 8px; }
 .j-journal-entry-row .j-journal-entry { flex: 1; min-width: 0; }
-.j-twin-svg .j-twin-part { stroke: rgba(255,255,255,0.55); }
-.j-twin-svg .j-twin-decor { stroke: rgba(255,255,255,0.32); }
-.j-twin-svg .j-twin-ghost { stroke: rgba(255,255,255,0.5); }
 
 /* Restore-point nudge (js/restore-nudge-ui.js): Safety net card on Home, dot on the System nav item and Restore tab */
 

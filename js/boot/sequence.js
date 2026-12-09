@@ -67,7 +67,6 @@
       gpuSub: '', vramText: '', live: {}, remText: new Map(), rowChanges: [],
     }
     const el = id => $('lstep-' + id)
-    const stage = root.JylliBootStage
 
     // static labels
     const setText = (id, v) => { const e = $(id); if (e) e.textContent = v }
@@ -155,7 +154,6 @@
     function stageUp(id) {
       if (S.staged.has(id)) return
       S.staged.add(id)
-      try { stage && stage.onStepDone(id) } catch {}
     }
     function announce(id, value) {
       const r = el(id), lab = r && r.querySelector('.step-label')
@@ -251,7 +249,6 @@
 
     // ── the end: identity card ────────────────────────────────────────────────
     async function showCard(info) {
-      try { stage && stage.onStepActive('os') } catch {}
       const rc = P.rigClass(info)
       const card = $('boot-card'); if (!card) return
       const tier = rc ? { high: 'High', mid: 'Mid', entry: 'Entry' }[rc.tier] : null

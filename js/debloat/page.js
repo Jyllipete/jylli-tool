@@ -326,7 +326,7 @@
     lanesEl.addEventListener('mouseleave', () => highlight(null))
     verdict.addEventListener('click', e => {
       const x = e.target.closest('[data-act]'); if (!x || x.disabled) return
-      if (x.dataset.act === 'clean' && !(root.JylliWorld && root.JylliWorld.holdToApply && root.JylliWorld.holdToApply())) start()
+      if (x.dataset.act === 'clean' && !(root.JylliFriction && root.JylliFriction.holdToApply())) start()
       if (x.dataset.act === 'stop') { x.disabled = true; root.api.debloat2Abort() }
       if (x.dataset.act === 'scan') doScan({})
     })

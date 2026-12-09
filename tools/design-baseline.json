@@ -17,7 +17,7 @@
  "index.html": {
   "hex": 8,
   "inlineStyle": 61,
-  "legacyCss": 5,
+  "legacyCss": 3,
   "legacyClass": 250,
   "fontAwesome": 246
  },
@@ -47,9 +47,6 @@
  },
  "css/gate.css": {
   "hex": 2
- },
- "css/glass.css": {
-  "hex": 13
  },
  "css/gpu.css": {
   "hex": 1
@@ -90,7 +87,7 @@
   "legacyCss": 1
  },
  "css/ui.css": {
-  "hex": 3,
+  "hex": 2,
   "legacyCss": 4,
   "legacyClass": 11,
   "fontAwesome": 3
@@ -120,11 +117,6 @@
   "fontAwesome": 22
  },
  "js/boot/sequence.js": {
-  "fontAwesome": 2
- },
- "js/chronoline.js": {
-  "hex": 3,
-  "inlineStyle": 7,
   "fontAwesome": 2
  },
  "js/cleanup/extras.js": {
@@ -271,9 +263,6 @@
  "js/pages/home-concierge.js": {
   "fontAwesome": 1
  },
- "js/pages/home.js": {
-  "fontAwesome": 1
- },
  "js/power/flow.js": {
   "fontAwesome": 4
  },
@@ -359,12 +348,6 @@
  "js/tours.js": {
   "legacyClass": 1
  },
- "js/twin/engine.js": {
-  "hex": 1
- },
- "js/twin/kit.js": {
-  "hex": 6
- },
  "js/ui/tab-kit.js": {
   "inlineStyle": 1,
   "fontAwesome": 4
@@ -378,7 +361,7 @@
   "fontAwesome": 3
  },
  "js/ui4/toast.js": {
-  "fontAwesome": 6
+  "fontAwesome": 5
  },
  "js/windows/page.js": {
   "inlineStyle": 1,

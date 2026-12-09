@@ -110,7 +110,6 @@
           </div>
           ${recap ? html`<p class="j-muted" id="replay-recap">${tUIf('replayRecapDip', { fps: recap.dip.fps, t: P.clock(recap.dip.at) })} · ${tUIf('replayRecapSteady', { pct: recap.steadyPct })}</p>` : ''}
           ${compareHtml(s)}
-          ${have.length ? html`<div class="j-twin-stage j-replay-stage"><div class="j-twin-slot" id="replay-twin-slot" data-twin-view="rig:home"></div></div>` : ''}
           <ul class="rp-legend" aria-label="${T('legend')}"><li><span class="rp-key" data-line="fps" aria-hidden="true"></span>FPS (${T('leftAxis')})</li>${have.map(d => html`<li><label class="rp-check"><input type="checkbox" data-rs="${d.key}"${S.series.has(d.key) ? ' checked' : ''}> <span class="rp-key" data-line="${d.key.replace(/\W/g, '-')}" aria-hidden="true"></span>${tUI(d.label)} (${d.unit === 'W' ? '0–' + Math.round(P.topOf(s, d)) + ' W' : '0–100 ' + d.unit})</label></li>`)}</ul>
           ${have.length ? '' : html`<p class="rp-note">${tUI('replayNoSensors')}</p>`}
           <canvas id="replay-canvas" class="rp-canvas" role="img" aria-label="${tUI('replayChartAria')}"></canvas>
@@ -122,7 +121,6 @@
       const canvas = detail.querySelector('#replay-canvas')
       S.chart = JylliReplayChart.create(canvas)
       S.chart.set(s, S.series)
-      const twin = detail.querySelector('#replay-twin-slot'); if (twin && root.JylliTwin) JylliTwin.attach(twin)
       const point = e => { const t = S.chart.secondAt(e.clientX); detail.querySelector('#replay-scrub').value = t; seek(t) }
       canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); point(e) })
       canvas.addEventListener('pointermove', e => { if (e.buttons) point(e) })
@@ -175,7 +173,7 @@
       if (b.id === 'replay-games') return showPage('game-opti')
       if (b.id === 'replay-folder') { const r = await api.replayOpenFolder().catch(() => null); if (!r || !r.ok) toast(T('folderFail'), '', 'err'); return }
       if (b.id === 'replay-delete') return remove()
-      if (b.id === 'replay-share') { if (S.session && root.JylliShareCard) JylliShareCard.save(S.session, root.JylliTwin && JylliTwin.rig ? { gpu: ((JylliTwin.rig.gpus || [])[0] || {}).name, cpu: (JylliTwin.rig.cpu || {}).name } : null); return }
+      if (b.id === 'replay-share') { if (S.session && root.JylliShareCard) JylliShareCard.save(S.session, null); return }
       if (b.id === 'replay-export' && S.session) {
         const r = await api.replayExport(S.session.id).catch(() => null)
         if (r && r.ok) toast(T('exported'), r.file, 'ok'); else if (!r || r.reason !== 'cancelled') toast(T('exportFail'), '', 'err')
