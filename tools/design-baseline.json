@@ -1,10 +1,8 @@
 {
  "index.html": {
-  "hex": 7,
-  "inlineStyle": 23,
+  "inlineStyle": 7,
   "legacyCss": 3,
-  "legacyClass": 162,
-  "fontAwesome": 5
+  "legacyClass": 162
  },
  "css/inline-extract.css": {
   "hex": 2,

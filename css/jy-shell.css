@@ -50,3 +50,23 @@
 .modal-sheet-header, .modal-sheet-footer { border-color: var(--j-line); }
 .j-logo-text, .j-crumb { white-space: nowrap; }
 .j-titlebar .j-crumb { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* Fixed styles of shell markup that used to be inline (index.html). JS still shows and hides these with element.style.display. */
+#update-banner { display:none; }
+#update-progress-wrap { display:none; }
+#update-btn-install { display:none; }
+#av-tip-banner { display:none;position:fixed;bottom:0;left:0;right:0;z-index:9997;background:var(--surface-2);border-top:1px solid var(--warning);padding:10px 20px;animation:slideUp 0.3s ease; }
+#arrival { display:none; }
+#lang-picker { display:none; }
+#confirm-modal { display:none;z-index:9000; }
+#tweak-diff-modal { display:none;z-index:9100; }
+#auto-opti { display:none; }
+#wn-overlay { display:none;z-index:7000; }
+#batch-progress-modal { display:none;position:fixed;inset:0;background:var(--c-overlay);z-index:9000;align-items:center;justify-content:center;backdrop-filter:blur(8px); }
+#bpm-close { display:none;background:rgba(var(--fx),0.05);border:1px solid var(--hairline-strong);border-radius:6px;padding:4px 10px;color:var(--muted);font-size:11px;cursor:pointer;transition:background .15s;flex-shrink:0; }
+#bpm-bar { height:100%;background:var(--pink);width:0%;transition:width .3s; }
+#br-overlay { display:none;z-index:7000; }
+#session-coach-overlay { position: fixed; inset: 0; background: var(--jy-scrim); z-index: 9999; display: flex; align-items: center; justify-content: center; animation: fadeIn .25s ease; }
+.br-optional { font-size: 11px; color: var(--j-t3); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.j-statusbar .j-ic { width: 14px; height: 14px; vertical-align: -2px; }
+.j-menu-item .j-ic { width: 16px; height: 16px; }

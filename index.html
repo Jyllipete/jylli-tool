@@ -78,7 +78,7 @@
 <div id="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <!-- Update banner -->
-<div id="update-banner" style="display:none">
+<div id="update-banner">
   <div id="update-banner-inner">
     <span id="update-banner-icon">⬆</span>
     <div id="update-banner-text">
@@ -89,12 +89,12 @@
       </span>
     </div>
     <div id="update-banner-actions">
-      <div id="update-progress-wrap" style="display:none">
+      <div id="update-progress-wrap">
         <div id="update-progress-bar"></div>
         <span id="update-progress-pct">0%</span>
       </div>
       <button id="update-btn-download" onclick="startUpdateDownload()">⬇ Download</button>
-      <button id="update-btn-install" style="display:none" onclick="api.installUpdate()">↺ Restart &amp; Install</button>
+      <button id="update-btn-install" onclick="api.installUpdate()">↺ Restart &amp; Install</button>
       <button id="update-btn-dismiss" onclick="document.getElementById('update-banner').style.display='none'">✕</button>
     </div>
   </div>
@@ -102,7 +102,7 @@
 
 
 <!-- AV Tip Banner -->
-<div id="av-tip-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9997;background:var(--surface-2);border-top:1px solid var(--warning);padding:10px 20px;animation:slideUp 0.3s ease">
+<div id="av-tip-banner">
   <div class="jx-165">
     <span class="jx-166">⚠</span>
     <div class="jx-167">
@@ -125,10 +125,10 @@
 <button id="debug-toggle-btn" onclick="toggleDebugConsole(true)"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-bug"/></svg> ERRORS</button>
 
 <!-- Arrival: first-launch flow (js/arrival.js) -->
-<div id="arrival" style="display:none" aria-live="off"></div>
+<div id="arrival" aria-live="off"></div>
 
 <!-- Language picker (first launch only): the doorstep -->
-<div id="lang-picker" style="display:none">
+<div id="lang-picker">
   <svg class="ar-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M38 16v21a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8"/></svg>
   <div class="lang-picker-heading">
     <div class="lang-picker-title" id="lang-picker-greeting">Jylli Tool</div>
@@ -238,7 +238,7 @@
 </div>
 
 <!-- Generic confirm modal -->
-<div id="confirm-modal" class="modal-overlay" style="display:none;z-index:9000;">
+<div id="confirm-modal" class="modal-overlay">
   <div class="modal modal-sm">
     <div class="jx-170">
       <div id="confirm-modal-icon" class="jx-171"></div>
@@ -253,7 +253,7 @@
 </div>
 
 <!-- Tweak Diff modal -->
-<div id="tweak-diff-modal" class="modal-overlay" style="display:none;z-index:9100;">
+<div id="tweak-diff-modal" class="modal-overlay">
   <div class="modal jx-174">
     <div class="jx-175">
       <svg class="j-ic jx-176" aria-hidden="true" focusable="false"><use href="#ji-branch_compare"/></svg>
@@ -268,10 +268,10 @@
 </div>
 
 <!-- Auto-Optimize (js/auto-opti.js): scan, diagnosis, plan, run, result, welcome back -->
-<div id="auto-opti" style="display:none"></div>
+<div id="auto-opti"></div>
 
 <!-- What's New modal -->
-<div id="wn-overlay" class="modal-overlay" style="display:none;z-index:7000;">
+<div id="wn-overlay" class="modal-overlay">
   <div class="modal wn-modal">
     <div class="wn-header">
       <div class="wn-header-left">
@@ -338,7 +338,7 @@
 </div>
 
 <!-- Batch progress modal -->
-<div id="batch-progress-modal" style="display:none;position:fixed;inset:0;background:var(--c-overlay);z-index:9000;align-items:center;justify-content:center;backdrop-filter:blur(8px)">
+<div id="batch-progress-modal">
   <div class="modal-sheet jx-187">
     <div class="jx-188">
       <div class="jx-189"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-rocket"/></svg></div>
@@ -346,10 +346,10 @@
         <div id="bpm-title" class="jx-190">Applying tweaks…</div>
         <div id="bpm-sub" class="jx-7">Please wait</div>
       </div>
-      <button id="bpm-close" onclick="document.getElementById('batch-progress-modal').style.display='none'" style="display:none;background:rgba(var(--fx),0.05);border:1px solid var(--hairline-strong);border-radius:6px;padding:4px 10px;color:var(--muted);font-size:11px;cursor:pointer;transition:background .15s;flex-shrink:0" onmouseenter="this.style.background = 'rgba(255,255,255,0.1)'" onmouseleave="this.style.background='rgba(255,255,255,0.05)'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg> Close</button>
+      <button id="bpm-close" onclick="document.getElementById('batch-progress-modal').style.display='none'" onmouseenter="this.style.background = 'rgba(255,255,255,0.1)'" onmouseleave="this.style.background='rgba(255,255,255,0.05)'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg> Close</button>
     </div>
     <div class="jx-191">
-      <div id="bpm-bar" style="height:100%;background:var(--pink);width:0%;transition:width .3s"></div>
+      <div id="bpm-bar"></div>
     </div>
     <div class="jx-192">
       <div id="bpm-label" class="jx-7">Starting…</div>
@@ -360,7 +360,7 @@
 </div>
 
 <!-- Bug Report Overlay -->
-<div id="br-overlay" class="modal-overlay" style="display:none;z-index:7000;" onclick="if(event.target===this)closeBugReport()">
+<div id="br-overlay" class="modal-overlay" onclick="if(event.target===this)closeBugReport()">
   <div class="modal modal-sheet br-modal">
     <div class="br-accent-bar"></div>
     <div class="modal-sheet-header">
@@ -402,7 +402,7 @@
         <label class="br-label" for="br-steps">
           <span data-i18n="brFieldSteps">Steps to Reproduce</span>
           <span class="jx-36">
-            <span style="font-size:11px;color:var(--c-text-tertiary);font-weight:400;text-transform:none;letter-spacing:0" data-i18n="brFieldStepsOptional">optional</span>
+            <span class="br-optional" data-i18n="brFieldStepsOptional">optional</span>
             <span class="br-char-count" id="br-steps-count">0 / 900</span>
           </span>
         </label>
@@ -1618,14 +1618,14 @@ function updateThermalGuardBadge(d) {
   const t = d.cpuTemp
   badge.textContent = `${Math.round(t)}°C`
   if (t >= 90) {
-    badge.style.setProperty('--tg-badge-bg', '#6b1a1a')
-    badge.style.setProperty('--tg-badge-color', '#ff8080')
+    badge.style.setProperty('--tg-badge-bg', 'var(--j-danger-soft)')
+    badge.style.setProperty('--tg-badge-color', 'var(--j-danger)')
   } else if (t >= 70) {
-    badge.style.setProperty('--tg-badge-bg', '#4a3200')
-    badge.style.setProperty('--tg-badge-color', '#ffb84d')
+    badge.style.setProperty('--tg-badge-bg', 'var(--j-warn-soft)')
+    badge.style.setProperty('--tg-badge-color', 'var(--j-warn)')
   } else {
-    badge.style.setProperty('--tg-badge-bg', '#0d2a1a')
-    badge.style.setProperty('--tg-badge-color', '#4ddb8a')
+    badge.style.setProperty('--tg-badge-bg', 'var(--j-ok-soft)')
+    badge.style.setProperty('--tg-badge-color', 'var(--j-ok)')
   }
 }
 
@@ -2404,7 +2404,7 @@ async function applyTweak(id, action = 'apply') {
           body: conflict.body,
           okText: tUI('conflictEngineApplyAnyway'),
           okStyle: conflict.severity || 'warning',
-          icon: conflict.icon || 'fa-triangle-exclamation'
+          icon: conflict.icon || 'triangle-exclamation'
         })
       } catch {
         return { ok: false, skipped: true }
@@ -2595,7 +2595,7 @@ function refreshConflictBadge(id) {
 }
 
 // ─── Empty state helper ────────────────────────────────────────────────────────
-function renderEmptyState(icon = 'fa-inbox', titleKey = 'emptyDefault', subKey = 'emptyDefaultSub', actionHtml = '') {
+function renderEmptyState(icon = 'inbox', titleKey = 'emptyDefault', subKey = 'emptyDefaultSub', actionHtml = '') {
   return `<div class="empty-state">
     <div class="empty-state-icon">${JylliIcons.svg(icon)}</div>
     <div class="empty-state-title">${tUI(titleKey)}</div>
@@ -3325,7 +3325,7 @@ function drawRadar(scores) {
 
   // Draw filled polygon
   const radarPinkRgb = getComputedStyle(document.documentElement).getPropertyValue('--pink-rgb').trim() || '255,46,99'
-  const radarPinkHex = getComputedStyle(document.documentElement).getPropertyValue('--pink').trim() || '#FF2E63'
+  const radarPinkHex = getComputedStyle(document.documentElement).getPropertyValue('--pink').trim() || 'rgb(255,46,99)'
   ctx.beginPath()
   scores.forEach((s, i) => {
     const [x, y] = pt(i, maxR * Math.max(0.05, s))
@@ -3702,7 +3702,7 @@ async function ariaShowSessionCoach() {
     : `<span class="jx-3">First session — no comparison yet</span>`
 
   const modalHtml = `
-  <div id="session-coach-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:9999;display:flex;align-items:center;justify-content:center;animation:fadeIn .25s ease">
+  <div id="session-coach-overlay">
     <div class="jx-440">
       <!-- Header -->
       <div class="jx-441">
@@ -3893,7 +3893,7 @@ const ARIA_METRIC_LABEL = {
 const ARIA_METRIC_UNIT = { cpu: '%', gpu: '%', ram: '%', cpuTemp: '°C' }
 const ARIA_METRIC_ICON = {
   cpu: 'microchip', gpu: 'display', ram: 'memory', cpuTemp: 'temperature-high',
-  updateguard: 'fa-shield-halved', gameshield: 'fa-shield-halved',
+  updateguard: 'shield-halved', gameshield: 'shield-halved',
 }
 const ARIA_METRIC_COLOR = {
   cpu: jStatus('err'), gpu: jStatus('err'), ram: jStatus('err'), cpuTemp: jStatus('err'),
@@ -3912,7 +3912,7 @@ function ariaRefreshAnomalyFeed() {
     const unit  = ARIA_METRIC_UNIT[e.metric] || ''
     const time  = new Date(e.ts).toLocaleTimeString()
     const color = ARIA_METRIC_COLOR[e.metric] || jStatus('err')
-    const icon  = ARIA_METRIC_ICON[e.metric] || 'fa-triangle-exclamation'
+    const icon  = ARIA_METRIC_ICON[e.metric] || 'triangle-exclamation'
     const isGuard = e.metric === 'updateguard' || e.metric === 'gameshield'
     return `
       <div class="aria-anomaly-card">
