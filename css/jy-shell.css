@@ -77,3 +77,11 @@
 .note-soft { font-weight: 400; opacity: .65; margin-left: 8px; }
 .note-85 { opacity: .85; }
 .note-inline { display: inline-flex; align-items: center; gap: 5px; opacity: .7; }
+.j-callout > svg.j-ic { margin-top: 2px; flex: none; }
+.j-callout-info > svg.j-ic { color: var(--j-info); }
+.j-callout-ok > svg.j-ic { color: var(--j-ok); }
+.j-callout-warn > svg.j-ic { color: var(--j-warn); }
+.j-callout-danger > svg.j-ic { color: var(--j-danger); }
+.j-table th svg.j-ic { margin-left: 4px; width: 11px; height: 11px; }
+.j-menu-item svg.j-ic { color: var(--j-t3); }
+#adv-toggle-btn.adv-on svg.j-ic { color: var(--j-accent-text); }

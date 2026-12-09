@@ -13,7 +13,6 @@
       { id: 'gpu', page: 'hardware' },
       { id: 'power', page: 'hardware' },
       { id: 'network', page: 'network' },
-      { id: 'fixes', page: 'fixes' },
     ] },
     { id: 'gaming', icon: 'gamepad', tabs: [
       { id: 'pulse', page: 'pulse', premium: true },
@@ -30,6 +29,7 @@
     ] },
     { id: 'system', icon: 'sliders', tabs: [
       { id: 'diagnostics', page: 'preflight' },
+      { id: 'fixes', page: 'fixes' },
       { id: 'processes', page: 'process-manager' },
       { id: 'devices', page: 'devices' },
       { id: 'bios', page: 'bios-tuner', premium: true },
