@@ -55,7 +55,7 @@
 #update-banner { display:none; }
 #update-progress-wrap { display:none; }
 #update-btn-install { display:none; }
-#av-tip-banner { display:none;position:fixed;bottom:0;left:0;right:0;z-index:9997;background:var(--surface-2);border-top:1px solid var(--warning);padding:10px 20px;animation:slideUp 0.3s ease; }
+#av-tip-banner { display:none;position:fixed;bottom:0;left:0;right:0;z-index:9997;background:var(--j-raised);border-top:1px solid var(--j-warn);padding:10px 20px;animation:slideUp 0.3s ease; }
 #arrival { display:none; }
 #lang-picker { display:none; }
 #confirm-modal { display:none;z-index:9000; }
@@ -63,7 +63,7 @@
 #auto-opti { display:none; }
 #wn-overlay { display:none;z-index:7000; }
 #batch-progress-modal { display:none;position:fixed;inset:0;background:var(--c-overlay);z-index:9000;align-items:center;justify-content:center;backdrop-filter:blur(8px); }
-#bpm-close { display:none;background:rgba(var(--fx),0.05);border:1px solid var(--hairline-strong);border-radius:6px;padding:4px 10px;color:var(--muted);font-size:11px;cursor:pointer;transition:background .15s;flex-shrink:0; }
+#bpm-close { display:none;background:rgba(var(--fx),0.05);border:1px solid var(--j-line-strong);border-radius:6px;padding:4px 10px;color:var(--j-t3);font-size:11px;cursor:pointer;transition:background .15s;flex-shrink:0; }
 #bpm-bar { height:100%;background:var(--pink);width:0%;transition:width .3s; }
 #br-overlay { display:none;z-index:7000; }
 #session-coach-overlay { position: fixed; inset: 0; background: var(--jy-scrim); z-index: 9999; display: flex; align-items: center; justify-content: center; animation: fadeIn .25s ease; }

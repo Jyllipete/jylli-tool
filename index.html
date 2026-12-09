@@ -2716,9 +2716,9 @@ function fmtUptime(sec) {
 }
 
 function tempColor(t) {
-  if (t >= 90) return 'var(--c-danger)'
-  if (t >= 75) return 'var(--c-warning)'
-  if (t >= 60) return 'var(--c-warning)'
+  if (t >= 90) return 'var(--j-danger)'
+  if (t >= 75) return 'var(--j-warn)'
+  if (t >= 60) return 'var(--j-warn)'
   return 'var(--c-accent-fg)'
 }
 
@@ -2800,7 +2800,7 @@ function tileLoadClass(pct) {
 function setTileColor(valId, tileId, pct) {
   const valEl = document.getElementById(valId)
   if (valEl) {
-    valEl.style.color = pct >= 80 ? 'var(--danger)' : pct >= 50 ? 'var(--warning)' : 'var(--success)'
+    valEl.style.color = pct >= 80 ? 'var(--j-danger)' : pct >= 50 ? 'var(--j-warn)' : 'var(--j-ok)'
   }
   const tile = document.getElementById(tileId)
   if (tile) {
@@ -3459,7 +3459,7 @@ async function ariaShowSessionCoach() {
             ${data.avgFps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc">${data.avgFps} FPS avg</span>` : ''}
             ${data.low1Fps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc-449">${data.low1Fps} 1% Low</span>` : ''}
             ${data.smoothness != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc-450">${data.smoothness} smooth</span>` : ''}
-            <span style="font-size:11px;background:rgba(var(--fx),0.04);border:1px solid var(--border);border-radius:5px;padding:2px 7px;color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>
+            <span style="font-size:11px;background:rgba(var(--fx),0.04);border:1px solid var(--j-line);border-radius:5px;padding:2px 7px;color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>
           </div>
           <div class="u-fs11px">${prevFpsNote}</div>
         </div>
@@ -3473,11 +3473,11 @@ async function ariaShowSessionCoach() {
         </div>
         <div class="u-dflex-gap8px-aiflex-start">
           <span class="dash-ic" data-tone="${(data.peaks?.cpuTemp||0)>=85?'danger':'warning'}">${JylliIcons.svg('temperature-high')}</span>
-          <span><span class="u-cmuted">Thermals:</span> <span style="font-weight:700;color:${(data.peaks?.cpuTemp||0)>=85?'var(--c-danger)':(data.peaks?.cpuTemp||0)>=75?'var(--c-warning)':'var(--c-success)'}">${data.peaks?.cpuTemp > 0 ? `Peak ${Math.round(data.peaks.cpuTemp)}°C CPU` : 'No thermal data'}</span></span>
+          <span><span class="u-cmuted">Thermals:</span> <span style="font-weight:700;color:${(data.peaks?.cpuTemp||0)>=85?'var(--j-danger)':(data.peaks?.cpuTemp||0)>=75?'var(--j-warn)':'var(--j-ok)'}">${data.peaks?.cpuTemp > 0 ? `Peak ${Math.round(data.peaks.cpuTemp)}°C CPU` : 'No thermal data'}</span></span>
         </div>
         <div class="u-dflex-gap8px-aiflex-start">
           <svg class="j-ic u-cdanger-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
-          <span><span class="u-cmuted">Anomalies:</span> <span style="font-weight:700;color:${data.anomalyCount>0?'var(--c-danger)':'var(--c-success)'}">${data.anomalyCount > 0 ? `${data.anomalyCount} spike${data.anomalyCount>1?'s':''} detected` : 'None detected'}</span></span>
+          <span><span class="u-cmuted">Anomalies:</span> <span style="font-weight:700;color:${data.anomalyCount>0?'var(--j-danger)':'var(--j-ok)'}">${data.anomalyCount > 0 ? `${data.anomalyCount} spike${data.anomalyCount>1?'s':''} detected` : 'None detected'}</span></span>
         </div>
         <div class="u-dflex-gap8px-aiflex-start">
           <span class="dash-ic" style="color:${trendColor}">${JylliIcons.svg('arrow-trend-' + (data.trend==='up'?'up':data.trend==='down'?'down':'right'))}</span>
@@ -3569,12 +3569,12 @@ function ariaOnFpsTick({ avgFps, low1Fps }) {
   if (avgEl) avgEl.textContent = avgFps
   if (low1El) {
     low1El.textContent = low1Fps
-    low1El.style.color = low1Fps >= 60 ? 'var(--c-success)' : low1Fps >= 30 ? 'var(--c-warning)' : 'var(--c-danger)'
+    low1El.style.color = low1Fps >= 60 ? 'var(--j-ok)' : low1Fps >= 30 ? 'var(--j-warn)' : 'var(--j-danger)'
   }
   if (stabEl && avgFps > 0) {
     const stab = Math.max(0, Math.round(100 - ((avgFps - low1Fps) / avgFps * 100)))
     stabEl.textContent = `${stab}%`
-    stabEl.style.color = stab >= 80 ? 'var(--c-success)' : stab >= 50 ? 'var(--c-warning)' : 'var(--c-danger)'
+    stabEl.style.color = stab >= 80 ? 'var(--j-ok)' : stab >= 50 ? 'var(--j-warn)' : 'var(--j-danger)'
   }
   if (low1Fps < 30) {
     const now = Date.now()
@@ -3714,7 +3714,7 @@ async function ariaRefreshInsights() {
         const fmtDelta = (d, lowerIsBetter = true) => {
           if (d == null) return ''
           const sign = d > 0 ? '+' : ''
-          const cls = (lowerIsBetter ? d < -0.5 : d > 0.5) ? 'color:var(--c-success)' : (Math.abs(d) < 0.5 ? 'color:var(--muted)' : 'color:var(--c-danger)')
+          const cls = (lowerIsBetter ? d < -0.5 : d > 0.5) ? 'color:var(--j-ok)' : (Math.abs(d) < 0.5 ? 'color:var(--j-t3)' : 'color:var(--j-danger)')
           return `<span style="${cls};font-size:11px;margin-left:3px">(${sign}${d.toFixed(1)}ms)</span>`
         }
         frameRow = `<div class="u-mt5px-pt5px-bordertop1pxsolidrgba--bwfyz2">
@@ -3727,7 +3727,7 @@ async function ariaRefreshInsights() {
       let fpsRow = ''
       if (ins.fpsDelta) {
         const fd = ins.fpsDelta
-        const fmtFps = (n) => { const sign = n >= 0 ? '+' : ''; const col = n > 0 ? jStatus('ok') : n < 0 ? jStatus('err') : 'var(--muted)'; return `<span style="color:${col};font-weight:700">${sign}${n} FPS</span>` }
+        const fmtFps = (n) => { const sign = n >= 0 ? '+' : ''; const col = n > 0 ? jStatus('ok') : n < 0 ? jStatus('err') : 'var(--j-t3)'; return `<span style="color:${col};font-weight:700">${sign}${n} FPS</span>` }
         fpsRow = `<div class="u-mt4px-fs11px-cmuted">
           <span class="u-fw700-csuccess-mr6px"><svg class="j-ic u-fs11px" aria-hidden="true" focusable="false"><use href="#ji-gauge"/></svg> FPS</span>
           <span class="u-mr8px">${tUI('ariaAvgFps')}: ${fd.avgBefore} → ${fd.avgAfter} (${fmtFps(fd.avgAfter - fd.avgBefore)})</span>
@@ -3954,7 +3954,7 @@ async function applyTweakBatch(ids, action = 'apply') {
     if (count) count.textContent   = `${i + 1} / ${ids.length}`
     if (log) {
       const line = document.createElement('div')
-      line.style.cssText = 'color:var(--c-text-tertiary)'
+      line.style.cssText = 'color:var(--j-t3)'
       line.textContent = `→ ${id}`
       log.appendChild(line)
       log.scrollTop = log.scrollHeight
@@ -3963,7 +3963,7 @@ async function applyTweakBatch(ids, action = 'apply') {
     try {
       const result = await api.runTweak(id, action)
       // A failed or refused tweak (premium, unknown id, error) must not be recorded as applied.
-      if (!result?.ok) { failed++; if (log && log.lastChild) log.lastChild.style.color = 'var(--c-danger)'; continue }
+      if (!result?.ok) { failed++; if (log && log.lastChild) log.lastChild.style.color = 'var(--j-danger)'; continue }
       settings[`tweak_${id}`] = action === 'apply' ? 'applied' : 'restored'
       if (action === 'restore') {
         const pfStates = getPreflightStates()
@@ -3980,11 +3980,11 @@ async function applyTweakBatch(ids, action = 'apply') {
       if (cardEl) cardEl.classList.toggle('tc-applied', action === 'apply')
       const toggle = document.getElementById(`tct-${id}`)
       if (toggle) toggle.checked = action === 'apply' || (action === 'restore' && getPreflightStates()[id] === true)
-      if (log && log.lastChild) log.lastChild.style.color = result.ok ? 'var(--c-success)' : 'var(--c-danger)'
+      if (log && log.lastChild) log.lastChild.style.color = result.ok ? 'var(--j-ok)' : 'var(--j-danger)'
       if (result.ok) applied++; else failed++
     } catch {
       failed++
-      if (log && log.lastChild) log.lastChild.style.color = 'var(--c-danger)'
+      if (log && log.lastChild) log.lastChild.style.color = 'var(--j-danger)'
     }
   }
 

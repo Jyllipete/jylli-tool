@@ -34,16 +34,16 @@
 .toast::before, .toast::after { content: none; }
 .toast.out { animation: jx-toast-out 180ms ease-in both; }
 .toast .toast-icon-wrap, .toast.ok .toast-icon-wrap, .toast.err .toast-icon-wrap, .toast.warn .toast-icon-wrap, .toast.info .toast-icon-wrap { width: 20px; height: 20px; margin-top: 1px; background: none; border: 0; border-radius: 0; font-size: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
-.toast.ok .toast-icon-wrap { color: var(--c-success); } .toast.err .toast-icon-wrap { color: var(--c-danger); } .toast.warn .toast-icon-wrap { color: var(--c-warning); } .toast.info .toast-icon-wrap { color: var(--c-accent-fg, var(--c-accent)); }
-.toast .toast-title { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; color: var(--c-text-primary); line-height: 1.35; overflow-wrap: anywhere; }
-.toast .toast-msg { font-size: 12.5px; color: var(--c-text-secondary); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+.toast.ok .toast-icon-wrap { color: var(--j-ok); } .toast.err .toast-icon-wrap { color: var(--j-danger); } .toast.warn .toast-icon-wrap { color: var(--j-warn); } .toast.info .toast-icon-wrap { color: var(--c-accent-fg, var(--c-accent)); }
+.toast .toast-title { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; color: var(--j-t1); line-height: 1.35; overflow-wrap: anywhere; }
+.toast .toast-msg { font-size: 12.5px; color: var(--j-t2); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
 .toast .toast-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .toast .toast-action { border: 0; font: 600 12.5px var(--font); padding: 5px 12px; border-radius: 8px; cursor: pointer; }
-.toast .toast-part { border: 0; background: none; color: var(--c-text-secondary); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; margin-left: auto; }
+.toast .toast-part { border: 0; background: none; color: var(--j-t2); width: 26px; height: 26px; border-radius: 8px; cursor: pointer; margin-left: auto; }
 .toast .toast-bar, .toast.ok .toast-bar, .toast.err .toast-bar, .toast.warn .toast-bar, .toast.info .toast-bar { height: 2px; border-radius: 1px; margin-top: 9px; background: rgba(255,255,255,.28); transform-origin: left; animation: jx-toast-bar linear forwards; }
-.toast .toast-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 8px; background: none; color: var(--c-text-tertiary); cursor: pointer; }
+.toast .toast-close { flex: none; width: 26px; height: 26px; border: 0; border-radius: 8px; background: none; color: var(--j-t3); cursor: pointer; }
 .toast[hidden] { display: none !important; }
-#toast-more { align-self: center; font-size: 12px; color: var(--c-text-secondary); padding: 3px 12px; border-radius: 99px; background: var(--j-raised); border: 1px solid var(--j-line-strong); }
+#toast-more { align-self: center; font-size: 12px; color: var(--j-t2); padding: 3px 12px; border-radius: 99px; background: var(--j-raised); border: 1px solid var(--j-line-strong); }
 @keyframes jx-toast-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @keyframes jx-toast-out { to { opacity: 0; transform: translateY(10px) scale(.98); } }
 @keyframes jx-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }

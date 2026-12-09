@@ -73,9 +73,9 @@ let _confirmResolve = null, _confirmReject = null
 function showConfirm({ title, body, okText = 'Confirm', okStyle = 'danger', icon = 'triangle-exclamation' }) {
   _supersedePendingDialog()
   const styles = {
-    danger:  { bg: 'var(--c-danger-muted)',  border: 'var(--c-danger-ring)',  color: 'var(--c-danger)',  btnBg: 'var(--c-danger)',  btnColor: '#fff' },
-    warning: { bg: 'var(--c-warning-muted)', border: 'var(--c-warning-ring)', color: 'var(--c-warning)', btnBg: 'var(--c-warning)', btnColor: 'var(--on-accent)' },
-    info:    { bg: 'var(--c-info-muted)',    border: 'var(--c-info-ring)',    color: 'var(--c-info)',    btnBg: 'var(--c-info)',    btnColor: '#fff' },
+    danger:  { bg: 'var(--j-danger-soft)',  border: 'var(--c-danger-ring)',  color: 'var(--j-danger)',  btnBg: 'var(--j-danger)',  btnColor: '#fff' },
+    warning: { bg: 'var(--j-warn-soft)', border: 'var(--c-warning-ring)', color: 'var(--j-warn)', btnBg: 'var(--j-warn)', btnColor: 'var(--on-accent)' },
+    info:    { bg: 'var(--j-info-soft)',    border: 'var(--c-info-ring)',    color: 'var(--j-info)',    btnBg: 'var(--j-info)',    btnColor: '#fff' },
   }
   const s = styles[okStyle] || styles.danger
   const iconEl = document.getElementById('confirm-modal-icon')
@@ -110,13 +110,13 @@ function showPrompt({ title, body = '', placeholder = '', okText = 'OK', icon = 
   _supersedePendingDialog()
   const iRgb = getComputedStyle(document.documentElement).getPropertyValue('--info-rgb').trim() || '52,152,219'
   const iconEl = document.getElementById('confirm-modal-icon')
-  iconEl.style.cssText = `width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(${iRgb},0.12);border:1px solid rgba(${iRgb},0.3);color:var(--info)`
+  iconEl.style.cssText = `width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(${iRgb},0.12);border:1px solid rgba(${iRgb},0.3);color:var(--j-info)`
   iconEl.innerHTML = JylliIcons.svg(icon)
   document.getElementById('confirm-modal-title').textContent = title
-  document.getElementById('confirm-modal-body').innerHTML = `${body ? `<div style="margin-bottom:10px">${body}</div>` : ''}<input id="_prompt-input" type="text" placeholder="${escAttr(placeholder)}" maxlength="48" style="width:100%;box-sizing:border-box;background:var(--c-bg-base);border:1px solid var(--c-border-default);border-radius:7px;padding:7px 11px;color:var(--white);font-size:11px;font-family:inherit;outline:none;transition:border-color var(--dur-short),box-shadow var(--dur-short)" onfocus="this.style.borderColor = 'var(--c-accent)';this.style.boxShadow='0 0 0 3px var(--c-accent-ring)'" onblur="this.style.borderColor = '';this.style.boxShadow=''" onkeydown="if(event.key==='Enter')_promptModalResolve()"><div id="_prompt-err" style="font-size:9.5px;color:var(--danger);margin-top:4px;display:none"></div>`
+  document.getElementById('confirm-modal-body').innerHTML = `${body ? `<div style="margin-bottom:10px">${body}</div>` : ''}<input id="_prompt-input" type="text" placeholder="${escAttr(placeholder)}" maxlength="48" style="width:100%;box-sizing:border-box;background:var(--j-layer);border:1px solid var(--j-line);border-radius:7px;padding:7px 11px;color:var(--j-t1);font-size:11px;font-family:inherit;outline:none;transition:border-color var(--dur-short),box-shadow var(--dur-short)" onfocus="this.style.borderColor = 'var(--c-accent)';this.style.boxShadow='0 0 0 3px var(--c-accent-ring)'" onblur="this.style.borderColor = '';this.style.boxShadow=''" onkeydown="if(event.key==='Enter')_promptModalResolve()"><div id="_prompt-err" style="font-size:9.5px;color:var(--j-danger);margin-top:4px;display:none"></div>`
   const okBtn = document.getElementById('confirm-modal-ok')
   okBtn.textContent = okText
-  okBtn.style.cssText = 'background:var(--info);color:#fff;border:none'
+  okBtn.style.cssText = 'background:var(--j-info);color:#fff;border:none'
   okBtn.onclick = _promptModalResolve
   _openModal('confirm-modal')
   setTimeout(() => { const el = document.getElementById('_prompt-input'); if (el) { el.value = placeholder; el.select() } }, 80)

@@ -85,3 +85,10 @@ Still open: legacy page markup is not rewritten onto the jy- components page by 
 
 ## Legacy sheets retired (2026-12-09)
 style.css and pro.css are deleted. tools/redesign/split-legacy.js split them losslessly (859 blocks in, 859 out) into css/jy-core.css (layout, shell panes, cards), jy-forms.css (buttons, toggles, inputs, badges) and jy-dialogs.css (modals, overlays, toasts, palette, debug console), loaded in the same cascade position. Their 43 hard-coded hex values became theme tokens; a before/after sweep differs by under 0.1 % on every page. All 34 guard pages are fail-hard. Still to do: the rules inside those three files keep the old class names (.btn, .toggle-*, .section-*) and bridge variables (--bg-card, --pink); renaming them onto jy- components is a later pass.
+
+## Final pass (2026-12-09)
+- Navigation: Fixes now sits next to Diagnostics (System); Replay and Latency sit next to Pulse (Gaming); Restore points and History stay adjacent. Page ids and aliases are unchanged, so deep links, the palette and banners still resolve. Section subtitles updated in EN and FI.
+- Tours were NOT cut: shortening them is a content decision nobody asked for this session; left as they are.
+- tools/redesign/resolve-aliases.js rewrote 3,747 uses of 56 alias variables (--pink, --c-success, --surface-1, ...) to the final --j-* token; 9 unused definitions left jy-core.css. The generated bridge in theme.css/tokens.css still defines them (generator-owned).
+- tools/redesign/icon-twins.js: icon rules also style inline svg icons; the Fixes search icon sits in its box again.
+- Left: old class names (.btn, .toggle-*, .section-*) still live in jy-core/forms/dialogs; packaged-app check (Mica, live Undo) needs the real build.

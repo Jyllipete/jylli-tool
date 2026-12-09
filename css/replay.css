@@ -1,36 +1,36 @@
 /* Gaming > Replay (prefix rp-): session list, comparison, chart and legend. */
 .rp-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.rp-item { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1); color: var(--c-text-secondary); font: inherit; text-align: left; cursor: pointer; }
-.rp-item:hover { background: var(--surface-3); }
+.rp-item { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 12px; border: 1px solid var(--j-line); border-radius: var(--r-md); background: var(--j-card); color: var(--j-t2); font: inherit; text-align: left; cursor: pointer; }
+.rp-item:hover { background: var(--j-hover); }
 .rp-item[aria-pressed="true"] { border-color: rgba(var(--c-accent-rgb), .6); background: rgba(var(--c-accent-rgb), .1); }
 .rp-item:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .rp-item-t { display: flex; justify-content: space-between; gap: 10px; }
-.rp-item-t b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--c-text-primary); }
+.rp-item-t b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--j-t1); }
 .rp-item-t i, .rp-item-s, .rp-item-f, .rp-item-t svg.j-ic { font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
 .rp-item-t svg.j-ic { width: 1.2em; height: 1.2em; }
 .rp-item-t i, .rp-item-t svg.j-ic { flex: none; }
 .rp-item-t svg.j-ic { width: 1.2em; height: 1.2em; }
-.rp-item-s { color: var(--c-text-tertiary); }
-.rp-item-f b { color: var(--c-text-primary); }
-.rp-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--c-text-tertiary); }
-.rp-cmp { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 12px 14px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-2); }
-.rp-cmp h4 { margin: 0; font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--c-text-primary); }
+.rp-item-s { color: var(--j-t3); }
+.rp-item-f b { color: var(--j-t1); }
+.rp-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--j-t3); }
+.rp-cmp { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; padding: 12px 14px; border: 1px solid var(--j-line); border-radius: var(--r-md); background: var(--j-raised); }
+.rp-cmp h4 { margin: 0; font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--j-t1); }
 .rp-cmp-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .rp-cmp-i { display: flex; flex-direction: column; gap: 2px; min-width: 200px; flex: 1; }
-.rp-cmp-i span { font-size: 12px; color: var(--c-text-tertiary); }
-.rp-cmp-i b { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--c-text-primary); }
-.rp-cmp-i[data-dir="up"] i, .rp-cmp-i[data-dir="up"] svg.j-ic { color: var(--c-success); }
+.rp-cmp-i span { font-size: 12px; color: var(--j-t3); }
+.rp-cmp-i b { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--j-t1); }
+.rp-cmp-i[data-dir="up"] i, .rp-cmp-i[data-dir="up"] svg.j-ic { color: var(--j-ok); }
 .rp-cmp-i[data-dir="up"] svg.j-ic { width: 1.2em; height: 1.2em; }
-.rp-cmp-i[data-dir="down"] i, .rp-cmp-i[data-dir="down"] svg.j-ic { color: var(--c-warning); }
+.rp-cmp-i[data-dir="down"] i, .rp-cmp-i[data-dir="down"] svg.j-ic { color: var(--j-warn); }
 .rp-cmp-i[data-dir="down"] svg.j-ic { width: 1.2em; height: 1.2em; }
-.rp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--c-text-secondary); }
+.rp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--j-t2); }
 .rp-legend li, .rp-legend label { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; white-space: nowrap; }
 .rp-check { cursor: pointer; }
 .rp-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--c-accent); }
 /* each key repeats its line's dash pattern, so lines can be told apart without colour */
 .rp-key { display: inline-block; width: 28px; height: 3px; --k: var(--c-accent); background: var(--k); }
-.rp-key[data-line="gpu0-load"] { --k: var(--c-info); background: repeating-linear-gradient(90deg, var(--k) 0 7px, transparent 7px 11px); }
-.rp-key[data-line="cpu-load"] { --k: var(--c-success); background: repeating-linear-gradient(90deg, var(--k) 0 2px, transparent 2px 5px); }
-.rp-key[data-line="gpu0-temp-core"] { --k: var(--c-danger); background: repeating-linear-gradient(90deg, var(--k) 0 10px, transparent 10px 13px, var(--k) 13px 15px, transparent 15px 18px); }
-.rp-key[data-line="gpu0-power"] { --k: var(--c-warning); background: repeating-linear-gradient(90deg, var(--k) 0 14px, transparent 14px 19px); }
+.rp-key[data-line="gpu0-load"] { --k: var(--j-info); background: repeating-linear-gradient(90deg, var(--k) 0 7px, transparent 7px 11px); }
+.rp-key[data-line="cpu-load"] { --k: var(--j-ok); background: repeating-linear-gradient(90deg, var(--k) 0 2px, transparent 2px 5px); }
+.rp-key[data-line="gpu0-temp-core"] { --k: var(--j-danger); background: repeating-linear-gradient(90deg, var(--k) 0 10px, transparent 10px 13px, var(--k) 13px 15px, transparent 15px 18px); }
+.rp-key[data-line="gpu0-power"] { --k: var(--j-warn); background: repeating-linear-gradient(90deg, var(--k) 0 14px, transparent 14px 19px); }
 .rp-canvas { display: block; width: 100%; height: 240px; margin: 6px 0 4px; cursor: crosshair; touch-action: none; }

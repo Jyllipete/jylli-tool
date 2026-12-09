@@ -1,18 +1,18 @@
 /* Settings > Privacy > Support bundle sheet (prefix sb-), on the shared sheet in css/network.css. */
-.sb-wrap .nt-sheet { width: min(680px, 100%); background: linear-gradient(var(--surface-2), var(--surface-2)), var(--surface-0); }
+.sb-wrap .nt-sheet { width: min(680px, 100%); background: linear-gradient(var(--j-raised), var(--j-raised)), var(--j-layer); }
 .sb-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 6px 24px 4px; }
 .sb-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.sb-parts li { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--surface-3); font-size: 12px; color: var(--c-text-secondary); }
-.sb-parts b { font-family: var(--font-mono); font-weight: 500; color: var(--c-text-tertiary); }
-.sb-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--c-text-secondary); }
-.sb-note b { color: var(--c-text-primary); }
-.sb-pre { flex: 1 1 auto; min-height: 140px; max-height: 300px; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-0); font-family: var(--font-mono); font-size: 11px; line-height: 1.55; color: var(--c-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.sb-parts li { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--j-hover); font-size: 12px; color: var(--j-t2); }
+.sb-parts b { font-family: var(--font-mono); font-weight: 500; color: var(--j-t3); }
+.sb-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--j-t2); }
+.sb-note b { color: var(--j-t1); }
+.sb-pre { flex: 1 1 auto; min-height: 140px; max-height: 300px; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--j-line); border-radius: var(--r-md); background: var(--j-layer); font-family: var(--font-mono); font-size: 11px; line-height: 1.55; color: var(--j-t2); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .sb-pre:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .sb-result:empty { display: none; }
-.sb-result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--hairline-strong); font-size: 13px; line-height: 1.45; color: var(--c-text-primary); }
+.sb-result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--j-line-strong); font-size: 13px; line-height: 1.45; color: var(--j-t1); }
 .sb-result > span { flex: 1 1 260px; }
-.sb-result[data-tone="ok"] { border-color: var(--c-success-ring); background: var(--c-success-muted); }
-.sb-result[data-tone="warn"] { border-color: var(--c-warning-ring); background: var(--c-warning-muted); }
-.sb-result[data-tone="bad"] { border-color: var(--c-danger-ring); background: var(--c-danger-muted); }
+.sb-result[data-tone="ok"] { border-color: var(--c-success-ring); background: var(--j-ok-soft); }
+.sb-result[data-tone="warn"] { border-color: var(--c-warning-ring); background: var(--j-warn-soft); }
+.sb-result[data-tone="bad"] { border-color: var(--c-danger-ring); background: var(--j-danger-soft); }
 .sb-wrap .nt-sheet-f { flex-wrap: wrap; }
 .sb-wrap [aria-disabled="true"] { opacity: .6; cursor: default; }

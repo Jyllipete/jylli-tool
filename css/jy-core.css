@@ -3,11 +3,8 @@
 :root {
   /* ── Surfaces → new token system ── */
   --bg:           var(--c-bg-base);
-  --bg-panel:     var(--c-bg-elevated);
   --bg-card:      var(--c-bg-elevated);
   --bg-card2:     var(--c-bg-raised);
-  --bg-dark:      var(--c-bg-base);
-  --bg-sidebar:   var(--c-bg-base);
 
   /* ── Text ── */
   --white:        var(--c-text-primary);
@@ -28,24 +25,18 @@
   --cyan:         var(--c-accent);
   --cyan-rgb:     139,124,246;
   --cyan-glow:    var(--c-accent-ring);
-  --cyan-dim:     var(--c-accent-muted);
 
   /* ── Status colors — unchanged ── */
   --success:      var(--c-success);
   --success-bg:   var(--c-success-muted);
-  --success-bd:   var(--c-success-muted);
   --warning:      var(--c-warning);
   --warning-bg:   var(--c-warning-muted);
-  --warning-bd:   var(--c-warning-muted);
   --danger:       var(--c-danger);
   --danger-bg:    var(--c-danger-muted);
-  --danger-bd:    var(--c-danger-muted);
   --info:         var(--c-info);
   --info-bg:      var(--c-info-muted);
-  --info-bd:      var(--c-info-muted);
   --purple:       var(--c-accent);
   --purple-bg:    var(--c-accent-muted);
-  --orange:       var(--c-warning);
 
   /* ── Status RGB (for JS rgba() construction) ── */
   --success-rgb:  61,214,140;
