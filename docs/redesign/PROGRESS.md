@@ -82,3 +82,6 @@ Still open: legacy page markup is not rewritten onto the jy- components page by 
 
 ## Shell pass (2026-12-09)
 `tools/redesign/jx-to-utils.js` replaced the 115 used jx-N classes with named utilities in css/jy-shell-utils.css; css/inline-extract.css deleted. Dead code removed: makeCard + applyTweakCard + tcMeasure/tcToggle (no callers), `.tweak-card` rules. Static inline styles moved to css/jy-shell.css; script-shown elements keep a bare `style="display:none"` (the guard allows it, because scripts reveal them with an empty display value). Guard: shell has 2 hits left, the style.css and pro.css links.
+
+## Legacy sheets retired (2026-12-09)
+style.css and pro.css are deleted. tools/redesign/split-legacy.js split them losslessly (859 blocks in, 859 out) into css/jy-core.css (layout, shell panes, cards), jy-forms.css (buttons, toggles, inputs, badges) and jy-dialogs.css (modals, overlays, toasts, palette, debug console), loaded in the same cascade position. Their 43 hard-coded hex values became theme tokens; a before/after sweep differs by under 0.1 % on every page. All 34 guard pages are fail-hard. Still to do: the rules inside those three files keep the old class names (.btn, .toggle-*, .section-*) and bridge variables (--bg-card, --pink); renaming them onto jy- components is a later pass.

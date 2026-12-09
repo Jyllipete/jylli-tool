@@ -30,7 +30,7 @@ Branch `redesign`, cut from `949f8e9`. 34 commits. `npm test` 1663 pass / 0 fail
 
 ## Not done (honest list)
 
-- **The shell (`index.html`) is the one page still unflipped, and only because it links two legacy stylesheets**: `css/style.css` (131 KB) and `css/pro.css` (18 KB). Everything else in it is clean: the numbered `jx-N` classes became self-describing utilities (`css/jy-shell-utils.css`) and `inline-extract.css` is deleted; the dead tweak-card builder, section card code and wizard are gone. style.css/pro.css still carry the base rules (buttons, modals, forms, cards) that the pages use, so removing them means rebuilding those on the `jy-` components first.
+- **The shell (`index.html`) was the last page to flip; its two legacy stylesheets are now split into jy-core, jy-forms and jy-dialogs**: `css/style.css` (131 KB) and `css/pro.css` (18 KB). Everything else in it is clean: the numbered `jx-N` classes became self-describing utilities (`css/jy-shell-utils.css`) and `inline-extract.css` is deleted; the dead tweak-card builder, section card code and wizard are gone. style.css/pro.css still carry the base rules (buttons, modals, forms, cards) that the pages use, so removing them means rebuilding those on the `jy-` components first.
 - Some feature pages still use their own class prefixes (nt-, cm-, pw-...) instead of the `jy-` components; they are token-clean but not rebuilt on the shared components.
 - Navigation merges proposed in the spec (Changes & undo, Replay/Latency into Pulse sessions, Fixes next to Diagnostics) and the 24 tours -> 1-2 hints are not implemented.
 - Real-app look (Mica, live Undo, "Game running") not checked in the packaged app; banner template and installer neutrals still use the jylli palette.

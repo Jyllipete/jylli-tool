@@ -29,7 +29,7 @@
   "legacyClass": "\\btweak-card\\b|\\bjx-\\d+\\b|\\bmakeCard\\(",
   "pages": {
     "shell": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "index.html",
         "js/shell.js",
