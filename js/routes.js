@@ -16,11 +16,11 @@
     ] },
     { id: 'gaming', icon: 'gamepad', tabs: [
       { id: 'pulse', page: 'pulse', premium: true },
+      { id: 'replay', page: 'replay' },
+      { id: 'latency', page: 'latency-monitor', premium: true },
       { id: 'games', page: 'game-opti' },
       { id: 'apps', page: 'app-optimizer' },
       { id: 'fivem', page: 'fivem', premium: true },
-      { id: 'latency', page: 'latency-monitor', premium: true },
-      { id: 'replay', page: 'replay' },
     ] },
     { id: 'clean', icon: 'broom', tabs: [
       { id: 'cleanup', page: 'cleanup' },
