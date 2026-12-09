@@ -268,9 +268,9 @@
 #app { background: var(--j-layer); }
 .j-logo { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
 .j-logo-mark { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--j-accent-soft); color: var(--c-accent); font-size: 11px; }
-/* The app's mark (assets/transparent.png) wherever a tile shows it. The art is deep navy, so it is lifted on dark surfaces. */
-.j-brandmark { display: block; width: 100%; height: 100%; background: url('../assets/transparent.png') center / 150% no-repeat; filter: brightness(2.1); }
-:root[data-scheme="light"] .j-brandmark { filter: none; }
+/* The app's mark (assets/transparent.png) wherever a tile shows it, drawn as a mask filled with the theme's accent so it follows all 8 themes
+   (the art itself is navy/purple). Windows icons keep the brand purple; they cannot follow a theme. */
+.j-brandmark { display: block; width: 100%; height: 100%; background: var(--j-accent-text); -webkit-mask: url('../assets/transparent.png') center / 150% no-repeat; mask: url('../assets/transparent.png') center / 150% no-repeat; }
 .j-logo-text { font: 600 var(--fs-3)/1 var(--font); letter-spacing: -.01em; }
 .j-titlebar > .j-jump { margin: 0 auto; }
 .j-titlebar #admin-badge { -webkit-app-region: no-drag; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; border-radius: var(--r-pill); font: 500 var(--fs-1)/1 var(--font); letter-spacing: .02em; }
