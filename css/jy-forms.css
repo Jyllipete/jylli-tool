@@ -47,46 +47,28 @@
 .tweak-badge.restored { background: var(--j-warn-soft); color: var(--j-warn); border: 1px solid var(--j-warn-soft); }
 .btn-running { animation: btnPulse 1s ease-in-out infinite; }
 .btn {
-  padding: 6px 14px; border-radius: var(--radius-sm); border: none;
+  padding: 6px 14px; border-radius: var(--jy-r1); border: none;
   font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit;
-  transition: background var(--motion-hover),
-              color var(--motion-hover),
-              border-color var(--motion-hover),
-              box-shadow var(--motion-hover),
-              transform var(--dur-short) var(--ease-spring),
-              filter var(--motion-hover);
+  transition: background-color var(--jy-t-fast) var(--jy-ease), color var(--jy-t-fast) var(--jy-ease), border-color var(--jy-t-fast) var(--jy-ease);
   white-space: nowrap; position: relative; overflow: hidden;
 }
-.btn:active { transform: scale(0.97); transition: transform var(--motion-press), box-shadow var(--motion-press); }
-.btn:not(:disabled):not(.btn-sm):hover { transform: translateY(-1px) scale(1.008); box-shadow: 0 4px 14px rgba(0,0,0,0.28); }
-.btn-sm:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.22); }
-.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-accent-ring), 0 0 0 4px rgba(var(--pink-rgb),0.15); animation: focusPulse 1.5s ease infinite; }
+.btn:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
 .btn-primary { background: var(--pink); color: var(--j-on-accent); }
-.btn-primary:hover { filter: brightness(1.10); }
-.btn-primary:disabled { background: var(--j-accent-soft); color: rgba(244,246,248,0.35); cursor: not-allowed; }
-.btn-primary::after {
-  content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(var(--fx),0.12), transparent);
-  transform: skewX(-20deg);
-  transition: left var(--dur-medium) var(--ease-out-expo);
-  pointer-events: none;
-}
-.btn-primary:not(:disabled):hover::after { left: 160%; }
+.btn-primary:hover { background: var(--j-accent-hover); }
+.btn-primary:disabled { background: var(--j-accent-soft); color: var(--j-t3); cursor: not-allowed; }
 .btn-ghost { background: transparent; color: var(--j-t2); border: 1px solid var(--j-line); }
 .btn-ghost:hover { background: var(--j-raised); color: var(--j-t1); border-color: var(--j-line-strong); }
 .btn-danger { background: var(--j-danger-soft); color: var(--j-danger); border: 1px solid var(--j-danger-soft); }
-.btn-danger:hover { background: var(--j-danger); color: white; }
+.btn-danger:hover { background: var(--j-danger-fill); color: var(--j-on-danger); }
 .btn-success { background: var(--j-ok-soft); color: var(--j-ok); border: 1px solid var(--j-ok-soft); }
 .btn-success:hover { background: var(--j-ok); color: var(--j-on-ok); }
 .btn-info { background: var(--j-info-soft); color: var(--j-info); border: 1px solid var(--j-info-soft); }
-.btn-info:hover { background: var(--j-info); color: white; }
+.btn-info:hover { background: var(--j-info-fill); color: var(--j-on-info); }
 .btn-sm { padding: 4px 10px; font-size: 11px; }
 .btn-secondary {
   background: transparent; color: var(--j-t2); border: 1px solid var(--j-line);
 }
 .btn-secondary:hover { background: var(--j-raised); color: var(--j-t1); border-color: var(--j-line-strong); }
-.btn-secondary:active { transform: scale(0.97); transition: transform var(--motion-press); }
-.btn-danger:hover { box-shadow: 0 0 0 1px rgba(var(--c-danger-rgb),0.4); }
 .btn-icon {
   width: 32px; height: 32px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
