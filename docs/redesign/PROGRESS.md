@@ -4,7 +4,7 @@ Brief: the owner's "full UI/UX rebuild" brief (pasted in chat, 2026-12-06). Sour
 If context resets: read the brief, `CLAUDE.md`, then this file, and continue.
 
 - Branch: `redesign`, cut from `949f8e9` (local `main` is 48 commits stale, so the engine diff is measured from `949f8e9`, see [[OPEN_QUESTIONS]]).
-- Phase now: **Phase 2 (foundation and guardrails), approved by the owner 2026-12-08.**
+- Phase now: **Phase 2 done (2026-12-09, last commit 0daf907). Next: Phase 3, the shell (nav, title bar, status bar, palette, toasts, dialogs, sheets) on the jy- layer.**
 
 ## Decisions (owner)
 - Screenshots: full sets local (`docs/redesign/shots/`, gitignored), curated WebP set committed (`before/`, `preview/`).
