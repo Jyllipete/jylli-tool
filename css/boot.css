@@ -91,7 +91,6 @@
 .boot-leader.is-drawn { stroke-dashoffset: 0; }
 .boot-leader.is-hot { stroke-opacity: 1; stroke-width: 1.5; }
 
-@keyframes btLock { from { opacity: 0; transform: scale(2); } to { opacity: .9; transform: scale(1); } }
 /* static silhouette (WebGL off): a stage's rects fade in when that stage lands */
 
 /* handoff: ledger, header, leaders and backdrop let go while the stage travels to Home */

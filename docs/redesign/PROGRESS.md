@@ -79,3 +79,6 @@ Still open: legacy page markup is not rewritten onto the jy- components page by 
 
 ## Page migration pass (2026-12-09, no-stop run, df294c7)
 33 of 34 guard pages fail-hard. Tools: `tools/redesign/page-debt.js` (remaining hits per page), `fa-to-svg.js`, `alias-icon-rules.js` (twin rules for svg icons; applied to feature CSS only, reverted for ui.css/style.css because it shrank the sidebar icons). Shell (`index.html`) still has jx-N classes, three legacy stylesheet links and a few inline styles. See REPORT.md.
+
+## Shell pass (2026-12-09)
+`tools/redesign/jx-to-utils.js` replaced the 115 used jx-N classes with named utilities in css/jy-shell-utils.css; css/inline-extract.css deleted. Dead code removed: makeCard + applyTweakCard + tcMeasure/tcToggle (no callers), `.tweak-card` rules. Static inline styles moved to css/jy-shell.css; script-shown elements keep a bare `style="display:none"` (the guard allows it, because scripts reveal them with an empty display value). Guard: shell has 2 hits left, the style.css and pro.css links.

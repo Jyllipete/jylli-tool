@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/jy-base.css">
 <link rel="stylesheet" href="css/jy-chrome.css">
 <link rel="stylesheet" href="css/ui.css">
-<link rel="stylesheet" href="css/inline-extract.css">
+<link rel="stylesheet" href="css/jy-shell-utils.css">
 <link rel="stylesheet" href="css/jy-brands.css">
 <link rel="stylesheet" href="css/fluent-bridge.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src 'self' data: https://cdn.discordapp.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self';">
@@ -103,13 +103,13 @@
 
 <!-- AV Tip Banner -->
 <div id="av-tip-banner">
-  <div class="jx-165">
-    <span class="jx-166">⚠</span>
-    <div class="jx-167">
-      <strong class="jx-20">Antivirus detected — add an exclusion for best performance.</strong>
-      <span class="jx-168">Jylli Tool's hardware monitoring tools may be flagged or slowed by your AV. Add <code class="jx-169">%LOCALAPPDATA%\Programs\Jylli Tool</code> to exclusions.</span>
+  <div class="u-dflex-aicenter-gap12px-maxw900px-m0auto">
+    <span class="u-fs18px-cwarning-shrink0">⚠</span>
+    <div class="u-flex1-fs11px-ctext">
+      <strong class="u-cwhite">Antivirus detected — add an exclusion for best performance.</strong>
+      <span class="u-cgray-ml6px">Jylli Tool's hardware monitoring tools may be flagged or slowed by your AV. Add <code class="u-bgffffff18-p1px4px-br3px">%LOCALAPPDATA%\Programs\Jylli Tool</code> to exclusions.</span>
     </div>
-    <button class="btn btn-ghost btn-sm jx-92" onclick="dismissAvTip()">Got it</button>
+    <button class="btn btn-ghost btn-sm u-shrink0" onclick="dismissAvTip()">Got it</button>
   </div>
 </div>
 
@@ -240,12 +240,12 @@
 <!-- Generic confirm modal -->
 <div id="confirm-modal" class="modal-overlay">
   <div class="modal modal-sm">
-    <div class="jx-170">
-      <div id="confirm-modal-icon" class="jx-171"></div>
-      <div id="confirm-modal-title" class="jx-172"></div>
+    <div class="u-dflex-aicenter-gap12px-mb14px">
+      <div id="confirm-modal-icon" class="u-w36px-h36px-br9px-dflex-aicenter-j-d2lkdg"></div>
+      <div id="confirm-modal-title" class="u-fs15px-fw700-cwhite"></div>
     </div>
-    <div id="confirm-modal-body" class="jx-173"></div>
-    <div class="jx-93">
+    <div id="confirm-modal-body" class="u-fs12p5px-cgray-lh1p6-mb20px"></div>
+    <div class="u-dflex-gap8px-jcflex-end">
       <button class="btn btn-ghost btn-sm" onclick="_confirmModalReject()" data-i18n="btnCancel">Cancel</button>
       <button class="btn btn-sm" id="confirm-modal-ok" onclick="_confirmModalResolve()" data-i18n="btnConfirm">Confirm</button>
     </div>
@@ -254,16 +254,16 @@
 
 <!-- Tweak Diff modal -->
 <div id="tweak-diff-modal" class="modal-overlay">
-  <div class="modal jx-174">
-    <div class="jx-175">
-      <svg class="j-ic jx-176" aria-hidden="true" focusable="false"><use href="#ji-branch_compare"/></svg>
-      <div class="jx-6">
-        <div id="tdm-title" class="jx-94"></div>
-        <div id="tdm-sub" class="jx-33"></div>
+  <div class="modal u-p0-w580px-maxw96vw-maxheight80vh-d-cgfkzg">
+    <div class="u-dflex-aicenter-gap10px-p18px20px14-zglzcg">
+      <svg class="j-ic u-cwarning-fs16px" aria-hidden="true" focusable="false"><use href="#ji-branch_compare"/></svg>
+      <div class="u-flex1-minw0">
+        <div id="tdm-title" class="u-fs13px-fw700-cwhite"></div>
+        <div id="tdm-sub" class="u-fs11px-cmuted-mt1px"></div>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="document.getElementById('tweak-diff-modal').style.display='none'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
     </div>
-    <div id="tdm-body" class="jx-177"></div>
+    <div id="tdm-body" class="u-overflowyauto-p14px20px18px-flex1"></div>
   </div>
 </div>
 
@@ -294,20 +294,20 @@
 </div>
 
 <!-- Advanced Mode Intro Overlay -->
-<div id="advanced-intro-overlay" class="modal-overlay jx-178">
+<div id="advanced-intro-overlay" class="modal-overlay u-zindexz-modal-backdrop">
   <div class="modal modal-sm">
-    <div class="jx-179">
-      <div class="jx-180"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-settings"/></svg></div>
-      <div class="jx-6">
-        <div class="jx-34">
-          <span data-i18n="settingsAdvanced" class="jx-181">Advanced Mode</span>
+    <div class="u-dflex-aicenter-gap10px-mb14px">
+      <div class="u-w34px-h34px-brr-md-bgaccent-muted--d2lkdg"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-settings"/></svg></div>
+      <div class="u-flex1-minw0">
+        <div class="u-dflex-aicenter-gap8px">
+          <span data-i18n="settingsAdvanced" class="u-fs15px-fw700-ctext-primary">Advanced Mode</span>
           <span class="badge">ADVANCED</span>
         </div>
-        <div data-i18n="advIntroSubtitle" class="jx-182">Unlocks 4 extra tools hidden by default</div>
+        <div data-i18n="advIntroSubtitle" class="u-fs11px-ctext-secondary-mt2px">Unlocks 4 extra tools hidden by default</div>
       </div>
     </div>
-    <div class="jx-183"></div>
-    <div class="jx-184">
+    <div class="u-h1px-bgborder-subtle-mb14px"></div>
+    <div class="u-dflex-fdcolumn-gap10px-mb14px">
       <div class="adv-feat-row">
         <div class="adv-feat-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-task_list_ltr"/></svg></div>
         <div><div class="adv-feat-name">Process Manager</div><div class="adv-feat-desc" data-i18n="advIntroProcessManagerDesc">View and terminate running processes</div></div>
@@ -325,37 +325,37 @@
         <div><div class="adv-feat-name">BIOS Tuner</div><div class="adv-feat-desc" data-i18n="advIntroBiosTunerDesc">Read and write BIOS/UEFI settings directly from Windows</div></div>
       </div>
     </div>
-    <div class="tip warning jx-95">
+    <div class="tip warning u-mb14px">
       <svg class="j-ic tip-icon" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
       <span data-i18n="advIntroBiosWarning">BIOS Tuner requires care — incorrect settings can prevent your PC from booting.</span>
     </div>
-    <label class="jx-185">
-      <input type="checkbox" id="adv-intro-dont-show" class="jx-186">
+    <label class="u-dflex-aicenter-gap7px-curpointer-m-zglzcg">
+      <input type="checkbox" id="adv-intro-dont-show" class="u-accentcoloraccent-curpointer">
       <span data-i18n="advIntroDontShow">Don't show this again</span>
     </label>
-    <button class="btn btn-primary jx-63" onclick="closeAdvancedIntro()" data-i18n="btnGotIt">Got it</button>
+    <button class="btn btn-primary u-w100pct" onclick="closeAdvancedIntro()" data-i18n="btnGotIt">Got it</button>
   </div>
 </div>
 
 <!-- Batch progress modal -->
 <div id="batch-progress-modal">
-  <div class="modal-sheet jx-187">
-    <div class="jx-188">
-      <div class="jx-189"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-rocket"/></svg></div>
-      <div class="jx-2">
-        <div id="bpm-title" class="jx-190">Applying tweaks…</div>
-        <div id="bpm-sub" class="jx-7">Please wait</div>
+  <div class="modal-sheet u-w460px-maxw95vw-p24px">
+    <div class="u-dflex-aicenter-gap12px-mb18px">
+      <div class="u-w36px-h36px-br9px-bgrgba-b1pxsolid-d2lkdg"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-rocket"/></svg></div>
+      <div class="u-flex1">
+        <div id="bpm-title" class="u-fs14px-fw800-cwhite">Applying tweaks…</div>
+        <div id="bpm-sub" class="u-fs11px-cmuted">Please wait</div>
       </div>
       <button id="bpm-close" onclick="document.getElementById('batch-progress-modal').style.display='none'" onmouseenter="this.style.background = 'rgba(255,255,255,0.1)'" onmouseleave="this.style.background='rgba(255,255,255,0.05)'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg> Close</button>
     </div>
-    <div class="jx-191">
+    <div class="u-bgrgba-br8px-h6px-ovhidden-mb10px">
       <div id="bpm-bar"></div>
     </div>
-    <div class="jx-192">
-      <div id="bpm-label" class="jx-7">Starting…</div>
-      <div id="bpm-count" class="jx-7">0 / 0</div>
+    <div class="u-dflex-jcspace-between-mb14px">
+      <div id="bpm-label" class="u-fs11px-cmuted">Starting…</div>
+      <div id="bpm-count" class="u-fs11px-cmuted">0 / 0</div>
     </div>
-    <div id="bpm-log" class="jx-193"></div>
+    <div id="bpm-log" class="u-bgrgba-b1pxsolidborder-subtle-br8p-ymfja2"></div>
   </div>
 </div>
 
@@ -364,17 +364,17 @@
   <div class="modal modal-sheet br-modal">
     <div class="br-accent-bar"></div>
     <div class="modal-sheet-header">
-      <div class="jx-26">
+      <div class="u-dflex-aicenter-gap12px">
         <div class="br-icon-badge"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-bug"/></svg></div>
         <div>
-          <div data-i18n="brModalTitle" class="jx-196">Report a Bug</div>
-          <div data-i18n="brModalSubtitle" class="jx-35">Reports go directly to the Jylli development team.</div>
+          <div data-i18n="brModalTitle" class="u-fs16px-fw800-ctext-primary-lsn0p02em">Report a Bug</div>
+          <div data-i18n="brModalSubtitle" class="u-fs11px-ctext-tertiary-mt2px">Reports go directly to the Jylli development team.</div>
         </div>
       </div>
       <button class="header-btn-icon" onclick="closeBugReport()" data-tooltip="Close"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
     </div>
 
-    <div class="modal-sheet-body jx-197">
+    <div class="modal-sheet-body u-dflex-fdcolumn-gap16px">
       <div class="br-field-group">
         <label class="br-label br-label-req" for="br-title">
           <span data-i18n="brFieldTitle">Bug Title</span>
@@ -401,7 +401,7 @@
       <div class="br-field-group">
         <label class="br-label" for="br-steps">
           <span data-i18n="brFieldSteps">Steps to Reproduce</span>
-          <span class="jx-36">
+          <span class="u-dflex-aicenter-gap6px">
             <span class="br-optional" data-i18n="brFieldStepsOptional">optional</span>
             <span class="br-char-count" id="br-steps-count">0 / 900</span>
           </span>
@@ -863,7 +863,7 @@ async function init(isPremium = false) {
   }
   document.getElementById('load-ver').textContent       = `v${appVersion}`
   document.getElementById('titlebar-ver').textContent   = `v${appVersion}`
-  document.getElementById('sidebar-ver').innerHTML      = `v${appVersion} · Jylli Tool<span id="sidebar-thermal-badge" style="display:none;margin-left:6px;font-size:11px;padding:1px 5px;border-radius:8px;background:var(--tg-badge-bg,var(--surface-2));color:var(--tg-badge-color,var(--c-text-primary))"></span>`
+  document.getElementById('sidebar-ver').innerHTML      = `v${appVersion} · Jylli Tool<span id="sidebar-thermal-badge"></span>`
 
   // ThermalGuard: wire sidebar badge to thermal ticks
   // Main knows each tweak's real safety tier; cards use it instead of guessing in the renderer.
@@ -1297,7 +1297,7 @@ function cmdRender(q) {
   cmdFilteredItems = []
 
   if (!pages.length && !actions.length && !symptoms.length) {
-    container.innerHTML = `<div id="cmd-empty"><svg class="j-ic jx-200" aria-hidden="true" focusable="false"><use href="#ji-search"/></svg>${tUI('cmdNoResults')} "${escHtml(q)}"</div>`
+    container.innerHTML = `<div id="cmd-empty"><svg class="j-ic u-fs20px-cmuted-dblock-mb8px" aria-hidden="true" focusable="false"><use href="#ji-search"/></svg>${tUI('cmdNoResults')} "${escHtml(q)}"</div>`
     cmdFocusIdx = -1
     return
   }
@@ -1468,7 +1468,7 @@ function showPage(page, tabId) {
         await building
       } catch (e) {
         if (window._navToken !== navToken) return   // the user already moved on; don't paint an error onto another page
-        c.innerHTML = `<div class="empty-state"><svg class="j-ic jx-202" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg><p class="jx-3">${escHtml(e.message || tUI('pageLoadFailed'))}</p><button class="btn btn-ghost btn-sm" onclick="showPage(${jsArg(page)})"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_redo"/></svg> ${tUI('pageRetry')}</button></div>`
+        c.innerHTML = `<div class="empty-state"><svg class="j-ic u-cdanger-fs28px-mb10px" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg><p class="u-cmuted">${escHtml(e.message || tUI('pageLoadFailed'))}</p><button class="btn btn-ghost btn-sm" onclick="showPage(${jsArg(page)})"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_redo"/></svg> ${tUI('pageRetry')}</button></div>`
         appendLog(`Page build failed: ${page} — ${e.message}`, 'err')
       }
       if (canCache && c.innerHTML) _PAGE_CACHE.set(page, c.innerHTML)
@@ -2015,8 +2015,8 @@ async function beginDduReinstall() {
     const confirmWrap = document.createElement('div')
     confirmWrap.style.cssText = 'display:flex;flex-direction:column;gap:6px'
     confirmWrap.innerHTML = `
-      <div class="jx-7">${tUI('pfDduConfirmInline')}<br><strong class="jx-20">${escHtml(vendorLabel)} — ${escHtml(info.driverVersion || '')}</strong></div>
-      <div class="jx-276">
+      <div class="u-fs11px-cmuted">${tUI('pfDduConfirmInline')}<br><strong class="u-cwhite">${escHtml(vendorLabel)} — ${escHtml(info.driverVersion || '')}</strong></div>
+      <div class="u-dflex-gap6px">
         <button class="btn btn-primary btn-sm" id="pf-ddu-confirm-yes"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-globe"/></svg> ${tUI('pfDduConfirmYes')}</button>
         <button class="btn btn-ghost btn-sm" id="pf-ddu-confirm-no">${tUI('pfDduConfirmNo')}</button>
       </div>`
@@ -2056,7 +2056,7 @@ function openTweakDiff(id, ts) {
 
   const allKeys = new Set([...Object.keys(entry.before || {}), ...Object.keys(entry.after || {})])
   if (!allKeys.size) {
-    bodyEl.innerHTML = `<div class="jx-281">${tUI('diffNoKeys')}</div>`
+    bodyEl.innerHTML = `<div class="u-cmuted-fs11px-tacenter-p20px">${tUI('diffNoKeys')}</div>`
   } else {
     const rows = [...allKeys].map(k => {
       const bv = entry.before[k]
@@ -2111,12 +2111,12 @@ function showUnknownGameBanner(exe, name) {
   el.style.cssText = 'gap:10px'
   el.innerHTML = `
     <span class="toast-icon-wrap"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-xbox_controller"/></svg></span>
-    <div class="toast-body jx-2">
+    <div class="toast-body u-flex1">
       <div class="toast-title">${tUI('unknownGameTitle')}</div>
       <div class="toast-msg">${escHtml(name)}</div>
     </div>
-    <button class="btn btn-primary btn-sm jx-282" onclick="addUnknownGameToWatcher()">${tUI('unknownGameYes')}</button>
-    <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 8px;flex-shrink:0" onclick="blacklistUnknownGame(${jsArg(exe)})">${tUI('unknownGameNo')}</button>
+    <button class="btn btn-primary btn-sm u-fs11px-p3px8px-shrink0" onclick="addUnknownGameToWatcher()">${tUI('unknownGameYes')}</button>
+    <button class="btn btn-ghost btn-sm btn-chip" onclick="blacklistUnknownGame(${jsArg(exe)})">${tUI('unknownGameNo')}</button>
     <button class="toast-close" onclick="document.getElementById('unknown-game-banner')?.remove()" aria-label="${tUI('ttDismiss')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
   `
   container.appendChild(el)
@@ -2149,7 +2149,7 @@ async function loadProfilesList() {
   const profiles = await api.listProfiles()
   const entries = Object.values(profiles).sort((a, b) => b.savedAt - a.savedAt)
   if (!entries.length) {
-    list.innerHTML = '<div class="jx-417">No profiles saved yet. Apply some tweaks and save a profile above.</div>'
+    list.innerHTML = '<div class="u-p20px18px-tacenter-cmuted-fs11px">No profiles saved yet. Apply some tweaks and save a profile above.</div>'
     return
   }
   list.innerHTML = entries.map(p => {
@@ -2162,12 +2162,12 @@ async function loadProfilesList() {
           <div class="profile-row-name">${escHtml(p.name)}</div>
           <div class="profile-row-meta">${count} tweaks applied · saved ${date}</div>
         </div>
-        <div class="jx-418">
+        <div class="u-dflex-gap5px-shrink0-wrapwrap">
           <button class="btn btn-primary btn-sm" onclick="applyProfile(${jsArg(p.name)})"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-play"/></svg> Apply</button>
           <button class="btn btn-ghost btn-sm" onclick="renameProfile(${jsArg(p.name)})" title="${tUI('ttRename')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-edit"/></svg></button>
           <button class="btn btn-ghost btn-sm" onclick="cloneProfile(${jsArg(p.name)})" title="${tUI('ttClone')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg></button>
           <button class="btn btn-ghost btn-sm" onclick="exportProfile(${jsArg(p.name)})" title="${tUI('ttExport')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-document_arrow_right"/></svg></button>
-          <button class="btn btn-ghost btn-sm" onclick="deleteProfile(${jsArg(p.name)})" title="${tUI('ttDelete')}" style="color:var(--danger)"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-delete"/></svg></button>
+          <button class="btn btn-ghost btn-sm btn-danger-text" onclick="deleteProfile(${jsArg(p.name)})" title="${tUI('ttDelete')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-delete"/></svg></button>
         </div>
       </div>`
   }).join('')
@@ -2629,7 +2629,7 @@ function makeRow({ id, name, desc, danger = false, dangerLabel = 'I understand t
       ${desc ? `<div class="tweak-desc">${desc}</div>` : ''}
       ${reboot ? `<span class="reboot-badge"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_clockwise"/></svg> ${tUI('genRebootBadge')}</span>` : ''}
       ${preApplied ? `<div class="pf-row-tag"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-search"/></svg> Already active on your system — detected by Pre-Flight scan</div>` : ''}
-      ${(() => { const ci = getConflictInfo(id); return [ci.warnMsg ? `<div class="tweak-conflict-hint"><svg class="j-ic jx-17" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${ci.warnMsg}</div>` : '', ci.ethernetSpike ? `<div class="tweak-conflict-hint"><svg class="j-ic jx-17" aria-hidden="true" focusable="false"><use href="#ji-pulse"/></svg> ${tUI('warnEthernetSpike')}</div>` : ''].join('') })()}
+      ${(() => { const ci = getConflictInfo(id); return [ci.warnMsg ? `<div class="tweak-conflict-hint"><svg class="j-ic u-cwarning" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${ci.warnMsg}</div>` : '', ci.ethernetSpike ? `<div class="tweak-conflict-hint"><svg class="j-ic u-cwarning" aria-hidden="true" focusable="false"><use href="#ji-pulse"/></svg> ${tUI('warnEthernetSpike')}</div>` : ''].join('') })()}
     </div>
     <div class="tweak-right">
       <span class="tweak-badge ${bClass}" id="badge-${id}" title="${badgeTip(id)}">${bText}</span>
@@ -2673,7 +2673,7 @@ function makeSection(title, subtitle = '', secId = '') {
 function genCollapseSection(secId) {
   const card = document.querySelector(`.section-card[data-sec-id="${secId}"]`)
   if (!card) return
-  const grid = card.querySelector('.tweak-card-grid')
+  const grid = card.querySelector('.section-grid')
   const btn = document.getElementById('scb-' + secId)
   if (!grid) return
   const isCollapsed = grid.classList.toggle('sec-collapsed')
@@ -2706,7 +2706,7 @@ function genUpdateRebootBar() {
     })
     const namesStr = names.join(', ')
     const truncated = namesStr.length > 60 ? namesStr.slice(0, 57) + '…' : namesStr
-    label.innerHTML = `${tUI('genRebootBarLabel').replace('{n}', pending.length)}<span style="font-size:11px;font-weight:400;opacity:0.65;margin-left:8px">${truncated}</span>`
+    label.innerHTML = `${tUI('genRebootBarLabel').replace('{n}', pending.length)}<span class="note-sm note-soft">${truncated}</span>`
   }
   if (btn) btn.textContent = tUI('genRebootBarBtn')
   bar.classList.add('visible')
@@ -2847,7 +2847,6 @@ let _genCounterEl = null, _genRestoreBtnEl = null
 
 // Keeps the data-applied flag of every rendered tweak card/row in step with settings, then lets each tab's hero and filter catch up.
 function syncTweakFlags() {
-  document.querySelectorAll('#page-content .tweak-card[id^="tcw-"]').forEach(card => { card.dataset.applied = tweakState(card.id.slice(4)) === 'applied' ? '1' : '0' })
   document.querySelectorAll('#page-content .tweak-row[data-tweak-id]').forEach(row => { row.dataset.applied = tweakState(row.dataset.tweakId) === 'applied' ? '1' : '0' })
   if (window.JylliWindowsPage) window.JylliWindowsPage.sync()
   if (window.JylliNetworkPage) window.JylliNetworkPage.sync()
@@ -3072,7 +3071,7 @@ async function updateMetrics() {
         const overlay = document.createElement('div')
         overlay.id = 'cpu-temp-nosensor'
         overlay.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(13,13,13,0.7);border-radius:var(--radius);z-index:2'
-        overlay.innerHTML = `<svg class="j-ic jx-419" aria-hidden="true" focusable="false"><use href="#ji-temperature"/></svg><span class="jx-420">No CPU temperature sensor detected.<br><span class="jx-12">Install <a href="#" onclick="api.openExternal('https://github.com/LibreHardwareMonitor/LibreHardwareMonitor')" class="jx-11">LibreHardwareMonitor</a> and run as Admin to enable.</span></span>`
+        overlay.innerHTML = `<svg class="j-ic u-fs22px-ctext-tertiary" aria-hidden="true" focusable="false"><use href="#ji-temperature"/></svg><span class="u-fs11px-ctext-tertiary-tacenter-p016px">No CPU temperature sensor detected.<br><span class="u-ctext-tertiary">Install <a href="#" onclick="api.openExternal('https://github.com/LibreHardwareMonitor/LibreHardwareMonitor')" class="u-caccent-fg">LibreHardwareMonitor</a> and run as Admin to enable.</span></span>`
         panel.style.position = 'relative'
         panel.appendChild(overlay)
       }
@@ -3381,7 +3380,7 @@ function setQH(id, label, pct, color = '') {
 
 function setQHSkeleton(id) {
   const valEl = document.getElementById(`qh-val-${id}`)
-  if (valEl) { valEl.innerHTML = '<span class="skeleton jx-421"></span>'; valEl.className = 'qh-val' }
+  if (valEl) { valEl.innerHTML = '<span class="skeleton u-dinline-block-w52px-h11px-br3px-ve-zglzcg"></span>'; valEl.className = 'qh-val' }
 }
 
 
@@ -3412,7 +3411,7 @@ async function runWindowsHealthDash(btn) {
   let result
   try { result = await api.runWindowsHealth() } catch (e) {
     banner.style.background = pinkA(0.07); banner.style.border = `1px solid ${pinkA(0.2)}`
-    banner.innerHTML = `<svg class="j-ic jx-69" aria-hidden="true" focusable="false"><use href="#ji-dismiss_circle"/></svg> ${tUI('dashHealthFailed')}: ${e.message}`
+    banner.innerHTML = `<svg class="j-ic u-cdanger" aria-hidden="true" focusable="false"><use href="#ji-dismiss_circle"/></svg> ${tUI('dashHealthFailed')}: ${e.message}`
     btn.disabled = false; btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-heart_pulse"/></svg> ${tUI('dashHealthBtn')}`; return
   }
 
@@ -3422,11 +3421,11 @@ async function runWindowsHealthDash(btn) {
   if (result.ok) {
     banner.style.background = 'rgba(var(--c-success-rgb),0.07)'; banner.style.border = '1px solid rgba(var(--c-success-rgb),0.2)'; banner.style.color = 'var(--success)'
     banner.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark_circle"/></svg> <strong>${tUI('dashHealthOk')}</strong>`
-    btn.innerHTML = `<svg class="j-ic jx-29" aria-hidden="true" focusable="false"><use href="#ji-checkmark_circle"/></svg> ${tUI('dashHealthBtnHealthy')}`
+    btn.innerHTML = `<svg class="j-ic u-csuccess" aria-hidden="true" focusable="false"><use href="#ji-checkmark_circle"/></svg> ${tUI('dashHealthBtnHealthy')}`
   } else {
     banner.style.background = pinkA(0.07); banner.style.border = `1px solid ${pinkA(0.2)}`; banner.style.color = 'var(--pink)'
-    banner.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> <strong>${tUI('dashHealthIssueCount').replace('{n}', result.issues.length)}</strong><br><span style="font-size:11px;opacity:.85">${result.issues.join('<br>')}</span>`
-    btn.innerHTML = `<svg class="j-ic jx-11" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${tUI('dashHealthBtnIssues')}`
+    banner.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> <strong>${tUI('dashHealthIssueCount').replace('{n}', result.issues.length)}</strong><br><span class="note-sm note-85">${result.issues.join('<br>')}</span>`
+    btn.innerHTML = `<svg class="j-ic u-caccent-fg" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${tUI('dashHealthBtnIssues')}`
   }
   btn.disabled = false
 }
@@ -3468,25 +3467,25 @@ function ariaRenderJournal() {
         const arrow = delta > 0 ? '↑' : '↓'
         insights.push(`<span style="color:${col}">${arrow} Avg FPS ${j.avgFps} vs ${prevAvgFps} prev avg</span>`)
       }
-      if (j.peakCpuTemp >= 90) insights.push(`<span class="jx-21">⚠ CPU peaked at ${Math.round(j.peakCpuTemp)}°C — check cooling</span>`)
-      if (j.peakCpu >= 90)     insights.push(`<span class="jx-8">⚠ CPU maxed out (${Math.round(j.peakCpu)}%) — close background apps before next session</span>`)
-      if (j.avgFps && j.low1Fps && (j.low1Fps / j.avgFps) < 0.6) insights.push(`<span class="jx-8">⚠ 1% Low (${j.low1Fps}) is ${Math.round((j.low1Fps/j.avgFps)*100)}% of avg — stuttering detected</span>`)
+      if (j.peakCpuTemp >= 90) insights.push(`<span class="u-cdanger-21">⚠ CPU peaked at ${Math.round(j.peakCpuTemp)}°C — check cooling</span>`)
+      if (j.peakCpu >= 90)     insights.push(`<span class="u-cwarning-8">⚠ CPU maxed out (${Math.round(j.peakCpu)}%) — close background apps before next session</span>`)
+      if (j.avgFps && j.low1Fps && (j.low1Fps / j.avgFps) < 0.6) insights.push(`<span class="u-cwarning-8">⚠ 1% Low (${j.low1Fps}) is ${Math.round((j.low1Fps/j.avgFps)*100)}% of avg — stuttering detected</span>`)
 
-      return `<div class="jx-430">
-        <div class="jx-431">
-          <span class="jx-432">${gameName}</span>
-          <span class="jx-7">${dateStr} · ${timeStr}${durMin ? ` · ${durMin}m` : ''}</span>
+      return `<div class="u-bgrgba-b1pxsolidrgba-br7px-p8px10px">
+        <div class="u-dflex-aicenter-jcspace-between-mb5px">
+          <span class="u-fs11px-fw700-caccent-fg">${gameName}</span>
+          <span class="u-fs11px-cmuted">${dateStr} · ${timeStr}${durMin ? ` · ${durMin}m` : ''}</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:${insights.length ? '6px' : '0'}">
-          ${j.avgFps ? `<span class="jx-82">AVG ${j.avgFps} FPS</span>` : ''}
-          ${j.low1Fps ? `<span class="jx-82">1% ${j.low1Fps} FPS</span>` : ''}
-          ${j.peakCpu ? `<span class="jx-82">CPU ${Math.round(j.peakCpu)}% peak</span>` : ''}
+          ${j.avgFps ? `<span class="u-fs11px-bgrgba-b1pxsolidborder-br4p-zm9udc">AVG ${j.avgFps} FPS</span>` : ''}
+          ${j.low1Fps ? `<span class="u-fs11px-bgrgba-b1pxsolidborder-br4p-zm9udc">1% ${j.low1Fps} FPS</span>` : ''}
+          ${j.peakCpu ? `<span class="u-fs11px-bgrgba-b1pxsolidborder-br4p-zm9udc">CPU ${Math.round(j.peakCpu)}% peak</span>` : ''}
         </div>
-        ${insights.length ? `<div class="jx-433">${insights.map(i=>`<div>${i}</div>`).join('')}</div>` : ''}
+        ${insights.length ? `<div class="u-dflex-fdcolumn-gap2px-fs11px">${insights.map(i=>`<div>${i}</div>`).join('')}</div>` : ''}
       </div>`
     }).join('')
 
-    panel.style.display = ''
+    panel.style.display = 'block'
   } catch {}
 }
 
@@ -3495,7 +3494,7 @@ function ariaInitPanel() {
   const enabled = settings.ariaEnabled === true
   const panel = document.getElementById('db-aria-panel')
   if (!panel) return
-  panel.style.display = enabled ? '' : 'none'
+  panel.style.display = enabled ? 'block' : 'none'
   if (!enabled) return
 
   // Show any cached insights immediately
@@ -3562,8 +3561,8 @@ function showFrameSession({ game, stats }) {
 
   const fmtMs = v => v != null ? v.toFixed(1) + 'ms' : '—'
   const tile = (label, value, color) =>
-    `<div class="jx-435">
-      <div class="jx-436">${label}</div>
+    `<div class="u-bgvar--bg-card2-b1pxsolidborder-br-ymfja2">
+      <div class="u-fs11px-cmuted-mb2px">${label}</div>
       <div style="font-size:14px;font-weight:800;color:${color}">${value}</div>
     </div>`
 
@@ -3571,7 +3570,7 @@ function showFrameSession({ game, stats }) {
     tile(tUI('dashFrameSessionMean'), fmtMs(stats.mean), jStatus('muted')) +
     tile(tUI('dashFrameSessionP1'),   fmtMs(stats.p1Low), stats.p1Low < 16.7 ? jStatus('ok') : stats.p1Low < 33.3 ? jStatus('warn') : jStatus('err')) +
     tile(tUI('dashFrameSessionP01'),  fmtMs(stats.p01Low), stats.p01Low < 33.3 ? jStatus('accent') : jStatus('err')) +
-    (stats.samples ? `<div class="jx-437">${stats.samples.toLocaleString()} ${tUI('dashFrameSessionSamples')}</div>` : '')
+    (stats.samples ? `<div class="u-dflex-aiflex-end-p04px-fs11px-cmuted">${stats.samples.toLocaleString()} ${tUI('dashFrameSessionSamples')}</div>` : '')
 
   // Draw a simple sparkline of frame time distribution using the percentiles
   if (canvas) {
@@ -3600,7 +3599,7 @@ function showFrameSession({ game, stats }) {
     })
   }
 
-  panel.style.display = ''
+  panel.style.display = 'block'
   // If not on dashboard, scroll into view when user next navigates there
   window._pendingFrameSession = { game, stats }
 }
@@ -3640,26 +3639,26 @@ function showAriaSessionSummary(data) {
   const anomalyTotal = Object.values(data.anomalyCounts || {}).reduce((a, v) => a + v, 0)
 
   const pill = (label, val, col) =>
-    `<span class="jx-129">
-      <span class="jx-3">${label}: </span><span style="color:${col};font-weight:700">${val}</span>
+    `<span class="u-bgrgba-b1pxsolidborder-br5px-p3px8-ymfja2">
+      <span class="u-cmuted">${label}: </span><span style="color:${col};font-weight:700">${val}</span>
     </span>`
 
   const anomalyStr = anomalyTotal === 0
-    ? `<span class="jx-74">0</span>`
-    : `<span class="jx-438">${anomalyTotal}</span>`
+    ? `<span class="u-csuccess-fw700">0</span>`
+    : `<span class="u-cdanger-fw700">${anomalyTotal}</span>`
       + ' (' + Object.entries(data.anomalyCounts || {}).map(([k,v])=>`${k.toUpperCase()}×${v}`).join(', ') + ')'
 
   body.innerHTML =
     pill(tUI('ariaSessionSummaryDuration'), `${mins} min`, jStatus('muted')) +
-    `<span class="jx-129">
-      <span class="jx-3">${tUI('ariaSessionSummaryAnomalies')}: </span>${anomalyStr}
+    `<span class="u-bgrgba-b1pxsolidborder-br5px-p3px8-ymfja2">
+      <span class="u-cmuted">${tUI('ariaSessionSummaryAnomalies')}: </span>${anomalyStr}
     </span>` +
     pill(tUI('ariaSessionSummaryInsights'), data.insightsApplied || 0, jStatus('accent')) +
     (data.peaks?.cpuTemp > 0 ? pill('Peak CPU Temp', `${Math.round(data.peaks.cpuTemp)}°C`, data.peaks.cpuTemp > 90 ? jStatus('err') : data.peaks.cpuTemp > 75 ? jStatus('warn') : jStatus('ok')) : '') +
     (data.peaks?.cpu > 0 ? pill('Peak CPU', `${Math.round(data.peaks.cpu)}%`, data.peaks.cpu > 90 ? jStatus('err') : jStatus('muted')) : '') +
     (data.fps?.avgFps ? pill(tUI('ariaAvgFps'), `${data.fps.avgFps}`, jStatus('ok')) : '') +
     (data.fps?.low1Fps ? pill(tUI('ariaLow1Fps'), `${data.fps.low1Fps}`, data.fps.low1Fps >= 60 ? jStatus('ok') : data.fps.low1Fps >= 30 ? jStatus('warn') : jStatus('err')) : '') +
-    `<span class="jx-439">${gameName}</span>`
+    `<span class="u-fs11px-cmuted-alignselfcenter-ml4px">${gameName}</span>`
 
   // Save enriched session record to game-history.json
   if (data.game && settings.isPremium) {
@@ -3677,7 +3676,7 @@ function showAriaSessionSummary(data) {
     api.pulseSaveSession(sessionRecord).catch(() => {})
   }
 
-  panel.style.display = ''
+  panel.style.display = 'block'
 
   // Trigger ARIA Session Coach debrief after a brief delay
   if (settings.isPremium) {
@@ -3699,71 +3698,71 @@ async function ariaShowSessionCoach() {
 
   const prevFpsNote = data.prevAvgFps != null && data.avgFps != null
     ? `<span style="color:${trendColor};font-weight:700">${trendIcon} ${data.avgFps > data.prevAvgFps ? '+' : ''}${Math.round(data.avgFps - data.prevAvgFps)} vs last ${Math.min(5, data.sessionCount - 1)} sessions avg (${data.prevAvgFps} FPS)</span>`
-    : `<span class="jx-3">First session — no comparison yet</span>`
+    : `<span class="u-cmuted">First session — no comparison yet</span>`
 
   const modalHtml = `
   <div id="session-coach-overlay">
-    <div class="jx-440">
+    <div class="u-bgbg-card-b1pxsolidrgba-br14px-p24-ymfja2">
       <!-- Header -->
-      <div class="jx-441">
-        <div class="jx-30">
-          <div class="jx-442">
-            <svg class="j-ic jx-443" aria-hidden="true" focusable="false"><use href="#ji-brain_circuit"/></svg>
+      <div class="u-dflex-aicenter-jcspace-between-mb16px">
+        <div class="u-dflex-aicenter-gap10px">
+          <div class="u-w42px-h42px-br50pct-bgrgba-b2pxsol-d2lkdg">
+            <svg class="j-ic u-caccent-fg-fs18px" aria-hidden="true" focusable="false"><use href="#ji-brain_circuit"/></svg>
           </div>
           <div>
-            <div class="jx-80">ARIA Session Coach</div>
-            <div class="jx-7">${data.game}${mins > 0 ? ` &bull; ${mins} min` : ''}</div>
+            <div class="u-fs12px-fw800-cwhite">ARIA Session Coach</div>
+            <div class="u-fs11px-cmuted">${data.game}${mins > 0 ? ` &bull; ${mins} min` : ''}</div>
           </div>
         </div>
-        <button onclick="document.getElementById('session-coach-overlay').remove()" class="jx-444">&times;</button>
+        <button onclick="document.getElementById('session-coach-overlay').remove()" class="u-bgnone-bnone-cmuted-curpointer-fs1-ymfja2">&times;</button>
       </div>
 
       <!-- Grade -->
-      <div class="jx-445">
-        <div class="jx-446">
+      <div class="u-dflex-aicenter-gap16px-bgrgba-b1px-zglzcg">
+        <div class="u-tacenter-minw54px">
           <div style="font-size:44px;font-weight:900;color:${gradeColor};line-height:1">${data.grade}</div>
-          <div class="jx-15">SESSION</div>
+          <div class="u-fs11px-cmuted-mt2px">SESSION</div>
         </div>
-        <div class="jx-2">
-          <div class="jx-447">
-            ${data.avgFps != null ? `<span class="jx-448">${data.avgFps} FPS avg</span>` : ''}
-            ${data.low1Fps != null ? `<span class="jx-449">${data.low1Fps} 1% Low</span>` : ''}
-            ${data.smoothness != null ? `<span class="jx-450">${data.smoothness} smooth</span>` : ''}
+        <div class="u-flex1">
+          <div class="u-dflex-gap6px-wrapwrap-mb6px">
+            ${data.avgFps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc">${data.avgFps} FPS avg</span>` : ''}
+            ${data.low1Fps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc-449">${data.low1Fps} 1% Low</span>` : ''}
+            ${data.smoothness != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc-450">${data.smoothness} smooth</span>` : ''}
             <span style="font-size:11px;background:rgba(var(--fx),0.04);border:1px solid var(--border);border-radius:5px;padding:2px 7px;color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>
           </div>
-          <div class="jx-4">${prevFpsNote}</div>
+          <div class="u-fs11px">${prevFpsNote}</div>
         </div>
       </div>
 
       <!-- 5-point debrief -->
-      <div class="jx-451">
-        <div class="jx-57">
-          <svg class="j-ic jx-452" aria-hidden="true" focusable="false"><use href="#ji-data_bar_vertical"/></svg>
-          <span><span class="jx-3">Bottleneck:</span> <span style="color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>${data.bottleneck === 'gpu' ? ` (Peak GPU ${Math.round(data.peaks?.gpu||0)}%)` : data.bottleneck === 'cpu' ? ` (Peak CPU ${Math.round(data.peaks?.cpu||0)}%)` : ''}</span>
+      <div class="u-dflex-fdcolumn-gap7px-mb14px-fs11px">
+        <div class="u-dflex-gap8px-aiflex-start">
+          <svg class="j-ic u-cinfo-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-data_bar_vertical"/></svg>
+          <span><span class="u-cmuted">Bottleneck:</span> <span style="color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>${data.bottleneck === 'gpu' ? ` (Peak GPU ${Math.round(data.peaks?.gpu||0)}%)` : data.bottleneck === 'cpu' ? ` (Peak CPU ${Math.round(data.peaks?.cpu||0)}%)` : ''}</span>
         </div>
-        <div class="jx-57">
+        <div class="u-dflex-gap8px-aiflex-start">
           <span class="dash-ic" data-tone="${(data.peaks?.cpuTemp||0)>=85?'danger':'warning'}">${JylliIcons.svg('temperature-high')}</span>
-          <span><span class="jx-3">Thermals:</span> <span style="font-weight:700;color:${(data.peaks?.cpuTemp||0)>=85?'var(--c-danger)':(data.peaks?.cpuTemp||0)>=75?'var(--c-warning)':'var(--c-success)'}">${data.peaks?.cpuTemp > 0 ? `Peak ${Math.round(data.peaks.cpuTemp)}°C CPU` : 'No thermal data'}</span></span>
+          <span><span class="u-cmuted">Thermals:</span> <span style="font-weight:700;color:${(data.peaks?.cpuTemp||0)>=85?'var(--c-danger)':(data.peaks?.cpuTemp||0)>=75?'var(--c-warning)':'var(--c-success)'}">${data.peaks?.cpuTemp > 0 ? `Peak ${Math.round(data.peaks.cpuTemp)}°C CPU` : 'No thermal data'}</span></span>
         </div>
-        <div class="jx-57">
-          <svg class="j-ic jx-453" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
-          <span><span class="jx-3">Anomalies:</span> <span style="font-weight:700;color:${data.anomalyCount>0?'var(--c-danger)':'var(--c-success)'}">${data.anomalyCount > 0 ? `${data.anomalyCount} spike${data.anomalyCount>1?'s':''} detected` : 'None detected'}</span></span>
+        <div class="u-dflex-gap8px-aiflex-start">
+          <svg class="j-ic u-cdanger-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
+          <span><span class="u-cmuted">Anomalies:</span> <span style="font-weight:700;color:${data.anomalyCount>0?'var(--c-danger)':'var(--c-success)'}">${data.anomalyCount > 0 ? `${data.anomalyCount} spike${data.anomalyCount>1?'s':''} detected` : 'None detected'}</span></span>
         </div>
-        <div class="jx-57">
+        <div class="u-dflex-gap8px-aiflex-start">
           <span class="dash-ic" style="color:${trendColor}">${JylliIcons.svg('arrow-trend-' + (data.trend==='up'?'up':data.trend==='down'?'down':'right'))}</span>
-          <span><span class="jx-3">Trend:</span> ${prevFpsNote}</span>
+          <span><span class="u-cmuted">Trend:</span> ${prevFpsNote}</span>
         </div>
         ${data.recommendation ? `
-        <div class="jx-454">
-          <svg class="j-ic jx-455" aria-hidden="true" focusable="false"><use href="#ji-lightbulb"/></svg>
-          <span class="jx-9">${data.recommendation}</span>
+        <div class="u-dflex-gap8px-aiflex-start-bgrgba-b-zglzcg">
+          <svg class="j-ic u-caccent-fg-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-lightbulb"/></svg>
+          <span class="u-ctext-primary">${data.recommendation}</span>
         </div>` : ''}
       </div>
 
       <!-- Footer -->
-      <div class="jx-93">
-        <button onclick="ariaCoachCopyToClipboard()" class="btn btn-ghost jx-456"><svg class="j-ic jx-22" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg>Copy Report</button>
-        <button onclick="document.getElementById('session-coach-overlay').remove()" class="btn btn-primary jx-457">Done</button>
+      <div class="u-dflex-gap8px-jcflex-end">
+        <button onclick="ariaCoachCopyToClipboard()" class="btn btn-ghost u-fs11px-p5px12px"><svg class="j-ic u-mr5px" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg>Copy Report</button>
+        <button onclick="document.getElementById('session-coach-overlay').remove()" class="btn btn-primary u-fs11px-p5px14px">Done</button>
       </div>
     </div>
   </div>`
@@ -3904,7 +3903,7 @@ function ariaRefreshAnomalyFeed() {
   const el = document.getElementById('aria-anomaly-feed')
   if (!el) return
   if (_ariaAnomalyFeed.length === 0) {
-    el.innerHTML = `<div class="jx-58">${tUI('ariaNoInsights')}</div>`
+    el.innerHTML = `<div class="u-fs11px-cmuted-p4px0">${tUI('ariaNoInsights')}</div>`
     return
   }
   el.innerHTML = _ariaAnomalyFeed.slice(0, 5).map(e => {
@@ -3916,15 +3915,15 @@ function ariaRefreshAnomalyFeed() {
     const isGuard = e.metric === 'updateguard' || e.metric === 'gameshield'
     return `
       <div class="aria-anomaly-card">
-        <div class="jx-458">
+        <div class="u-dflex-aicenter-jcspace-between">
           <span style="font-weight:700;color:${color}"><span class="dash-ic-in">${JylliIcons.svg(icon)}</span>${label}</span>
-          <span class="jx-3">${time}</span>
+          <span class="u-cmuted">${time}</span>
         </div>
-        <div class="jx-459">
+        <div class="u-ctext-primary-mt3px">
           ${isGuard
             ? (e.label || label)
             : `${e.value}${unit} &rarr; ${tUI('ariaBaseline')} ${e.mean}${unit} (+${e.delta}${unit})`}
-          ${e.game ? `<span class="jx-3"> &bull; ${e.game}</span>` : ''}
+          ${e.game ? `<span class="u-cmuted"> &bull; ${e.game}</span>` : ''}
         </div>
       </div>`
   }).join('')
@@ -3961,10 +3960,10 @@ async function ariaRefreshInsights() {
       const idleInsights = generateIdleInsights()
       if (idleInsights.length > 0 && !gameWatcherRunning) {
         el.innerHTML = idleInsights.map(text =>
-          `<div class="aria-idle-insight"><svg class="j-ic jx-460" aria-hidden="true" focusable="false"><use href="#ji-info"/></svg>${text}</div>`
+          `<div class="aria-idle-insight"><svg class="j-ic u-mr7px-cinfo" aria-hidden="true" focusable="false"><use href="#ji-info"/></svg>${text}</div>`
         ).join('')
       } else {
-        el.innerHTML = `<div class="jx-58">${tUI('ariaNoInsights')}</div>`
+        el.innerHTML = `<div class="u-fs11px-cmuted-p4px0">${tUI('ariaNoInsights')}</div>`
       }
       return
     }
@@ -3987,10 +3986,10 @@ async function ariaRefreshInsights() {
           const cls = (lowerIsBetter ? d < -0.5 : d > 0.5) ? 'color:var(--c-success)' : (Math.abs(d) < 0.5 ? 'color:var(--muted)' : 'color:var(--c-danger)')
           return `<span style="${cls};font-size:11px;margin-left:3px">(${sign}${d.toFixed(1)}ms)</span>`
         }
-        frameRow = `<div class="jx-461">
-          <span class="jx-462"><svg class="j-ic jx-4" aria-hidden="true" focusable="false"><use href="#ji-data_trending"/></svg> ${tUI('ariaInsightFrameTime')}</span>
-          <span class="jx-83">${tUI('ariaInsightFrameMean')}: ${fmtMs(ft.before?.mean)} → ${fmtMs(ft.after?.mean)}${fmtDelta(ft.meanDelta)}</span>
-          <span class="jx-83">${tUI('ariaInsightFrameP1')}: ${fmtMs(ft.before?.p1Low)} → ${fmtMs(ft.after?.p1Low)}${fmtDelta(ft.p1Delta)}</span>
+        frameRow = `<div class="u-mt5px-pt5px-bordertop1pxsolidrgba--bwfyz2">
+          <span class="u-fw700-caccent-fg-mr6px"><svg class="j-ic u-fs11px" aria-hidden="true" focusable="false"><use href="#ji-data_trending"/></svg> ${tUI('ariaInsightFrameTime')}</span>
+          <span class="u-mr8px">${tUI('ariaInsightFrameMean')}: ${fmtMs(ft.before?.mean)} → ${fmtMs(ft.after?.mean)}${fmtDelta(ft.meanDelta)}</span>
+          <span class="u-mr8px">${tUI('ariaInsightFrameP1')}: ${fmtMs(ft.before?.p1Low)} → ${fmtMs(ft.after?.p1Low)}${fmtDelta(ft.p1Delta)}</span>
           <span>${tUI('ariaInsightFrameP01')}: ${fmtMs(ft.before?.p01Low)} → ${fmtMs(ft.after?.p01Low)}${fmtDelta(ft.p01Delta)}</span>
         </div>`
       }
@@ -3998,19 +3997,19 @@ async function ariaRefreshInsights() {
       if (ins.fpsDelta) {
         const fd = ins.fpsDelta
         const fmtFps = (n) => { const sign = n >= 0 ? '+' : ''; const col = n > 0 ? jStatus('ok') : n < 0 ? jStatus('err') : 'var(--muted)'; return `<span style="color:${col};font-weight:700">${sign}${n} FPS</span>` }
-        fpsRow = `<div class="jx-463">
-          <span class="jx-464"><svg class="j-ic jx-4" aria-hidden="true" focusable="false"><use href="#ji-gauge"/></svg> FPS</span>
-          <span class="jx-83">${tUI('ariaAvgFps')}: ${fd.avgBefore} → ${fd.avgAfter} (${fmtFps(fd.avgAfter - fd.avgBefore)})</span>
+        fpsRow = `<div class="u-mt4px-fs11px-cmuted">
+          <span class="u-fw700-csuccess-mr6px"><svg class="j-ic u-fs11px" aria-hidden="true" focusable="false"><use href="#ji-gauge"/></svg> FPS</span>
+          <span class="u-mr8px">${tUI('ariaAvgFps')}: ${fd.avgBefore} → ${fd.avgAfter} (${fmtFps(fd.avgAfter - fd.avgBefore)})</span>
           <span>${tUI('ariaLow1Fps')}: ${fd.low1Before} → ${fd.low1After} (${fmtFps(fd.low1After - fd.low1Before)})</span>
         </div>`
       }
       return `
         <div class="aria-insight-card">
-          <div class="jx-130">
-            <span class="jx-131">${ins.tweakId.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</span>
-            <span class="jx-7">${action}</span>
+          <div class="u-dflex-aicenter-jcspace-between-mb4px">
+            <span class="u-fw700-ctext-primary">${ins.tweakId.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</span>
+            <span class="u-fs11px-cmuted">${action}</span>
           </div>
-          ${pills || `<div class="jx-3">${tUI('ariaInsightNoDelta')}</div>`}
+          ${pills || `<div class="u-cmuted">${tUI('ariaInsightNoDelta')}</div>`}
           ${frameRow}
           ${fpsRow}
         </div>`
@@ -4063,7 +4062,7 @@ function drawHistorySparkline(canvasId, values, statId, color) {
   const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length)
   const peak = Math.round(Math.max(...values))
   const statEl = document.getElementById(statId)
-  if (statEl) statEl.innerHTML = `<span>Avg <b class="jx-9">${avg}%</b></span> <span>Peak <b style="color:${peak > 85 ? 'var(--c-danger)' : peak > 70 ? 'var(--c-warning)' : 'var(--surface-3)'}">${peak}%</b></span> <span>${values.length} samples</span>`
+  if (statEl) statEl.innerHTML = `<span>Avg <b class="u-ctext-primary">${avg}%</b></span> <span>Peak <b style="color:${peak > 85 ? 'var(--c-danger)' : peak > 70 ? 'var(--c-warning)' : 'var(--surface-3)'}">${peak}%</b></span> <span>${values.length} samples</span>`
 }
 
 
@@ -4203,7 +4202,7 @@ async function quickClearTemp() {
   if (row) row.style.pointerEvents = 'none'
   if (btn) { btn.disabled = true; btn.innerHTML = '<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg>' }
   const valEl = document.getElementById('qh-val-temp-data')
-  if (valEl) { valEl.className = 'qh-val'; valEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;opacity:.7"><svg class="j-ic j-spin jx-4" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg>${tUI('dashHealthChecking')}</span>` }
+  if (valEl) { valEl.className = 'qh-val'; valEl.innerHTML = `<span class="note-sm note-inline"><svg class="j-ic j-spin u-fs11px" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg>${tUI('dashHealthChecking')}</span>` }
 
   const before = await api.getTempSize().catch(() => null)
 
@@ -4326,7 +4325,7 @@ async function applyTweakBatch(ids, action = 'apply') {
   genRefreshAllCounters()
 
   // Show close button immediately; auto-dismiss after 2s
-  if (closeBtn) closeBtn.style.display = ''
+  if (closeBtn) closeBtn.style.display = 'inline-block'
   setTimeout(() => { if (modal) modal.style.display = 'none' }, 2000)
   return { applied, failed }
 }
@@ -4354,197 +4353,6 @@ function storePreflightResult(r) {
   return true
 }
 
-function makeCard({ id, name, desc, icon = '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-settings"/></svg>', danger = false, dangerLabel = 'Confirm', restore = true, warning = '', reboot = false, sinceVersion = '', safetyTier = 1 }) {
-  desc = tDesc(id) || desc
-  name = tName(id) || name
-  warning = tWarn(id) || warning
-  safetyTier = window._tweakMeta?.[id]?.safetyTier ?? safetyTier   // main's tier wins over the literal on the card
-  if (safetyTier >= 3) danger = true
-  const riskHtml = safetyTier >= 2 ? tRisk(id, { avoid: false }) : ''
-  const avoidHtml = safetyTier >= 2 ? tRiskAvoid(id) : ''
-  const ap = window._applic && window._applic[id]
-  const apHtml = ap && ap.state === 'caution' && ap.why ? `<div class="tc-conflict-warn"><svg class="j-ic jx-155" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>${tUI('applic_' + ap.why)}</div>` : ap && ap.state === 'recommended' ? `<span class="tc-rec"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-thumb_like"/></svg> ${tUI('applicRecommended')}</span>` : ''
-  const applied = tweakState(id) === 'applied'
-  const pfStates = getPreflightStates()
-  // preApplied: scan detected this tweak is already active on the system (not applied by this tool)
-  const preApplied = !applied && pfStates[id] === true
-  const { hasConflict, conflictWith, hasWarn, warnMsg, ethernetSpike } = getConflictInfo(id)
-
-  const d = document.createElement('div')
-  if (!applied && window._tweakMeta?.[id]?.retired) d.style.display = 'none'   // retired and never applied: nothing to offer (an applied one keeps its card so it can be restored)
-  const _tierClass = danger ? 'tier-risk' : (safetyTier === 2 ? 'tier-caution' : 'tier-safe')
-  d.className = 'tweak-card ' + _tierClass + (riskHtml ? ' tc-has-details tc-expandable' : '') + (danger ? ' tc-danger' : '') + (applied ? ' tc-applied' : '') + (preApplied ? ' tc-preapplied' : '') + (hasConflict ? ' tc-conflict' : '')
-  d.id = `tcw-${id}`
-  d.dataset.tour = 'tweak-row'
-  d.dataset.search = `${name} ${desc} ${id}`.toLowerCase()
-  d.dataset.applied = applied ? '1' : '0'
-  d.dataset.risk = String(danger ? 3 : (safetyTier || 1))
-  d.dataset.reboot = (reboot || REBOOT_TWEAK_IDS.has(id)) ? '1' : '0'
-  d.dataset.recommended = ((window.JylliWindowsCatalog && JylliWindowsCatalog.byId[id] && JylliWindowsCatalog.byId[id].rec) || (ap && ap.state === 'recommended')) ? '1' : '0'
-  const tierNum = danger ? 3 : (safetyTier || 1)
-  const tierIcon = tierNum === 1 ? '●' : tierNum === 2 ? '▲' : '⚠'
-  d.innerHTML = `
-    ${hasConflict ? `<div class="tc-conflict-badge"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${tUI('conflictBadgeLabel').replace('{id}', conflictWith)}</div>` : ''}
-    ${GEN_TIP_DATA[id] ? `<button class="tc-info-btn" onclick="genTipOpen('${id}',event)" title="${tUI('genTipReg')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-question_circle"/></svg></button>` : ''}
-    <div class="tc-top">
-      <div class="tc-icon">${icon}</div>
-      <div class="tc-meta">
-        <div class="tc-name"><span class="tc-risk-badge tier-${tierNum}" title="Safety tier ${tierNum}">${tierIcon}</span>${name}${newBadge(sinceVersion)}</div>
-        <div class="tc-desc" id="tcd-${id}">${desc}</div>
-        ${preApplied ? `<div class="tc-warn jx-39"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-lock_closed"/></svg> Already active on your system — applying again is safe but redundant.</div>` : ''}
-        ${warning ? `<div class="tc-warn"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${warning}</div>` : ''}
-        ${warnMsg ? `<div class="tc-conflict-warn"><svg class="j-ic jx-155" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>${warnMsg}</div>` : ''}
-        ${ethernetSpike ? `<div class="tc-conflict-warn jx-17"><svg class="j-ic jx-155" aria-hidden="true" focusable="false"><use href="#ji-pulse"/></svg>${tUI('warnEthernetSpike')}</div>` : ''}
-        ${avoidHtml}
-        <div class="tc-chips">
-          <button type="button" class="tc-more${riskHtml ? ' tc-more-risk' : ''}" aria-expanded="false" aria-controls="tcd-${id}${riskHtml ? ' tcx-' + id : ''}" data-more="${riskHtml ? tUI('riskWhat') : tUI('tcMore')}" data-less="${tUI('tcLess')}"${riskHtml ? '' : ' hidden'}>${riskHtml ? '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>' : ''}<span class="tc-more-label">${riskHtml ? tUI('riskWhat') : tUI('tcMore')}</span><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-chevron_down"/></svg></button>
-          ${apHtml}
-          ${reboot ? `<span class="reboot-badge"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_redo"/></svg> ${tUI('genRebootBadge')}</span>` : ''}
-        </div>
-        ${riskHtml ? `<div class="tc-details" id="tcx-${id}">${riskHtml}</div>` : ''}
-      </div>
-    </div>
-    <div class="tc-foot">
-      <span class="tc-badge ${applied ? 'applied' : preApplied ? 'pre-applied' : ''}" id="tcb-${id}">
-        ${applied ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : preApplied ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-lock_closed"/></svg> ${tUI('statusPreApplied')}` : tUI('statusDefault')}
-      </span>
-      <div class="jx-36">
-        ${restore ? `<button class="btn btn-ghost btn-sm" onclick="applyTweakCard('${id}',false,${danger})" title="${tUI('ttRestoreDefault')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_undo"/></svg></button>` : ''}
-        ${danger ? `<label class="toggle-pill" title="${dangerLabel}"><input type="checkbox" id="dt-${id}"><span class="pill-slider"></span></label><span class="jx-618"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg></span>` : ''}
-        <label class="tc-toggle" title="${applied ? tUI('ttAppliedToggle') : preApplied ? tUI('ttPreAppliedToggle') : tUI('ttToggleToApply')}">
-          <input type="checkbox" id="tct-${id}" ${applied || preApplied ? 'checked' : ''} onchange="applyTweakCard('${id}',this.checked,${danger})">
-          <span class="tc-slider"></span>
-        </label>
-      </div>
-    </div>
-    <div class="tc-prog"><div class="tc-bar" id="tcpb-${id}"></div></div>`
-  const descEl = d.querySelector('.tc-desc')
-  if (descEl && typeof ResizeObserver === 'function') (window._tcClampRO || (window._tcClampRO = new ResizeObserver(entries => entries.forEach(e => tcMeasure(e.target.closest('.tweak-card'))))) ).observe(descEl)
-  return d
-}
-
-// Expand/collapse for tweak cards. Text can only be 'more' when it is clamped (measured) or when the card has a risk box.
-function tcMeasure(card) {
-  if (!card || card.classList.contains('tc-open')) return
-  const el = card.querySelector('.tc-desc')
-  if (!el || !el.clientHeight) return   // not laid out yet (hidden page): the observer fires again when it is
-  const clamped = el.scrollHeight > el.clientHeight + 1
-  card.classList.toggle('tc-clamped', clamped)
-  card.classList.toggle('tc-expandable', clamped || card.classList.contains('tc-has-details'))
-  const btn = card.querySelector('.tc-more')
-  if (btn) btn.hidden = !card.classList.contains('tc-expandable')
-}
-function tcToggle(card) {
-  const open = card.classList.toggle('tc-open')
-  const btn = card.querySelector('.tc-more')
-  if (btn) { btn.setAttribute('aria-expanded', String(open)); const l = btn.querySelector('.tc-more-label'); if (l) l.textContent = open ? btn.dataset.less : btn.dataset.more }
-  if (!open) tcMeasure(card)
-}
-document.addEventListener('click', e => {
-  const more = e.target.closest && e.target.closest('.tc-more')
-  const desc = !more && e.target.closest && e.target.closest('.tc-desc')
-  const card = (more || desc) && (more || desc).closest('.tweak-card')
-  if (!card || (desc && !card.classList.contains('tc-expandable'))) return
-  if (desc && window.getSelection && String(window.getSelection())) return   // selecting text must not collapse it
-  tcToggle(card)
-})
-
-async function applyTweakCard(id, checked, isDanger = false) {
-  if (isDanger && checked) {
-    const tog = document.getElementById(`dt-${id}`)
-    if (!tog?.checked) {
-      const tct = document.getElementById(`tct-${id}`)
-      if (tct) tct.checked = false
-      toast(tUI('tkSafetyReq'), tUI('tkSafetyTweak'), 'warn')
-      return
-    }
-  }
-  const action = checked ? 'apply' : 'restore'
-  if (_tweakInflight.has(id)) {
-    const tct = document.getElementById(`tct-${id}`)
-    if (tct) tct.checked = !checked
-    return
-  }
-  _tweakInflight.add(id)
-  try {
-  // Ripple feedback on apply
-  if (action === 'apply') {
-    const ripCard = document.getElementById('tcw-' + id)
-    if (ripCard) {
-      const rip = document.createElement('div')
-      rip.className = 'tc-ripple'
-      rip.style.cssText = 'right:12px;bottom:12px;'
-      ripCard.appendChild(rip)
-      setTimeout(() => rip.remove(), 540)
-    }
-  }
-  if (action === 'apply' && !await confirmTier(id)) {
-    const tct = document.getElementById(`tct-${id}`)
-    if (tct) tct.checked = false
-    return
-  }
-  if (!await _guardLghubCheck(id, action)) {
-    const tct = document.getElementById(`tct-${id}`)
-    if (tct) tct.checked = false
-    return
-  }
-  const badge = document.getElementById(`tcb-${id}`)
-  const bar = document.getElementById(`tcpb-${id}`)
-  const card = document.getElementById(`tcw-${id}`)
-
-  if (bar) bar.classList.add('ind')
-  if (badge) badge.textContent = '…'
-
-  // Capture baseline metrics before applying
-  const beforeMetrics = await api.getMetrics().catch(() => null)
-
-  const result = await api.runTweak(id, action)
-
-  if (bar) { bar.classList.remove('ind'); bar.style.width = '100%'; setTimeout(() => { bar.style.width = '0%' }, 2000) }
-
-  const _cardMeta = _genSections ? _genSections.flatMap(s => s.cards || []).find(c => c.id === id) : null
-  const friendly = (_cardMeta && (tName(id) || _cardMeta.name)) || id.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-
-  if (result.ok) {
-    const applied = action === 'apply'
-    if (badge) { badge.innerHTML = applied ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_undo"/></svg> ${tUI('statusRestored')}`; badge.className = 'tc-badge' + (applied ? ' applied' : ' restored') }
-    if (card) card.classList.toggle('tc-applied', applied)
-
-    settings[`tweak_${id}`] = applied ? 'applied' : 'restored'
-    await api.saveSettings(settings)
-    await api.addChangelogEntry({ id, action }).catch(() => {})
-    if (!applied) {
-      const pfStates = getPreflightStates()
-      delete pfStates[id]
-      localStorage.setItem('pf_tweak_states', JSON.stringify(pfStates))
-      _invalidatePfStatesCache()
-    }
-
-    genRefreshAllCounters()
-
-    // Refresh conflict badges for this tweak and any tweaks it conflicts with
-    refreshConflictBadge(id)
-    const conflictDef = TWEAK_CONFLICTS[id]
-    if (conflictDef?.conflictsWith) {
-      conflictDef.conflictsWith.forEach(other => refreshConflictBadge(other))
-    }
-
-    toast(applied ? `Applied: ${friendly}` : `Restored: ${friendly}`, '', applied ? 'ok' : 'info')
-  } else {
-    // Revert toggle and badge to pre-op state on failure
-    const tct = document.getElementById(`tct-${id}`)
-    if (tct) tct.checked = !checked
-    const prevState = tweakState(id)
-    const prevApplied = prevState === 'applied'
-    if (badge) {
-      badge.innerHTML = prevApplied ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : tUI('statusDefault')
-      badge.className = 'tc-badge' + (prevApplied ? ' applied' : '')
-    }
-    const errMsg = result.reason === 'premium_required' ? tUI('premiumLockTitle') : (result.error || 'Tweak failed')
-    toast(tUIf('tkFailedName', { name: friendly }), errMsg, 'err')
-  }
-  } finally { _tweakInflight.delete(id) }
-}
 
 // ─── Page: Games ──────────────────────────────────────────────────────────────
 // Competitive Mode (js/compete/page.js) is open to everyone and stays on top. Below it is the Library (js/games/*, engine lib/games): the real list of
@@ -4623,7 +4431,7 @@ document.addEventListener('mousemove', e => {
 <script src="js/boot-logic.js"></script>
 
 <div id="reboot-queue-bar">
-  <svg class="j-ic jx-702" aria-hidden="true" focusable="false"><use href="#ji-arrow_redo"/></svg>
+  <svg class="j-ic u-cwarning-fs13px" aria-hidden="true" focusable="false"><use href="#ji-arrow_redo"/></svg>
   <span id="rqb-label"></span>
   <button id="rqb-btn" onclick="genRebootNow()"></button>
 </div>

@@ -41,8 +41,9 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '')
 const RULES = {
   // dataColours: files that hold literal user-pickable colours (the HUD number colour swatches), not interface colours
   hex: (f, s) => (CFG.tokenFiles.includes(f) || (CFG.dataColours || []).includes(f) ? 0 : f.endsWith('.css') ? (strip(s).match(/:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g) || []).length : (s.match(/['"`(:,\s]#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b/g) || []).length),
-  // a style attribute that carries a computed value (style="left:${x}%") is fine; a fixed one is not
-  inlineStyle: (f, s) => [...s.matchAll(/\sstyle\s*=\s*["'`$\\]/g)].filter(m => { const t = s.slice(m.index, m.index + 600), q = t.search(/["'`]/), rest = t.slice(q + 1), end = rest.search(/["'`]/); return !(end >= 0 && /\$\{/.test(rest.slice(0, end))) }).length,
+  // a style attribute that carries a computed value (style="left:${x}%") is fine, and so is a bare display:none (hidden until a script
+  // shows it; the script's empty display value then hands control back to the stylesheet); any other fixed style is not
+  inlineStyle: (f, s) => [...s.matchAll(/\sstyle\s*=\s*["'`$\\]/g)].filter(m => { const t = s.slice(m.index, m.index + 600), q = t.search(/["'`]/), rest = t.slice(q + 1), end = rest.search(/["'`]/); return !(end >= 0 && (/\$\{/.test(rest.slice(0, end)) || /^\s*display\s*:\s*none\s*;?\s*$/.test(rest.slice(0, end)))) }).length,
   legacyCss: (f, s) => (s.match(new RegExp(`\\b(?:${CFG.legacyCss.map(x => x.replace('.', '\\.')).join('|')})\\b`, 'g')) || []).length,
   legacyClass: (f, s) => (s.match(new RegExp(CFG.legacyClass, 'g')) || []).length,
   fontAwesome: (f, s) => (s.match(/\bfa-(?!discord\b|windows\b)[a-z0-9]+(?:-[a-z0-9]+)*/g) || []).length + (s.match(/assets\/fa\//g) || []).length,

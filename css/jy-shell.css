@@ -70,3 +70,10 @@
 .br-optional { font-size: 11px; color: var(--j-t3); font-weight: 400; text-transform: none; letter-spacing: 0; }
 .j-statusbar .j-ic { width: 14px; height: 14px; vertical-align: -2px; }
 .j-menu-item .j-ic { width: 16px; height: 16px; }
+#sidebar-thermal-badge { display: none; margin-left: 6px; font-size: 11px; padding: 1px 5px; border-radius: 8px; background: var(--tg-badge-bg, var(--j-raised)); color: var(--tg-badge-color, var(--j-t1)); }
+.btn-chip { font-size: 11px; padding: 3px 8px; flex-shrink: 0; }
+.btn-danger-text { color: var(--j-danger); }
+.note-sm { font-size: 11px; }
+.note-soft { font-weight: 400; opacity: .65; margin-left: 8px; }
+.note-85 { opacity: .85; }
+.note-inline { display: inline-flex; align-items: center; gap: 5px; opacity: .7; }

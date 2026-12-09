@@ -1,37 +1,24 @@
 {
  "index.html": {
-  "inlineStyle": 7,
-  "legacyCss": 3,
-  "legacyClass": 162
- },
- "css/inline-extract.css": {
-  "hex": 2,
-  "legacyClass": 179
+  "legacyCss": 2
  },
  "css/premium.css": {
   "hex": 3
  },
  "css/pro.css": {
   "hex": 8,
-  "legacyCss": 1,
-  "legacyClass": 8
+  "legacyCss": 1
  },
  "css/style.css": {
-  "hex": 48,
-  "legacyClass": 49,
+  "hex": 42,
   "fontAwesome": 1
- },
- "css/tab-kit.css": {
-  "legacyClass": 2
  },
  "css/tokens.css": {
   "legacyCss": 1
  },
  "css/ui.css": {
   "hex": 2,
-  "legacyCss": 4,
-  "legacyClass": 11,
-  "fontAwesome": 3
+  "legacyCss": 4
  },
  "js/lang/en.js": {
   "hex": 1,
@@ -44,12 +31,8 @@
  "js/sharecard.js": {
   "hex": 6
  },
- "js/shell.js": {
-  "inlineStyle": 3
- },
  "js/stage.js": {
-  "hex": 1,
-  "legacyClass": 1
+  "hex": 1
  },
  "js/symptoms.js": {
   "fontAwesome": 6

@@ -102,8 +102,6 @@
   color: var(--c-text-secondary); background: transparent; border: 1px solid var(--hairline-strong); transition: background calc(160ms * var(--motion-scale, 1)), color calc(160ms * var(--motion-scale, 1)); }
 .jh-sec:hover { background: rgba(var(--fx), .05); color: var(--c-text-primary); }
 
-@keyframes jh-flash { 0% { box-shadow: 0 0 0 0 rgba(var(--c-accent-rgb), .6); } 100% { box-shadow: 0 0 0 14px rgba(var(--c-accent-rgb), 0); } }
-
 @container (max-width: 860px) {
   .jh { grid-template-columns: 176px minmax(0, 1fr); }
   .jh-cmd { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 20px; }
@@ -171,8 +169,8 @@ html.motion-reduced .jh-enter > *, html.motion-reduced .jh-beam, html.motion-red
 @media (prefers-reduced-motion: reduce) { .jh-beam, .jh-dot { animation: none !important; } }
 
 /* ───────── legacy tweak lists under the shared filter ───────── */
-.tweak-card[hidden], .section-card[hidden], .tk-nomatch[hidden] { display: none !important; }
-.section-card[data-search-open] .tweak-card-grid.sec-collapsed { display: grid; }
+.section-card[hidden], .tk-nomatch[hidden] { display: none !important; }
+.section-card[data-search-open] .section-grid.sec-collapsed { display: grid; }
 .tk-hero { container-type: inline-size; margin-bottom: 14px; }
 .tk-hero:empty { display: none; }
 

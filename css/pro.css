@@ -118,23 +118,23 @@ body::before, body::after { display: none !important; }            /* noise text
 .header-btn { height: 30px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: rgba(var(--fx),0.04); border: 1px solid var(--c-border-default); }
 
 /* ── Switches: one look for all four legacy implementations ───────────────────────────────────────── */
-.toggle-pill, .tc-toggle, .toggle-switch, .toggle { position: relative; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; display: inline-block; }
-.toggle-pill input, .tc-toggle input, .toggle-switch input, .toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
-.pill-slider, .tc-slider, .toggle-slider, .t-track {
+.toggle-switch, .toggle { position: relative; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; display: inline-block; }
+.toggle-switch input, .toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.pill-slider, .toggle-slider, .t-track {
   position: absolute; inset: 0; border-radius: 999px; background: rgba(var(--fx),0.12); border: 1px solid var(--c-border-default);
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.4); transition: background .2s var(--ease-pro), border-color .2s, box-shadow .2s;
 }
-.pill-slider:before, .tc-slider:before, .toggle-slider:before, .t-track:before {
+.pill-slider:before, .toggle-slider:before, .t-track:before {
   content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; bottom: auto; border-radius: 50%;
   background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.5); transition: transform .22s var(--ease-pro), background .2s;
 }
-.pill-slider:after, .tc-slider:after, .toggle-slider:after { display: none; }
-input:checked + .pill-slider, .tc-toggle input:checked + .tc-slider, input:checked + .toggle-slider, input:checked + .t-track {
+.pill-slider:after, .toggle-slider:after { display: none; }
+input:checked + .pill-slider, input:checked + .toggle-slider, input:checked + .t-track {
   background: var(--c-accent); border-color: rgba(var(--fx),0.18); box-shadow: inset 0 1px 0 rgba(var(--fx),0.25), 0 0 0 3px rgba(var(--pink-rgb),0.14);
 }
-input:checked + .pill-slider:before, .tc-toggle input:checked + .tc-slider:before, input:checked + .toggle-slider:before, input:checked + .t-track:before { transform: translateX(16px); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.45); }
-.toggle-pill:hover .pill-slider { filter: brightness(1.12); }
-input:disabled + .pill-slider, input:disabled + .tc-slider { opacity: 0.4; }
+input:checked + .pill-slider:before, input:checked + .toggle-slider:before, input:checked + .t-track:before { transform: translateX(16px); background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.45); }
+
+input:disabled + .pill-slider { opacity: 0.4; }
 
 /* ── Form controls ────────────────────────────────────────────────────────────────────────────── */
 input[type="text"], input[type="search"], input[type="number"], input[type="password"], select, textarea, .input {
@@ -154,7 +154,7 @@ input[type="range"] { accent-color: var(--c-accent); }
 /* ── Tabs ─────────────────────────────────────────────────────────────────────────────────────── */
 
 /* ── Badges, chips, tips ─────────────────────────────────────────────────────────────────────────── */
-.badge, .tweak-badge, .tc-badge, .tc-risk-badge, .new-badge, .reboot-badge {
+.badge, .tweak-badge, .tc-badge, .new-badge, .reboot-badge {
   display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
   background: rgba(var(--fx),0.06); color: var(--c-text-secondary); border: 1px solid var(--c-border-subtle);
 }
@@ -194,11 +194,6 @@ input[type="range"] { accent-color: var(--c-accent); }
 #titlebar .logo > div { display: flex; flex-direction: column; line-height: 1.15; }
 
 /* ── Tweak cards: flat surfaces, applied state shown by a thin accent edge instead of a green gradient ── */
-.tweak-card, .tweak-card.tc-applied, .tweak-card.tc-preapplied { background: var(--c-bg-elevated); box-shadow: none; }
-.tweak-card { border: 1px solid var(--c-border-subtle); }
-.tweak-card:hover { transform: none; border-color: var(--c-border-strong, rgba(var(--fx),0.16)); box-shadow: none; }
-.tweak-card::before, .tweak-card.tc-applied::before { background: none; }
-.tweak-card.tc-applied { border-color: rgba(var(--c-success-rgb),0.32); }
 
 /* ── Pulse launch rules: inline 9–10px type was unreadable; scale up and lift the dark rail colours ── */
 
