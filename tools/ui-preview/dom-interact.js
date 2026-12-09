@@ -65,9 +65,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
   }
   w.settings.advancedMode = false; w.Shell.go('system'); await sleep(300)
   const off = d.querySelectorAll('#j-head .j-tab').length
-  w.toggleAdvancedMode(); await sleep(300)
-  const on = d.querySelectorAll('#j-head .j-tab').length
-  console.log('system tabs advanced off/on:', off, on); check(on > off, 'advanced should add tabs')
+  console.log('system tabs (advanced off):', off); check(off >= 7, 'Processes and Firmware show without Advanced mode')
   await w.setLanguage('fi'); await sleep(900)
   console.log('fi nav:', [...d.querySelectorAll('.j-nav-item[data-section] > span:first-of-type')].map(x => x.textContent).join(','))
   check(q('.j-nav-item[data-section=optimize] > span').textContent === 'Optimoi', 'nav fi')

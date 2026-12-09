@@ -16,7 +16,6 @@
     diagnostics: 'tabDiagnostics', processes: 'tabProcesses', devices: 'tabDevices', bios: 'tabBios', scheduler: 'tabScheduler', restore: 'tabRestore', history: 'tabHistory',
   }
   // Tabs that were behind the "Advanced mode" switch in the old sidebar
-  const ADVANCED_TABS = new Set(['latency', 'processes', 'bios'])
 
   // tab id -> async (container) builder. Each runs exactly what the matching legacy page ran, so behaviour is unchanged.
   const TAB_BUILDERS = {
@@ -73,9 +72,8 @@
     })
   }
 
-  function visibleTabs(s, activeTab) {
-    return s.tabs.filter(t => !ADVANCED_TABS.has(t.id) || settings.advancedMode || t.id === activeTab)
-  }
+  // Redesign: Latency, Processes and Firmware are shown to everyone (owner decision 2026-12-08); Advanced mode no longer hides tabs.
+  function visibleTabs(s) { return s.tabs }
 
   function renderHead(route) {
     const head = document.getElementById('j-head')
@@ -135,6 +133,7 @@
       const key = { idle: 'shellStatusIdle', game: 'shellStatusGame', pulse: 'shellStatusPulse' }[s] || 'shellStatusIdle'
       pill.innerHTML = String(html`<span class="${'j-dot ' + (s === 'pulse' ? 'j-dot-accent' : s === 'game' ? 'j-dot-ok' : '')}"></span>${tUI(key)}`)
       pill.dataset.state = s
+      if (root.JylliShellStatus) root.JylliShellStatus.game(s !== 'idle')
     },
   }
 

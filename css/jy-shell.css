@@ -1,0 +1,23 @@
+/* Shell (redesign Phase 3): title bar, sidebar, status bar on the --j-* tokens. Loaded after ui.css so it wins without !important.
+   The frame areas are transparent so Mica shows through where the OS provides it; main.js paints a solid window colour otherwise. */
+#app { background: transparent; }
+.j-shell, .j-titlebar, .j-sidebar, .j-statusbar { background: transparent; }
+.j-titlebar { height: var(--shell-titlebar-h); gap: var(--jy-s3); border-bottom: 0; }
+.j-sidebar { border-right: 0; padding: var(--jy-s2); }
+.j-statusbar { border-top: 0; color: var(--j-t3); gap: var(--jy-s4); }
+#main { background: var(--j-layer); border-top-left-radius: var(--jy-r2); border: 1px solid var(--j-line); border-right: 0; border-bottom: 0; }
+.j-jump { background: var(--j-card); border: 1px solid var(--j-line-strong); color: var(--j-t2); border-radius: var(--jy-r2); }
+.j-jump:hover { border-color: var(--j-select); color: var(--j-t1); }
+.j-jump:focus-visible, .j-nav-item:focus-visible, .j-statusbar button:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+.j-nav-item { height: 36px; border-radius: var(--jy-r2); color: var(--j-t2); }
+.j-nav-item:hover { background: var(--j-hover); color: var(--j-t1); }
+.j-nav-active { background: var(--j-accent-soft); color: var(--j-t1); }
+.j-nav-active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--j-accent); }
+.j-nav-active i, .j-nav-active .jy-icon { color: var(--j-accent-text); }
+.j-pill { background: var(--j-card); border: 1px solid var(--j-line); color: var(--j-t2); }
+.j-sb-last, .j-sb-rp { display: inline-flex; align-items: center; gap: 8px; font: 400 var(--fs-1)/1 var(--font); white-space: nowrap; }
+.j-sb-rp[data-level="stale"], .j-sb-rp[data-level="never"] { color: var(--j-warn); }
+.j-sb-undo { padding: 2px 8px; border: 1px solid var(--j-line-strong); border-radius: var(--jy-r1); background: var(--j-card); color: var(--j-accent-text); font: 500 var(--fs-1)/1.2 var(--font); cursor: pointer; }
+.j-sb-undo:hover { background: var(--j-hover); }
+#sb-live-off { color: var(--j-ok); font: 500 var(--fs-1)/1 var(--font); }
+@media (max-width: 1100px) { .j-sb-rp { display: none; } }

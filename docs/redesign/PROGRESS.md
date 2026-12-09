@@ -51,3 +51,10 @@ Behaviour kept: the native minimise/maximise/close buttons call the same `win.mi
 ## Open issues
 - ~~Pulse caption buttons~~ Resolved 2026-12-09: the owner approved the new IPC `pulse2-close-request`; Pulse now has native buttons too (see the main.js list, items 7-9).
 See [[OPEN_QUESTIONS]] and the spec's open questions.
+
+## Phase 3: Shell (in progress, 2026-12-09)
+Done:
+- c40f29c: generated theme.css maps the legacy neutrals/status tokens onto `--j-*` (unmigrated pages follow the theme); 3D stage no longer renders (`RIG_RENDERS = false` in js/world.js). Hold-to-apply kept its exact old condition, pinned by test/hold-friction.test.js.
+- Advanced mode no longer hides Latency, Processes and Firmware (owner decision). The setting still exists; its Settings row text ("Unlock...") is rewritten when the Settings page is rebuilt in Phase 4.
+- `css/jy-shell.css` (guarded, fail-hard): transparent frame for Mica, themed nav/title bar/status bar. `js/shell-status.js`: status bar shows "Last change · Undo" (existing journalList + the existing journalUndo path with its conflict confirm), restore-point age (warns when stale), and replaces live CPU/RAM/GPU with "Game running" while a game runs. EN + FI keys `sb*`.
+Still to do in Phase 3: palette, toasts, dialogs and sheets onto the jy layer; icons in the shell from FA to Fluent; flip `shell` to migrated in design-guard.json; shell shot matrix (all themes x schemes x EN/FI, 1060x660, 150 % zoom).

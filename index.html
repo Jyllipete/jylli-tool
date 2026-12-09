@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/jy-chrome.css">
 <link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/jy-shell.css">
 <link rel="stylesheet" href="css/inline-extract.css">
 <link rel="stylesheet" href="assets/fa/css/all.min.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; img-src 'self' data: https://cdn.discordapp.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self';">
@@ -495,7 +496,9 @@
 
   <footer class="j-statusbar" id="j-statusbar">
     <span id="sb-cpu">CPU —</span><span id="sb-ram">RAM —</span><span id="sb-gpu">GPU —</span>
+    <span id="sb-live-off" hidden></span>
     <span class="j-grow"></span>
+    <span class="j-sb-last" id="sb-last"></span><span class="j-sb-rp" id="sb-rp"></span>
     <button type="button" onclick="toggleLogPane()"><i class="fa fa-terminal" aria-hidden="true"></i> <span data-i18n="shellActivity">Activity log</span> <span id="log-dot" class="log-dot"></span></button>
   </footer>
 
@@ -605,6 +608,7 @@
 <script src="js/boot/pure.js"></script>
 <script src="js/boot/sequence.js"></script>
 <script src="js/shell.js"></script>
+<script src="js/shell-status.js"></script>
 <script src="js/premium.js"></script>
 <script src="js/concierge.js"></script>
 <script src="js/tweak-flags.js"></script>
@@ -1564,9 +1568,6 @@ function toggleAdvancedMode() {
   window.JylliSettingsPage?.refresh()
   if (isOn) {
     if (!settings.advIntroSeen) _openModal('advanced-intro-overlay')
-  } else {
-    const advancedPages = ['latency-monitor', 'process-manager', 'bios-tuner']
-    if (advancedPages.includes(currentPage)) showPage('dashboard')
   }
 }
 
