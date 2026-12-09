@@ -51,7 +51,7 @@
 
   function navItem(s) {
     const e = R.entry(s.id, (root._activeTab || {})[s.id])
-    return html`<button class="j-nav-item" type="button" data-section="${s.id}" data-page="${e.page}" title="${sectionLabel(s.id)}" onclick="Shell.go('${s.id}')"><i class="fa fa-${s.icon}" aria-hidden="true"></i><span>${sectionLabel(s.id)}</span>${s.id === 'system' ? html`<span class="j-nav-dot" id="badge-restore" style="display:none" aria-hidden="true"></span><span class="j-nav-count" id="badge-preflight" style="display:none">!</span><span class="j-nav-count" id="badge-boost" style="display:none">LIVE</span>` : ''}</button>`
+    return html`<button class="j-nav-item" type="button" data-section="${s.id}" data-page="${e.page}" title="${sectionLabel(s.id)}" onclick="Shell.go('${s.id}')">${raw(root.JylliIcons.svg(s.icon))}<span>${sectionLabel(s.id)}</span>${s.id === 'system' ? html`<span class="j-nav-dot" id="badge-restore" style="display:none" aria-hidden="true"></span><span class="j-nav-count" id="badge-preflight" style="display:none">!</span><span class="j-nav-count" id="badge-boost" style="display:none">LIVE</span>` : ''}</button>`
   }
 
   // Built once per language; afterwards only the active item changes, so badge state set elsewhere survives page changes.
@@ -61,7 +61,7 @@
     if (nav.dataset.lang !== currentLang) {
       const keep = ['badge-preflight', 'badge-boost', 'badge-restore'].map(id => { const el = document.getElementById(id); return el && [id, el.style.display, el.textContent, el.className] })
       const main = R.SECTIONS.filter(s => s.id !== 'settings')
-      nav.innerHTML = String(html`${main.map(navItem)}<div class="j-nav-spacer"></div>${navItem(R.section('settings'))}<button class="j-nav-item" type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="${tUI('sidebarCollapse')}"><i class="fa fa-angles-left" id="sidebar-toggle-icon" aria-hidden="true"></i><span id="sidebar-toggle-label">${tUI('sidebarCollapse')}</span></button>`)
+      nav.innerHTML = String(html`${main.map(navItem)}<div class="j-nav-spacer"></div>${navItem(R.section('settings'))}<button class="j-nav-item" type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="${tUI('sidebarCollapse')}"><span class="j-ic-wrap" id="sidebar-toggle-icon" aria-hidden="true">${raw(root.JylliIcons.svg('angles-left'))}</span><span id="sidebar-toggle-label">${tUI('sidebarCollapse')}</span></button>`)
       keep.forEach(k => { const el = k && document.getElementById(k[0]); if (el) { el.style.display = k[1]; el.textContent = k[2]; if (k[3]) el.className = k[3] } })
       nav.dataset.lang = currentLang
     }

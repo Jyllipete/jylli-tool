@@ -58,3 +58,11 @@ Done:
 - Advanced mode no longer hides Latency, Processes and Firmware (owner decision). The setting still exists; its Settings row text ("Unlock...") is rewritten when the Settings page is rebuilt in Phase 4.
 - `css/jy-shell.css` (guarded, fail-hard): transparent frame for Mica, themed nav/title bar/status bar. `js/shell-status.js`: status bar shows "Last change · Undo" (existing journalList + the existing journalUndo path with its conflict confirm), restore-point age (warns when stale), and replaces live CPU/RAM/GPU with "Game running" while a game runs. EN + FI keys `sb*`.
 Still to do in Phase 3: palette, toasts, dialogs and sheets onto the jy layer; icons in the shell from FA to Fluent; flip `shell` to migrated in design-guard.json; shell shot matrix (all themes x schemes x EN/FI, 1060x660, 150 % zoom).
+
+### Phase 3 update (2026-12-09, later)
+- Shell icons are Fluent (nav and toggle in js/shell.js; js/icon-upgrade.js renders the remaining Font Awesome markup in the title bar, status bar, head, toasts, palette and dialogs as Fluent until Phase 6 deletes both).
+- Toasts, command palette and dialog/sheet surfaces restyled on `--j-*` in css/jy-shell.css (loaded last; the older glass/pro/style rules still exist and are deleted in Phase 6). Logic of toasts, palette and `showConfirm` is untouched, so typed confirm, hold and BIOS locks behave as before.
+- index.html now loads jy-tokens.css and jy-base.css. Guard: new `shell-chrome` entry (js/shell-status.js, css/jy-shell.css) is migrated; the `shell` entry stays unmigrated because index.html still carries legacy page markup (flips in Phase 6).
+- Harness: `--eval <js>` runs a script before the shot; `tools/redesign/shoot-shell.sh` shoots the shell matrix (22 shots, gitignored). Reviewed: Fog light, Apricot dark, Mauve dark, Fern light, FI at 1060x660, 150 % zoom. Known leftovers: the Home page's dark 3D-stage panel inside light themes (Home is rebuilt in Phase 4); the restore-point age hides under 1100 px width.
+- Not done: real-app Mica look (read-only) and a live check of the status-bar Undo and "Game running".
+Phase 3 closed apart from those two checks; Phase 4 (pages) is next.

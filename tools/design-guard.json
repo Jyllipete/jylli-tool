@@ -1,284 +1,292 @@
 {
- "_doc": "Redesign guardrails, read by tools/check-design.js. Set a page to migrated: true in the commit that migrates it; from then on any hit in its files fails npm run check.",
- "tokenFiles": [
-  "css/tokens.css",
-  "css/theme.css",
-  "css/jy-tokens.css"
- ],
- "fail": [
-  "css/jy-*.css",
-  "js/ui/jy.js"
- ],
- "ignore": [
-  "js/vendor/**",
-  "js/theme-data.js",
-  "js/icons.js"
- ],
- "skipDirs": [
-  "js/vendor"
- ],
- "legacyCss": [
-  "style.css",
-  "pro.css",
-  "inline-extract.css",
-  "glass.css",
-  "liquid-glass.css"
- ],
- "legacyClass": "\\btweak-card\\b|\\bjx-\\d+\\b|\\bmakeCard\\(",
- "pages": {
-  "shell": {
-   "migrated": false,
-   "files": [
-    "index.html",
-    "js/shell.js",
-    "js/routes.js",
-    "css/tour.css",
-    "js/tour.js",
-    "js/tours.js"
-   ]
-  },
-  "apps": {
-   "migrated": false,
-   "files": [
-    "js/apps/**",
-    "css/apps.css"
-   ]
-  },
-  "auto-opti": {
-   "migrated": false,
-   "files": [
-    "js/auto-opti/**",
-    "css/auto-opti.css",
-    "js/auto-opti.js"
-   ]
-  },
-  "bios": {
-   "migrated": false,
-   "files": [
-    "js/bios/**",
-    "css/bios.css"
-   ]
-  },
-  "boot": {
-   "migrated": false,
-   "files": [
-    "js/boot/**",
-    "css/boot.css",
-    "js/boot-logic.js",
-    "js/boot-stage.js"
-   ]
-  },
-  "cleanup": {
-   "migrated": false,
-   "files": [
-    "js/cleanup/**",
-    "css/cleanup.css"
-   ]
-  },
-  "compete": {
-   "migrated": false,
-   "files": [
-    "js/compete/**",
-    "css/compete.css"
-   ]
-  },
-  "cpumem": {
-   "migrated": false,
-   "files": [
-    "js/cpumem/**",
-    "css/cpumem.css"
-   ]
-  },
-  "debloat": {
-   "migrated": false,
-   "files": [
-    "js/debloat/**",
-    "css/debloat.css"
-   ]
-  },
-  "devices": {
-   "migrated": false,
-   "files": [
-    "js/devices/**",
-    "css/devices.css"
-   ]
-  },
-  "diagnostics": {
-   "migrated": false,
-   "files": [
-    "js/diagnostics/**",
-    "css/diagnostics.css",
-    "js/pages/system-diagnostics.js"
-   ]
-  },
-  "fivem": {
-   "migrated": false,
-   "files": [
-    "js/fivem/**",
-    "css/fivem.css",
-    "fivem-hud.html",
-    "arma-settings.html"
-   ]
-  },
-  "fixes": {
-   "migrated": false,
-   "files": [
-    "js/fixes/**",
-    "css/fixes.css",
-    "js/pages/optimize-fixes.js"
-   ]
-  },
-  "gameauto": {
-   "migrated": false,
-   "files": [
-    "js/gameauto/**",
-    "css/gameauto.css"
-   ]
-  },
-  "gameconfig": {
-   "migrated": false,
-   "files": [
-    "js/gameconfig/**",
-    "css/gameconfig.css"
-   ]
-  },
-  "games": {
-   "migrated": false,
-   "files": [
-    "js/games/**",
-    "css/games.css",
-    "js/pages/games-carousel.js"
-   ]
-  },
-  "gate": {
-   "migrated": false,
-   "files": [
-    "js/gate/**",
-    "css/gate.css"
-   ]
-  },
-  "gpu": {
-   "migrated": false,
-   "files": [
-    "js/gpu/**",
-    "css/gpu.css"
-   ]
-  },
-  "history": {
-   "migrated": false,
-   "files": [
-    "js/history/**",
-    "css/history.css",
-    "js/pages/system-history.js"
-   ]
-  },
-  "home": {
-   "migrated": false,
-   "files": [
-    "js/home/**",
-    "css/home.css",
-    "js/pages/home.js",
-    "js/pages/home-concierge.js"
-   ]
-  },
-  "latency": {
-   "migrated": false,
-   "files": [
-    "js/latency/**",
-    "css/latency.css"
-   ]
-  },
-  "network": {
-   "migrated": false,
-   "files": [
-    "js/network/**",
-    "css/network.css"
-   ]
-  },
-  "power": {
-   "migrated": false,
-   "files": [
-    "js/power/**",
-    "css/power.css"
-   ]
-  },
-  "processes": {
-   "migrated": false,
-   "files": [
-    "js/processes/**",
-    "css/processes.css",
-    "js/pages/system-processes.js"
-   ]
-  },
-  "pulse": {
-   "migrated": false,
-   "files": [
-    "js/pulse/**",
-    "css/pulse.css",
-    "js/pages/gaming-pulse.js",
-    "pulse.html",
-    "pulse-hud.html",
-    "css/pulse-hud.css"
-   ]
-  },
-  "replay": {
-   "migrated": false,
-   "files": [
-    "js/replay/**",
-    "css/replay.css",
-    "js/pages/gaming-replay.js"
-   ]
-  },
-  "restore": {
-   "migrated": false,
-   "files": [
-    "js/restore/**",
-    "css/restore.css"
-   ]
-  },
-  "scheduler": {
-   "migrated": false,
-   "files": [
-    "js/scheduler/**",
-    "css/scheduler.css",
-    "js/pages/system-scheduler.js"
-   ]
-  },
-  "settings": {
-   "migrated": false,
-   "files": [
-    "js/settings/**",
-    "css/settings.css",
-    "js/pages/settings.js"
-   ]
-  },
-  "startup": {
-   "migrated": false,
-   "files": [
-    "js/startup/**",
-    "css/startup.css"
-   ]
-  },
-  "support": {
-   "migrated": false,
-   "files": [
-    "js/support/**",
-    "css/support.css"
-   ]
-  },
-  "windows": {
-   "migrated": false,
-   "files": [
-    "js/windows/**",
-    "css/windows.css"
-   ]
-  },
-  "hud": {
-   "migrated": false,
-   "files": [
-    "fps-hud.html",
-    "fps-hud-settings.html"
-   ]
+  "_doc": "Redesign guardrails, read by tools/check-design.js. Set a page to migrated: true in the commit that migrates it; from then on any hit in its files fails npm run check.",
+  "tokenFiles": [
+    "css/tokens.css",
+    "css/theme.css",
+    "css/jy-tokens.css"
+  ],
+  "fail": [
+    "css/jy-*.css",
+    "js/ui/jy.js"
+  ],
+  "ignore": [
+    "js/vendor/**",
+    "js/theme-data.js",
+    "js/icons.js",
+    "js/icon-upgrade.js"
+  ],
+  "skipDirs": [
+    "js/vendor"
+  ],
+  "legacyCss": [
+    "style.css",
+    "pro.css",
+    "inline-extract.css",
+    "glass.css",
+    "liquid-glass.css"
+  ],
+  "legacyClass": "\\btweak-card\\b|\\bjx-\\d+\\b|\\bmakeCard\\(",
+  "pages": {
+    "shell": {
+      "migrated": false,
+      "files": [
+        "index.html",
+        "js/shell.js",
+        "js/routes.js",
+        "css/tour.css",
+        "js/tour.js",
+        "js/tours.js"
+      ]
+    },
+    "apps": {
+      "migrated": false,
+      "files": [
+        "js/apps/**",
+        "css/apps.css"
+      ]
+    },
+    "auto-opti": {
+      "migrated": false,
+      "files": [
+        "js/auto-opti/**",
+        "css/auto-opti.css",
+        "js/auto-opti.js"
+      ]
+    },
+    "bios": {
+      "migrated": false,
+      "files": [
+        "js/bios/**",
+        "css/bios.css"
+      ]
+    },
+    "boot": {
+      "migrated": false,
+      "files": [
+        "js/boot/**",
+        "css/boot.css",
+        "js/boot-logic.js",
+        "js/boot-stage.js"
+      ]
+    },
+    "cleanup": {
+      "migrated": false,
+      "files": [
+        "js/cleanup/**",
+        "css/cleanup.css"
+      ]
+    },
+    "compete": {
+      "migrated": false,
+      "files": [
+        "js/compete/**",
+        "css/compete.css"
+      ]
+    },
+    "cpumem": {
+      "migrated": false,
+      "files": [
+        "js/cpumem/**",
+        "css/cpumem.css"
+      ]
+    },
+    "debloat": {
+      "migrated": false,
+      "files": [
+        "js/debloat/**",
+        "css/debloat.css"
+      ]
+    },
+    "devices": {
+      "migrated": false,
+      "files": [
+        "js/devices/**",
+        "css/devices.css"
+      ]
+    },
+    "diagnostics": {
+      "migrated": false,
+      "files": [
+        "js/diagnostics/**",
+        "css/diagnostics.css",
+        "js/pages/system-diagnostics.js"
+      ]
+    },
+    "fivem": {
+      "migrated": false,
+      "files": [
+        "js/fivem/**",
+        "css/fivem.css",
+        "fivem-hud.html",
+        "arma-settings.html"
+      ]
+    },
+    "fixes": {
+      "migrated": false,
+      "files": [
+        "js/fixes/**",
+        "css/fixes.css",
+        "js/pages/optimize-fixes.js"
+      ]
+    },
+    "gameauto": {
+      "migrated": false,
+      "files": [
+        "js/gameauto/**",
+        "css/gameauto.css"
+      ]
+    },
+    "gameconfig": {
+      "migrated": false,
+      "files": [
+        "js/gameconfig/**",
+        "css/gameconfig.css"
+      ]
+    },
+    "games": {
+      "migrated": false,
+      "files": [
+        "js/games/**",
+        "css/games.css",
+        "js/pages/games-carousel.js"
+      ]
+    },
+    "gate": {
+      "migrated": false,
+      "files": [
+        "js/gate/**",
+        "css/gate.css"
+      ]
+    },
+    "gpu": {
+      "migrated": false,
+      "files": [
+        "js/gpu/**",
+        "css/gpu.css"
+      ]
+    },
+    "history": {
+      "migrated": false,
+      "files": [
+        "js/history/**",
+        "css/history.css",
+        "js/pages/system-history.js"
+      ]
+    },
+    "home": {
+      "migrated": false,
+      "files": [
+        "js/home/**",
+        "css/home.css",
+        "js/pages/home.js",
+        "js/pages/home-concierge.js"
+      ]
+    },
+    "latency": {
+      "migrated": false,
+      "files": [
+        "js/latency/**",
+        "css/latency.css"
+      ]
+    },
+    "network": {
+      "migrated": false,
+      "files": [
+        "js/network/**",
+        "css/network.css"
+      ]
+    },
+    "power": {
+      "migrated": false,
+      "files": [
+        "js/power/**",
+        "css/power.css"
+      ]
+    },
+    "processes": {
+      "migrated": false,
+      "files": [
+        "js/processes/**",
+        "css/processes.css",
+        "js/pages/system-processes.js"
+      ]
+    },
+    "pulse": {
+      "migrated": false,
+      "files": [
+        "js/pulse/**",
+        "css/pulse.css",
+        "js/pages/gaming-pulse.js",
+        "pulse.html",
+        "pulse-hud.html",
+        "css/pulse-hud.css"
+      ]
+    },
+    "replay": {
+      "migrated": false,
+      "files": [
+        "js/replay/**",
+        "css/replay.css",
+        "js/pages/gaming-replay.js"
+      ]
+    },
+    "restore": {
+      "migrated": false,
+      "files": [
+        "js/restore/**",
+        "css/restore.css"
+      ]
+    },
+    "scheduler": {
+      "migrated": false,
+      "files": [
+        "js/scheduler/**",
+        "css/scheduler.css",
+        "js/pages/system-scheduler.js"
+      ]
+    },
+    "settings": {
+      "migrated": false,
+      "files": [
+        "js/settings/**",
+        "css/settings.css",
+        "js/pages/settings.js"
+      ]
+    },
+    "startup": {
+      "migrated": false,
+      "files": [
+        "js/startup/**",
+        "css/startup.css"
+      ]
+    },
+    "support": {
+      "migrated": false,
+      "files": [
+        "js/support/**",
+        "css/support.css"
+      ]
+    },
+    "windows": {
+      "migrated": false,
+      "files": [
+        "js/windows/**",
+        "css/windows.css"
+      ]
+    },
+    "hud": {
+      "migrated": false,
+      "files": [
+        "fps-hud.html",
+        "fps-hud-settings.html"
+      ]
+    },
+    "shell-chrome": {
+      "migrated": true,
+      "files": [
+        "js/shell-status.js",
+        "css/jy-shell.css"
+      ]
+    }
   }
- }
 }

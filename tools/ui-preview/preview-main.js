@@ -453,6 +453,8 @@ async function covStop({ d, sheets }) {
 
 async function shot(win, file) {
   if (NOSHOT) return
+  // --eval <js>: run in the page just before the picture (open the palette, raise a toast...), then give it a moment to paint
+  if (arg('eval', '')) { try { await win.webContents.executeJavaScript('(() => {' + arg('eval', '') + '; return 0 })()') } catch (e) { console.log('eval failed: ' + e.message) } await new Promise(r => setTimeout(r, 700)) }
   fs.mkdirSync(path.dirname(file), { recursive: true })
   let img = await win.webContents.capturePage()
   if (SCALE !== 1) { const sz = img.getSize(); img = img.resize({ width: Math.round(sz.width * SCALE), quality: 'good' }) }

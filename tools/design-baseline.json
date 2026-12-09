@@ -19,7 +19,7 @@
   "inlineStyle": 61,
   "legacyCss": 5,
   "legacyClass": 250,
-  "fontAwesome": 248
+  "fontAwesome": 246
  },
  "pulse.html": {
   "fontAwesome": 6
@@ -332,8 +332,7 @@
   "hex": 6
  },
  "js/shell.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 1
+  "inlineStyle": 3
  },
  "js/stage.js": {
   "hex": 1,

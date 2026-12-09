@@ -21,3 +21,30 @@
 .j-sb-undo:hover { background: var(--j-hover); }
 #sb-live-off { color: var(--j-ok); font: 500 var(--fs-1)/1 var(--font); }
 @media (max-width: 1100px) { .j-sb-rp { display: none; } }
+.j-ic-wrap { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; color: inherit; }
+.j-nav-item .j-ic-wrap { color: var(--j-t3); }
+.j-nav-item:hover .j-ic-wrap { color: var(--j-t2); }
+.j-nav-active .j-ic-wrap { color: var(--j-accent-text); }
+.j-statusbar .j-ic-wrap, .j-menu-item .j-ic-wrap { width: 16px; height: 16px; }
+.j-btn .j-ic-wrap { width: 16px; height: 16px; }
+.j-statusbar button, .j-sb-undo { font-family: var(--font); }
+
+/* Toasts, palette and dialog surfaces on the tokens. Specific ids/classes beat the older glass/pro/style rules that still exist. */
+#toast-container .toast { background: var(--j-raised); color: var(--j-t1); border: 1px solid var(--j-line-strong); border-radius: var(--jy-r2); box-shadow: var(--jy-shadow-menu); backdrop-filter: none; }
+#toast-container .toast.ok { border-left: 3px solid var(--j-ok); } #toast-container .toast.err { border-left: 3px solid var(--j-danger); }
+#toast-container .toast.warn { border-left: 3px solid var(--j-warn); } #toast-container .toast.info { border-left: 3px solid var(--j-info); }
+#toast-container .toast.ok .toast-icon-wrap { color: var(--j-ok); } #toast-container .toast.err .toast-icon-wrap { color: var(--j-danger); }
+#toast-container .toast.warn .toast-icon-wrap { color: var(--j-warn); } #toast-container .toast.info .toast-icon-wrap { color: var(--j-info); }
+#toast-container .toast .toast-title { color: var(--j-t1); } #toast-container .toast .toast-msg { color: var(--j-t2); }
+#toast-container .toast .toast-action { background: var(--j-accent-soft); color: var(--j-accent-text); border: 1px solid var(--j-line); border-radius: var(--jy-r1); }
+#toast-container .toast .toast-action:hover { background: var(--j-hover); }
+#toast-container .toast .toast-close { color: var(--j-t3); } #toast-container .toast .toast-close:hover, #toast-container .toast .toast-part:hover { background: var(--j-hover); color: var(--j-t1); }
+#toast-container .toast .toast-bar { background: var(--j-line-strong); }
+#cmd-palette-overlay, .modal-overlay { background: var(--jy-scrim); backdrop-filter: none; }
+#cmd-palette, .modal, .modal-sheet { background: var(--j-raised); color: var(--j-t1); border: 1px solid var(--j-line-strong); border-radius: var(--jy-r2); box-shadow: var(--jy-shadow-dialog); backdrop-filter: none; }
+#cmd-input { color: var(--j-t1); } #cmd-input-wrap { border-bottom: 1px solid var(--j-line); }
+#cmd-palette .cmd-group-label { color: var(--j-t3); } .cmd-item-name { color: var(--j-t1); } .cmd-item-sub, #cmd-empty, #cmd-footer { color: var(--j-t3); }
+#cmd-palette .cmd-item:hover, #cmd-palette .cmd-item.cmd-focused { background: var(--j-accent-soft); color: var(--j-t1); }
+#cmd-palette .cmd-item.cmd-focused .cmd-item-icon, #cmd-palette .cmd-item-icon { background: var(--j-card); color: var(--j-accent-text); border: 1px solid var(--j-line); }
+#cmd-palette .cmd-item-shortcut, #cmd-footer kbd { background: var(--j-card); border: 1px solid var(--j-line); color: var(--j-t2); }
+.modal-sheet-header, .modal-sheet-footer { border-color: var(--j-line); }
