@@ -1,0 +1,10 @@
+/* Page-level flattening (redesign Phase 4): the shared "stage" heroes lose their grid texture, glow, gradient and heavy shadow and
+   sit on the card surface with the system radius. Loaded last; deleted when each page's own CSS is rebuilt on the jy- layer. */
+:is(.jh, .hm-hero, .cu-stage, .db-stage, .dx-stage, .fv-stage, .nt-stage, .pu-stage, .wn-stage, .pu-live) {
+  background: var(--j-card); border: 1px solid var(--j-line); border-radius: var(--jy-r2); box-shadow: none; backdrop-filter: none; }
+:is(.jh, .cu-stage, .db-stage, .dx-stage, .fv-stage, .nt-stage, .pu-stage, .wn-stage)::before,
+:is(.jh, .cu-stage, .db-stage, .dx-stage, .fv-stage, .nt-stage, .pu-stage, .wn-stage)::after { content: none; background: none; }
+.jh-glow { display: none; }
+:is(.cu-receipt, .db-receipt) { background: var(--j-card); border: 1px solid var(--j-line); border-radius: var(--jy-r2); box-shadow: none; }
+/* Eyebrow lines and status captions use the UI font, not mono caps */
+:is(.jh, .cu-stage, .db-stage, .dx-stage, .fv-stage, .nt-stage, .pu-stage, .wn-stage, .hm-hero) :is([class*="eyebrow"], [class*="-eb"]) { font-family: var(--font); letter-spacing: 0; text-transform: none; font-size: var(--fs-2); color: var(--j-t2); }

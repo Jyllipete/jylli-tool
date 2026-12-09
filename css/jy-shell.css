@@ -48,3 +48,5 @@
 #cmd-palette .cmd-item.cmd-focused .cmd-item-icon, #cmd-palette .cmd-item-icon { background: var(--j-card); color: var(--j-accent-text); border: 1px solid var(--j-line); }
 #cmd-palette .cmd-item-shortcut, #cmd-footer kbd { background: var(--j-card); border: 1px solid var(--j-line); color: var(--j-t2); }
 .modal-sheet-header, .modal-sheet-footer { border-color: var(--j-line); }
+.j-logo-text, .j-crumb { white-space: nowrap; }
+.j-titlebar .j-crumb { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
