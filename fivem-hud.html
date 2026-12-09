@@ -121,6 +121,9 @@ html, body {
 }
 .ping-label { color: rgba(255,255,255,0.5); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ping-val { font-weight: 700; font-size: 11px; flex: none; font-variant-numeric: tabular-nums; }
+.metric-bar-fill { background: var(--j-accent); }
+.metric-last { margin-bottom: 0; }
+.ping-val { color: var(--j-t3); }
 </style>
 </head>
 <body>
@@ -132,7 +135,7 @@ html, body {
 
   <div class="metric">
     <div class="metric-label">CPU</div>
-    <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-cpu" style="background:#8B7CF6"></div></div>
+    <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-cpu"></div></div>
     <div class="metric-val" id="val-cpu">—</div>
   </div>
 
@@ -144,13 +147,13 @@ html, body {
 
   <div class="metric">
     <div class="metric-label">GPU</div>
-    <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-gpu" style="background:#8B7CF6"></div></div>
+    <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-gpu"></div></div>
     <div class="metric-val" id="val-gpu">—</div>
   </div>
 
-  <div class="metric" style="margin-bottom:0">
+  <div class="metric metric-last">
     <div class="metric-label">RAM</div>
-    <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-ram" style="background:#8B7CF6"></div></div>
+    <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-ram"></div></div>
     <div class="metric-val" id="val-ram">—</div>
   </div>
 
@@ -158,7 +161,7 @@ html, body {
 
   <div class="ping-row">
     <span class="ping-label" id="lbl-ping">Server</span>
-    <span class="ping-val" id="val-ping" style="color:rgba(255,255,255,0.5)">—</span>
+    <span class="ping-val" id="val-ping">—</span>
   </div>
 </div>
 <script>
@@ -233,9 +236,9 @@ setInterval(async () => {
   const cpu = m.cpu ?? 0
   const gpu = m.gpu ?? 0
   const ram = m.ram ?? 0
-  setBar('cpu', cpu, '#8B7CF6', '#F5A524', '#F2555A')
-  setBar('gpu', gpu, '#8B7CF6', '#F5A524', '#F2555A')
-  setBar('ram', ram, '#8B7CF6', '#F5A524', '#F2555A')
+  setBar('cpu', cpu, jStatus('accent'), jStatus('warn'), jStatus('err'))
+  setBar('gpu', gpu, jStatus('accent'), jStatus('warn'), jStatus('err'))
+  setBar('ram', ram, jStatus('accent'), jStatus('warn'), jStatus('err'))
 
   _cpuHistory.push(cpu)
   if (_cpuHistory.length > MAX_HIST) _cpuHistory.shift()
@@ -253,9 +256,9 @@ api.onLivePingTick(d => {
   if (!val) return
   lbl.textContent = d && d.name ? d.name : L.ping
   if (!d || d.none) { val.textContent = L.none; val.style.color = 'rgba(255,255,255,0.5)'; return }
-  if (d.ms == null) { val.textContent = L.timeout; val.style.color = '#F2555A'; return }
+  if (d.ms == null) { val.textContent = L.timeout; val.style.color = jStatus('err'); return }
   val.textContent = d.ms + ' ms'
-  val.style.color = d.ms < 40 ? '#3DD68C' : d.ms < 80 ? '#F5A524' : '#F2555A'
+  val.style.color = d.ms < 40 ? jStatus('ok') : d.ms < 80 ? jStatus('warn') : jStatus('err')
 })
 
 </script>

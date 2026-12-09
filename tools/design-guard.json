@@ -114,7 +114,7 @@
       ]
     },
     "fivem": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/fivem/**",
         "css/fivem.css",
@@ -276,7 +276,7 @@
       ]
     },
     "hud": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "fps-hud.html",
         "fps-hud-settings.html"
@@ -289,5 +289,8 @@
         "css/jy-shell.css"
       ]
     }
-  }
+  },
+  "dataColours": [
+    "fps-hud-settings.html"
+  ]
 }

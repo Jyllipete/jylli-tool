@@ -23,9 +23,9 @@
   --border2:  var(--c-border-subtle);
   --white:    var(--c-text-primary);
   --muted:    var(--c-text-tertiary);
-  --success:  #3DD68C;
-  --danger:   #F2555A;
-  --warning:  #F5A524;
+  --success:  var(--j-ok);
+  --danger:   var(--j-danger);
+  --warning:  var(--j-warn);
 }
 html, body { background: var(--bg); color: var(--white); font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; font-size: 13px; height: 100%; overflow: hidden; user-select: none; -webkit-app-region: no-drag; }
 
@@ -107,42 +107,55 @@ html, body { background: var(--bg); color: var(--white); font-family: 'Segoe UI 
 #footer { flex-shrink:0; display:flex; align-items:center; gap:8px; padding:10px 16px; background:var(--bg-dark); border-top:1px solid var(--border); }
 #footer-info { flex:1; font-size:11px; color:var(--c-text-tertiary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #changes-count { font-size:11px; color:var(--arma); background:var(--c-accent-muted); border:1px solid var(--c-accent-ring); border-radius:20px; padding:2px 9px; font-weight:600; display:none; }
+.grow { flex: 1; }
+.es-icon { width: 32px; height: 32px; color: var(--c-text-tertiary); }
+.es-icon.bad, .ic-bad { color: var(--danger); }
+.ic-ok { color: var(--success); }
+.t3 { color: var(--c-text-tertiary); }
+.toast-ic { flex-shrink: 0; }
+.toast-body { flex: 1; line-height: 1.5; }
+small.pre { white-space: pre-wrap; }
+.tier[data-tier="high"] { color: var(--success); }
+.tier[data-tier="mid"] { color: var(--warning); }
+.tier[data-tier="low"] { color: var(--danger); }
+.save-banner { background: color-mix(in srgb, var(--success) 8%, transparent); border: 1px solid color-mix(in srgb, var(--success) 25%, transparent); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 11px; }
+.banner-x { background: none; border: none; color: var(--c-text-tertiary); cursor: pointer; font-size: 13px; }
 </style>
 </head>
 <body>
 <div id="root">
   <div id="titlebar">
-    <div class="tb-icon"><i class="fa fa-helmet-safety"></i></div>
-    <div style="flex:1">
+    <div class="tb-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-hat_graduation"/></svg></div>
+    <div class="grow">
       <div class="tb-title">Arma Reforger <span>Graphics</span> Settings</div>
       <div class="tb-subtitle">ReforgerEngineSettings.conf · Documents\My Games\ArmaReforger\profile\.save\app…_user…\settings</div>
     </div>
-    <button class="tb-close" onclick="window.api.closeArmaSettings()"><i class="fa fa-xmark"></i></button>
+    <button class="tb-close" onclick="window.api.closeArmaSettings()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
   </div>
 
   <div id="content">
-    <div id="sysinfo-bar"><i class="fa fa-microchip"></i><span id="sysinfo-text"></span></div>
+    <div id="sysinfo-bar"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-developer_board"/></svg><span id="sysinfo-text"></span></div>
 
     <div>
       <div id="path-row">
         <input id="manual-path" type="text" placeholder="Optional: paste path to settings folder (…\app1874880_user...\settings)" spellcheck="false">
-        <button class="btn btn-ghost" id="btn-load" onclick="loadSettings()"><i class="fa fa-rotate"></i> <span id="lbl-load-btn">Load</span></button>
+        <button class="btn btn-ghost" id="btn-load" onclick="loadSettings()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_sync"/></svg> <span id="lbl-load-btn">Load</span></button>
       </div>
       <div id="path-status"></div>
     </div>
 
     <div id="preset-bar">
-      <span class="preset-label"><i class="fa fa-wand-magic-sparkles"></i> <span id="lbl-presets">Presets</span></span>
+      <span class="preset-label"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-sparkle"/></svg> <span id="lbl-presets">Presets</span></span>
       <div class="preset-divider"></div>
-      <button class="preset-btn preset-quality"     onclick="applyPreset('quality')">    <i class="fa fa-gem"></i>  <span id="lbl-preset-quality">Quality</span></button>
-      <button class="preset-btn preset-performance" onclick="applyPreset('performance')"><i class="fa fa-bolt"></i> <span id="lbl-preset-performance">Performance</span></button>
+      <button class="preset-btn preset-quality"     onclick="applyPreset('quality')">    <svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-diamond"/></svg>  <span id="lbl-preset-quality">Quality</span></button>
+      <button class="preset-btn preset-performance" onclick="applyPreset('performance')"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-flash"/></svg> <span id="lbl-preset-performance">Performance</span></button>
       <div class="preset-divider"></div>
-      <button class="preset-btn preset-recommended" onclick="applyPreset('recommended')"><i class="fa fa-star"></i> <span id="lbl-preset-recommended">Recommended</span></button>
+      <button class="preset-btn preset-recommended" onclick="applyPreset('recommended')"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-star"/></svg> <span id="lbl-preset-recommended">Recommended</span></button>
     </div>
 
     <div id="settings-body">
       <div id="empty-state">
-        <i class="fa fa-helmet-safety"></i>
+        <svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-hat_graduation"/></svg>
         <p id="lbl-empty-title">Load your Arma Reforger graphics settings to get started.</p>
         <small id="lbl-empty-small">File: Documents\My Games\ArmaReforger\profile\.save\app…_user…\settings\ReforgerEngineSettings.conf<br>
         If not found, launch the game, open Settings → Video, change any setting and quit.</small>
@@ -153,7 +166,7 @@ html, body { background: var(--bg); color: var(--white); font-family: 'Segoe UI 
   <div id="footer">
     <div id="footer-info"><span id="path-display"><!-- set by JS --></span></div>
     <span id="changes-count"></span>
-    <button class="btn btn-primary" id="btn-save" onclick="saveSettings()" disabled><i class="fa fa-floppy-disk"></i> <span id="lbl-save-btn">Save Settings</span></button>
+    <button class="btn btn-primary" id="btn-save" onclick="saveSettings()" disabled><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-save"/></svg> <span id="lbl-save-btn">Save Settings</span></button>
   </div>
 </div>
 
@@ -317,13 +330,13 @@ const DEFS = [
 ]
 
 const CATS = [
-  { get name() { return tA('catDisplay') }, color:'#FF2E63', icon:'<i class="fa fa-display"></i>', get desc() { return tA('catDisplayDesc') },
+  { get name() { return tA('catDisplay') }, color:'var(--j-danger)', icon:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-desktop"/></svg>', get desc() { return tA('catDisplayDesc') },
     keys:['windowMode','vsync','fsaa','resolutionScale','fsrEnabled'] },
-  { get name() { return tA('catWorld') }, color:'#5c8c3e', icon:'<i class="fa fa-mountain-sun"></i>', get desc() { return tA('catWorldDesc') },
+  { get name() { return tA('catWorld') }, color:'var(--j-ok)', icon:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-image"/></svg>', get desc() { return tA('catWorldDesc') },
     keys:['environmentQuality','objectDrawDistance','grassDistance','grassLod'] },
-  { get name() { return tA('catTextures') }, color:'#3498DB', icon:'<i class="fa fa-image"></i>', get desc() { return tA('catTexturesDesc') },
+  { get name() { return tA('catTextures') }, color:'var(--j-info)', icon:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-image"/></svg>', get desc() { return tA('catTexturesDesc') },
     keys:['textureDetail','textureFilter','geometricDetail'] },
-  { get name() { return tA('catPost') }, color:'#9B59B6', icon:'<i class="fa fa-wand-sparkles"></i>', get desc() { return tA('catPostDesc') },
+  { get name() { return tA('catPost') }, color:'var(--j-accent)', icon:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-sparkle"/></svg>', get desc() { return tA('catPostDesc') },
     keys:['hbao','ssdo','ssr','ppaa'] },
 ]
 
@@ -378,22 +391,22 @@ async function loadSettings() {
   const btn = document.getElementById('btn-load')
   const body = document.getElementById('settings-body')
   btn.disabled = true
-  btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${tA('loadingSpinner')}`
-  body.innerHTML = `<div id="empty-state"><i class="fa fa-spinner fa-spin" style="font-size:28px;color:var(--c-text-tertiary)"></i></div>`
+  btn.innerHTML = `<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg> ${tA('loadingSpinner')}`
+  body.innerHTML = `<div id="empty-state"><svg class="j-ic j-spin es-icon" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg></div>`
 
   const r = await window.api.armaReadSettings(getManualPath())
   btn.disabled = false
-  btn.innerHTML = `<i class="fa fa-rotate"></i> ${tA('loadBtn')}`
+  btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_sync"/></svg> ${tA('loadBtn')}`
 
   const pathStatus = document.getElementById('path-status')
   if (!r.ok) {
-    pathStatus.innerHTML = `<i class="fa fa-triangle-exclamation" style="color:var(--danger)"></i> ${escHtml(r.reason)}`
-    body.innerHTML = `<div id="empty-state"><i class="fa fa-triangle-exclamation" style="color:var(--danger);font-size:32px"></i><p>${escHtml(r.reason)}</p>${r.hint ? `<small style="white-space:pre-wrap">${escHtml(r.hint)}</small>` : ''}</div>`
+    pathStatus.innerHTML = `<svg class="j-ic ic-bad" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${escHtml(r.reason)}`
+    body.innerHTML = `<div id="empty-state"><svg class="j-ic es-icon bad" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg><p>${escHtml(r.reason)}</p>${r.hint ? `<small class="pre">${escHtml(r.hint)}</small>` : ''}</div>`
     return
   }
 
   currentVals = r.vals
-  pathStatus.innerHTML = `<i class="fa fa-check" style="color:var(--success)"></i> ${escHtml(r.path)}`
+  pathStatus.innerHTML = `<svg class="j-ic ic-ok" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${escHtml(r.path)}`
   const pdEl = document.getElementById('path-display'); if (pdEl) pdEl.textContent = r.path
   document.getElementById('btn-save').disabled = false
   document.getElementById('preset-bar').style.display = 'flex'
@@ -488,7 +501,7 @@ function applyPreset(id) {
   const btn = document.querySelector(`.preset-${id}`)
   if (btn) {
     const orig = btn.innerHTML
-    btn.innerHTML = `<i class="fa fa-check"></i> ${tA('presetApplied')}`
+    btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tA('presetApplied')}`
     btn.style.opacity = '0.7'
     setTimeout(() => { btn.innerHTML = orig; btn.style.opacity = '' }, 1800)
   }
@@ -503,14 +516,14 @@ async function saveSettings() {
     if (el) changes[def.key] = el.value
   }
   btn.disabled = true
-  btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${tA('savingBtn')}`
+  btn.innerHTML = `<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg> ${tA('savingBtn')}`
 
   const r = await window.api.armaWriteSettings(changes, getManualPath())
   btn.disabled = false
 
   if (r.ok) {
-    btn.innerHTML = `<i class="fa fa-check"></i> ${tA('savedBtn')}`
-    document.getElementById('path-status').innerHTML = `<i class="fa fa-check" style="color:var(--success)"></i> ${escHtml(r.path)}`
+    btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tA('savedBtn')}`
+    document.getElementById('path-status').innerHTML = `<svg class="j-ic ic-ok" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${escHtml(r.path)}`
     showSaveBanner()
     for (const def of DEFS) {
       const el = document.getElementById(`sval-${def.key}`)
@@ -518,11 +531,11 @@ async function saveSettings() {
       document.getElementById(`srow-${def.key}`)?.classList.remove('is-changed')
     }
     trackChanges()
-    setTimeout(() => { btn.innerHTML = `<i class="fa fa-floppy-disk"></i> ${tA('saveBtn')}`; btn.disabled = false }, 2500)
+    setTimeout(() => { btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-save"/></svg> ${tA('saveBtn')}`; btn.disabled = false }, 2500)
   } else {
-    btn.innerHTML = `<i class="fa fa-xmark"></i> ${tA('saveError')}`
-    document.getElementById('path-status').innerHTML = `<i class="fa fa-triangle-exclamation" style="color:var(--danger)"></i> ${escHtml(r.reason || 'Save failed')}`
-    setTimeout(() => { btn.innerHTML = `<i class="fa fa-floppy-disk"></i> ${tA('saveBtn')}`; btn.disabled = false }, 2500)
+    btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg> ${tA('saveError')}`
+    document.getElementById('path-status').innerHTML = `<svg class="j-ic ic-bad" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${escHtml(r.reason || 'Save failed')}`
+    setTimeout(() => { btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-save"/></svg> ${tA('saveBtn')}`; btn.disabled = false }, 2500)
   }
 }
 
@@ -530,8 +543,8 @@ function showSaveBanner() {
   document.getElementById('save-confirm-banner')?.remove()
   const b = document.createElement('div')
   b.id = 'save-confirm-banner'
-  b.style.cssText = 'background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.25);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:11px'
-  b.innerHTML = `<i class="fa fa-circle-check" style="color:var(--success);font-size:14px;flex-shrink:0"></i><div style="flex:1;line-height:1.5"><strong style="color:var(--success)">${tA('savedMsg')}</strong><br><span style="color:var(--c-text-tertiary)">${tA('savedNote')}</span></div><button onclick="this.closest('#save-confirm-banner').remove()" style="background:none;border:none;color:var(--c-text-tertiary);cursor:pointer;font-size:13px">✕</button>`
+  b.className = 'save-banner'
+  b.innerHTML = `<svg class="j-ic ic-ok toast-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark_circle"/></svg><div class="toast-body"><strong class="ic-ok">${tA('savedMsg')}</strong><br><span class="t3">${tA('savedNote')}</span></div><button onclick="this.closest('#save-confirm-banner').remove()" class="banner-x">✕</button>`
   document.getElementById('content').insertBefore(b, document.getElementById('settings-body'))
 }
 
@@ -560,7 +573,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       const vramStr = sysInfo.vramMB >= 1024 ? `${Math.round(sysInfo.vramMB/1024)}GB VRAM` : `${sysInfo.vramMB || '?'}MB VRAM`
       document.getElementById('sysinfo-bar').style.display = 'flex'
       document.getElementById('sysinfo-text').innerHTML =
-        `${sysInfo.cpu || '?'} · ${sysInfo.gpu || '?'} (${vramStr}) · ${sysInfo.ramGB || '?'}GB RAM · Tier: <strong style="color:${tierColor}">${tierLabel}</strong>`
+        `${sysInfo.cpu || '?'} · ${sysInfo.gpu || '?'} (${vramStr}) · ${sysInfo.ramGB || '?'}GB RAM · Tier: <strong class="tier" data-tier="${tier}">${tierLabel}</strong>`
     }
   } catch {}
   loadSettings()

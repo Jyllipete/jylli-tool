@@ -39,7 +39,8 @@ for (const f of CFG.tokenFiles) for (const m of read(f).matchAll(/(--[\w-]+)\s*:
 
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '')
 const RULES = {
-  hex: (f, s) => (CFG.tokenFiles.includes(f) ? 0 : f.endsWith('.css') ? (strip(s).match(/:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g) || []).length : (s.match(/['"`(:,\s]#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b/g) || []).length),
+  // dataColours: files that hold literal user-pickable colours (the HUD number colour swatches), not interface colours
+  hex: (f, s) => (CFG.tokenFiles.includes(f) || (CFG.dataColours || []).includes(f) ? 0 : f.endsWith('.css') ? (strip(s).match(/:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g) || []).length : (s.match(/['"`(:,\s]#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b/g) || []).length),
   // a style attribute that carries a computed value (style="left:${x}%") is fine; a fixed one is not
   inlineStyle: (f, s) => [...s.matchAll(/\sstyle\s*=\s*["'`$\\]/g)].filter(m => { const t = s.slice(m.index, m.index + 600), q = t.search(/["'`]/), rest = t.slice(q + 1), end = rest.search(/["'`]/); return !(end >= 0 && /\$\{/.test(rest.slice(0, end))) }).length,
   legacyCss: (f, s) => (s.match(new RegExp(`\\b(?:${CFG.legacyCss.map(x => x.replace('.', '\\.')).join('|')})\\b`, 'g')) || []).length,

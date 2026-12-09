@@ -1,19 +1,4 @@
 {
- "arma-settings.html": {
-  "hex": 7,
-  "inlineStyle": 13,
-  "fontAwesome": 32
- },
- "fivem-hud.html": {
-  "hex": 16,
-  "inlineStyle": 5
- },
- "fps-hud-settings.html": {
-  "hex": 8
- },
- "fps-hud.html": {
-  "hex": 1
- },
  "index.html": {
   "hex": 8,
   "inlineStyle": 34,
