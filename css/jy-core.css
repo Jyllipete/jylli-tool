@@ -182,8 +182,8 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .section-subtitle { font-size: 12px; color: var(--c-text-secondary); padding: 0 18px 10px; line-height: 1.5; }
 .sec-collapse-btn { background: none; border: none; cursor: pointer; color: var(--muted); padding: 2px 4px; border-radius: 4px; line-height: 1; transition: color .15s, background .15s; flex-shrink: 0; }
 .sec-collapse-btn:hover { color: var(--white); background: rgba(var(--fx),0.06); }
-.sec-collapse-btn i { display: inline-block; transition: transform .2s ease; font-size: 11px; }
-.sec-collapse-btn.collapsed i { transform: rotate(-90deg); }
+.sec-collapse-btn i, .sec-collapse-btn svg.j-ic { display: inline-block; transition: transform .2s ease; font-size: 11px; }
+.sec-collapse-btn.collapsed i, .sec-collapse-btn.collapsed svg.j-ic { transform: rotate(-90deg); }
 .section-grid.sec-collapsed { display: none; }
 @keyframes badgePop { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes shimmer {
@@ -289,8 +289,8 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .pulse-hero { padding:14px 16px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; border-left:3px solid var(--pink); transition:box-shadow .3s,border-left-color .3s; }
 .lr-card { background:var(--c-bg-elevated); border:1px solid var(--c-border-subtle); border-radius:8px; padding:8px 10px; transition:opacity var(--dur-short); border-left-width:3px; border-left-style:solid; }
 .opti-radar-icon { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 3px; transform: translate(-50%, -50%); }
-.opti-radar-icon i { font-size: 16px; color: rgba(var(--pink-rgb),0.5); }
-.opti-radar-icon.active i { color: var(--c-accent-fg); filter: none; }
+.opti-radar-icon i, .opti-radar-icon svg.j-ic { font-size: 16px; color: rgba(var(--pink-rgb),0.5); }
+.opti-radar-icon.active i, .opti-radar-icon.active svg.j-ic { color: var(--c-accent-fg); filter: none; }
 .opti-radar-label { font-size: 11px; color: var(--c-text-tertiary); white-space: nowrap; }
 canvas.radar-canvas { width: 180px; height: 180px; }
 .auto-opti-status { font-size: 11px; color: var(--gray); margin-bottom: 10px; min-height: 16px; }
@@ -589,7 +589,7 @@ canvas.radar-canvas { width: 180px; height: 180px; }
   display: flex; align-items: flex-start; gap: 7px;
   font-size: 11px; color: var(--c-text-tertiary); flex: 1; line-height: 1.45;
 }
-.br-privacy i { font-size: 11px; margin-top: 1px; flex-shrink: 0; }
+.br-privacy i, .br-privacy svg.j-ic { font-size: 11px; margin-top: 1px; flex-shrink: 0; }
 .br-submit-btn {
   background: var(--danger); color: var(--j-on-danger); border: 1px solid var(--danger);
   min-width: 120px;
@@ -705,9 +705,9 @@ body::before {
   box-shadow: none;
   transition: filter var(--dur-medium) var(--ease-snap);
 }
-.sec-collapse-btn i { transition: transform var(--dur-short) var(--ease-spring); }
+.sec-collapse-btn i, .sec-collapse-btn svg.j-ic { transition: transform var(--dur-short) var(--ease-spring); }
 .sec-collapse-btn.collapsed i,
-.sec-collapsed .sec-collapse-btn i { transform: rotate(-90deg); }
+.sec-collapsed .sec-collapse-btn i, .sec-collapse-btn.collapsed svg.j-ic, .sec-collapsed .sec-collapse-btn svg.j-ic { transform: rotate(-90deg); }
 @keyframes sectionCardIn {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }

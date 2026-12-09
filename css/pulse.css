@@ -92,13 +92,13 @@
 .pu-steps li i, .pu-steps li svg.j-ic { font-size: 13px; color: var(--c-text-tertiary); }
 .pu-steps li svg.j-ic { width: 1.2em; height: 1.2em; }
 .pu-steps li em { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
-.pu-steps li { align-items: start; } .pu-steps li > i { margin-top: 3px; } .pu-step-b p { margin: 2px 0 0; } .pu-fine { font-size: var(--font-size-sm, 12px); }
+.pu-steps li { align-items: start; } .pu-steps li > i, .pu-steps li > svg.j-ic { margin-top: 3px; } .pu-step-b p { margin: 2px 0 0; } .pu-fine { font-size: var(--font-size-sm, 12px); }
 .pu-recs { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .pu-recs li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; font-size: var(--font-size-base, 13px); color: var(--c-text-secondary); } .pu-recs i, .pu-recs svg.j-ic { color: var(--c-warning); margin-top: 3px; }
  .pu-recs svg.j-ic { width: 1.2em; height: 1.2em; }
 .pu-measure { margin-top: 12px; } .pu-warn { color: var(--c-warning); } .pu-none { margin: 0 0 8px; }
 .pu-steps li[data-state="skip"] > i, .pu-steps li[data-state="skip"] > svg.j-ic { opacity: .6; }
 .pu-steps li[data-state="skip"] > svg.j-ic { width: 1.2em; height: 1.2em; }
-.pu-steps li[data-state="ok"] { color: var(--c-text-primary); } .pu-steps li[data-state="ok"] i { color: var(--c-success); }
+.pu-steps li[data-state="ok"] { color: var(--c-text-primary); } .pu-steps li[data-state="ok"] i, .pu-steps li[data-state="ok"] svg.j-ic { color: var(--c-success); }
 .pu-steps li[data-state="fail"] i, .pu-steps li[data-state="fail"] svg.j-ic { color: var(--c-danger); }
 .pu-steps li[data-state="fail"] svg.j-ic { width: 1.2em; height: 1.2em; }
 .pu-steps li[data-state="run"] i, .pu-steps li[data-state="run"] svg.j-ic { color: var(--c-accent); }
@@ -152,8 +152,8 @@
 .pu-pf { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border-radius: var(--r-lg, 14px); background: var(--surface-1); border: 1px solid var(--hairline-strong); }
 .pu-pf h4 { margin: 0 0 2px; font-size: var(--font-size-base, 13px); font-weight: 600; text-transform: none; }
 .pu-pf[data-state="ok"] > i, .pu-pf[data-state="ok"] > svg.j-ic { color: var(--c-success); }
-.pu-pf[data-state="ok"] > svg.j-ic { width: 1.2em; height: 1.2em; } .pu-pf[data-state="warn"] > i { color: var(--c-warning); } .pu-pf[data-state="bad"] > i, .pu-pf[data-state="bad"] > svg.j-ic { color: var(--c-danger); }
- .pu-pf[data-state="bad"] > svg.j-ic { width: 1.2em; height: 1.2em; } .pu-pf[data-state="unknown"] > i { color: var(--c-text-tertiary); }
+.pu-pf[data-state="ok"] > svg.j-ic { width: 1.2em; height: 1.2em; } .pu-pf[data-state="warn"] > i, .pu-pf[data-state="warn"] > svg.j-ic { color: var(--c-warning); } .pu-pf[data-state="bad"] > i, .pu-pf[data-state="bad"] > svg.j-ic { color: var(--c-danger); }
+ .pu-pf[data-state="bad"] > svg.j-ic { width: 1.2em; height: 1.2em; } .pu-pf[data-state="unknown"] > i, .pu-pf[data-state="unknown"] > svg.j-ic { color: var(--c-text-tertiary); }
 
 /* rules */
 .pu-rules { display: flex; flex-direction: column; gap: 8px; }
