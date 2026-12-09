@@ -32,8 +32,8 @@
   if (typeof document === 'undefined') return
 
   function teaser(host, ctx, title, sub) {
-    host.innerHTML = `<section class="cu-lock"><div class="cu-lock-ico"><i class="fa fa-lock" aria-hidden="true"></i></div><h3>${ctx.esc(title)}</h3><p>${ctx.esc(sub)}</p>
-      <button type="button" class="cu-cta" data-unlock><i class="fa fa-unlock" aria-hidden="true"></i><span>${ctx.esc(ctx.T('unlock'))}</span></button><small>${ctx.esc(ctx.T('freeStays'))}</small></section>`
+    host.innerHTML = `<section class="cu-lock"><div class="cu-lock-ico">${JylliIcons.svg('lock')}</div><h3>${ctx.esc(title)}</h3><p>${ctx.esc(sub)}</p>
+      <button type="button" class="cu-cta" data-unlock>${JylliIcons.svg('unlock')}<span>${ctx.esc(ctx.T('unlock'))}</span></button><small>${ctx.esc(ctx.T('freeStays'))}</small></section>`
     host.querySelector('[data-unlock]').addEventListener('click', () => { try { root.premiumStoreAction().run() } catch (e) { /* ignore */ } })
   }
 
@@ -54,8 +54,8 @@
     if (d.premium && d.regrowth) {
       const rows = Object.entries(d.regrowth).filter(([, v]) => v.perDay > 0).sort((a, b) => b[1].perDay - a[1].perDay).slice(0, 6)
       reg = rows.length ? `<ul class="cu-reg">${rows.map(([id, v]) => `<li><span>${esc(T('n_' + id))}</span><b>${esc(T('refill', { size: fmt(v.perDay * 7) }))}</b></li>`).join('')}</ul>` : `<p class="cu-empty sm">${esc(T('regNeed'))}</p>`
-    } else reg = `<div class="cu-reg-lock"><ul class="cu-reg blur" aria-hidden="true"><li><span>Discord</span><b>~140 MB / week</b></li><li><span>Edge, Chrome</span><b>~600 MB / week</b></li><li><span>Steam</span><b>~90 MB / week</b></li></ul><button type="button" class="cu-sec" data-unlock><i class="fa fa-unlock" aria-hidden="true"></i><span>${esc(T('unlock'))}</span></button></div>`
-    const proj = d.projection ? `<div class="cu-proj"><i class="fa fa-hourglass-half" aria-hidden="true"></i><span>${esc(T('projFull', { days: d.projection.days, date: new Date(d.projection.date).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }), rate: fmt(d.projection.perDay) }))}</span></div>` : ''
+    } else reg = `<div class="cu-reg-lock"><ul class="cu-reg blur" aria-hidden="true"><li><span>Discord</span><b>~140 MB / week</b></li><li><span>Edge, Chrome</span><b>~600 MB / week</b></li><li><span>Steam</span><b>~90 MB / week</b></li></ul><button type="button" class="cu-sec" data-unlock>${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button></div>`
+    const proj = d.projection ? `<div class="cu-proj">${JylliIcons.svg('hourglass-half')}<span>${esc(T('projFull', { days: d.projection.days, date: new Date(d.projection.date).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }), rate: fmt(d.projection.perDay) }))}</span></div>` : ''
     host.innerHTML = `<div class="cu-hist">
       <div class="cu-tiles"><div><span>${esc(T('histTotal'))}</span><b>${esc(fmt(d.total || 0))}</b></div><div><span>${esc(T('histCleans'))}</span><b>${list.length}</b></div><div><span>${esc(T('histLast'))}</span><b>${last ? esc(day(last.ts)) : '–'}</b></div></div>
       <section class="cu-panel"><header><h3>${esc(T('histTitle'))}</h3></header>${bars}${proj}</section>
@@ -76,8 +76,8 @@
     let token = 0
     async function go(p) {
       const my = ++token
-      nav.innerHTML = crumbs(p).map(c => `<button type="button" data-p="${esc(c.path)}">${esc(c.name)}</button>`).join('<i class="fa fa-chevron-right" aria-hidden="true"></i>')
-      tm.innerHTML = `<div class="cu-tm-wait"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>${esc(T('mapWait'))}</div>`; note.textContent = ''
+      nav.innerHTML = crumbs(p).map(c => `<button type="button" data-p="${esc(c.path)}">${esc(c.name)}</button>`).join('' + JylliIcons.svg('chevron-right') + '')
+      tm.innerHTML = `<div class="cu-tm-wait">${JylliIcons.svg('spinner', { cls: 'j-spin' })}${esc(T('mapWait'))}</div>`; note.textContent = ''
       let r = null
       try { r = await root.api.cleanup2SpaceMap(p) } catch (e) { r = null }
       if (my !== token) return
@@ -99,12 +99,12 @@
     // large and forgotten files
     const big = host.querySelector('.cu-big')
     async function loadBig() {
-      big.innerHTML = `<div class="cu-tm-wait"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>${esc(T('bigWait'))}</div>`
+      big.innerHTML = `<div class="cu-tm-wait">${JylliIcons.svg('spinner', { cls: 'j-spin' })}${esc(T('bigWait'))}</div>`
       let r = null; try { r = await root.api.cleanup2LargeFiles() } catch (e) { r = null }
       if (!r || !r.ok) { big.innerHTML = `<p class="cu-empty sm">${esc(T('mapFail'))}</p>`; return }
       if (!r.files.length) { big.innerHTML = `<p class="cu-empty sm">${esc(T('bigNone'))}</p>`; return }
       big.innerHTML = `<ul class="cu-files">${r.files.slice(0, 25).map(f => `<li><label><input type="checkbox" data-f="${esc(f.path)}" data-b="${f.bytes}"><span class="cu-fn" title="${esc(f.path)}">${esc(f.name)}</span></label><em>${esc(T('age', { d: f.ageDays }))}${f.reason === 'installer' ? ' · ' + esc(T('installer')) : ''}</em><b>${esc(fmt(f.bytes))}</b></li>`).join('')}</ul>
-        <button type="button" class="cu-sec" data-trash disabled><i class="fa fa-trash-can" aria-hidden="true"></i><span></span></button><p class="cu-r-note">${esc(T('bigNote'))}</p>`
+        <button type="button" class="cu-sec" data-trash disabled>${JylliIcons.svg('trash-can')}<span></span></button><p class="cu-r-note">${esc(T('bigNote'))}</p>`
       refresh()
     }
     function refresh() {
@@ -116,7 +116,7 @@
     big.addEventListener('click', async e => {
       const b = e.target.closest('[data-trash]'); if (!b || b.disabled) return
       const sel = [...big.querySelectorAll('input[data-f]:checked')]
-      try { await root.showConfirm({ title: T('trashConfirmTitle'), body: T('trashConfirm', { n: sel.length }), okText: T('trashOk'), okStyle: 'warning', icon: 'fa-trash-can' }) } catch (x) { return }
+      try { await root.showConfirm({ title: T('trashConfirmTitle'), body: T('trashConfirm', { n: sel.length }), okText: T('trashOk'), okStyle: 'warning', icon: 'trash-can' }) } catch (x) { return }
       b.disabled = true
       const r = await root.api.cleanup2Trash(sel.map(c => c.dataset.f))
       try { root.toast('', r && r.ok ? T('trashDone', { size: fmt(r.freed) }) : T('mapFail'), r && r.ok ? 'ok' : 'warn', 4000) } catch (x) { /* ignore */ }
@@ -127,7 +127,7 @@
     // leftover app folders (existing scan, Premium)
     const left = host.querySelector('.cu-left')
     async function loadLeft() {
-      left.innerHTML = `<div class="cu-tm-wait"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>${esc(T('leftWait'))}</div>`
+      left.innerHTML = `<div class="cu-tm-wait">${JylliIcons.svg('spinner', { cls: 'j-spin' })}${esc(T('leftWait'))}</div>`
       let r = null; try { r = await root.api.scanPhantomApps() } catch (e) { r = null }
       if (!Array.isArray(r)) { left.innerHTML = `<p class="cu-empty sm">${esc(T('mapFail'))}</p>`; return }
       if (!r.length) { left.innerHTML = `<p class="cu-empty sm">${esc(T('leftNone'))}</p>`; return }

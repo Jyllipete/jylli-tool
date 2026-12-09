@@ -2,7 +2,7 @@
 // Latency tab: HTML builders. Every function takes `x` ({ T, esc, P, D }) and plain data and returns a string; page.js owns state,
 // the DOM and every action (data-act attributes). Anything unread is drawn as a dash with the reason, never as a zero.
 ;(function (root) {
-  const ico = (name, extra = '') => `<i class="fa fa-${name}${extra ? ' ' + extra : ''}" aria-hidden="true"></i>`
+  const ico = (name, extra = '') => JylliIcons.svg(name + (extra ? ' ' + extra : ''))
   const lang = () => root.currentLang || 'en'
 
   const nameOf = (x, file) => { const i = x.D.lookup(file); return i.id === 'unknown' ? i.file : x.T('dn_' + i.id) }
@@ -111,7 +111,7 @@
     const t = state.timer
     const cur = r && r.timer ? `${x.P.num(r.timer.curMs, r.timer.curMs < 1 ? 2 : 1, lang())} ms` : null
     let body = `<p class="lt-note">${x.esc(cur ? x.T(r.timer.curMs < x.F.T.TIMER_RAISED_MS ? 'timerNowFast' : 'timerNowDefault', { ms: cur }) : x.T('statWaiting'))}</p>`
-    if (t && t.busy) body += `<div class="lt-timer-busy" role="status">${ico('circle-notch', 'fa-spin')}<span>${x.esc(x.T('timerBusy'))}</span></div>`
+    if (t && t.busy) body += `<div class="lt-timer-busy" role="status">${ico('circle-notch', 'spin')}<span>${x.esc(x.T('timerBusy'))}</span></div>`
     else if (t && t.error) body += `<p class="lt-note warn" role="alert">${x.esc(x.T('timerErr_' + t.error.replace(/-/g, '_')))}</p>`
     else if (t && t.requests) {
       body += t.requests.length
@@ -128,7 +128,7 @@
     const i = x.D.lookup(file)
     const cell = (k, v) => `<div><dt>${x.esc(k)}</dt><dd class="mono">${v}</dd></div>`
     const nums = row ? `<dl class="lt-sh-nums">${cell(x.T('shMaxDpc'), x.esc(row.maxDpcUs ? dur(x, row.maxDpcUs) : '–'))}${cell(x.T('shMaxIsr'), x.esc(row.maxIsrUs ? dur(x, row.maxIsrUs) : '–'))}${cell(x.T('shLong'), String(row.over))}${cell(x.T('shShare'), x.esc(x.P.pctText(row.share, lang())))}</dl>` : ''
-    const facts = x.valid(file) ? `<section class="lt-sh-sec"><h4>${x.esc(x.T('shFile'))}</h4><div data-facts><p class="lt-note">${ico('circle-notch', 'fa-spin')} ${x.esc(x.T('shReading'))}</p></div></section>` : ''
+    const facts = x.valid(file) ? `<section class="lt-sh-sec"><h4>${x.esc(x.T('shFile'))}</h4><div data-facts><p class="lt-note">${ico('circle-notch', 'spin')} ${x.esc(x.T('shReading'))}</p></div></section>` : ''
     return `<header class="nt-sheet-h lt-sh-h"><span class="lt-cu-ico">${ico(i.icon)}</span><div><h3>${x.esc(nameOf(x, file))}</h3><p class="mono">${x.esc(file || x.T('dk_other'))} · ${x.esc(x.T('dk_' + i.kind))}</p></div></header>
       <div class="lt-sh-body">${nums}${r ? `<p class="lt-note">${x.esc(x.T('shWindow', { time: span(x, r.seconds) }))}</p>` : ''}
         <section class="lt-sh-sec"><h4>${x.esc(x.T('shWhat'))}</h4><p>${x.esc(x.T('dw_' + i.id))}</p></section>

@@ -60,7 +60,7 @@
   function flow(st, x) {
     const { T, esc, M } = x
     const p = M.plan(st)
-    const col = (k, items) => `<div class="gx-col"><h4>${esc(T('flow_' + k))}</h4>${items.length ? `<ul>${items.map(i => `<li data-f="${i.feature}"><i class="fa fa-${ICON[i.feature] || 'circle'}" aria-hidden="true"></i><span>${esc(T(i.key, i.vars || {}))}</span></li>`).join('')}</ul>` : `<p class="gx-none">${esc(T('flowNone'))}</p>`}</div>`
+    const col = (k, items) => `<div class="gx-col"><h4>${esc(T('flow_' + k))}</h4>${items.length ? `<ul>${items.map(i => `<li data-f="${i.feature}">${JylliIcons.svg(ICON[i.feature] || 'circle')}<span>${esc(T(i.key, i.vars || {}))}</span></li>`).join('')}</ul>` : `<p class="gx-none">${esc(T('flowNone'))}</p>`}</div>`
     const any = p.start.length + p.playing.length + p.exit.length > 1
     return `<section class="nt-card gx-flow"><header class="nt-card-h"><div><b>${esc(T('flowT'))}</b><span>${esc(T('flowS'))}</span></div></header>
       ${any ? `<div class="gx-cols">${col('start', p.start)}${col('playing', p.playing)}${col('exit', p.exit)}</div>` : `<p class="gx-empty">${esc(T('flowEmpty'))}</p>`}</section>`
@@ -72,9 +72,9 @@
     const v = M.view(name, st), locked = v.phase === 'locked'
     const on = !!st.settings[name]
     return `<section class="nt-card gx-card" id="${id}" data-phase="${v.phase}" data-tone="${v.tone}">
-      <header class="nt-card-h"><div><b><i class="fa fa-${ICON[name]}" aria-hidden="true"></i>${esc(T(name + 'T'))}</b><span>${esc(T(name + 'S'))}</span></div>
+      <header class="nt-card-h"><div><b>${JylliIcons.svg(ICON[name])}${esc(T(name + 'T'))}</b><span>${esc(T(name + 'S'))}</span></div>
         <div class="gx-head-r">${chip(x, v.tone, T('ph_' + v.phase))}${locked ? '' : sw(x, 'sw-' + name, on, T(name + 'T'))}</div></header>
-      ${locked ? `<div class="gx-locked"><i class="fa fa-lock" aria-hidden="true"></i><span>${esc(T('lockedS'))}</span>${btn(x, 'premium', T('unlock'), 'nt-cta sm')}</div>` : bodyHtml}
+      ${locked ? `<div class="gx-locked">${JylliIcons.svg('lock')}<span>${esc(T('lockedS'))}</span>${btn(x, 'premium', T('unlock'), 'nt-cta sm')}</div>` : bodyHtml}
       ${details(x, name + '-not', T('notT'), T(name + 'Not'))}</section>`
   }
   const needsWatcher = (st, x, name) => M2(st, name, x) === 'needsWatcher' ? `<div class="gx-note" data-tone="warn"><span>${x.esc(x.T('needsWatcher'))}</span>${btn(x, 'watcher-on', x.T('turnOnWatcher'))}</div>` : ''
@@ -170,7 +170,7 @@
     const s = cur || last
     if (!s) return `<section class="nt-card gx-ledger"><header class="nt-card-h"><div><b>${esc(T('ledgerT'))}</b><span>${esc(T('ledgerS'))}</span></div></header><p class="gx-empty">${esc(T('ledgerEmpty'))}</p></section>`
     const sum = cur ? null : last.summary
-    const rows = (s.events || []).map(e => `<li data-tone="${evTone(e)}"><i class="fa fa-${EV_ICON[e.kind] || 'circle'}" aria-hidden="true"></i><span>${esc(evText(e, x))}</span><time>+${clock(e.at - s.startedAt)}</time></li>`).join('')
+    const rows = (s.events || []).map(e => `<li data-tone="${evTone(e)}">${JylliIcons.svg(EV_ICON[e.kind] || 'circle')}<span>${esc(evText(e, x))}</span><time>+${clock(e.at - s.startedAt)}</time></li>`).join('')
     const head = cur ? T('ledgerNow', { game: s.game ? s.game.name : '' }) : T('ledgerLast', { game: s.game ? s.game.name : '' })
     const subl = cur ? T('ledgerSince', { since: dur(x.now - s.startedAt, x) }) : T('ledgerEnded', { why: T('end_' + (last.endReason || 'exit')), dur: dur((last.endedAt || s.startedAt) - s.startedAt, x) })
     const chips = sum ? chip(x, sum.clean ? 'ok' : 'bad', sum.clean ? T('allRestored') : T('needsAttention', { n: sum.pending.length + sum.failedRestores.length })) : ''
@@ -181,7 +181,7 @@
   }
 
   const loading = x => `<div class="gx-load" role="status" aria-label="${x.esc(x.T('loading'))}"><span class="j-skeleton gx-sk1"></span><span class="j-skeleton gx-sk2"></span><span class="j-skeleton gx-sk3"></span></div>`
-  const failed = x => `<section class="nt-card gx-fail"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i><div><b>${x.esc(x.T('failT'))}</b><p>${x.esc(x.T('failS'))}</p></div>${btn(x, 'reload', x.T('retry'), 'nt-cta sm')}</section>`
+  const failed = x => `<section class="nt-card gx-fail">${JylliIcons.svg('triangle-exclamation')}<div><b>${x.esc(x.T('failT'))}</b><p>${x.esc(x.T('failS'))}</p></div>${btn(x, 'reload', x.T('retry'), 'nt-cta sm')}</section>`
 
   return { strip, flow, cardUg, cardGs, cardAp, ledger, loading, failed, evText, coverageOf, dur, ICON }
 })

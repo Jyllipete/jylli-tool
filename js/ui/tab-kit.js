@@ -72,7 +72,7 @@
     }
     if (cfg.secondary) {
       const b = el('button', 'jh-sec'); secBtn = b; b.type = 'button'; if (cfg.secondary.id) b.id = cfg.secondary.id; if (cfg.secondary.tour) b.dataset.tour = cfg.secondary.tour
-      b.innerHTML = `${cfg.secondary.icon ? `<i class="fa fa-${esc(cfg.secondary.icon)}" aria-hidden="true"></i>` : ''}<span>${esc(cfg.secondary.label)}</span>`
+      b.innerHTML = `${cfg.secondary.icon ? `${JylliIcons.svg(esc(cfg.secondary.icon))}` : ''}<span>${esc(cfg.secondary.label)}</span>`
       b.addEventListener('click', () => cfg.secondary.onClick && cfg.secondary.onClick())
       actions.appendChild(b)
     }
@@ -108,7 +108,7 @@
       ctaBtn.dataset.done = c.done ? '1' : '0'
       const label = c.label != null ? c.label : cfg.cta.label
       const icon = c.done ? 'circle-check' : (c.icon || cfg.cta.icon || 'bolt')
-      ctaBtn.innerHTML = `<i class="fa fa-${esc(icon)}" aria-hidden="true"></i><span>${esc(label)}</span>${c.badge != null && !c.done ? `<b>${esc(c.badge)}</b>` : ''}`
+      ctaBtn.innerHTML = `${JylliIcons.svg(esc(icon))}<span>${esc(label)}</span>${c.badge != null && !c.done ? `<b>${esc(c.badge)}</b>` : ''}`
     }
 
     const ctl = {
@@ -190,7 +190,7 @@
       if (slot._jtTok !== token) return
       slot.innerHTML = ''
       const box = el('div', 'j-error tk-error'); box.setAttribute('role', 'alert')
-      box.innerHTML = `<div class="j-error-icon"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></div><div class="j-error-title">${esc(o.title || g('loadFailTitle'))}</div><div class="j-error-sub">${esc(o.sub || g('loadFailSub'))}</div>`
+      box.innerHTML = `<div class="j-error-icon">${JylliIcons.svg('triangle-exclamation')}</div><div class="j-error-title">${esc(o.title || g('loadFailTitle'))}</div><div class="j-error-sub">${esc(o.sub || g('loadFailSub'))}</div>`
       const b = el('button', 'j-btn j-btn-secondary j-btn-md'); b.type = 'button'; b.textContent = g('retry')
       b.addEventListener('click', () => load(slot, fn, o))
       box.appendChild(b); slot.appendChild(box)
@@ -205,7 +205,7 @@
     const chips = o.chips || ['all', 'recommended', 'applied', 'reboot', 'risky']
     const ph = o.placeholder || g('searchTweaks')
     bar.innerHTML = `
-      <label class="tk-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" class="tk-search-in" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"></label>
+      <label class="tk-search">${JylliIcons.svg('magnifying-glass')}<input type="search" class="tk-search-in" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"></label>
       <div class="tk-chips" role="group" aria-label="${esc(g('filterBy'))}">${chips.map(c => `<button type="button" class="tk-chip" data-chip="${esc(c)}" aria-pressed="${c === 'all'}">${esc(g('chip' + c.charAt(0).toUpperCase() + c.slice(1)))}<span class="tk-chip-n" data-n>0</span></button>`).join('')}</div>`
     return { el: bar, input: bar.querySelector('.tk-search-in'), chipsEl: bar.querySelector('.tk-chips') }
   }
@@ -213,7 +213,7 @@
   // noMatch(q, onClear) -> an empty state for a filter with no results; keep it outside the filtered list
   function noMatch(q, onClear) {
     const box = el('div', 'j-empty tk-nomatch')
-    box.innerHTML = `<div class="j-empty-icon"><i class="fa fa-magnifying-glass" aria-hidden="true"></i></div><div class="j-empty-title">${esc(g('noMatchTitle'))}</div><div class="j-empty-sub">${esc(g('noMatchSub', { q: q || '' }))}</div>`
+    box.innerHTML = `<div class="j-empty-icon">${JylliIcons.svg('magnifying-glass')}</div><div class="j-empty-title">${esc(g('noMatchTitle'))}</div><div class="j-empty-sub">${esc(g('noMatchSub', { q: q || '' }))}</div>`
     const b = el('button', 'j-btn j-btn-secondary j-btn-md'); b.type = 'button'; b.textContent = g('clearFilter'); b.addEventListener('click', () => onClear && onClear())
     box.appendChild(b); return box
   }
@@ -227,7 +227,7 @@
     sec.append(head, body)
     sec.dataset.collapsed = '0'
     if (o.collapsible !== false && o.id) {
-      const btn = el('button', 'tk-sec-tog'); btn.type = 'button'; btn.innerHTML = '<i class="fa fa-chevron-down" aria-hidden="true"></i>'
+      const btn = el('button', 'tk-sec-tog'); btn.type = 'button'; btn.innerHTML = '' + JylliIcons.svg('chevron-down') + ''
       head.appendChild(btn)
       const set = c => { sec.dataset.collapsed = c ? '1' : '0'; btn.setAttribute('aria-expanded', String(!c)); btn.setAttribute('aria-label', g(c ? 'expand' : 'collapse')) }
       let c0 = false; try { c0 = localStorage.getItem('sec_col_' + o.id) === '1' } catch (e) { /* storage blocked: stay open */ }
@@ -242,7 +242,7 @@
   function seg(items, active, onChange) {
     const wrap = el('div', 'jk j-seg tk-seg'); wrap.setAttribute('role', 'tablist')
     const btns = items.map(it => {
-      const b = el('button', 'j-seg-item', `${it.icon ? `<i class="fa fa-${esc(it.icon)}" aria-hidden="true"></i>` : ''}<span>${esc(it.label)}</span>`)
+      const b = el('button', 'j-seg-item', `${it.icon ? `${JylliIcons.svg(esc(it.icon))}` : ''}<span>${esc(it.label)}</span>`)
       b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.id = it.id
       wrap.appendChild(b); return b
     })

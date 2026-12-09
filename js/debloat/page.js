@@ -116,7 +116,7 @@
     const intents = el('section', 'db-intents')
     const receiptSlot = el('div', 'db-receipt-slot')
     const tools = el('div', 'db-tools')
-    tools.innerHTML = `<label class="db-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="db-chips" role="group" data-layers></div>`
+    tools.innerHTML = `<label class="db-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="db-chips" role="group" data-layers></div>`
     const lanesEl = el('div', 'db-lanes')
     const guardSlot = el('div', 'db-guard-slot')
     lv.append(banner, stage, chatter, intents, receiptSlot, tools, lanesEl, guardSlot)
@@ -143,7 +143,7 @@
           eyebrow = T('eyReady'); tone = 'accent'
           title = T('tFound', { n: t.all.count })
           lead = keptCount() ? T('lFound', { kept: keptCount() }) : T('lFoundAll')
-          btns = `<button type="button" class="db-cta" data-act="clean"${n > 0 ? '' : ' disabled'}><i class="fa fa-broom" aria-hidden="true"></i><span>${esc(T('removeBtn', { n }))}</span></button>`
+          btns = `<button type="button" class="db-cta" data-act="clean"${n > 0 ? '' : ' disabled'}>${JylliIcons.svg('broom')}<span>${esc(T('removeBtn', { n }))}</span></button>`
         }
         stats = `<dl class="db-stats">
           <div><dt>${esc(T('stRam'))}</dt><dd>${esc(fmt(t.all.ram))}</dd></div>
@@ -151,7 +151,7 @@
           <div><dt>${esc(T('stWakes'))}</dt><dd>${t.all.wakes}</dd></div></dl>`
       } else if (ph === 'running') {
         eyebrow = T('eyRun'); title = T('tRun', { a: S.removed, b: S.runTotal }); lead = S.rpMsg ? T('lRp') : T('lRun'); tone = 'accent'
-        btns = `<button type="button" class="db-cta db-stop" data-act="stop"><i class="fa fa-stop" aria-hidden="true"></i><span>${esc(T('stop'))}</span></button>`
+        btns = `<button type="button" class="db-cta db-stop" data-act="stop">${JylliIcons.svg('stop')}<span>${esc(T('stop'))}</span></button>`
       } else if (ph === 'done') {
         const r = S.receipt, n = r ? r.rows.filter(x => x.ok).length : 0
         eyebrow = T('eyDone'); title = T('tDone', { n }); lead = r && r.failed.length ? T('lDoneFail', { n: r.failed.length }) : T('lDone'); tone = r && r.failed.length ? 'warn' : 'ok'
@@ -161,7 +161,7 @@
       verdict.dataset.tone = tone
       verdict.innerHTML = `<div class="db-eyebrow"><span class="db-dot"></span><span>${esc(eyebrow)}</span></div>
         <h2 class="db-title">${esc(title)}</h2><p class="db-lead">${esc(lead)}</p>${stats}
-        <div class="db-actions">${btns}<button type="button" class="db-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('rescan'))}</span></button></div>`
+        <div class="db-actions">${btns}<button type="button" class="db-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></div>`
       const cta = verdict.querySelector('[data-act="clean"]')
       if (cta && root.JylliHold) root.JylliHold.attach(cta, 650, () => start())
     }
@@ -171,7 +171,7 @@
       const gone = S.model ? S.drift.filter(d => { const it = byId(d.id); return it && it.state === 'on' }) : []
       if (!gone.length || S.phase === 'running') { banner.innerHTML = ''; return }
       const names = gone.slice(0, 3).map(d => nameOf(d.id)).join(', ') + (gone.length > 3 ? ' …' : '')
-      banner.innerHTML = `<div class="db-banner"><div class="db-banner-ico"><i class="fa fa-rotate-left" aria-hidden="true"></i></div>
+      banner.innerHTML = `<div class="db-banner"><div class="db-banner-ico">${JylliIcons.svg('rotate-left')}</div>
         <div class="db-banner-t"><b>${esc(T('cameBack', { n: gone.length }))}</b><span>${esc(names)}</span></div>
         <button type="button" class="db-sec" data-act="review-drift">${esc(T('review'))}</button><button type="button" class="db-cta sm" data-act="again">${esc(T('removeAgain'))}</button></div>`
     }
@@ -198,7 +198,7 @@
     // ── intents ──
     function paintIntents() {
       if (!S.model) { intents.innerHTML = ''; return }
-      const chips = CL().INTENTS.map(k => `<button type="button" class="db-intent${S.intents[k] ? ' on' : ''}" data-intent="${k}" aria-pressed="${!!S.intents[k]}"><i class="fa fa-${esc(({ gaming: 'gamepad', xbox: 'trophy', stream: 'video', work: 'briefcase', dev: 'code', laptop: 'laptop', print: 'print' })[k])}" aria-hidden="true"></i><span>${esc(T('int_' + k))}</span>${S.auto[k] ? `<em title="${esc(T('detected'))}"></em>` : ''}</button>`).join('')
+      const chips = CL().INTENTS.map(k => `<button type="button" class="db-intent${S.intents[k] ? ' on' : ''}" data-intent="${k}" aria-pressed="${!!S.intents[k]}">${JylliIcons.svg(esc(({ gaming: 'gamepad', xbox: 'trophy', stream: 'video', work: 'briefcase', dev: 'code', laptop: 'laptop', print: 'print' })[k]))}<span>${esc(T('int_' + k))}</span>${S.auto[k] ? `<em title="${esc(T('detected'))}"></em>` : ''}</button>`).join('')
       intents.innerHTML = `<header><div><h3>${esc(T('forTitle'))}</h3><p>${esc(T('forSub'))}</p></div></header><div class="db-intent-row">${chips}</div>
         <div class="db-switches"><label class="db-sw"><input type="checkbox" id="db-protect" ${S.shield ? 'checked' : ''}><span class="db-sw-k"></span><span>${esc(T('shield'))}</span></label>
         <label class="db-sw"><input type="checkbox" id="db-deprov" ${S.deprovision ? 'checked' : ''}><span class="db-sw-k"></span><span>${esc(T('deprov'))}</span></label></div>`
@@ -242,23 +242,23 @@
     }
     function chips(it, v) {
       const out = []
-      if (v.lane === 'kept') out.push(`<span class="db-chip-i keep"><i class="fa fa-shield-halved" aria-hidden="true"></i>${esc(reasonText(v.reason))}</span>`)
-      else if (v.reason && v.reason.code === 'recent') out.push(`<span class="db-chip-i warn"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i>${esc(reasonText(v.reason))}</span>`)
+      if (v.lane === 'kept') out.push(`<span class="db-chip-i keep">${JylliIcons.svg('shield-halved')}${esc(reasonText(v.reason))}</span>`)
+      else if (v.reason && v.reason.code === 'recent') out.push(`<span class="db-chip-i warn">${JylliIcons.svg('clock-rotate-left')}${esc(reasonText(v.reason))}</span>`)
       else if (v.reason && v.reason.code === 'unlocked') out.push(`<span class="db-chip-i warn">${esc(T('why_unlocked'))}</span>`)
       if (it.running && it.ram > 0) out.push(`<span class="db-chip-i">${esc(T('chipRunning', { s: fmt(it.ram) }))}</span>`)
       else if (it.kind === 'appx' && it.ram > 0) out.push(`<span class="db-chip-i">${esc(T('chipRunning', { s: fmt(it.ram) }))}</span>`)
       if (it.kind === 'appx' && it.provisioned) out.push(`<span class="db-chip-i" title="${esc(T('chipProvTip'))}">${esc(T('chipProv'))}</span>`)
       if (it.kind === 'task') { const n = FP().taskTicks(it, S.model.ts).length; if (n) out.push(`<span class="db-chip-i">${esc(T('chipWakes', { n }))}</span>`) }
       if (it.lastUsed && v.reason && v.reason.code !== 'recent') out.push(`<span class="db-chip-i">${esc(T('chipUsed', { when: ago(it.lastUsed) }))}</span>`)
-      if (it.breaks) out.push(`<span class="db-chip-i warn"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('chipBreaks'))}</span>`)
-      if (it.security) out.push(`<span class="db-chip-i warn"><i class="fa fa-shield-exclamation" aria-hidden="true"></i>${esc(T('chipSecurity'))}</span>`)
+      if (it.breaks) out.push(`<span class="db-chip-i warn">${JylliIcons.svg('triangle-exclamation')}${esc(T('chipBreaks'))}</span>`)
+      if (it.security) out.push(`<span class="db-chip-i warn">${JylliIcons.svg('shield-exclamation')}${esc(T('chipSecurity'))}</span>`)
       const wb = wayBack(it, S.deprovision)
-      if (wb) out.push(`<span class="db-chip-i way" title="${esc(T('wbTip_' + wb))}"><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(T('wb_' + wb))}</span>`)
+      if (wb) out.push(`<span class="db-chip-i way" title="${esc(T('wbTip_' + wb))}">${JylliIcons.svg('rotate-left')}${esc(T('wb_' + wb))}</span>`)
       return out.join('')
     }
     function more(it, v) {
       const rows = []
-      if (it.breaks) rows.push(`<p class="db-breaks"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('w_' + it.id))}</p>`)
+      if (it.breaks) rows.push(`<p class="db-breaks">${JylliIcons.svg('triangle-exclamation')}${esc(T('w_' + it.id))}</p>`)
       if (v.lane === 'kept' && v.reason) rows.push(`<p class="db-why">${esc(reasonText(v.reason))}</p>`)
       if (it.kind === 'task' && it.next) rows.push(`<p class="db-meta">${esc(T('nextRun', { t: new Date(it.next).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) }))}</p>`)
       if (it.kind === 'ad') rows.push(`<p class="db-meta">${esc(T('surface_' + it.surface))}</p>`)
@@ -271,14 +271,14 @@
       const cost = costOf(it, S.model.ts)
       const icon = GROUP_ICON[it.group] || LAYER_ICON[it.layer]
       const ctrl = kept
-        ? `<span class="db-lock" title="${esc(reasonText(v.reason))}"><i class="fa fa-lock" aria-hidden="true"></i></span>`
+        ? `<span class="db-lock" title="${esc(reasonText(v.reason))}">${JylliIcons.svg('lock')}</span>`
         : `<label class="db-check"><input type="checkbox" data-sel="${esc(it.id)}"${on ? ' checked' : ''} aria-label="${esc(nameOf(it.id))}"><span></span></label>`
       return `<article class="db-card db-l-${it.layer}${on ? ' on' : ''}${open ? ' open' : ''}${kept ? ' kept' : ''}" data-id="${esc(it.id)}" data-l="${esc(it.layer)}" data-lane="${esc(v.lane)}">
         ${ctrl}
-        <div class="db-ico db-l-${it.layer}"><i class="fa fa-${esc(icon)}" aria-hidden="true"></i></div>
+        <div class="db-ico db-l-${it.layer}">${JylliIcons.svg(esc(icon))}</div>
         <div class="db-main"><div class="db-name">${esc(nameOf(it.id))}</div><div class="db-desc">${esc(T('d_' + it.id))}</div><div class="db-chips-i">${chips(it, v)}</div><div class="db-more">${more(it, v)}</div></div>
         <div class="db-size"><div class="db-num">${cost ? sizeHtml(cost) : '<b class="muted">–</b>'}</div><div class="db-state" data-state></div></div>
-        <button type="button" class="db-exp" data-act="expand" aria-expanded="${open}" aria-label="${esc(T('details'))}"><i class="fa fa-chevron-down" aria-hidden="true"></i></button>
+        <button type="button" class="db-exp" data-act="expand" aria-expanded="${open}" aria-label="${esc(T('details'))}">${JylliIcons.svg('chevron-down')}</button>
       </article>`
     }
     function paintLanes() {
@@ -296,7 +296,7 @@
       }
       const done = items().filter(i => i.state === 'off').length
       if (!shownAny) html += `<p class="db-empty">${esc(S.q || S.layer !== 'all' ? T('noMatch') : T('nothingHere'))}</p>`
-      if (done) html += `<p class="db-clean-n"><i class="fa fa-circle-check" aria-hidden="true"></i>${esc(T('alreadyOff', { n: done }))}</p>`
+      if (done) html += `<p class="db-clean-n">${JylliIcons.svg('circle-check')}${esc(T('alreadyOff', { n: done }))}</p>`
       lanesEl.innerHTML = html
     }
     function refreshSelectionUi() {
@@ -369,7 +369,7 @@
       if (!o.skipConfirm && needsConfirm(items(), S.verdicts, chosen)) {
         const counts = LAYERS.map(l => [l, items().filter(i => chosen.has(i.id) && i.layer === l).length]).filter(x => x[1])
         const body = `<div class="db-confirm">${counts.map(([l, n]) => `<div><b>${n}</b> ${esc(T('layer_' + l).toLowerCase())}</div>`).join('')}</div><p>${esc(T('confirmBody'))}</p>${items().some(i => chosen.has(i.id) && i.kind === 'appx') ? `<p>${esc(S.deprovision ? T('confirmStore') : T('confirmOffline'))}</p>` : ''}`
-        try { await root.showConfirm({ title: T('confirmTitle', { n: ids.length }), body, okText: T('removeBtn', { n: ids.length }), okStyle: 'danger', icon: 'fa-broom' }) } catch (e) { return }
+        try { await root.showConfirm({ title: T('confirmTitle', { n: ids.length }), body, okText: T('removeBtn', { n: ids.length }), okStyle: 'danger', icon: 'broom' }) } catch (e) { return }
       }
       S.phase = 'running'; S.runTotal = ids.length; S.removed = 0; S.rpMsg = false
       S.remain = {}; for (const l of LAYERS) S.remain[l] = items().filter(i => chosen.has(i.id) && i.layer === l).length
@@ -386,7 +386,7 @@
           if (p.ok) { S.removed++; core.value(S.removed); core.ripple(); if (it) { S.remain[it.layer] = Math.max(0, (S.remain[it.layer] || 0) - 1); core.groups(S.remain) } }
           if (card) {
             card.classList.remove('running'); card.classList.add(p.ok ? 'done' : 'failed')
-            card.querySelector('[data-state]').innerHTML = p.ok ? `<i class="fa fa-check" aria-hidden="true"></i>${esc(T('itemDone'))}${p.restart ? `<em>${esc(T('restartNeeded'))}</em>` : ''}` : `<i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('itemFailed'))}`
+            card.querySelector('[data-state]').innerHTML = p.ok ? `${JylliIcons.svg('check')}${esc(T('itemDone'))}${p.restart ? `<em>${esc(T('restartNeeded'))}</em>` : ''}` : `${JylliIcons.svg('triangle-exclamation')}${esc(T('itemFailed'))}`
           }
           paintVerdict()
         }
@@ -400,7 +400,7 @@
         if (out && out.aborted) {
           paintAll()
           let go = false
-          try { await root.showConfirm({ title: T('rpFailTitle'), body: `${esc(T('rpFailBody'))}${out.guidance ? `<p>${esc(out.guidance)}</p>` : ''}`, okText: T('rpFailGo'), okStyle: 'danger', icon: 'fa-shield-halved' }); go = true } catch (e) { /* stay */ }
+          try { await root.showConfirm({ title: T('rpFailTitle'), body: `${esc(T('rpFailBody'))}${out.guidance ? `<p>${esc(out.guidance)}</p>` : ''}`, okText: T('rpFailGo'), okStyle: 'danger', icon: 'shield-halved' }); go = true } catch (e) { /* stay */ }
           if (go) start(ids, { skipRp: true, skipConfirm: true })
           return
         }
@@ -425,11 +425,11 @@
       receiptSlot.innerHTML = `<section class="db-receipt"><header><div><span class="db-r-k">${esc(T('rTitle'))}</span><div class="db-r-big"><b>${okN}</b><small>${esc(layerLine)}</small></div></div>
           <div class="db-r-meta">${meta}<div><span>${esc(T('rTime'))}</span><b>${esc((r.ms / 1000).toFixed(1))} s</b></div>${r.aborted ? `<div><span></span><b>${esc(T('rStopped'))}</b></div>` : ''}</div></header>
         <ul class="db-r-rows">${r.rows.map(x => `<li class="${x.ok ? '' : 'bad'}"><span>${esc(nameOf(x.id))}${x.error ? `<em>${esc(x.error)}</em>` : ''}${x.restart ? `<em>${esc(T('restartNeeded'))}</em>` : ''}</span><b>${esc(x.ok ? T('itemDone') : T('itemFailed'))}</b></li>`).join('')}</ul>
-        ${r.restorePoint && r.restorePoint.ok ? `<p class="db-r-note"><i class="fa fa-shield-halved" aria-hidden="true"></i>${esc(T('rRp'))}</p>` : ''}
+        ${r.restorePoint && r.restorePoint.ok ? `<p class="db-r-note">${JylliIcons.svg('shield-halved')}${esc(T('rRp'))}</p>` : ''}
         <p class="db-r-note">${esc(T('rUndoNote'))}</p>
-        <footer><button type="button" class="db-sec" data-r="undo"><i class="fa fa-rotate-left" aria-hidden="true"></i><span>${esc(T('rUndo'))}</span></button>
-          <button type="button" class="db-sec" data-r="share"><i class="fa fa-image" aria-hidden="true"></i><span>${esc(T('rShare'))}</span></button>
-          <button type="button" class="db-cta" data-r="done"><i class="fa fa-check" aria-hidden="true"></i><span>${esc(T('rDone'))}</span></button></footer></section>`
+        <footer><button type="button" class="db-sec" data-r="undo">${JylliIcons.svg('rotate-left')}<span>${esc(T('rUndo'))}</span></button>
+          <button type="button" class="db-sec" data-r="share">${JylliIcons.svg('image')}<span>${esc(T('rShare'))}</span></button>
+          <button type="button" class="db-cta" data-r="done">${JylliIcons.svg('check')}<span>${esc(T('rDone'))}</span></button></footer></section>`
       if (!still()) receiptSlot.firstElementChild.classList.add('enter')
     }
     receiptSlot.addEventListener('click', async e => {
@@ -464,10 +464,10 @@
     function paintGuard() {
       const prem = !!(root.settings && root.settings.isPremium)
       const modes = ['off', 'update', 'quiet']
-      guardSlot.innerHTML = `<section class="db-guard${prem ? '' : ' locked'}"><div class="db-guard-t"><span class="db-guard-ico"><i class="fa fa-shield-halved" aria-hidden="true"></i></span>
+      guardSlot.innerHTML = `<section class="db-guard${prem ? '' : ' locked'}"><div class="db-guard-t"><span class="db-guard-ico">${JylliIcons.svg('shield-halved')}</span>
         <div><h3>${esc(T('guardTitle'))}${prem ? '' : `<span class="db-prem">${esc(T('premium'))}</span>`}</h3><p>${esc(T('guardSub'))}</p></div></div>
         <div class="db-guard-c">${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${S.guard.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${S.guard.mode === k}"><span>${esc(T('guard_' + k))}</span></button>`).join('')}</div>`
-          : `<span class="db-guard-free">${esc(T('guardFree'))}</span><button type="button" class="db-sec" data-unlock><i class="fa fa-unlock" aria-hidden="true"></i><span>${esc(T('unlockGuard'))}</span></button>`}</div></section>`
+          : `<span class="db-guard-free">${esc(T('guardFree'))}</span><button type="button" class="db-sec" data-unlock>${JylliIcons.svg('unlock')}<span>${esc(T('unlockGuard'))}</span></button>`}</div></section>`
     }
     guardSlot.addEventListener('click', async e => {
       const u = e.target.closest('[data-unlock]'); if (u) { try { root.premiumStoreAction().run() } catch (x) { /* ignore */ } return }

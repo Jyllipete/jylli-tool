@@ -64,20 +64,20 @@
     // ── live view ──
     views.live.innerHTML = `<div class="pu-live">
       <section class="pu-stage" id="pu-stage"><div class="pu-stage-h"><div class="pu-eyebrow"><span class="pu-dot" id="pu-state-dot" data-tone="idle"></span><span id="pu-state"></span></div>
-        <div class="pu-stage-a"><button type="button" class="pu-ghost" data-act="mark"><i class="fa fa-flag" aria-hidden="true"></i><span>${esc(T('mark'))}</span></button>
-        <button type="button" class="pu-ghost" data-act="hud"><i class="fa fa-display" aria-hidden="true"></i><span>${esc(T('hud'))}</span></button></div></div>
+        <div class="pu-stage-a"><button type="button" class="pu-ghost" data-act="mark">${JylliIcons.svg('flag')}<span>${esc(T('mark'))}</span></button>
+        <button type="button" class="pu-ghost" data-act="hud">${JylliIcons.svg('display')}<span>${esc(T('hud'))}</span></button></div></div>
         <div class="pu-river" id="pu-river" role="img" aria-label="${esc(T('riverAria'))}" data-hint="${esc(T('riverHint'))}"></div><dl class="pu-fps" id="pu-fps"></dl></section>
       <aside class="pu-limiter" id="pu-limiter" data-tone="idle" aria-live="polite"></aside></div>
       <div class="pu-vitals" id="pu-vitals">${UI.vitalsHtml(T)}</div>
       <div class="pu-pick"><section class="pu-card"><div class="pu-stage-h"><h3 class="pu-h">${esc(T('pickTitle'))}</h3></div><div class="pu-games" id="pu-games"></div></section>
-        <section class="pu-card"><h3 class="pu-h">${esc(T('receiptTitle'))}</h3><div id="pu-receipt"></div><button type="button" class="pu-ghost" data-act="fix-mouse"><i class="fa fa-computer-mouse" aria-hidden="true"></i><span>${esc(T('fixMouse'))}</span></button></section></div>`
+        <section class="pu-card"><h3 class="pu-h">${esc(T('receiptTitle'))}</h3><div id="pu-receipt"></div><button type="button" class="pu-ghost" data-act="fix-mouse">${JylliIcons.svg('computer-mouse')}<span>${esc(T('fixMouse'))}</span></button></section></div>`
     S.river = JylliPulseRiverView.mount(q('#pu-river'), { mode: 'live', label: (col, i, n) => {
       const sec = ((n - 1 - i) * 0.25)
       const base = T('tip', { ago: sec.toFixed(1), med: n1(col.med), worst: n1(col.hi), fps: n0(1000 / col.med) })
       return col.cause ? base + ' · ' + UI.causeName(col.cause, T) : base
     } })
     function paintGames() {
-      q('#pu-games').innerHTML = S.presets.map(p => `<button type="button" class="pu-game" data-act="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === S.selected}"${S.live && S.live.game && S.live.game.id === p.id ? ' data-live="1"' : ''}><i class="fa fa-${ICONS[p.id] || 'gamepad'}" aria-hidden="true"></i><span>${esc(p.name)}</span></button>`).join('')
+      q('#pu-games').innerHTML = S.presets.map(p => `<button type="button" class="pu-game" data-act="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === S.selected}"${S.live && S.live.game && S.live.game.id === p.id ? ' data-live="1"' : ''}>${JylliIcons.svg(ICONS[p.id] || 'gamepad')}<span>${esc(p.name)}</span></button>`).join('')
     }
     function paintLive() {
       const L = S.live; if (!L) return
@@ -106,7 +106,7 @@
     }
     function paintSessions() {
       if (S.deb) {
-        views.sessions.innerHTML = `<div class="pu-bar"><button type="button" class="pu-ghost" data-act="back"><i class="fa fa-arrow-left" aria-hidden="true"></i><span>${esc(T('back'))}</span></button><div class="pu-eyebrow"><span>${esc(S.deb.session.game ? S.deb.session.game.name : '')} · ${esc(UI.when(S.deb.session.startedAt, T))}</span></div></div>${UI.debriefHtml(S.deb.debrief, T)}`
+        views.sessions.innerHTML = `<div class="pu-bar"><button type="button" class="pu-ghost" data-act="back">${JylliIcons.svg('arrow-left')}<span>${esc(T('back'))}</span></button><div class="pu-eyebrow"><span>${esc(S.deb.session.game ? S.deb.session.game.name : '')} · ${esc(UI.when(S.deb.session.startedAt, T))}</span></div></div>${UI.debriefHtml(S.deb.debrief, T)}`
         if (S.debRiver) S.debRiver.destroy()
         const host = views.sessions.querySelector('[data-river="session"]')
         S.debRiver = JylliPulseRiverView.mount(host, { mode: 'session', label: (col, i, n) => T('tipSession', { at: UI.clock(i / Math.max(1, n - 1) * S.deb.debrief.durationSec), fps: col.med > 0 ? n0(1000 / col.med) : '–', worst: n1(col.hi) }) + (col.cause ? ' · ' + UI.causeName(col.cause, T) : '') })
@@ -141,7 +141,7 @@
       views.preflight.innerHTML = `<div class="pu-bar"><div class="pu-muted">${esc(T('pfRunning'))}</div></div>` + JylliTab.skeleton('rows', 5)
       const r = await A().pulse2Preflight().catch(() => null); if (S.disposed) return
       S.pf = r && r.ok ? r : null
-      views.preflight.innerHTML = `<div class="pu-bar"><div><h3 class="pu-h">${esc(T('pfTitle'))}</h3><p class="pu-muted">${esc(T('pfLead'))}</p></div><button type="button" class="pu-sec" data-act="pf-run"><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('pfRun'))}</span></button></div>${S.pf ? UI.preflightHtml(S.pf, T) : `<div class="pu-empty"><h3>${esc(T('pfFailed'))}</h3></div>`}`
+      views.preflight.innerHTML = `<div class="pu-bar"><div><h3 class="pu-h">${esc(T('pfTitle'))}</h3><p class="pu-muted">${esc(T('pfLead'))}</p></div><button type="button" class="pu-sec" data-act="pf-run">${JylliIcons.svg('rotate')}<span>${esc(T('pfRun'))}</span></button></div>${S.pf ? UI.preflightHtml(S.pf, T) : `<div class="pu-empty"><h3>${esc(T('pfFailed'))}</h3></div>`}`
     }
 
     // ── actions ──

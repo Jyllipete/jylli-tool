@@ -24,7 +24,7 @@ function walk(dir, out = []) {
   }
   return out
 }
-const glob = g => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '(?:.*/)?') + '$')
+const glob = g => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*$/, '\u0001').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '(?:.*/)?').replace(/\u0001/g, '.*') + '$')
 const matchAny = (f, list) => list.some(g => glob(g).test(f))
 
 const files = [
@@ -40,10 +40,11 @@ for (const f of CFG.tokenFiles) for (const m of read(f).matchAll(/(--[\w-]+)\s*:
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '')
 const RULES = {
   hex: (f, s) => (CFG.tokenFiles.includes(f) ? 0 : f.endsWith('.css') ? (strip(s).match(/:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g) || []).length : (s.match(/['"`(:,\s]#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b/g) || []).length),
-  inlineStyle: (f, s) => (s.match(/\sstyle\s*=\s*["'`$\\]/g) || []).length,
+  // a style attribute that carries a computed value (style="left:${x}%") is fine; a fixed one is not
+  inlineStyle: (f, s) => [...s.matchAll(/\sstyle\s*=\s*["'`$\\]/g)].filter(m => { const t = s.slice(m.index, m.index + 600), q = t.search(/["'`]/), rest = t.slice(q + 1), end = rest.search(/["'`]/); return !(end >= 0 && /\$\{/.test(rest.slice(0, end))) }).length,
   legacyCss: (f, s) => (s.match(new RegExp(`\\b(?:${CFG.legacyCss.map(x => x.replace('.', '\\.')).join('|')})\\b`, 'g')) || []).length,
   legacyClass: (f, s) => (s.match(new RegExp(CFG.legacyClass, 'g')) || []).length,
-  fontAwesome: (f, s) => (s.match(/\bfa-[a-z0-9]+(?:-[a-z0-9]+)*/g) || []).length + (s.match(/assets\/fa\//g) || []).length,
+  fontAwesome: (f, s) => (s.match(/\bfa-(?!discord\b|windows\b)[a-z0-9]+(?:-[a-z0-9]+)*/g) || []).length + (s.match(/assets\/fa\//g) || []).length,
   unknownToken: (f, s) => (f.endsWith('.css') ? [...strip(s).matchAll(/var\((--(?:j|jy)-[\w-]+)/g)].filter(m => !defined.has(m[1])).length : 0),
 }
 

@@ -99,7 +99,7 @@
           eyebrow = T('eyReady'); tone = 'accent'
           title = sel > 0 ? T('tReady', { size: fmt(sel) }) : T('tNone')
           lead = review > 0 ? T('lReady', { review: fmt(review) }) : T('lReadyOnly')
-          btns = `<button type="button" class="cu-cta" data-act="clean"${sel > 0 ? '' : ' disabled'}><i class="fa fa-broom" aria-hidden="true"></i><span>${esc(T('cleanBtn', { size: fmt(sel) }))}</span></button>`
+          btns = `<button type="button" class="cu-cta" data-act="clean"${sel > 0 ? '' : ' disabled'}>${JylliIcons.svg('broom')}<span>${esc(T('cleanBtn', { size: fmt(sel) }))}</span></button>`
         }
         const locked = m.locked || 0, personal = m.personalFiles || 0
         stats = `<dl class="cu-stats">
@@ -109,7 +109,7 @@
         void safe
       } else if (ph === 'running') {
         eyebrow = T('eyRun'); title = T('tRun'); lead = T('lRun'); tone = 'accent'
-        btns = `<button type="button" class="cu-cta cu-stop" data-act="stop"><i class="fa fa-stop" aria-hidden="true"></i><span>${esc(T('stop'))}</span></button>`
+        btns = `<button type="button" class="cu-cta cu-stop" data-act="stop">${JylliIcons.svg('stop')}<span>${esc(T('stop'))}</span></button>`
       } else if (ph === 'done') {
         eyebrow = T('eyDone'); title = T('tDone', { size: fmt(S.receipt ? S.receipt.total : 0) }); lead = T('lDone'); tone = 'ok'
       } else if (ph === 'failed') {
@@ -118,17 +118,17 @@
       verdict.dataset.tone = tone
       verdict.innerHTML = `<div class="cu-eyebrow"><span class="cu-dot"></span><span>${esc(eyebrow)}</span></div>
         <h2 class="cu-title">${esc(title)}</h2><p class="cu-lead">${esc(lead)}</p>${stats}
-        <div class="cu-actions">${btns}<button type="button" class="cu-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('rescan'))}</span></button></div>`
+        <div class="cu-actions">${btns}<button type="button" class="cu-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></div>`
     }
 
     // ── cards ──
     function chips(i) {
       const out = []
-      if (i.lockedBy && i.lockedBy.length) out.push(`<span class="cu-chip warn"><i class="fa fa-lock" aria-hidden="true"></i>${esc(T('locked', { apps: lockedNames(i) }))}</span>`)
+      if (i.lockedBy && i.lockedBy.length) out.push(`<span class="cu-chip warn">${JylliIcons.svg('lock')}${esc(T('locked', { apps: lockedNames(i) }))}</span>`)
       if (i.rebuild && i.rebuild !== 'none') out.push(`<span class="cu-chip${i.rebuild === 'shaderRecompile' ? ' warn' : ''}">${esc(T('rb_' + i.rebuild))}</span>`)
-      if (i.personalFiles) out.push(`<span class="cu-chip keep"><i class="fa fa-shield-halved" aria-hidden="true"></i>${esc(T('keptPersonal', { n: i.personalFiles }))}</span>`)
+      if (i.personalFiles) out.push(`<span class="cu-chip keep">${JylliIcons.svg('shield-halved')}${esc(T('keptPersonal', { n: i.personalFiles }))}</span>`)
       if (i.recentBytes > 1048576) out.push(`<span class="cu-chip keep">${esc(T('keptNew', { size: fmt(i.recentBytes) }))}</span>`)
-      if (i.lane === 'permanent') out.push(`<span class="cu-chip bad"><i class="fa fa-ban" aria-hidden="true"></i>${esc(T('noUndo'))}</span>`)
+      if (i.lane === 'permanent') out.push(`<span class="cu-chip bad">${JylliIcons.svg('ban')}${esc(T('noUndo'))}</span>`)
       if (i.slow) out.push(`<span class="cu-chip">${esc(T('slow'))}</span>`)
       return out.join('')
     }
@@ -143,11 +143,11 @@
         : `<label class="cu-check"><input type="checkbox" data-sel="${esc(i.id)}"${on ? ' checked' : ''}${i.bytes > 0 ? '' : ' disabled'} aria-label="${esc(T('n_' + i.id))}"><span></span></label>`
       return `<article class="cu-card cu-g-${esc(i.group)}${on ? ' on' : ''}${open ? ' open' : ''}" data-id="${esc(i.id)}" data-g="${esc(i.group)}" data-lane="${esc(i.lane)}">
         ${ctrl}
-        <div class="cu-ico cu-g-${esc(i.group)}"><i class="fa fa-${esc(i.icon || GROUP_ICON[i.group])}" aria-hidden="true"></i></div>
+        <div class="cu-ico cu-g-${esc(i.group)}">${JylliIcons.svg(esc(i.icon || GROUP_ICON[i.group]))}</div>
         <div class="cu-main"><div class="cu-name">${esc(T('n_' + i.id))}</div><div class="cu-desc">${esc(T('d_' + i.id))}</div><div class="cu-chips">${chips(i)}</div>
           <div class="cu-more"><p>${esc(T('i_' + i.id))}</p>${roots ? `<ul class="cu-roots">${roots}</ul>` : ''}</div></div>
         <div class="cu-size"><div class="cu-num" data-size>${size}</div><div class="cu-meter"><i style="width:${w}%"></i></div><div class="cu-state" data-state></div></div>
-        <button type="button" class="cu-exp" data-act="expand" aria-expanded="${open}" aria-label="${esc(T('details'))}"><i class="fa fa-chevron-down" aria-hidden="true"></i></button>
+        <button type="button" class="cu-exp" data-act="expand" aria-expanded="${open}" aria-label="${esc(T('details'))}">${JylliIcons.svg('chevron-down')}</button>
       </article>`
     }
     function paintLanes() {
@@ -161,7 +161,7 @@
         html += `<section class="cu-lane" data-lane="${l}"><header class="cu-lane-h"><div><h3>${esc(T('lane_' + l))}</h3><p>${esc(T('laneSub_' + l))}</p></div><span class="cu-lane-n">${esc(fmt(laneBytes(m, l)))}</span></header><div class="cu-cards">${list.map(i => card(i, max)).join('')}</div></section>`
       }
       const clean = (m.items || []).filter(i => !(i.bytes > 0 || i.unknown)).length
-      if (clean) html += `<p class="cu-clean-n"><i class="fa fa-circle-check" aria-hidden="true"></i>${esc(T('alreadyClean', { n: clean }))}</p>`
+      if (clean) html += `<p class="cu-clean-n">${JylliIcons.svg('circle-check')}${esc(T('alreadyClean', { n: clean }))}</p>`
       lanesEl.innerHTML = html
     }
     function skeleton() { return `<div class="cu-skel">${'<i></i>'.repeat(5)}</div>` }
@@ -245,7 +245,7 @@
       const m = S.model, ids = ids2([...S.sel]).filter(id => shown(m).find(i => i.id === id).lane !== 'permanent')
       if (!ids.length) return
       const needsReview = ids.some(id => shown(m).find(i => i.id === id).lane === 'review')
-      if (needsReview) { try { await root.showConfirm({ title: T('confirmTitle'), body: T('confirmReview'), okText: T('confirmOk'), okStyle: 'warning', icon: 'fa-broom' }) } catch (e) { return } }
+      if (needsReview) { try { await root.showConfirm({ title: T('confirmTitle'), body: T('confirmReview'), okText: T('confirmOk'), okStyle: 'warning', icon: 'broom' }) } catch (e) { return } }
       await runIds(ids, [])
     }
     async function runPermanent(id) {
@@ -257,7 +257,7 @@
       card.classList.remove('running'); card.classList.add(p.error ? 'failed' : 'done')
       const st = card.querySelector('[data-state]')
       const note = skippedReasons(p.skipped).map(([k, n]) => T('sk_' + k, { n })).join(' · ')
-      st.innerHTML = p.error ? `<i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('failedItem'))}` : `<i class="fa fa-check" aria-hidden="true"></i>${esc(T('freedItem', { size: fmt(p.freed) }))}${note ? `<em>${esc(note)}</em>` : ''}`
+      st.innerHTML = p.error ? `${JylliIcons.svg('triangle-exclamation')}${esc(T('failedItem'))}` : `${JylliIcons.svg('check')}${esc(T('freedItem', { size: fmt(p.freed) }))}${note ? `<em>${esc(note)}</em>` : ''}`
       card.querySelector('[data-size]').innerHTML = sizeHtml(p.freed)
     }
     async function runIds(ids, confirmed) {
@@ -307,9 +307,9 @@
           return `<li><span>${esc(T('n_' + x.id))}${sk ? `<em>${esc(sk)}</em>` : ''}</span><b>${x.error ? esc(T('failedItem')) : esc(fmt(x.freed))}</b></li>`
         }).join('') || `<li><span>${esc(T('rNothing'))}</span><b>0 MB</b></li>`}</ul>
         <p class="cu-r-note">${esc(T('rNote'))}</p>
-        <footer>${r.retry.length ? `<button type="button" class="cu-sec" data-r="retry"><i class="fa fa-rotate-right" aria-hidden="true"></i><span>${esc(T('rRetry', { n: r.retry.length }))}</span></button>` : ''}
-          <button type="button" class="cu-sec" data-r="share"><i class="fa fa-image" aria-hidden="true"></i><span>${esc(T('rShare'))}</span></button>
-          <button type="button" class="cu-cta" data-r="done"><i class="fa fa-check" aria-hidden="true"></i><span>${esc(T('rDone'))}</span></button></footer></section>`
+        <footer>${r.retry.length ? `<button type="button" class="cu-sec" data-r="retry">${JylliIcons.svg('rotate-right')}<span>${esc(T('rRetry', { n: r.retry.length }))}</span></button>` : ''}
+          <button type="button" class="cu-sec" data-r="share">${JylliIcons.svg('image')}<span>${esc(T('rShare'))}</span></button>
+          <button type="button" class="cu-cta" data-r="done">${JylliIcons.svg('check')}<span>${esc(T('rDone'))}</span></button></footer></section>`
       if (!still()) receiptSlot.firstElementChild.classList.add('enter')
     }
     receiptSlot.addEventListener('click', e => {
@@ -342,10 +342,10 @@
       let rule = { mode: 'off', thresholdBytes: 2 * 1073741824 }
       try { const g = await root.api.cleanup2AutopilotGet(); if (g && g.ok) rule = g.rule } catch (e) { /* default */ }
       const modes = ['off', 'weekly', 'threshold']
-      autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico"><i class="fa fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+      autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico">${JylliIcons.svg('wand-magic-sparkles')}</span>
         <div><h3>${esc(T('autoTitle'))}${prem ? '' : `<span class="cu-prem">${esc(T('premium'))}</span>`}</h3><p>${esc(T('autoSub'))}</p></div></div>
         <div class="cu-auto-c">${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${rule.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${rule.mode === k}"><span>${esc(T('auto_' + k, { gb: Math.round(rule.thresholdBytes / 1073741824) }))}</span></button>`).join('')}</div>`
-          : `<button type="button" class="cu-sec" data-unlock><i class="fa fa-unlock" aria-hidden="true"></i><span>${esc(T('unlock'))}</span></button>`}</div></section>`
+          : `<button type="button" class="cu-sec" data-unlock>${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button>`}</div></section>`
     }
     autoSlot.addEventListener('click', async e => {
       const u = e.target.closest('[data-unlock]'); if (u) { try { root.premiumStoreAction().run() } catch (x) { /* ignore */ } return }

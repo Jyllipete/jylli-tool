@@ -1,7 +1,7 @@
 {
  "arma-settings.html": {
   "hex": 7,
-  "inlineStyle": 14,
+  "inlineStyle": 13,
   "fontAwesome": 32
  },
  "fivem-hud.html": {
@@ -16,53 +16,14 @@
  },
  "index.html": {
   "hex": 8,
-  "inlineStyle": 61,
+  "inlineStyle": 34,
   "legacyCss": 3,
-  "legacyClass": 250,
-  "fontAwesome": 245
- },
- "pulse.html": {
-  "fontAwesome": 5
- },
- "css/apps.css": {
-  "hex": 1
- },
- "css/bios.css": {
-  "hex": 2
- },
- "css/cleanup.css": {
-  "hex": 1
- },
- "css/debloat.css": {
-  "hex": 1
- },
- "css/diagnostics.css": {
-  "hex": 1
- },
- "css/gameauto.css": {
-  "hex": 1
- },
- "css/games.css": {
-  "hex": 3
- },
- "css/gate.css": {
-  "hex": 2
- },
- "css/gpu.css": {
-  "hex": 1
- },
- "css/home.css": {
-  "hex": 2
+  "legacyClass": 249,
+  "fontAwesome": 244
  },
  "css/inline-extract.css": {
   "hex": 2,
   "legacyClass": 179
- },
- "css/network.css": {
-  "hex": 2
- },
- "css/power.css": {
-  "fontAwesome": 3
  },
  "css/premium.css": {
   "hex": 3
@@ -71,9 +32,6 @@
   "hex": 8,
   "legacyCss": 1,
   "legacyClass": 8
- },
- "css/startup.css": {
-  "hex": 1
  },
  "css/style.css": {
   "hex": 48,
@@ -92,140 +50,6 @@
   "legacyClass": 11,
   "fontAwesome": 3
  },
- "css/windows.css": {
-  "hex": 2
- },
- "js/apps/page.js": {
-  "inlineStyle": 5,
-  "fontAwesome": 11
- },
- "js/apps/views.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 6
- },
- "js/auto-opti.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 17
- },
- "js/bios/easy.js": {
-  "fontAwesome": 7
- },
- "js/bios/instruments.js": {
-  "fontAwesome": 3
- },
- "js/bios/workstation.js": {
-  "fontAwesome": 22
- },
- "js/boot/sequence.js": {
-  "fontAwesome": 2
- },
- "js/cleanup/extras.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 13
- },
- "js/cleanup/page.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 16
- },
- "js/compete/page.js": {
-  "fontAwesome": 9
- },
- "js/cpumem/lab.js": {
-  "fontAwesome": 18
- },
- "js/cpumem/mem-view.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 4
- },
- "js/cpumem/page.js": {
-  "inlineStyle": 2,
-  "legacyClass": 1,
-  "fontAwesome": 32
- },
- "js/debloat/page.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 24
- },
- "js/debloat/views.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 20
- },
- "js/devices/page.js": {
-  "fontAwesome": 8
- },
- "js/devices/views.js": {
-  "fontAwesome": 6
- },
- "js/diagnostics/lattice.js": {
-  "inlineStyle": 1
- },
- "js/diagnostics/page.js": {
-  "fontAwesome": 6
- },
- "js/diagnostics/views.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 14
- },
- "js/fivem/page.js": {
-  "fontAwesome": 2
- },
- "js/fivem/views.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 5
- },
- "js/fixes/page.js": {
-  "fontAwesome": 10
- },
- "js/gameauto/views.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 2
- },
- "js/games/page.js": {
-  "inlineStyle": 4,
-  "fontAwesome": 25
- },
- "js/games/views.js": {
-  "fontAwesome": 7
- },
- "js/gate/view.js": {
-  "fontAwesome": 13
- },
- "js/gpu/display.js": {
-  "fontAwesome": 7
- },
- "js/gpu/headroom.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 1
- },
- "js/gpu/loadtest.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 4
- },
- "js/gpu/page.js": {
-  "inlineStyle": 1,
-  "legacyClass": 1,
-  "fontAwesome": 26
- },
- "js/gpu/power.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 3
- },
- "js/history/page.js": {
-  "fontAwesome": 4
- },
- "js/history/views.js": {
-  "fontAwesome": 4
- },
- "js/home/page.js": {
-  "inlineStyle": 5,
-  "fontAwesome": 7
- },
- "js/home/trace-view.js": {
-  "hex": 4
- },
- "js/home/views.js": {
-  "inlineStyle": 2
- },
  "js/lang/en.js": {
   "hex": 1,
   "inlineStyle": 1
@@ -233,89 +57,6 @@
  "js/lang/fi.js": {
   "hex": 1,
   "inlineStyle": 1
- },
- "js/latency/page.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 10
- },
- "js/latency/views.js": {
-  "inlineStyle": 6,
-  "fontAwesome": 2
- },
- "js/network/cards.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 19
- },
- "js/network/page.js": {
-  "inlineStyle": 1,
-  "legacyClass": 1,
-  "fontAwesome": 23
- },
- "js/network/views.js": {
-  "fontAwesome": 14
- },
- "js/pages/games-carousel.js": {
-  "inlineStyle": 1
- },
- "js/pages/gaming-replay.js": {
-  "fontAwesome": 1
- },
- "js/pages/home-concierge.js": {
-  "fontAwesome": 1
- },
- "js/power/flow.js": {
-  "fontAwesome": 4
- },
- "js/power/page.js": {
-  "inlineStyle": 1,
-  "legacyClass": 1,
-  "fontAwesome": 28
- },
- "js/power/views.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 17
- },
- "js/premium.js": {
-  "inlineStyle": 5,
-  "fontAwesome": 7
- },
- "js/processes/page.js": {
-  "fontAwesome": 4
- },
- "js/processes/views.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 9
- },
- "js/pulse/cockpit.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 5
- },
- "js/pulse/page.js": {
-  "fontAwesome": 5
- },
- "js/pulse/ui.js": {
-  "inlineStyle": 2,
-  "fontAwesome": 3
- },
- "js/restore/page.js": {
-  "fontAwesome": 7
- },
- "js/restore/views.js": {
-  "inlineStyle": 5,
-  "fontAwesome": 18
- },
- "js/scheduler/page.js": {
-  "fontAwesome": 7
- },
- "js/scheduler/views.js": {
-  "inlineStyle": 5,
-  "fontAwesome": 1
- },
- "js/settings/page.js": {
-  "fontAwesome": 5
- },
- "js/settings/views.js": {
-  "fontAwesome": 3
  },
  "js/sharecard.js": {
   "hex": 6
@@ -325,19 +66,7 @@
  },
  "js/stage.js": {
   "hex": 1,
-  "legacyClass": 1,
-  "fontAwesome": 2
- },
- "js/startup/page.js": {
-  "inlineStyle": 5,
-  "fontAwesome": 14
- },
- "js/startup/views.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 5
- },
- "js/support/sheet.js": {
-  "fontAwesome": 4
+  "legacyClass": 1
  },
  "js/symptoms.js": {
   "fontAwesome": 6
@@ -345,30 +74,14 @@
  "js/theme-sync.js": {
   "hex": 6
  },
- "js/tours.js": {
-  "legacyClass": 1
- },
- "js/ui/tab-kit.js": {
-  "inlineStyle": 1,
-  "fontAwesome": 4
- },
  "js/ui-helpers.js": {
   "inlineStyle": 3,
-  "fontAwesome": 12
+  "fontAwesome": 4
  },
  "js/ui.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 3
+  "fontAwesome": 1
  },
  "js/ui4/toast.js": {
-  "fontAwesome": 5
- },
- "js/windows/page.js": {
-  "inlineStyle": 1,
-  "legacyClass": 1,
-  "fontAwesome": 21
- },
- "js/windows/views.js": {
-  "fontAwesome": 13
+  "fontAwesome": 4
  }
 }

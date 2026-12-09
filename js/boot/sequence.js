@@ -110,7 +110,7 @@
         if (S.done.has(id)) return   // a failed late read never erases a good one
         S.unavail.add(id); S.done.add(id)
         r.dataset.state = 'unavailable'
-        const ic = r.querySelector('.step-icon'); if (ic) ic.innerHTML = '<i class="fa fa-triangle-exclamation"></i>'
+        const ic = r.querySelector('.step-icon'); if (ic) ic.innerHTML = '' + JylliIcons.svg('triangle-exclamation') + ''
         if (id === 'vram') { S.vramText = ''; paintGpuSub() } else { setText('lstep-' + id + '-detail', T('unavailable')); setText('lstep-' + id + '-sub', '') }
         setText('lstep-' + id + '-tag', '')
         setProgress(); announce(id, T('unavailable'))
@@ -128,7 +128,7 @@
         if (ic && r._icon) ic.innerHTML = r._icon
       } else {
         r.dataset.state = 'done'
-        if (ic) ic.innerHTML = '<i class="fa fa-check"></i>'
+        if (ic) ic.innerHTML = '' + JylliIcons.svg('check') + ''
         S.verified.add(id)
         if (S.warm) {
           setText('lstep-' + id + '-tag', T('verified'))

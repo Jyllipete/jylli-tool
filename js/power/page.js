@@ -73,7 +73,7 @@
 
     // tune
     const tools = el('div', 'nt-tools')
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chips'))}"></div>`
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chips'))}"></div>`
     const lanesEl = el('div', 'nt-lanes'), footEl = el('p', 'nt-foot nt-unavail'); footEl.hidden = true
     views.tune.append(tools, lanesEl, footEl)
     const chipsEl = tools.querySelector('.nt-chips-bar'), qIn = tools.querySelector('[data-q]')
@@ -117,7 +117,7 @@
       else if (S.stale) rows.push({ tone: 'warn', icon: 'clock', t: T('bnStaleT', { when: agoText(S.when) }), s: T('bnStaleS'), act: 'rescan', label: T('retry') })
       if (m && m.drifted.length) rows.push({ tone: 'warn', icon: 'rotate-left', t: Tn('bnDriftT', { n: m.drifted.length }), s: T('bnDriftS'), act: 'putback', label: Tn('ctaPutBack', { n: m.drifted.length }) })
       if (m && m.pendingRestart.length) rows.push({ tone: 'info', icon: 'rotate-right', t: Tn('bnRestartT', { n: m.pendingRestart.length }), s: T('bnRestartS'), act: 'reboot', label: T('restartNow') })
-      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico"><i class="fa fa-${r.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span><button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button></div>`).join('')
+      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico">${JylliIcons.svg(r.icon)}</span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span><button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button></div>`).join('')
     }
 
     function paintStage() {
@@ -130,7 +130,7 @@
       if (busy) {
         const p = S.progress
         tone = 'accent'; eyebrow = T('eyeRun'); title = T('vRun'); lead = p && p.id ? T('leadRun', { name: nameOf(p.id), step: p.step || 1, total: p.total || S.runIds.size }) : T('leadRunRp')
-        actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+        actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
       } else if (!m) {
         eyebrow = T('eyeScan'); title = T('vScan'); lead = T('leadScan')
       } else {
@@ -139,11 +139,11 @@
         eyebrow = S.live === 'on' ? T('eyeLive') : S.live === 'paused' ? T('eyePaused') : !m.live ? T('eyeNever') : T('eyeStatic')
         if (v.kind === 'finding') { title = Tn('fT_' + fk(v.id), v.vars); lead = Tn('fS_' + fk(v.id), v.vars) }
         else { const k = { unread: 'vUnread', drift: 'vDrift', open: 'vOpen', paused: 'vPaused', clean: 'vClean' }[v.kind]; title = Tn(k, v.vars); lead = Tn(k + 'S', v.vars); if (v.kind === 'clean' && finds().length) lead = Tn('vCleanNotesS', { n: finds().length }) }
-        const put = m.drifted.length ? `<button type="button" class="nt-sec warn" data-act="putback"><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(Tn('ctaPutBack', { n: m.drifted.length }))}</button>` : ''
-        const rec = m.recommendedIds.length ? `<button type="button" class="nt-cta" data-act="recommended" data-tour="pw-recommended"><i class="fa fa-wand-magic-sparkles" aria-hidden="true"></i>${esc(Tn('ctaApply', { n: m.recommendedIds.length }))}</button>` : ''
+        const put = m.drifted.length ? `<button type="button" class="nt-sec warn" data-act="putback">${JylliIcons.svg('rotate-left')}${esc(Tn('ctaPutBack', { n: m.drifted.length }))}</button>` : ''
+        const rec = m.recommendedIds.length ? `<button type="button" class="nt-cta" data-act="recommended" data-tour="pw-recommended">${JylliIcons.svg('wand-magic-sparkles')}${esc(Tn('ctaApply', { n: m.recommendedIds.length }))}</button>` : ''
         const top = v.kind === 'finding' ? finds().find(f => f.id === v.id) : null, ta = top && P.actionOf(top)
         const fix = ta ? `<button type="button" class="${rec ? 'nt-sec' : 'nt-cta'}" data-act="find" data-fid="${esc(top.id)}">${esc(T(ta.label))}</button>` : ''
-        actions = fix + rec + put + `<button type="button" class="nt-sec" data-act="rescan"><i class="fa fa-arrows-rotate" aria-hidden="true"></i>${esc(T('rescan'))}</button>` + (S.lastBatch ? `<button type="button" class="nt-sec" data-act="undolast" data-tour="pw-undo"><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(T('undoLast'))}</button>` : '')
+        actions = fix + rec + put + `<button type="button" class="nt-sec" data-act="rescan">${JylliIcons.svg('arrows-rotate')}${esc(T('rescan'))}</button>` + (S.lastBatch ? `<button type="button" class="nt-sec" data-act="undolast" data-tour="pw-undo">${JylliIcons.svg('rotate-left')}${esc(T('undoLast'))}</button>` : '')
       }
       verdictEl.dataset.tone = tone
       verdictEl.innerHTML = `<div class="nt-eyebrow"><span class="nt-dot"></span>${esc(eyebrow)}</div><h2 class="nt-title">${esc(title)}</h2><p class="nt-lead">${esc(lead)}</p><div class="nt-actions">${actions}</div>`
@@ -165,11 +165,11 @@
       const list = finds()
       const head = `<header class="nt-card-h"><div><b>${esc(T('findTitle'))}</b><span>${esc(S.live === 'on' ? T('findSubLive') : T('findSub'))}</span></div><span class="gp-count" data-n="${list.length}">${list.length}</span></header>`
       if (!S.facts) { findCard.innerHTML = head + `<div class="gp-sk"></div>`; return }
-      if (!list.length) { findCard.innerHTML = head + `<div class="gp-clear"><i class="fa fa-circle-check" aria-hidden="true"></i><div><b>${esc(T('findNoneT'))}</b><span>${esc(T('findNoneS'))}</span></div></div>`; return }
+      if (!list.length) { findCard.innerHTML = head + `<div class="gp-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(T('findNoneT'))}</b><span>${esc(T('findNoneS'))}</span></div></div>`; return }
       findCard.innerHTML = head + `<ul class="gp-find-list">${list.map(f => {
         const a = P.actionOf(f)
         const act = a ? `<button type="button" class="nt-sec sm" data-act="find" data-fid="${esc(f.id)}">${esc(T(a.label))}</button>` : ''
-        return `<li class="gp-find" data-tone="${f.tone}" data-kind="${f.kind}"><span class="gp-find-ico"><i class="fa fa-${f.tone === 'bad' ? 'circle-exclamation' : f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info'}" aria-hidden="true"></i></span><div class="gp-find-t"><b>${esc(Tn('fT_' + fk(f.id), f.vars))}</b><span>${esc(Tn('fS_' + fk(f.id), f.vars))}</span></div>${act}</li>`
+        return `<li class="gp-find" data-tone="${f.tone}" data-kind="${f.kind}"><span class="gp-find-ico">${JylliIcons.svg(f.tone === 'bad' ? 'circle-exclamation' : f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span><div class="gp-find-t"><b>${esc(Tn('fT_' + fk(f.id), f.vars))}</b><span>${esc(Tn('fS_' + fk(f.id), f.vars))}</span></div>${act}</li>`
       }).join('')}</ul>`
     }
 
@@ -198,14 +198,14 @@
         const col = !searching && S.chip === 'all' && laneCollapsed(l.id)
         const pct = l.total ? Math.round((l.on / l.total) * 100) : 0
         const body = col ? '' : rows.map(it => { const h = rowHtml(it, first); first = false; return h }).join('')
-        return `<section class="nt-lane" data-lane="${l.id}" data-collapsed="${col ? '1' : '0'}"><button type="button" class="nt-lane-h" data-act="lane" data-lane="${l.id}" aria-expanded="${!col}"><span class="nt-lane-ico"><i class="fa fa-${P.LANE_ICON[l.id] || 'circle'}" aria-hidden="true"></i></span><span class="nt-lane-t"><b>${esc(T('lane_' + l.id))}</b><span>${esc(T('laneSub_' + l.id))}</span></span><span class="nt-lane-n mono">${l.on}/${l.total}</span><span class="nt-lane-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><i class="fa fa-chevron-down nt-lane-chev" aria-hidden="true"></i></button><div class="nt-lane-b"${col ? ' hidden' : ''}>${body}</div></section>`
+        return `<section class="nt-lane" data-lane="${l.id}" data-collapsed="${col ? '1' : '0'}"><button type="button" class="nt-lane-h" data-act="lane" data-lane="${l.id}" aria-expanded="${!col}"><span class="nt-lane-ico">${JylliIcons.svg(P.LANE_ICON[l.id] || 'circle')}</span><span class="nt-lane-t"><b>${esc(T('lane_' + l.id))}</b><span>${esc(T('laneSub_' + l.id))}</span></span><span class="nt-lane-n mono">${l.on}/${l.total}</span><span class="nt-lane-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>${JylliIcons.svg('chevron-down', { cls: 'nt-lane-chev' })}</button><div class="nt-lane-b"${col ? ' hidden' : ''}>${body}</div></section>`
       }).join('')
-      lanesEl.innerHTML = html || `<div class="nt-empty"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilters'))}</button></div>`
+      lanesEl.innerHTML = html || `<div class="nt-empty">${JylliIcons.svg('magnifying-glass')}<b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilters'))}</button></div>`
       if (focusId) { const f = lanesEl.querySelector(`#tcw-${CSS.escape(focusId)} [data-act="${focusAct}"]`) || lanesEl.querySelector(`#tcw-${CSS.escape(focusId)} .nt-head`); if (f) f.focus({ preventScroll: true }) }
       for (const id of S.open) { const row = lanesEl.querySelector('#tcw-' + CSS.escape(id)); if (row) buildDetails(row, item(id)) }
       const na = m.items.filter(i => i.status === 'unknown' && !i.retired)
       footEl.hidden = !na.length
-      if (na.length) { footEl.innerHTML = `<i class="fa fa-circle-info" aria-hidden="true"></i>${esc(Tn('unreadN', { n: na.length }))}`; footEl.title = na.map(i => nameOf(i.id)).join(', ') }
+      if (na.length) { footEl.innerHTML = `${JylliIcons.svg('circle-info')}${esc(Tn('unreadN', { n: na.length }))}`; footEl.title = na.map(i => nameOf(i.id)).join(', ') }
     }
 
     function statusText(it) {
@@ -217,20 +217,20 @@
     function rowHtml(it, isFirst) {
       const id = it.id, look = P.statusLook(it.status), on = P.isOn(it), busy = S.runIds.has(id), open = S.open.has(id)
       const chips = []
-      if (it.rec) chips.push(`<span class="nt-chip-s rec"><i class="fa fa-thumbs-up" aria-hidden="true"></i>${esc(T('tagRec'))}</span>`)
-      if (it.premium) chips.push(`<span class="nt-chip-s"><i class="fa fa-crown" aria-hidden="true"></i>${esc(T('tagPremium'))}</span>`)
-      if (it.reboot) chips.push(`<span class="nt-chip-s"><i class="fa fa-rotate-right" aria-hidden="true"></i>${esc(T('tagRestart'))}</span>`)
-      if (it.tier >= 2) chips.push(`<span class="nt-chip-s risk2"><i class="fa fa-circle-exclamation" aria-hidden="true"></i>${esc(T('tagCaution'))}</span>`)
+      if (it.rec) chips.push(`<span class="nt-chip-s rec">${JylliIcons.svg('thumbs-up')}${esc(T('tagRec'))}</span>`)
+      if (it.premium) chips.push(`<span class="nt-chip-s">${JylliIcons.svg('crown')}${esc(T('tagPremium'))}</span>`)
+      if (it.reboot) chips.push(`<span class="nt-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>`)
+      if (it.tier >= 2) chips.push(`<span class="nt-chip-s risk2">${JylliIcons.svg('circle-exclamation')}${esc(T('tagCaution'))}</span>`)
       const notes = []
       if (it.caution) notes.push(ui('applic_' + it.caution))
       for (const w of it.warn || []) if (w.when === 'laptop' && S.facts && S.facts.laptop) notes.push(ui(w.key))
       let ctl
-      if (it.locked) ctl = `<button type="button" class="nt-sec sm" data-act="premium"><i class="fa fa-crown" aria-hidden="true"></i>${esc(T('unlock'))}</button>`
+      if (it.locked) ctl = `<button type="button" class="nt-sec sm" data-act="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
       else if (it.retired) ctl = it.remembered === 'applied' ? `<button type="button" class="nt-sec sm" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('restore'))}</button>` : ''
       else if (it.status === 'drifted') ctl = `<button type="button" class="nt-sec sm warn" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('putBack'))}</button>`
       else ctl = `<button type="button" role="switch" class="nt-sw${busy ? ' busy' : ''}" aria-checked="${on}" aria-label="${esc(nameOf(id))}" data-act="flip" data-id="${esc(id)}"${busy || P.isLocked(it) ? ' disabled' : ''}${P.isLocked(it) ? ` title="${esc(T('lockedWhy'))}"` : ''}><i></i></button>`
-      return `<article class="nt-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-card"' : ''}${open ? ' data-open' : ''}>
-        <div class="nt-main"><button type="button" class="nt-head" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="ntd-${esc(id)}"><span class="nt-glyph" data-tone="${look.tone}"><i class="fa fa-${look.glyph}" aria-hidden="true"></i></span><span class="nt-txt"><span class="nt-name">${esc(nameOf(id))}</span><span class="nt-desc">${esc(descOf(id))}</span>${notes.length ? `<span class="nt-note"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(notes[0])}</span>` : ''}</span></button>
+      return `<article class="nt-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-row"' : ''}${open ? ' data-open' : ''}>
+        <div class="nt-main"><button type="button" class="nt-head" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="ntd-${esc(id)}"><span class="nt-glyph" data-tone="${look.tone}">${JylliIcons.svg(look.glyph)}</span><span class="nt-txt"><span class="nt-name">${esc(nameOf(id))}</span><span class="nt-desc">${esc(descOf(id))}</span>${notes.length ? `<span class="nt-note">${JylliIcons.svg('triangle-exclamation')}${esc(notes[0])}</span>` : ''}</span></button>
         <span class="nt-chips">${chips.join('')}</span><span class="nt-state" data-tone="${look.tone}">${esc(statusText(it))}</span><div class="nt-ctl">${ctl}</div></div>
         <div class="nt-details" id="ntd-${esc(id)}"${open ? '' : ' hidden'}></div></article>`
     }
@@ -240,10 +240,10 @@
     const secText = s => { const n = Number(s); return Number.isFinite(n) ? P.descText(T, root.JylliPowerPlans.describe(root.JylliPowerPlans.byAnat.sleep, n)) : '?' }
     function paintHistory() {
       const slot = views.history
-      if (!S.history) { slot.innerHTML = `<div class="nt-hist-empty"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>${esc(T('loading'))}</div>`; loadHistory().then(() => { if (!S.disposed && S.view === 'history') paintHistory() }); return }
+      if (!S.history) { slot.innerHTML = `<div class="nt-hist-empty">${JylliIcons.svg('spinner', { cls: 'j-spin' })}${esc(T('loading'))}</div>`; loadHistory().then(() => { if (!S.disposed && S.view === 'history') paintHistory() }); return }
       const h = S.history, m = model()
       const restorable = m ? m.items.filter(i => i.remembered === 'applied').map(i => i.id) : []
-      if (!h.batches.length) { slot.innerHTML = `<div class="nt-hist-empty"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i><b>${esc(T('histEmptyT'))}</b><span>${esc(T('histEmptyS'))}</span></div>`; return }
+      if (!h.batches.length) { slot.innerHTML = `<div class="nt-hist-empty">${JylliIcons.svg('clock-rotate-left')}<b>${esc(T('histEmptyT'))}</b><span>${esc(T('histEmptyS'))}</span></div>`; return }
       const fmtDate = ts => { try { return new Date(ts).toLocaleString(currentLang === 'fi' ? 'fi-FI' : undefined, { dateStyle: 'medium', timeStyle: 'short' }) } catch (e) { return '' } }
       const label = e => {
         if (e.tweakId) return nameOf(e.tweakId)
@@ -255,7 +255,7 @@
         if (ctl === 'power2:plan') return T('histPlan')
         return ctl || '?'
       }
-      slot.innerHTML = `<div class="nt-hist-h"><div><b>${esc(T('histTitle'))}</b><span>${esc(T('histSub'))}</span></div>${restorable.length ? `<button type="button" class="nt-sec sm" data-h="all"><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(Tn('histRestoreAll', { n: restorable.length }))}</button>` : ''}</div>`
+      slot.innerHTML = `<div class="nt-hist-h"><div><b>${esc(T('histTitle'))}</b><span>${esc(T('histSub'))}</span></div>${restorable.length ? `<button type="button" class="nt-sec sm" data-h="all">${JylliIcons.svg('rotate-left')}${esc(Tn('histRestoreAll', { n: restorable.length }))}</button>` : ''}</div>`
         + h.batches.map(b => {
           const live = b.entries.filter(x => !x.undone && x.via !== 'undo')
           return `<section class="nt-hist-b"><header><span class="nt-hist-when">${esc(fmtDate(b.ts))}</span><span class="nt-chip-s">${esc(T('via_' + b.via))}</span>${live.length ? `<button type="button" class="nt-sec sm" data-h="undo" data-batch="${esc(b.batchId)}">${esc(T('histUndo'))}</button>` : `<span class="nt-hist-undone">${esc(T('histUndone'))}</span>`}</header><ul>${b.entries.map(e => `<li data-undone="${e.undone || e.via === 'undo' ? '1' : '0'}"><span>${esc(label(e))}</span><em>${esc(T(e.action === 'restore' ? 'histRestore' : 'histApply'))}</em></li>`).join('')}</ul></section>`
@@ -263,10 +263,10 @@
       slot.onclick = async e => {
         const b = e.target.closest('[data-h]'); if (!b) return
         if (b.dataset.h === 'undo') {
-          try { await root.showConfirm({ title: T('histUndoT'), body: esc(T('histUndoS')), okText: T('histUndo'), okStyle: 'warning', icon: 'fa-rotate-left' }) } catch (x) { return }
+          try { await root.showConfirm({ title: T('histUndoT'), body: esc(T('histUndoS')), okText: T('histUndo'), okStyle: 'warning', icon: 'rotate-left' }) } catch (x) { return }
           undo({ batchId: b.dataset.batch })
         } else if (b.dataset.h === 'all') {
-          try { await root.showConfirm({ title: T('genRestoreAllT'), body: esc(T('genRestoreAllS', { n: restorable.length })), okText: T('histRestoreAllOk'), okStyle: 'danger', icon: 'fa-rotate-left' }) } catch (x) { return }
+          try { await root.showConfirm({ title: T('genRestoreAllT'), body: esc(T('genRestoreAllS', { n: restorable.length })), okText: T('histRestoreAllOk'), okStyle: 'danger', icon: 'rotate-left' }) } catch (x) { return }
           execute(restorable, 'restore', { single: false })
         }
       }
@@ -336,7 +336,7 @@
     async function gate(ids) {
       for (const id of ids) {
         const cf = root.checkSmartConflict ? await root.checkSmartConflict(id) : null
-        if (cf) { try { await root.showConfirm({ title: cf.title, body: cf.body, okText: ui('conflictEngineApplyAnyway'), okStyle: cf.severity || 'warning', icon: cf.icon || 'fa-triangle-exclamation' }) } catch (e) { return false } }
+        if (cf) { try { await root.showConfirm({ title: cf.title, body: cf.body, okText: ui('conflictEngineApplyAnyway'), okStyle: cf.severity || 'warning', icon: cf.icon || 'triangle-exclamation' }) } catch (e) { return false } }
         if (root.confirmTier && !(await root.confirmTier(id))) return false
       }
       return true
@@ -426,7 +426,7 @@
       })
     }
     async function wakeOff(device) {
-      try { await root.showConfirm({ title: T('wakeConfT', { name: device }), body: esc(T('wakeConfS')), okText: T('wakeConfOk'), okStyle: 'warning', icon: 'fa-moon' }) } catch (e) { paintView('sleep'); return null }
+      try { await root.showConfirm({ title: T('wakeConfT', { name: device }), body: esc(T('wakeConfS')), okText: T('wakeConfOk'), okStyle: 'warning', icon: 'moon' }) } catch (e) { paintView('sleep'); return null }
       return change(() => root.api.power2WakeSet({ device, enable: false }), r => verifyToast(r, T('wakeDoneT', { name: device }), T('wakeDoneS')), 'wake:' + device)
     }
     function modeSet(overlay) { return change(() => root.api.power2ModeSet({ overlay }), r => verifyToast(r, T('modeDoneT'), T('modeDoneS')), 'mode:' + overlay) }
@@ -453,7 +453,7 @@
       if (vEnergy) vEnergy.sessionChanged()
     }
     async function sessionsClear() {
-      try { await root.showConfirm({ title: T('sessClearT'), body: esc(T('sessClearS')), okText: T('sessClear'), okStyle: 'warning', icon: 'fa-trash' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('sessClearT'), body: esc(T('sessClearS')), okText: T('sessClear'), okStyle: 'warning', icon: 'trash' }) } catch (e) { return }
       const r = await root.api.power2SessionsClear()
       if (r && r.ok && S.facts) S.facts.sessions = []
       if (vEnergy) vEnergy.sessionChanged()
@@ -470,7 +470,7 @@
     async function undo(target, force) {
       let r = await root.api.power2Undo({ target, force: !!force })
       if (r && !r.ok && r.conflict && !force) {
-        try { await root.showConfirm({ title: T('conflictT'), body: esc(T('conflictS')), okText: T('conflictOk'), okStyle: 'warning', icon: 'fa-triangle-exclamation' }) } catch (e) { return r }
+        try { await root.showConfirm({ title: T('conflictT'), body: esc(T('conflictS')), okText: T('conflictOk'), okStyle: 'warning', icon: 'triangle-exclamation' }) } catch (e) { return r }
         r = await root.api.power2Undo({ target, force: true })
       }
       if (r && r.model) takeSnap({ ...r, read: true })
@@ -480,7 +480,7 @@
     }
     async function undoLast() {
       const b = S.lastBatch; if (!b) return
-      try { await root.showConfirm({ title: T('undoLastT'), body: esc(T('undoLastS', { n: b.entries.filter(x => !x.undone).length })), okText: T('undoLast'), okStyle: 'warning', icon: 'fa-rotate-left' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('undoLastT'), body: esc(T('undoLastS', { n: b.entries.filter(x => !x.undone).length })), okText: T('undoLast'), okStyle: 'warning', icon: 'rotate-left' }) } catch (e) { return }
       await undo({ batchId: b.batchId })
     }
 

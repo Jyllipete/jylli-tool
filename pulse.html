@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/jy-tokens.css">
+<link rel="stylesheet" href="css/jy-base.css">
+<link rel="stylesheet" href="css/jy-motion.css">
 <link rel="stylesheet" href="css/jy-chrome.css">
 <link rel="stylesheet" href="css/jy-brands.css">
 <link rel="stylesheet" href="css/fluent-bridge.css">
@@ -14,12 +17,12 @@
 </head>
 <body class="pu-win">
 <header id="pu-titlebar" class="pu-tb">
-  <div class="pu-tb-title"><i class="fa fa-bolt" aria-hidden="true"></i><span>Pulse</span><span class="pu-tb-state" id="ck-state"><span class="pu-dot" id="ck-dot" data-tone="idle"></span><span id="ck-state-t"></span></span></div>
+  <div class="pu-tb-title"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-flash"/></svg><span>Pulse</span><span class="pu-tb-state" id="ck-state"><span class="pu-dot" id="ck-dot" data-tone="idle"></span><span id="ck-state-t"></span></span></div>
   <div class="pu-tb-btns">
-    <button type="button" class="pu-tb-btn" id="ck-hud" aria-pressed="false"><i class="fa fa-display" aria-hidden="true"></i></button>
-    <button type="button" class="pu-tb-btn" id="ck-pin" aria-pressed="false"><i class="fa fa-thumbtack" aria-hidden="true"></i></button>
-    <button type="button" class="pu-tb-btn" id="ck-min"><i class="fa fa-minus" aria-hidden="true"></i></button>
-    <button type="button" class="pu-tb-btn pu-tb-close" id="ck-close"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+    <button type="button" class="pu-tb-btn" id="ck-hud" aria-pressed="false"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-desktop"/></svg></button>
+    <button type="button" class="pu-tb-btn" id="ck-pin" aria-pressed="false"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-pin"/></svg></button>
+    <button type="button" class="pu-tb-btn" id="ck-min"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-subtract"/></svg></button>
+    <button type="button" class="pu-tb-btn pu-tb-close" id="ck-close"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
   </div>
 </header>
 <div class="pu-keep" id="ck-keep" hidden role="alertdialog" aria-live="assertive">
@@ -33,6 +36,7 @@
 <script src="js/lang/pulse-en.js"></script>
 <script src="js/lang/pulse-fi.js"></script>
 <script src="js/theme-data.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/theme-sync.js"></script>
 <script src="js/score.js"></script>
 <script src="lib/pulse/attribution.js"></script>

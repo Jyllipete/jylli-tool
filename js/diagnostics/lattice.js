@@ -49,7 +49,7 @@
     node.className = 'dx-lattice'; node.dataset.state = 'idle'
     const labels = SUBS.map((s, i) => {
       const m = mid(i)
-      return `<button type="button" class="dx-node" data-s="${s}" data-tone="idle" style="left:${(50 + 47 * m.x).toFixed(2)}%;top:${(50 + 47 * m.y).toFixed(2)}%" aria-label="${esc(names[s] || s)}" title="${esc(names[s] || s)}"><i class="fa fa-${ICON[s]}" aria-hidden="true"></i><b class="dx-node-n">–</b></button>`
+      return `<button type="button" class="dx-node" data-s="${s}" data-tone="idle" style="left:${(50 + 47 * m.x).toFixed(2)}%;top:${(50 + 47 * m.y).toFixed(2)}%" aria-label="${esc(names[s] || s)}" title="${esc(names[s] || s)}">${JylliIcons.svg(ICON[s])}<b class="dx-node-n">–</b></button>`
     }).join('')
     node.innerHTML = `
       <div class="dx-glow"></div>

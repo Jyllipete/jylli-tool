@@ -15,7 +15,7 @@
   const reduced = () => document.documentElement.classList.contains('motion-reduced') || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   root.buildReplay = function buildReplay(c) {
-    const { html } = ui
+    const { html, raw } = ui
     const S = { list: null, open: null, session: null, advice: [], t: 0, series: new Set(), chart: null, disposed: false, opening: 0 }
     c.innerHTML = String(html`
       <div class="tk-hero" id="rep-hero-host"></div>
@@ -77,7 +77,7 @@
         if (!d) return ''
         const dir = P.direction(d)
         const text = dir === 'same' ? T('cmpSame', { before: d.before }) : T(dir === 'up' ? 'cmpUp' : 'cmpDown', { diff: Math.abs(d.diff), pct: Math.abs(d.pct), before: d.before })
-        return html`<div class="rp-cmp-i" data-dir="${dir}"><span>${label}</span><b><i class="fa fa-${dir === 'up' ? 'arrow-up' : dir === 'down' ? 'arrow-down' : 'equals'}" aria-hidden="true"></i> ${text}</b></div>`
+        return html`<div class="rp-cmp-i" data-dir="${dir}"><span>${label}</span><b>${raw(JylliIcons.svg(dir === 'up' ? 'arrow-up' : dir === 'down' ? 'arrow-down' : 'equals'))} ${text}</b></div>`
       }
       return html`<section class="rp-cmp" aria-label="${T('cmpTitle', { game: nameOf(s) })}">
         <h4>${T('cmpTitle', { game: nameOf(s) })}</h4><p class="rp-note">${T('cmpWhen', { when: when(cmp.prev.startedAt) })}</p>
@@ -148,7 +148,7 @@
     async function remove() {
       const s = S.session
       if (!s) return
-      try { await showConfirm({ title: T('deleteT'), body: escHtml(T('deleteB', { game: nameOf(s), when: when(s.startedAt) })), okText: T('delete'), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      try { await showConfirm({ title: T('deleteT'), body: escHtml(T('deleteB', { game: nameOf(s), when: when(s.startedAt) })), okText: T('delete'), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }
       let r = null
       try { r = await api.replayDelete(s.id) } catch (e) { r = null }
       if (S.disposed) return

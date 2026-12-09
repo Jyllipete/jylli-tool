@@ -26,14 +26,14 @@
         <div class="sb-result" role="status" aria-live="polite"></div>
       </div>
       <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('close'))}</button>
-        <button type="button" class="nt-sec" data-sb="save"><i class="fa fa-file-arrow-down" aria-hidden="true"></i><span>${esc(T('save'))}</span></button>
-        <button type="button" class="nt-cta" data-sb="send"${b.signedIn ? '' : ' disabled'}><i class="fa fa-paper-plane" aria-hidden="true"></i><span>${esc(T('send'))}</span></button></footer>`, T('sheetT'))
+        <button type="button" class="nt-sec" data-sb="save">${JylliIcons.svg('file-arrow-down')}<span>${esc(T('save'))}</span></button>
+        <button type="button" class="nt-cta" data-sb="send"${b.signedIn ? '' : ' disabled'}>${JylliIcons.svg('paper-plane')}<span>${esc(T('send'))}</span></button></footer>`, T('sheetT'))
     wrap.classList.add('sb-wrap')
     wrap.querySelector('.sb-pre').textContent = b.text
     const out = wrap.querySelector('.sb-result')
     const say = (tone, text, extra) => { out.dataset.tone = tone; out.innerHTML = `<span>${esc(text)}</span>${extra || ''}` }
     let busy = false, sent = false
-    const label = (btn, text, icon) => { btn.querySelector('span').textContent = text; btn.querySelector('i').className = 'fa fa-' + icon }
+    const label = (btn, text, icon) => { btn.querySelector('span').textContent = text; JylliIcons.swap(btn.querySelector('i, svg'), icon) }
 
     async function act(btn) {
       const kind = btn.dataset.sb
@@ -42,7 +42,7 @@
       busy = true
       btn.setAttribute('aria-disabled', 'true')
       const icon = kind === 'send' ? 'paper-plane' : 'file-arrow-down'
-      label(btn, T(kind === 'send' ? 'sending' : 'saving'), 'circle-notch fa-spin')
+      label(btn, T(kind === 'send' ? 'sending' : 'saving'), 'circle-notch spin')
       let r = null
       try { r = await (kind === 'send' ? root.api.support2Send() : root.api.support2Save()) } catch (e) { r = null }
       busy = false
@@ -55,7 +55,7 @@
       }
       if (r && r.ok) { sent = true; btn.disabled = true; label(btn, T('sentShort'), 'check'); say('ok', T('sent', { channel: r.channel })); return }
       const key = api.resultKey(r || { reason: 'offline' })
-      say(key === 'r_no_ticket' || key === 'r_rate_limited' ? 'warn' : 'bad', T(key), key === 'r_no_ticket' ? `<button type="button" class="nt-sec sm" data-sb="discord"><i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i><span>${esc(T('openDiscord'))}</span></button>` : '')
+      say(key === 'r_no_ticket' || key === 'r_rate_limited' ? 'warn' : 'bad', T(key), key === 'r_no_ticket' ? `<button type="button" class="nt-sec sm" data-sb="discord">${JylliIcons.svg('arrow-up-right-from-square')}<span>${esc(T('openDiscord'))}</span></button>` : '')
     }
     wrap.addEventListener('click', e => { const btn = e.target.closest('[data-sb]'); if (btn && !btn.disabled) act(btn) })
     wrap.querySelector('[data-close].nt-sec').focus()

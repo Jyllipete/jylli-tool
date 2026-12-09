@@ -43,10 +43,10 @@
 
     // library view skeleton: toolbar + (grid | detail)
     const tools = el('div', 'nt-tools ga-tools')
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chips'))}"></div>
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chips'))}"></div>
       <div class="ga-tools-r"><select class="ga-sel" data-sort aria-label="${esc(T('sortBy'))}">${P.SORTS.map(s => `<option value="${s}">${esc(T('sort_' + s))}</option>`).join('')}</select>
-      <div class="ga-layout" role="group" aria-label="${esc(T('layout'))}"><button type="button" data-layout="grid" aria-label="${esc(T('layoutGrid'))}"><i class="fa fa-table-cells-large" aria-hidden="true"></i></button><button type="button" data-layout="list" aria-label="${esc(T('layoutList'))}"><i class="fa fa-list" aria-hidden="true"></i></button></div>
-      <button type="button" class="nt-sec sm" data-act="add"><i class="fa fa-plus" aria-hidden="true"></i>${esc(T('add'))}</button></div>`
+      <div class="ga-layout" role="group" aria-label="${esc(T('layout'))}"><button type="button" data-layout="grid" aria-label="${esc(T('layoutGrid'))}">${JylliIcons.svg('table-cells-large')}</button><button type="button" data-layout="list" aria-label="${esc(T('layoutList'))}">${JylliIcons.svg('list')}</button></div>
+      <button type="button" class="nt-sec sm" data-act="add">${JylliIcons.svg('plus')}${esc(T('add'))}</button></div>`
     const lib = el('div', 'ga-lib')
     const gridWrap = el('div', 'ga-grid-wrap'), detail = el('aside', 'ga-detail'); detail.setAttribute('aria-label', T('detailLabel'))
     gridWrap.dataset.tour = 'ga-grid'; detail.dataset.tour = 'ga-detail'
@@ -121,17 +121,17 @@
       if (S.failed) rows.push({ tone: 'warn', icon: 'plug-circle-exclamation', t: T('bnFailT'), s: T('bnFailS'), act: 'rescan', label: T('retry') })
       if (s && s.games.some(g => g.legacy)) rows.push({ tone: 'warn', icon: 'rotate-left', t: T('bnLegacyT', { n: s.games.filter(g => g.legacy).length }), s: T('bnLegacyS'), act: 'migrate', label: T('bnLegacyCta') })
       if (s && s.premium && !s.throttleRead && s.read) rows.push({ tone: 'info', icon: 'user-shield', t: T('bnAdminT'), s: T('bnAdminS'), act: '', label: '' })
-      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico"><i class="fa fa-${r.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
+      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico">${JylliIcons.svg(r.icon)}</span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
     }
 
     function paintStage() {
       const s = S.snap
       stage.dataset.state = S.busy ? 'run' : S.loading ? 'scan' : 'ready'
       let tone = 'idle', eyebrow, title, lead, actions = ''
-      const btn = (act, label, cls, icon, extra) => `<button type="button" class="${cls}" data-act="${act}"${extra || ''}>${icon ? `<i class="fa fa-${icon}" aria-hidden="true"></i>` : ''}${esc(label)}</button>`
+      const btn = (act, label, cls, icon, extra) => `<button type="button" class="${cls}" data-act="${act}"${extra || ''}>${icon ? `${JylliIcons.svg(icon)}` : ''}${esc(label)}</button>`
       if (S.busy) {
         tone = 'accent'; eyebrow = T('eyeRun'); title = T('vRun'); lead = T('vRunS', { what: S.busy })
-        actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+        actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
       } else if (!s) {
         eyebrow = T('eyeScan'); title = S.failed ? T('vFail') : T('vScan'); lead = S.failed ? T('vFailS') : T('vScanS'); tone = S.failed ? 'warn' : 'idle'
         if (S.failed) actions = btn('rescan', T('retry'), 'nt-cta', 'arrows-rotate')
@@ -151,7 +151,7 @@
       stage.dataset.tone = tone
       const strip = s ? recentGames().slice(0, 8).map(g => `<button type="button" class="ga-thumb" data-act="open" data-id="${esc(g.id)}" data-cover="${esc(g.id)}" style="--h:${P.hue(g.id)}" title="${esc(g.name)}" aria-label="${esc(g.name)}">${coverInner(g, true)}</button>`).join('') : ''
       const wOn = watcher()
-      stage.innerHTML = `<div class="ga-stage-main"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(eyebrow)}<button type="button" class="ga-pill" data-act="watcher" aria-pressed="${wOn}" title="${esc(T('autoWatchS'))}"><i class="fa fa-robot" aria-hidden="true"></i>${esc(wOn ? T('pillOn') : T('pillOff'))}</button></div>
+      stage.innerHTML = `<div class="ga-stage-main"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(eyebrow)}<button type="button" class="ga-pill" data-act="watcher" aria-pressed="${wOn}" title="${esc(T('autoWatchS'))}">${JylliIcons.svg('robot')}${esc(wOn ? T('pillOn') : T('pillOff'))}</button></div>
         <h2 class="nt-title" data-tone="${tone}">${esc(title)}</h2><p class="nt-lead">${esc(lead)}</p><div class="nt-actions">${actions}</div></div>${strip ? `<div class="ga-strip" role="list">${strip}</div>` : ''}`
       queueCovers(stage)
     }
@@ -195,16 +195,16 @@
       const s = S.snap
       gridWrap.dataset.layout = S.layout
       if (!s) {
-        gridWrap.innerHTML = S.failed ? `<div class="nt-empty ga-empty"><i class="fa fa-plug-circle-exclamation" aria-hidden="true"></i><b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
+        gridWrap.innerHTML = S.failed ? `<div class="nt-empty ga-empty">${JylliIcons.svg('plug-circle-exclamation')}<b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
           : `<div class="ga-grid" aria-busy="true">${Array.from({ length: 10 }, () => '<div class="ga-cardw sk"></div>').join('')}</div>`
         return
       }
       const list = P.sortGames(s.games.filter(g => !g.hidden && P.chipMatch(g, S.chip) && P.matches(g, S.q)), S.sort, s.stats, s.lastPlayed)
       if (!s.games.filter(g => !g.hidden).length) {
-        gridWrap.innerHTML = `<div class="nt-empty ga-empty"><i class="fa fa-gamepad" aria-hidden="true"></i><b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span><div class="ga-empty-act"><button type="button" class="nt-cta sm" data-act="add">${esc(T('add'))}</button><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('rescan'))}</button></div></div>`
+        gridWrap.innerHTML = `<div class="nt-empty ga-empty">${JylliIcons.svg('gamepad')}<b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span><div class="ga-empty-act"><button type="button" class="nt-cta sm" data-act="add">${esc(T('add'))}</button><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('rescan'))}</button></div></div>`
         return
       }
-      if (!list.length) { gridWrap.innerHTML = `<div class="nt-empty ga-empty"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q || T('chip_' + S.chip) }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilters'))}</button></div>`; return }
+      if (!list.length) { gridWrap.innerHTML = `<div class="nt-empty ga-empty">${JylliIcons.svg('magnifying-glass')}<b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q || T('chip_' + S.chip) }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilters'))}</button></div>`; return }
       const focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null
       gridWrap.innerHTML = `<div class="ga-grid" role="listbox" aria-label="${esc(T('listLabel'))}" data-n="${list.length}">${list.map(g => card(g, s)).join('')}</div>`
       if (focusId) { const f = gridWrap.querySelector(`.ga-card[data-id="${CSS.escape(focusId)}"]`); if (f && gridWrap.contains(document.activeElement) === false && host.contains(document.activeElement)) f.focus({ preventScroll: true }) }
@@ -216,25 +216,25 @@
       return `<div class="ga-cardw" data-fav="${g.favorite ? 1 : 0}"><button type="button" class="ga-card" role="option" aria-selected="${g.id === S.sel}" data-act="select" data-id="${esc(g.id)}" data-dot="${dot}">
         <span class="ga-cover" data-cover="${esc(g.id)}" style="--h:${P.hue(g.id)}">${coverInner(g)}</span>
         <span class="ga-card-b"><b>${esc(g.name)}</b><i>${esc(sub)}</i></span><span class="ga-dot" data-k="${dot}" title="${esc(T('dot_' + dot))}" aria-label="${esc(T('dot_' + dot))}"></span></button>
-        <button type="button" class="ga-fav" data-act="fav" data-id="${esc(g.id)}" aria-pressed="${g.favorite ? 'true' : 'false'}" aria-label="${esc(T(g.favorite ? 'unfav' : 'fav'))}"><i class="fa fa-star" aria-hidden="true"></i></button></div>`
+        <button type="button" class="ga-fav" data-act="fav" data-id="${esc(g.id)}" aria-pressed="${g.favorite ? 'true' : 'false'}" aria-label="${esc(T(g.favorite ? 'unfav' : 'fav'))}">${JylliIcons.svg('star')}</button></div>`
     }
 
     // ── detail ──
     function paintDetail() {
       const s = S.snap, g = s && S.sel ? gameOf(S.sel) : null
       detail.dataset.open = S.drawer ? '1' : '0'
-      if (!g) { detail.innerHTML = `<div class="nt-empty ga-empty"><i class="fa fa-hand-pointer" aria-hidden="true"></i><b>${esc(T('pickT'))}</b><span>${esc(T('pickS'))}</span></div>`; return }
+      if (!g) { detail.innerHTML = `<div class="nt-empty ga-empty">${JylliIcons.svg('hand-pointer')}<b>${esc(T('pickT'))}</b><span>${esc(T('pickS'))}</span></div>`; return }
       const st = s.stats[g.id], dot = P.dotOf(g)
       const tabs = ['tune', 'perf', ...(g.gamecfg && g.install ? ['cfg'] : []), 'tips']
       if (!tabs.includes(S.tab)) S.tab = 'tune'
       detail.innerHTML = `<header class="ga-d-hero" style="--h:${P.hue(g.id)}"><div class="ga-d-bg" data-cover="${esc(g.id)}"></div>
-        <button type="button" class="ga-d-close" data-act="close" aria-label="${esc(T('close'))}"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+        <button type="button" class="ga-d-close" data-act="close" aria-label="${esc(T('close'))}">${JylliIcons.svg('xmark')}</button>
         <div class="ga-d-id"><span class="ga-d-art" data-cover="${esc(g.id)}" style="--h:${P.hue(g.id)}">${coverInner(g)}</span><div class="ga-d-name"><h3>${esc(g.name)}</h3><span>${esc([g.dev, T('src_' + P.storeOf(g))].filter(Boolean).join(' · '))}</span>
         <span class="ga-d-status" data-k="${dot}"><i></i>${esc(T('dot_' + dot))}</span></div></div>
-        <div class="ga-d-actions">${g.launchable ? `<button type="button" class="nt-cta sm" data-act="play" data-id="${esc(g.id)}"><i class="fa fa-play" aria-hidden="true"></i>${esc(T('play'))}</button>` : ''}
-          ${g.launchable ? `<button type="button" class="nt-sec sm" data-act="compete" data-id="${esc(g.id)}" title="${esc(T('competeS'))}"><i class="fa fa-bolt" aria-hidden="true"></i>${esc(T('compete'))}</button>` : ''}
-          ${g.install ? `<button type="button" class="nt-sec sm" data-act="folder" data-id="${esc(g.id)}" aria-label="${esc(T('folder'))}" title="${esc(T('folder'))}"><i class="fa fa-folder-open" aria-hidden="true"></i></button>` : ''}
-          <button type="button" class="nt-sec sm" data-act="hide" data-id="${esc(g.id)}" aria-label="${esc(g.custom ? T('removeGame') : T('hideGame'))}" title="${esc(g.custom ? T('removeGame') : T('hideGame'))}"><i class="fa fa-${g.custom ? 'trash' : 'eye-slash'}" aria-hidden="true"></i></button></div></header>
+        <div class="ga-d-actions">${g.launchable ? `<button type="button" class="nt-cta sm" data-act="play" data-id="${esc(g.id)}">${JylliIcons.svg('play')}${esc(T('play'))}</button>` : ''}
+          ${g.launchable ? `<button type="button" class="nt-sec sm" data-act="compete" data-id="${esc(g.id)}" title="${esc(T('competeS'))}">${JylliIcons.svg('bolt')}${esc(T('compete'))}</button>` : ''}
+          ${g.install ? `<button type="button" class="nt-sec sm" data-act="folder" data-id="${esc(g.id)}" aria-label="${esc(T('folder'))}" title="${esc(T('folder'))}">${JylliIcons.svg('folder-open')}</button>` : ''}
+          <button type="button" class="nt-sec sm" data-act="hide" data-id="${esc(g.id)}" aria-label="${esc(g.custom ? T('removeGame') : T('hideGame'))}" title="${esc(g.custom ? T('removeGame') : T('hideGame'))}">${JylliIcons.svg(g.custom ? 'trash' : 'eye-slash')}</button></div></header>
         <div class="ga-d-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-act="tab" data-tab="${t}" aria-selected="${S.tab === t}">${esc(T('tab_' + t))}</button>`).join('')}</div>
         <div class="ga-d-body" data-tab="${S.tab}">${S.tab === 'tune' ? tuneHtml(g, s) : S.tab === 'perf' ? perfHtml(g, s, st) : S.tab === 'cfg' ? `<div id="ga-cfg"></div>` : tipsHtml(g)}</div>`
       queueCovers(detail)
@@ -256,18 +256,18 @@
         let why = ''
         if (r.status === 'noexe') why = T('whyNoExe'); else if (r.status === 'elsewhere') why = T('whyElsewhere'); else if (r.status === 'unknown') why = T('whyUnknown'); else if (r.status === 'drifted') why = T('whyDrift')
         const lock = !prem
-        return `<div class="ga-row" data-status="${r.status}" data-tone="${tone}" data-rec="${r.rec ? 1 : 0}"><span class="ga-row-ico"><i class="fa fa-${esc(P.ROW_ICON[r.id] || 'sliders')}" aria-hidden="true"></i></span>
+        return `<div class="ga-row" data-status="${r.status}" data-tone="${tone}" data-rec="${r.rec ? 1 : 0}"><span class="ga-row-ico">${JylliIcons.svg(esc(P.ROW_ICON[r.id] || 'sliders'))}</span>
           <div class="ga-row-t"><b>${esc(T('row_' + r.id))}${r.rec ? `<em class="ga-rec">${esc(T('recommended'))}</em>` : ''}</b><span>${esc(T('rowS_' + r.id))}</span>${why ? `<span class="ga-why">${esc(why)}</span>` : ''}</div>
           <span class="nt-chip-s" data-tone="${tone}">${esc(T('st_' + r.status))}</span>
-          ${lock ? `<button type="button" class="ga-lock" data-act="premium" aria-label="${esc(T('unlock'))}" title="${esc(T('lockedS'))}"><i class="fa fa-lock" aria-hidden="true"></i></button>`
+          ${lock ? `<button type="button" class="ga-lock" data-act="premium" aria-label="${esc(T('unlock'))}" title="${esc(T('lockedS'))}">${JylliIcons.svg('lock')}</button>`
             : `<button type="button" class="ga-sw" role="switch" aria-checked="${set}" data-act="row" data-id="${esc(g.id)}" data-row="${r.id}" ${sw || set ? '' : 'disabled'} aria-label="${esc(T('row_' + r.id))}"><i></i></button>`}</div>`
       }).join('')
-      const legacy = g.legacy ? `<div class="ga-note" data-tone="warn"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i><span>${esc(T('legacyNote'))}</span><button type="button" class="nt-sec sm" data-act="migrate">${esc(T('bnLegacyCta'))}</button></div>` : ''
-      return `${legacy}${exeHtml(g)}<div class="ga-rows-h"><b>${esc(T('rowsT'))}</b>${rec && prem ? `<button type="button" class="nt-cta sm" data-act="tunegame" data-id="${esc(g.id)}"><i class="fa fa-wand-magic-sparkles" aria-hidden="true"></i>${esc(T('ctaTuneOne', { n: rec }))}</button>` : ''}</div>
+      const legacy = g.legacy ? `<div class="ga-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}<span>${esc(T('legacyNote'))}</span><button type="button" class="nt-sec sm" data-act="migrate">${esc(T('bnLegacyCta'))}</button></div>` : ''
+      return `${legacy}${exeHtml(g)}<div class="ga-rows-h"><b>${esc(T('rowsT'))}</b>${rec && prem ? `<button type="button" class="nt-cta sm" data-act="tunegame" data-id="${esc(g.id)}">${JylliIcons.svg('wand-magic-sparkles')}${esc(T('ctaTuneOne', { n: rec }))}</button>` : ''}</div>
         <div class="ga-rows">${rows}</div><p class="ga-foot">${esc(T('rowsFoot'))}</p>`
     }
     function perfHtml(g, s, st) {
-      if (!st) return `<div class="nt-empty ga-empty"><i class="fa fa-chart-line" aria-hidden="true"></i><b>${esc(T('perfNoneT'))}</b><span>${esc(T(g.pulse ? 'perfNoneS' : 'perfNoneNoPreset'))}</span></div>`
+      if (!st) return `<div class="nt-empty ga-empty">${JylliIcons.svg('chart-line')}<b>${esc(T('perfNoneT'))}</b><span>${esc(T(g.pulse ? 'perfNoneS' : 'perfNoneNoPreset'))}</span></div>`
       const imp = s.impacts[g.id] || { state: 'none' }, f = P.fmtHours(st.seconds), a = P.ago(st.last)
       const fps = n => (n ? Math.round(n) : '–')
       let impact = ''
@@ -280,12 +280,12 @@
     function tipsHtml(g) {
       const key = 'tip_' + String(g.knownId || '').replace(/-/g, '_')
       const tip = g.knownId && hasKey(key) ? T(key) : T('tip_generic')
-      return `<div class="ga-tip"><i class="fa fa-lightbulb" aria-hidden="true"></i><p>${esc(tip)}</p></div>
+      return `<div class="ga-tip">${JylliIcons.svg('lightbulb')}<p>${esc(tip)}</p></div>
         <dl class="ga-facts"><dt>${esc(T('fStore'))}</dt><dd>${esc(T('src_' + P.storeOf(g)))}</dd>${g.install ? `<dt>${esc(T('fPath'))}</dt><dd><code>${esc(g.install)}</code></dd>` : ''}<dt>${esc(T('fId'))}</dt><dd><code>${esc(g.id)}</code></dd>${(g.model.exes || []).length ? `<dt>${esc(T('fExes'))}</dt><dd>${g.model.exes.map(e => `<code>${esc(e.exe)}</code>`).join(' ')}</dd>` : ''}</dl>`
     }
     function mountCfg(g) {
       const h = detail.querySelector('#ga-cfg'); if (!h) return
-      if (!premium()) { h.innerHTML = `<div class="ga-locked"><i class="fa fa-lock" aria-hidden="true"></i><span>${esc(T('lockedS'))}</span><button type="button" class="nt-sec sm" data-act="premium">${esc(T('unlock'))}</button></div>`; return }
+      if (!premium()) { h.innerHTML = `<div class="ga-locked">${JylliIcons.svg('lock')}<span>${esc(T('lockedS'))}</span><button type="button" class="nt-sec sm" data-act="premium">${esc(T('unlock'))}</button></div>`; return }
       if (root.JylliGameCfg && root.JylliGameCfg.mount) root.JylliGameCfg.mount(h, g.gamecfg)
     }
 
@@ -321,7 +321,7 @@
       const items = s.games.flatMap(g => g.model.recIds.map(row => ({ gameId: g.id, row, action: 'apply' })))
       if (!items.length) return
       const games = new Set(items.map(i => i.gameId)).size
-      try { await root.showConfirm({ title: T('ctaTune', { n: games }), body: esc(T('confirmBody', { n: items.length, games })), okText: T('apply'), okStyle: 'primary', icon: 'fa-wand-magic-sparkles' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('ctaTune', { n: games }), body: esc(T('confirmBody', { n: items.length, games })), okText: T('apply'), okStyle: 'primary', icon: 'wand-magic-sparkles' }) } catch (e) { return }
       execute(items, T('whatAll', { n: games }))
     }
     function afterEdit(r) { if (r && r.snapshot) S.snap = r.snapshot; if (r && r.ok === false && r.error && !r.canceled) toast(T('title'), hasKey('e_' + r.error) ? T('e_' + r.error) : T('runFailed'), 'warn'); paintAll() }
@@ -385,7 +385,7 @@
     // ── bundles (saved setups: a Pulse preset + a tweak profile for one game) ──
     async function bundleNew() {
       const g = gameOf(S.sel)
-      let name; try { name = await root.showPrompt({ title: T('bundT'), body: T('bundPrompt'), placeholder: T('bundPlaceholder'), okText: T('bundNew'), icon: 'fa-layer-group' }) } catch (e) { return }
+      let name; try { name = await root.showPrompt({ title: T('bundT'), body: T('bundPrompt'), placeholder: T('bundPlaceholder'), okText: T('bundNew'), icon: 'layer-group' }) } catch (e) { return }
       if (!name || !name.trim()) return
       const bundle = { name: name.trim(), gameId: g ? (g.knownId || g.id) : null, pulsePreset: (() => { try { return pulseIsActive ? pulseSelectedPreset : (g && g.pulse) || null } catch (e) { return (g && g.pulse) || null } })(), tweakProfileName: (g && root.settings['gameProfile_' + g.id]) || null, createdAt: Date.now() }
       const r = await root.api.saveGameBundle(bundle).catch(() => null)
@@ -400,7 +400,7 @@
       try { if (r.bundle && r.bundle.pulsePreset && !pulseIsActive) await root.api.pulseStart({ presetId: r.bundle.pulsePreset }) } catch (e) { /* pulse start is best effort */ }
     }
     async function bundleDel(name) {
-      try { await root.showConfirm({ title: T('bundDel'), body: esc(T('bundDelBody', { name })), okText: T('bundDel'), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('bundDel'), body: esc(T('bundDelBody', { name })), okText: T('bundDel'), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }
       const r = await root.api.deleteGameBundle(name).catch(() => null)
       if (r && r.ok) { toast(T('bundT'), T('bundGone', { name }), 'info'); loadAuto() }
     }

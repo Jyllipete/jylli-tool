@@ -39,13 +39,13 @@
     const listCard = el('section', 'rs-listcard')
     const head = el('header', 'rs-list-h')
     head.innerHTML = `<div class="rs-list-t"><b>${esc(T('listT'))}</b><div class="nt-chips-bar rs-filters" role="group" aria-label="${esc(T('filterLabel'))}"></div></div>
-      <form class="rs-compose" novalidate><label class="rs-label"><i class="fa fa-pen" aria-hidden="true"></i><input type="text" data-label maxlength="40" autocomplete="off" spellcheck="false" placeholder="${esc(T('labelPh'))}" aria-label="${esc(T('labelAria'))}"></label>
-        <button type="submit" class="nt-cta sm" data-create><i class="fa fa-life-ring" aria-hidden="true"></i>${esc(T('ctaCreate'))}</button></form>`
+      <form class="rs-compose" novalidate><label class="rs-label">${JylliIcons.svg('pen')}<input type="text" data-label maxlength="40" autocomplete="off" spellcheck="false" placeholder="${esc(T('labelPh'))}" aria-label="${esc(T('labelAria'))}"></label>
+        <button type="submit" class="nt-cta sm" data-create>${JylliIcons.svg('life-ring')}${esc(T('ctaCreate'))}</button></form>`
     const listWrap = el('div', 'rs-list-wrap'); listWrap.id = 'rs-list'
     const tools = el('footer', 'rs-tools')
-    tools.innerHTML = `<button type="button" class="nt-sec sm" data-act="rescan"><i class="fa fa-arrows-rotate" aria-hidden="true"></i>${esc(T('rescan'))}</button>
-      <button type="button" class="nt-sec sm" data-act="export"><i class="fa fa-file-export" aria-hidden="true"></i>${esc(T('export'))}</button>
-      <button type="button" class="nt-sec sm" data-act="open-rstrui"><i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>${esc(T('openRstrui'))}</button>`
+    tools.innerHTML = `<button type="button" class="nt-sec sm" data-act="rescan">${JylliIcons.svg('arrows-rotate')}${esc(T('rescan'))}</button>
+      <button type="button" class="nt-sec sm" data-act="export">${JylliIcons.svg('file-export')}${esc(T('export'))}</button>
+      <button type="button" class="nt-sec sm" data-act="open-rstrui">${JylliIcons.svg('arrow-up-right-from-square')}${esc(T('openRstrui'))}</button>`
     listCard.append(head, listWrap, tools)
     const side = el('aside', 'rs-side'); side.setAttribute('aria-label', T('sideLabel'))
     body.append(listCard, side)
@@ -148,7 +148,7 @@
       paintAll()
     }
     async function doDelete(point) {
-      try { await root.showConfirm({ title: T('delT', { seq: point.seq }), body: esc(T('delB')), okText: T('delOk'), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('delT', { seq: point.seq }), body: esc(T('delB')), okText: T('delOk'), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }
       if (S.busy || S.creating) return
       S.busy = T('vDeleting'); paintStage()
       let r = null
@@ -161,7 +161,7 @@
     }
     async function protect(on) {
       if (S.busy || S.creating || S.rebooting) return
-      if (!on) { try { await root.showConfirm({ title: T('offT'), body: esc(T('offB')), okText: T('offOk'), okStyle: 'danger', icon: 'fa-shield-halved' }) } catch (e) { paintSide(); return } }
+      if (!on) { try { await root.showConfirm({ title: T('offT'), body: esc(T('offB')), okText: T('offOk'), okStyle: 'danger', icon: 'shield-halved' }) } catch (e) { paintSide(); return } }
       S.busy = T(on ? 'vProtecting' : 'vUnprotecting'); paintStage()
       let r = null
       try { r = await root.api.restore2Protect({ on }) } catch (e) { r = null }

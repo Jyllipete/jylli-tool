@@ -43,7 +43,7 @@
 
     const finds = el('div', 'ap-finds')
     const tools = el('div', 'nt-tools ap-tools')
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}"></div>`
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}"></div>`
     const lib = el('div', 'ap-lib')
     const listWrap = el('div', 'ap-list-wrap'), detail = el('aside', 'ap-detail'); detail.setAttribute('aria-label', T('detailLabel'))
     lib.append(listWrap, detail)
@@ -93,7 +93,7 @@
       const s = S.snap, rows = []
       if (S.failed) rows.push({ tone: 'warn', icon: 'plug-circle-exclamation', t: T('bnFailT'), s: T('bnFailS'), act: 'rescan', label: T('retry') })
       if (s && s.legacy && s.legacy.length) rows.push({ tone: 'warn', icon: 'rotate-left', t: T('bnLegacyT', { n: s.legacy.length }), s: T('bnLegacyS'), act: 'migrate', label: T('bnLegacyCta') })
-      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico"><i class="fa fa-${r.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
+      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico">${JylliIcons.svg(r.icon)}</span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
     }
 
     const vars = s => {
@@ -104,10 +104,10 @@
       const s = S.snap
       stage.dataset.state = S.busy ? 'run' : S.loading ? 'scan' : 'ready'
       let tone = 'idle', eyebrow, title, lead, actions = ''
-      const btn = (act, label, cls, icon, extra) => `<button type="button" class="${cls}" data-act="${act}"${extra || ''}>${icon ? `<i class="fa fa-${icon}" aria-hidden="true"></i>` : ''}${esc(label)}</button>`
+      const btn = (act, label, cls, icon, extra) => `<button type="button" class="${cls}" data-act="${act}"${extra || ''}>${icon ? `${JylliIcons.svg(icon)}` : ''}${esc(label)}</button>`
       if (S.busy) {
         tone = 'accent'; eyebrow = T('eyeRun'); title = T('vRun'); lead = T('vRunS', { what: S.busy })
-        actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+        actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
       } else if (!s) {
         eyebrow = T('eyeScan'); title = S.failed ? T('vFail') : T('vScan'); lead = S.failed ? T('vFailS') : T('vScanS'); tone = S.failed ? 'warn' : 'idle'
         if (S.failed) actions = btn('rescan', T('retry'), 'nt-cta', 'arrows-rotate')
@@ -139,7 +139,7 @@
         const bar = parts.length ? parts.map(p => p.id === '_rest'
           ? `<span class="ap-seg rest" style="flex-grow:${p.pct}" title="${esc(T('segRest', { n: p.n }))}"></span>`
           : p.pct < 6 ? `<span class="ap-seg tiny" style="flex-grow:${p.pct};--h:${P.hue(p.id)}" title="${esc(P.nameOf(p.id))}"></span>`      // too narrow to be a 24 px target: still named on hover, the list opens it
-          : `<button type="button" class="ap-seg" data-act="open" data-id="${esc(p.id)}" style="flex-grow:${p.pct};--h:${P.hue(p.id)}" title="${esc(P.nameOf(p.id))}" aria-label="${esc(P.nameOf(p.id))}"></button>`).join('') : `<span class="ap-seg empty" style="flex-grow:1"></span>`
+          : `<button type="button" class="ap-seg" data-act="open" data-id="${esc(p.id)}" style="flex-grow:${p.pct};--h:${P.hue(p.id)}" title="${esc(P.nameOf(p.id))}" aria-label="${esc(P.nameOf(p.id))}"></button>`).join('') : `<span class="ap-seg empty"></span>`
         return `<div class="ap-meter"><div class="ap-meter-h"><span>${esc(label)}</span><b>${esc(value)}</b></div><div class="ap-bar" role="img" aria-label="${esc(label + ' ' + value)}">${bar}</div>${note ? `<i class="ap-meter-n">${esc(note)}</i>` : ''}</div>`
       }
       const g = s.gametime
@@ -157,7 +157,7 @@
         const name = f.apps.length === 1 ? P.nameOf(f.apps[0]) : ''
         const v = { ...f.vars, name, mem: f.vars.mb != null ? P.fmtMem(f.vars.mb) : '', pct: f.vars.pct != null ? P.fmtPct(f.vars.pct) : '' }
         const act = f.act === 'open' && f.apps[0] ? `<button type="button" class="nt-sec sm" data-act="open" data-id="${esc(f.apps[0])}">${esc(T('review'))}</button>` : f.act === 'startup' ? `<button type="button" class="nt-sec sm" data-act="startup">${esc(T('openStartup'))}</button>` : f.act === 'gametime' ? `<button type="button" class="nt-sec sm" data-act="gt-toggle">${esc(T('ctaGameOn'))}</button>` : ''
-        return `<div class="ap-find" data-tone="${f.tone}"><span class="ap-find-i"><i class="fa fa-${f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info'}" aria-hidden="true"></i></span><span class="ap-find-t"><b>${esc(T('fT_' + f.kind.replace(/-/g, '_'), v))}</b><span>${esc(T('fS_' + f.kind.replace(/-/g, '_'), v))}</span></span>${act}</div>`
+        return `<div class="ap-find" data-tone="${f.tone}"><span class="ap-find-i">${JylliIcons.svg(f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span><span class="ap-find-t"><b>${esc(T('fT_' + f.kind.replace(/-/g, '_'), v))}</b><span>${esc(T('fS_' + f.kind.replace(/-/g, '_'), v))}</span></span>${act}</div>`
       }).join(''))
     }
 
@@ -182,13 +182,13 @@
     function paintList() {
       const s = S.snap
       if (!s) {
-        setHtml(listWrap, S.failed ? `<div class="nt-empty ap-empty"><i class="fa fa-plug-circle-exclamation" aria-hidden="true"></i><b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
+        setHtml(listWrap, S.failed ? `<div class="nt-empty ap-empty">${JylliIcons.svg('plug-circle-exclamation')}<b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
           : `<div class="ap-list" aria-busy="true">${Array.from({ length: 7 }, () => '<div class="ap-rowsk"></div>').join('')}</div>`)
         return
       }
-      if (!s.apps.length) { setHtml(listWrap, `<div class="nt-empty ap-empty"><i class="fa fa-box-open" aria-hidden="true"></i><b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('rescan'))}</button></div>`); return }
+      if (!s.apps.length) { setHtml(listWrap, `<div class="nt-empty ap-empty">${JylliIcons.svg('box-open')}<b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('rescan'))}</button></div>`); return }
       const list = P.sortApps(s.apps.filter(a => P.chipMatch(a, S.chip) && P.matches(a, S.q)))
-      if (!list.length) { setHtml(listWrap, `<div class="nt-empty ap-empty"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q || T('chip_' + S.chip) }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clear'))}</button></div>`); return }
+      if (!list.length) { setHtml(listWrap, `<div class="nt-empty ap-empty">${JylliIcons.svg('magnifying-glass')}<b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q || T('chip_' + S.chip) }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clear'))}</button></div>`); return }
       const focusId = document.activeElement && document.activeElement.dataset && document.activeElement.classList.contains('ap-row') ? document.activeElement.dataset.id : null
       const sp = s.spark || {}
       const changed = setHtml(listWrap, `<div class="ap-list" role="listbox" aria-label="${esc(T('listLabel'))}"><div class="ap-th" aria-hidden="true"><span></span><span>${esc(T('colApp'))}</span><span class="ap-th-c"></span><span>${esc(T('m_cpu'))}</span><span>${esc(T('m_ram'))}</span><span>${esc(T('colVram'))}</span></div>${list.map(a => row(a, sp[a.id])).join('')}</div>`)
@@ -221,7 +221,7 @@
         let why = ''
         if (r.status === 'elsewhere') why = T('whyElsewhere'); else if (r.status === 'unknown') why = T('whyUnknown'); else if (r.status === 'drifted') why = T('whyDrift')
         else if (r.restart && set && r.remembered === 'applied') why = T('whyRestart', { name: P.nameOf(a.id) })
-        return `<div class="ap-rw" data-status="${r.status}" data-tone="${tone}"><span class="ap-rw-i"><i class="fa fa-${esc(P.ROW_ICON[r.id] || 'sliders')}" aria-hidden="true"></i></span>
+        return `<div class="ap-rw" data-status="${r.status}" data-tone="${tone}"><span class="ap-rw-i">${JylliIcons.svg(esc(P.ROW_ICON[r.id] || 'sliders'))}</span>
           <div class="ap-rw-t"><b>${esc(T('row_' + r.id))}${a.rec.includes(r.id) ? `<em class="ap-rec">${esc(T('recommended'))}</em>` : ''}</b><span>${esc(T('rowS_' + r.id))}</span>${why ? `<span class="ap-why">${esc(why)}</span>` : ''}</div>
           <span class="nt-chip-s" data-tone="${tone}">${esc(T('st_' + r.status))}</span>
           <button type="button" class="ap-sw" role="switch" aria-checked="${set}" data-act="row" data-row="${r.id}" ${sw || set ? '' : 'disabled'} aria-label="${esc(T('row_' + r.id))}"><i></i></button></div>`
@@ -231,17 +231,17 @@
     function paintDetail() {
       const s = S.snap, a = s && S.sel ? appOf(S.sel) : null
       detail.dataset.open = S.drawer ? '1' : '0'
-      if (!a) { detail.innerHTML = `<div class="nt-empty ap-empty"><i class="fa fa-hand-pointer" aria-hidden="true"></i><b>${esc(T('pickT'))}</b><span>${esc(T('pickS'))}</span></div>`; return }
+      if (!a) { detail.innerHTML = `<div class="nt-empty ap-empty">${JylliIcons.svg('hand-pointer')}<b>${esc(T('pickT'))}</b><span>${esc(T('pickS'))}</span></div>`; return }
       const start = a.startup
-      detail.innerHTML = `<header class="ap-d-hero" style="--h:${P.hue(a.id)}"><button type="button" class="ap-d-close" data-act="close" aria-label="${esc(T('close'))}"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+      detail.innerHTML = `<header class="ap-d-hero" style="--h:${P.hue(a.id)}"><button type="button" class="ap-d-close" data-act="close" aria-label="${esc(T('close'))}">${JylliIcons.svg('xmark')}</button>
           <div class="ap-d-id">${root.JylliAppsViews.icon(P, esc, a.id, 'ap-ico big')}<div class="ap-d-name"><h3>${esc(P.nameOf(a.id))}</h3><span>${esc(a.vendor)} · ${esc(T('role_' + a.role))}</span></div></div>
           <div class="ap-chips">${chipsOf(a)}</div></header>
         <div class="ap-d-body">
           <section><div class="ap-sec-h"><b>${esc(T('dNow'))}</b></div><div class="ap-now">${nowHtml(a)}</div></section>
-          <section><div class="ap-sec-h"><b>${esc(T('dChanges'))}</b>${a.rec.length ? `<button type="button" class="nt-cta sm" data-act="tuneapp" data-id="${esc(a.id)}"><i class="fa fa-wand-magic-sparkles" aria-hidden="true"></i>${esc(T('applyRec', { n: a.rec.length }))}</button>` : ''}</div>${rowsHtml(a)}</section>
+          <section><div class="ap-sec-h"><b>${esc(T('dChanges'))}</b>${a.rec.length ? `<button type="button" class="nt-cta sm" data-act="tuneapp" data-id="${esc(a.id)}">${JylliIcons.svg('wand-magic-sparkles')}${esc(T('applyRec', { n: a.rec.length }))}</button>` : ''}</div>${rowsHtml(a)}</section>
           <section><div class="ap-sec-h"><b>${esc(T('dGame'))}</b></div><p class="ap-p">${esc(T('gtWhy_' + a.role + '_long'))}</p>${root.JylliAppsViews.levels(ctx, a)}
             ${S.snap.gametime.enabled ? '' : `<p class="ap-foot">${esc(T('dGameOff'))}</p>`}</section>
-          ${start ? `<section><div class="ap-sec-h"><b>${esc(T('dStartup'))}</b></div><p class="ap-p">${esc(T(start.on ? 'dStartupOn' : 'dStartupOff', { name: P.nameOf(a.id) }))}</p><button type="button" class="nt-sec sm" data-act="startup"><i class="fa fa-power-off" aria-hidden="true"></i>${esc(T('openStartup'))}</button></section>` : ''}
+          ${start ? `<section><div class="ap-sec-h"><b>${esc(T('dStartup'))}</b></div><p class="ap-p">${esc(T(start.on ? 'dStartupOn' : 'dStartupOff', { name: P.nameOf(a.id) }))}</p><button type="button" class="nt-sec sm" data-act="startup">${JylliIcons.svg('power-off')}${esc(T('openStartup'))}</button></section>` : ''}
         </div>`
     }
 
@@ -275,7 +275,7 @@
       const s = S.snap; if (!s) return
       const items = s.apps.flatMap(a => a.rec.map(row => ({ row, action: 'apply' })))
       if (!items.length) return
-      try { await root.showConfirm({ title: T('ctaTune', { n: items.length }), body: esc(T('confirmBody', { n: items.length })), okText: T('apply'), okStyle: 'primary', icon: 'fa-wand-magic-sparkles' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('ctaTune', { n: items.length }), body: esc(T('confirmBody', { n: items.length })), okText: T('apply'), okStyle: 'primary', icon: 'wand-magic-sparkles' }) } catch (e) { return }
       execute(items, T('whatAll', { n: items.length }))
     }
     async function rules(req) {

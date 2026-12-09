@@ -75,22 +75,22 @@
       </section>
       <section class="hm-sec hm-ledger" id="hm-ledger-s"><header class="hm-sec-h"><div><h3>${esc(T('proofTitle'))}</h3><p>${esc(T('proofLead'))}</p></div></header><div id="hm-ledger"></div></section>
       <div class="hm-games-row" id="hm-games-row"><div id="hm-games"></div><div id="hm-last" class="hm-last" hidden></div></div>
-      <section class="aria-panel j-card" style="display:none" id="db-aria-panel">
+      <section class="aria-panel j-card" id="db-aria-panel">
         <div class="j-card-head"><div><h3 class="j-card-title">${tUI('ariaTitle')} <span class="aria-pulse" id="aria-pulse-dot"></span></h3><p class="j-card-sub">${tUI('ariaSubtitle')}</p></div></div>
         <div class="j-card-body">
-          <div id="aria-fps-counter" class="j-stack" style="display:none">
+          <div id="aria-fps-counter" class="j-stack">
             <div class="j-home-fps-row">${[['ariaAvgFps', 'aria-fps-avg', 'ok'], ['ariaLow1Fps', 'aria-fps-low1', 'warn'], ['ariaFpsStab', 'aria-fps-stab', 'info']].map(([k, id, tn]) => `<div class="j-stat j-home-fps"><div class="j-stat-label">${tUI(k)}</div><div class="j-stat-value j-stat-${tn}" id="${id}">—</div></div>`).join('')}</div>
             <canvas id="aria-fps-sparkline" class="j-home-fps-spark" width="300" height="28"></canvas>
           </div>
           <div id="aria-anomaly-feed" class="j-home-feed-scroll"></div>
-          <div id="aria-session-summary" class="j-callout j-callout-info" style="display:none"><div class="j-grow">
+          <div id="aria-session-summary" class="j-callout j-callout-info"><div class="j-grow">
             <div class="j-hstack"><b>${tUI('ariaSessionSummaryTitle')}</b>${settings.isPremium ? `<button class="j-btn j-btn-sm" type="button" onclick="ariaShowSessionCoach()">${ic('brain')}${tUI('ariaSessionCoachBtn')}</button>` : ''}</div>
             <div id="aria-session-summary-body" class="j-home-chips"></div></div></div>
           <div class="j-stat-label">${tUI('ariaInsightTitle')}</div><div id="aria-insight-feed" class="j-home-feed-scroll"></div>
-          <div id="aria-journal-panel" style="display:none"><div class="j-stat-label">${ic('book-open')} ${tUI('ariaJournalTitle')}</div><div id="aria-journal-entries" class="j-stack"></div></div>
+          <div id="aria-journal-panel"><div class="j-stat-label">${ic('book-open')} ${tUI('ariaJournalTitle')}</div><div id="aria-journal-entries" class="j-stack"></div></div>
         </div>
       </section>
-      <section id="db-frame-session-panel" class="j-card" style="display:none">
+      <section id="db-frame-session-panel" class="j-card">
         <div class="j-card-head"><h3 class="j-card-title">${ic('chart-line')} ${tUI('dashFrameSession')} <span id="db-frame-session-game" class="j-badge"></span></h3>
           <button class="j-btn j-btn-ghost j-btn-sm j-btn-icon" type="button" aria-label="${esc(tUI('ttDismiss'))}" onclick="document.getElementById('db-frame-session-panel').style.display='none'">${ic('xmark')}</button></div>
         <div class="j-card-body"><div id="db-frame-session-stats" class="j-home-chips"></div><canvas id="db-frame-session-canvas" class="j-home-fps-spark" width="600" height="60"></canvas></div>
@@ -247,11 +247,11 @@
     function paintCaption() {
       const cpuShort = (si.cpu || '').replace(/\((R|TM)\)/gi, '').replace(/\s+/g, ' ').trim().split('@')[0].trim().replace(/^(\d+(st|nd|rd|th) Gen )?(Intel|AMD) /i, '').replace(/ \d+-Core Processor$/i, '').replace(/ Processor$/i, '').trim()
       const gpuShort = (si.gpu || '').replace(/NVIDIA |AMD |GeForce |Radeon /gi, '').trim()
-      const rows = [cpuShort && ['fa fa-microchip', cpuShort], gpuShort && ['fa fa-display', gpuShort], si.ramGB && ['fa fa-memory', si.ramGB + ' GB']].filter(Boolean)
+      const rows = [cpuShort && ['microchip', cpuShort], gpuShort && ['display', gpuShort], si.ramGB && ['memory', si.ramGB + ' GB']].filter(Boolean)
       const notes = notesNow()
       const last = S.snap && S.snap.facts.autoOpti.lastAt
       q('#db-identity-card').innerHTML = `<div class="hm-cap-main"><span class="hm-cap-i">${ic(si.isLaptop ? 'laptop' : 'desktop')}</span><b>${esc(si.computerName || T('myPc'))}</b></div>
-        <div class="hm-chips">${rows.map(([i, t]) => `<span class="hm-chip"><i class="${i}" aria-hidden="true"></i> ${esc(t)}</span>`).join('')}</div>
+        <div class="hm-chips">${rows.map(([i, t]) => `<span class="hm-chip">${JylliIcons.svg(i)} ${esc(t)}</span>`).join('')}</div>
         <div class="hm-cap-meta"><span>${esc(T('uptime'))} <b class="hm-num" id="db-identity-uptime">–</b></span><span>${esc(T('lastOpt'))} <b class="hm-num">${last ? esc(agoText(P.ago(last, Date.now()))) : esc(T('never'))}</b></span>
         ${notes.length ? `<button type="button" class="hm-chip" data-act="notes" data-tone="warn" aria-expanded="false" aria-controls="hm-notes">${ic('circle-info')} ${esc(T('notesChip', { n: notes.length }))}</button>` : ''}</div>`
       q('#hm-notes').innerHTML = `<h4>${esc(T('notesTitle'))}</h4><ul>${notes.map(([t, x]) => `<li data-tone="${t}">${ic('circle-info')} <span>${esc(x)}</span></li>`).join('')}</ul>`
@@ -550,11 +550,11 @@
         else if (a.type === 'tab') { S.busy = null; showPage(a.page, a.tab); return }
         else if (a.type === 'admin') { S.busy = null; A().relaunchAdmin(); return }
         else if (a.type === 'batch') {
-          const ok = await confirmIt({ title: copyOf(m).title, body: tG('concierge', 'confirmBatch', { n: a.ids.length }), okText: T('btn_batch'), okStyle: 'primary', icon: 'fa-circle-check' })
+          const ok = await confirmIt({ title: copyOf(m).title, body: tG('concierge', 'confirmBatch', { n: a.ids.length }), okText: T('btn_batch'), okStyle: 'primary', icon: 'circle-check' })
           if (ok) { await applyTweakBatch(a.ids, 'apply'); if (m.kind === 'concierge') conciergeMark(m.id, 'done'); done = true }
         } else if (a.type === 'drift' || a.type === 'ai') {
           const ids = a.type === 'drift' ? a.ids : [a.id]
-          const ok = await confirmIt({ title: copyOf(m).title, body: T('confirmApply', { n: ids.length }), okText: T(a.type === 'drift' ? 'btn_drift' : 'btn_ai'), okStyle: 'primary', icon: 'fa-circle-check' })
+          const ok = await confirmIt({ title: copyOf(m).title, body: T('confirmApply', { n: ids.length }), okText: T(a.type === 'drift' ? 'btn_drift' : 'btn_ai'), okStyle: 'primary', icon: 'circle-check' })
           if (ok) { await applyTweakBatch(ids, 'apply'); if (a.type === 'drift') await A().home2Drift(); else S.ai = S.ai.filter(x => x.id !== a.id); done = true }
         }
       } catch { /* the flow reports its own errors */ }
@@ -573,7 +573,7 @@
     async function undoMark(key) {
       const m = S.strip && S.strip.marks.find(x => x.key === key)
       if (!m) return
-      const ok = await confirmIt({ title: T('undoTitle'), body: T('undoBody', { n: m.n }), okText: T('undo'), okStyle: 'warning', icon: 'fa-rotate-left' })
+      const ok = await confirmIt({ title: T('undoTitle'), body: T('undoBody', { n: m.n }), okText: T('undo'), okStyle: 'warning', icon: 'rotate-left' })
       if (!ok) return
       let r = null
       try { r = m.batchId ? (m.via === 'auto-opti' ? await A().aoUndo({ batchId: m.batchId }) : await A().journalUndo({ target: { batchId: m.batchId } })) : await A().journalUndo({ target: { entryId: m.entryId } }) } catch {}
@@ -583,7 +583,7 @@
     async function undoLast() {
       const id = lastBatchUndoable()
       if (!id) return
-      const ok = await confirmIt({ title: T('undoTitle'), body: T('undoLastBody'), okText: T('undo'), okStyle: 'warning', icon: 'fa-rotate-left' })
+      const ok = await confirmIt({ title: T('undoTitle'), body: T('undoLastBody'), okText: T('undo'), okStyle: 'warning', icon: 'rotate-left' })
       if (!ok) return
       try { await A().aoUndo({ batchId: id }) } catch {}
       await refresh(); await loadHistory()

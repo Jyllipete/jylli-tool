@@ -18,7 +18,7 @@
     ol.setAttribute('aria-label', T('pathLabel'))
     ol.innerHTML = ORDER.map((id, i) => `${i ? `<li class="nt-conn" data-for="${id}" data-tone="idle" aria-hidden="true"><i class="nt-pk"></i><i class="nt-pk b"></i></li>` : ''}
       <li class="nt-node" data-id="${id}" data-tone="idle" tabindex="0">
-        <span class="nt-ico"><i class="fa fa-${P.NODE_ICON[id]}" aria-hidden="true"></i></span>
+        <span class="nt-ico">${JylliIcons.svg(P.NODE_ICON[id])}</span>
         <span class="nt-name">${esc(T('nd_' + id))}</span>
         <span class="nt-val"><b data-v>–</b><small data-u></small></span>
         <span class="nt-sub" data-s></span>
@@ -43,7 +43,7 @@
         let name = T('nd_' + id)
         if (id === 'link') name = T(n && n.v && n.v.kind === 'wifi' ? 'nd_wifi' : n && n.v && n.v.kind === 'ethernet' ? 'nd_ethernet' : 'nd_link')
         li.querySelector('.nt-name').textContent = name
-        if (id === 'link') li.querySelector('.nt-ico i').className = 'fa fa-' + (n && n.v && n.v.kind === 'ethernet' ? 'ethernet' : 'wifi')
+        if (id === 'link') JylliIcons.swap(li.querySelector('.nt-ico i, .nt-ico svg'), n && n.v && n.v.kind === 'ethernet' ? 'ethernet' : 'wifi')
         li.querySelector('[data-v]').textContent = id === 'pc' ? '' : t.value
         li.querySelector('[data-u]').textContent = t.unit
         let sub = t.sub.map(s => T('nd_' + s.k, { v: s.v })).join(' · ')

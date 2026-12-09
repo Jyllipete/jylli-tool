@@ -15,7 +15,7 @@
     ] },
     windows: { v: 2, stops: [
       T('windows-search', ['Find a switch', 'Search by name or effect, or filter to what is recommended, set, or was put back by Windows.'], ['Etsi säädin', 'Hae nimellä tai vaikutuksella, tai suodata suositeltuihin, asetettuihin tai Windowsin palauttamiin.']),
-      T('tweak-card', ['Reading a row', 'The glyph is the live state, read from Windows. The switch changes it, and the row confirms what Windows really says afterwards. Open a row to see exactly which settings it touches.'], ['Rivin lukeminen', 'Kuvake on todellinen tila, luettu Windowsista. Kytkin muuttaa sitä, ja rivi vahvistaa jälkeenpäin mitä Windows oikeasti sanoo. Avaa rivi nähdäksesi tarkasti mitä asetuksia se koskee.']),
+      T('tweak-row', ['Reading a row', 'The glyph is the live state, read from Windows. The switch changes it, and the row confirms what Windows really says afterwards. Open a row to see exactly which settings it touches.'], ['Rivin lukeminen', 'Kuvake on todellinen tila, luettu Windowsista. Kytkin muuttaa sitä, ja rivi vahvistaa jälkeenpäin mitä Windows oikeasti sanoo. Avaa rivi nähdäksesi tarkasti mitä asetuksia se koskee.']),
       T('windows-undo', ['Every change can be undone', 'This undoes your last batch of changes in one step. The History view lists every change with its own undo.'], ['Jokaisen muutoksen voi perua', 'Tämä perii viimeisimmän muutoserän yhdellä askeleella. Historia-näkymä listaa jokaisen muutoksen omalla peruutuksellaan.']),
     ] },
     cpumem: { v: 2, tag: { 'cpumem-die': '[data-tour="cm-die"]', 'cpumem-mem': '[data-tour="cm-mem"]', 'cpumem-finds': '[data-tour="cm-finds"]', 'cpumem-views': '[data-tour="cm-views"]' }, stops: [

@@ -30,7 +30,7 @@
       .map(([k, v]) => v === true ? k : `${k}="${esc(v)}"`).join(' ')
   }
   const cls = (...c) => c.flat().filter(Boolean).join(' ')
-  const icon = name => name ? html`<i class="fa fa-${name.replace(/[^\w-]/g, '')}" aria-hidden="true"></i>` : ''
+  const icon = name => name ? html`${raw(JylliIcons.svg(name.replace(/[^\w-]/g, '')))}` : ''
 
   const ui = { html, raw, esc, SafeHtml, attrs, cls, icon }
 
@@ -78,7 +78,7 @@
   // Impact bars: level 1-3 plus a label
   ui.impact = (level, label) => { const n = Math.max(0, Math.min(3, Number(level) || 0)); return html`<span class="j-impact"><span class="j-bars" aria-hidden="true"><i class="${n >= 1 ? 'j-on' : ''}"></i><i class="${n >= 2 ? 'j-on' : ''}"></i><i class="${n >= 3 ? 'j-on' : ''}"></i></span>${label}</span>` }
   ui.skeleton = (w = '100%', h = 12) => html`<span class="j-skeleton" style="width:${typeof w === 'number' ? w + 'px' : esc(w)};height:${Number(h) || 12}px"></span>`
-  ui.spinner = label => html`<span class="j-loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>${label ? html`<span>${label}</span>` : ''}</span>`
+  ui.spinner = label => html`<span class="j-loading">${raw(JylliIcons.svg('spinner', { cls: 'j-spin' }))}${label ? html`<span>${label}</span>` : ''}</span>`
   ui.callout = (text, tone = 'info', ic) => html`<div class="${cls('j-callout', 'j-callout-' + tone)}">${icon(ic || ({ info: 'circle-info', ok: 'circle-check', warn: 'triangle-exclamation', danger: 'circle-exclamation' })[tone])}<div>${text}</div></div>`
 
   // Premium lock panel: a short pitch plus one action. The caller supplies translated strings.

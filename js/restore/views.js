@@ -21,7 +21,7 @@
     return p.desc || c.T('n_unnamed')
   }
 
-  const btn = (act, label, cls, icon, extra) => `<button type="button" class="${cls}" data-act="${act}"${extra || ''}>${icon ? `<i class="fa fa-${icon}" aria-hidden="true"></i>` : ''}${c0(label)}</button>`
+  const btn = (act, label, cls, icon, extra) => `<button type="button" class="${cls}" data-act="${act}"${extra || ''}>${icon ? `${JylliIcons.svg(icon)}` : ''}${c0(label)}</button>`
   const c0 = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
 
   // ── stage ──
@@ -33,11 +33,11 @@
     } else if (S.creating) {
       tone = 'accent'; eyebrow = T('eyeCreate'); title = T('vCreate'); lead = T('vCreateS')
       const order = ['check', 'snapshot', 'verify'], at = Math.max(0, order.indexOf(S.creating.phase))
-      steps = `<ol class="rs-steps" aria-label="${esc(T('vCreate'))}">${order.map((k, i) => `<li data-state="${i < at ? 'done' : i === at ? 'now' : 'next'}"><i class="fa fa-${i < at ? 'check' : i === at ? 'circle-notch fa-spin' : 'circle'}" aria-hidden="true"></i>${esc(T('step_' + k))}</li>`).join('')}</ol>`
-      actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+      steps = `<ol class="rs-steps" aria-label="${esc(T('vCreate'))}">${order.map((k, i) => `<li data-state="${i < at ? 'done' : i === at ? 'now' : 'next'}">${JylliIcons.svg(i < at ? 'check' : i === at ? 'circle-notch spin' : 'circle')}${esc(T('step_' + k))}</li>`).join('')}</ol>`
+      actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
     } else if (S.busy) {
       tone = 'accent'; eyebrow = T('eyeBusy'); title = S.busy; lead = T('busyS')
-      actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+      actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
     } else if (!s) {
       eyebrow = T('eyeScan'); title = S.failed ? T('vFail') : T('vScan'); lead = S.failed ? T('vFailS') : T('vScanS'); tone = S.failed ? 'warn' : 'idle'
       if (S.failed) actions = btn('rescan', T('retry'), 'nt-cta', 'arrows-rotate')
@@ -105,7 +105,7 @@
     return list.map(f => {
       const act = { none: 'create', stale: 'create', policy: 'protect', vss: 'protection-open', unprotected: 'history' }[f.kind]
       const label = { create: T('ctaCreate'), protect: T('ctaOn'), 'protection-open': T('openProtection'), history: T('openHistory') }[act]
-      return `<div class="rs-find" data-tone="${f.tone}"><span class="rs-find-i"><i class="fa fa-${f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info'}" aria-hidden="true"></i></span>
+      return `<div class="rs-find" data-tone="${f.tone}"><span class="rs-find-i">${JylliIcons.svg(f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span>
         <span class="rs-find-t"><b>${esc(T('fT_' + f.kind, f.vars))}</b><span>${esc(T('fS_' + f.kind, f.vars))}</span></span>${act ? `<button type="button" class="nt-sec sm" data-act="${act}">${esc(label)}</button>` : ''}</div>`
     }).join('')
   }
@@ -117,21 +117,21 @@
     const nm = V.nameOf(c, p)
     const after = P.afterLabel(p)
     return `<div class="rs-row" role="option" tabindex="0" data-act="open" data-seq="${p.seq}" data-group="${p.group}" aria-selected="${S.sel === p.seq}">
-      <span class="rs-ico" data-group="${p.group}"><i class="fa fa-${ic}" aria-hidden="true"></i></span>
+      <span class="rs-ico" data-group="${p.group}">${JylliIcons.svg(ic)}</span>
       <span class="rs-nm"><b>${esc(nm)}</b><i>${esc(T('o_' + p.origin))} · #${p.seq}</i></span>
       <span class="rs-when"><b>${esc(p.at != null ? dateOf(p.at) : '–')}</b><i>${esc(p.at != null ? ageText(c, Date.now() - p.at) : '')}</i></span>
       <span class="rs-after">${after ? `<em title="${esc(T('afterTip'))}">${esc(T('afterN', { n: after }))}</em>` : ''}</span>
-      <span class="rs-go" aria-hidden="true"><i class="fa fa-chevron-right"></i></span></div>`
+      <span class="rs-go" aria-hidden="true">${JylliIcons.svg('chevron-right')}</span></div>`
   }
   V.list = function (c) {
     const { T, esc, P, S } = c, s = S.snap
     if (!s) return S.failed
-      ? `<div class="nt-empty rs-empty"><i class="fa fa-plug-circle-exclamation" aria-hidden="true"></i><b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
+      ? `<div class="nt-empty rs-empty">${JylliIcons.svg('plug-circle-exclamation')}<b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
       : `<div class="rs-list" aria-busy="true">${Array.from({ length: 5 }, () => '<div class="rs-rowsk"></div>').join('')}</div>`
-    if (!s.read) return `<div class="nt-empty rs-empty"><i class="fa fa-circle-question" aria-hidden="true"></i><b>${esc(T('unreadT'))}</b><span>${esc(T(s.admin === false ? 'unreadAdminS' : 'unreadS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
-    if (!s.points.length) return `<div class="nt-empty rs-empty"><i class="fa fa-life-ring" aria-hidden="true"></i><b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span></div>`
+    if (!s.read) return `<div class="nt-empty rs-empty">${JylliIcons.svg('circle-question')}<b>${esc(T('unreadT'))}</b><span>${esc(T(s.admin === false ? 'unreadAdminS' : 'unreadS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
+    if (!s.points.length) return `<div class="nt-empty rs-empty">${JylliIcons.svg('life-ring')}<b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span></div>`
     const rows = P.filterPoints(s.points, S.filter)
-    if (!rows.length) return `<div class="nt-empty rs-empty"><i class="fa fa-filter" aria-hidden="true"></i><b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { f: T('chip_' + S.filter) }))}</span><button type="button" class="nt-sec sm" data-act="clear-filter">${esc(T('clearFilter'))}</button></div>`
+    if (!rows.length) return `<div class="nt-empty rs-empty">${JylliIcons.svg('filter')}<b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { f: T('chip_' + S.filter) }))}</span><button type="button" class="nt-sec sm" data-act="clear-filter">${esc(T('clearFilter'))}</button></div>`
     return `<div class="rs-list" role="listbox" aria-label="${esc(T('listLabel'))}">${rows.map(p => V.row(c, p)).join('')}</div>`
   }
 
@@ -181,7 +181,7 @@
       const ok = lr.status === 'succeeded'
       rows.push({ tone: ok ? 'ok' : 'warn', icon: ok ? 'circle-check' : 'triangle-exclamation', t: T('rc_' + lr.status + 'T', { seq: lr.seq }), s: T('rc_' + lr.status + 'S', { n: lr.marked, tweaks: lr.tweaks }), act: 'ack', label: T('dismiss') })
     }
-    return rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico"><i class="fa fa-${r.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
+    return rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico">${JylliIcons.svg(r.icon)}</span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
   }
 
   // ── the point sheet ──
@@ -190,25 +190,25 @@
     const nm = V.nameOf(c, p)
     const list = (items, fn, more) => (items.length ? `<ul class="rs-ul">${items.map(fn).join('')}</ul>${more > 0 ? `<p class="rs-more">${esc(T('shMore', { n: more }))}</p>` : ''}` : '')
     const chg = pv.changeCount
-      ? list(pv.changes.slice(0, 8), x => `<li><i class="fa fa-sliders" aria-hidden="true"></i><span>${esc(x.name)}</span><em>${esc(dateOf(x.ts))}</em></li>`, pv.changeCount - Math.min(8, pv.changes.length))
+      ? list(pv.changes.slice(0, 8), x => `<li>${JylliIcons.svg('sliders')}<span>${esc(x.name)}</span><em>${esc(dateOf(x.ts))}</em></li>`, pv.changeCount - Math.min(8, pv.changes.length))
       : `<p class="rs-none">${esc(T('shNoChanges'))}</p>`
-    const later = pv.programsLaterCount ? list(pv.programsLater.slice(0, 8), x => `<li><i class="fa fa-box-open" aria-hidden="true"></i><span>${esc(x.name)}</span><em>${esc(dayOf(x.day))}</em></li>`, pv.programsLaterCount - Math.min(8, pv.programsLater.length)) : `<p class="rs-none">${esc(T('shNoPrograms'))}</p>`
-    const same = pv.programsSameCount ? `<p class="rs-sub">${esc(T('shSame', { n: pv.programsSameCount }))}</p>${list(pv.programsSame.slice(0, 5), x => `<li><i class="fa fa-box-open" aria-hidden="true"></i><span>${esc(x.name)}</span></li>`, pv.programsSameCount - Math.min(5, pv.programsSame.length))}` : ''
+    const later = pv.programsLaterCount ? list(pv.programsLater.slice(0, 8), x => `<li>${JylliIcons.svg('box-open')}<span>${esc(x.name)}</span><em>${esc(dayOf(x.day))}</em></li>`, pv.programsLaterCount - Math.min(8, pv.programsLater.length)) : `<p class="rs-none">${esc(T('shNoPrograms'))}</p>`
+    const same = pv.programsSameCount ? `<p class="rs-sub">${esc(T('shSame', { n: pv.programsSameCount }))}</p>${list(pv.programsSame.slice(0, 5), x => `<li>${JylliIcons.svg('box-open')}<span>${esc(x.name)}</span></li>`, pv.programsSameCount - Math.min(5, pv.programsSame.length))}` : ''
     const r = pv.ready
     const checks = [
       [r.admin, T('chkAdmin'), T('chkAdminBad')],
       [!r.onBattery, T('chkPower'), T('chkPowerBad', { pct: r.batteryPct == null ? '' : r.batteryPct })],
       [!r.diskLow, T('chkDisk'), T('chkDiskBad')],
-    ].map(x => `<li data-ok="${x[0] ? 1 : 0}"><i class="fa fa-${x[0] ? 'circle-check' : 'triangle-exclamation'}" aria-hidden="true"></i><span>${esc(x[0] ? x[1] : x[2])}</span></li>`).join('')
-    return `<header class="nt-sheet-h rs-sh"><span class="rs-ico big" data-group="${p.group}"><i class="fa fa-${c.P.ORIGIN_ICON[p.origin] || 'life-ring'}" aria-hidden="true"></i></span>
+    ].map(x => `<li data-ok="${x[0] ? 1 : 0}">${JylliIcons.svg(x[0] ? 'circle-check' : 'triangle-exclamation')}<span>${esc(x[0] ? x[1] : x[2])}</span></li>`).join('')
+    return `<header class="nt-sheet-h rs-sh"><span class="rs-ico big" data-group="${p.group}">${JylliIcons.svg(c.P.ORIGIN_ICON[p.origin] || 'life-ring')}</span>
         <div><h3>${esc(nm)}</h3><p>${esc(T('o_' + p.origin))} · #${p.seq} · ${esc(p.at != null ? dateOf(p.at) : '–')}</p></div></header>
       <div class="rs-sh-body">
         <section><h4>${esc(T('shWhat'))}</h4><p class="rs-sub">${esc(T('shChanges', { n: pv.changeCount }))}</p>${chg}
           <p class="rs-sub">${esc(T('shPrograms'))}</p>${later}${same}</section>
-        <section><h4>${esc(T('shFacts'))}</h4><ul class="rs-ul plain"><li><i class="fa fa-file-shield" aria-hidden="true"></i><span>${esc(T('shF1'))}</span></li><li><i class="fa fa-gears" aria-hidden="true"></i><span>${esc(T('shF2'))}</span></li><li><i class="fa fa-power-off" aria-hidden="true"></i><span>${esc(T('shF3'))}</span></li></ul></section>
+        <section><h4>${esc(T('shFacts'))}</h4><ul class="rs-ul plain"><li>${JylliIcons.svg('file-shield')}<span>${esc(T('shF1'))}</span></li><li>${JylliIcons.svg('gears')}<span>${esc(T('shF2'))}</span></li><li>${JylliIcons.svg('power-off')}<span>${esc(T('shF3'))}</span></li></ul></section>
         <section><h4>${esc(T('shReady'))}</h4><ul class="rs-ul checks">${checks}</ul></section>
       </div>
       <label class="rs-ack"><input type="checkbox" data-ack><span>${esc(T('shAck'))}</span></label>
-      <footer class="nt-sheet-f rs-sh-f"><button type="button" class="nt-sec warn" data-del><i class="fa fa-trash" aria-hidden="true"></i>${esc(T('shDelete'))}</button><span class="rs-grow"></span><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go disabled><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(T('shRestore'))}</button></footer>`
+      <footer class="nt-sheet-f rs-sh-f"><button type="button" class="nt-sec warn" data-del>${JylliIcons.svg('trash')}${esc(T('shDelete'))}</button><span class="rs-grow"></span><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go disabled>${JylliIcons.svg('rotate-left')}${esc(T('shRestore'))}</button></footer>`
   }
 })(typeof window !== 'undefined' ? window : globalThis)

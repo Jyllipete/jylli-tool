@@ -32,7 +32,8 @@
 .hs-ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-3); color: var(--c-text-secondary); font-size: 12px; }
 .hs-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .hs-n b { font-size: var(--font-size-base, 14px); font-weight: 600; color: var(--c-text-primary); overflow-wrap: anywhere; }
-.hs-n i { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
+.hs-n i, .hs-n svg.j-ic { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
+.hs-n svg.j-ic { width: 1.2em; height: 1.2em; }
 .hs-row:not([data-st="active"]) .hs-n b { color: var(--c-text-secondary); font-weight: 500; }
 .hs-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .hs .nt-chip-s.hs-exact { background: var(--c-success-muted); color: var(--c-success); }
@@ -47,7 +48,8 @@
 .hs-diff-t thead th { font-size: 11px; color: var(--c-text-tertiary); }
 .hs-diff-t tbody th { min-width: 220px; }
 .hs-diff-t td b { color: var(--c-text-primary); font-weight: 600; }
-.hs-diff-t i { font-style: normal; color: var(--c-text-tertiary); }
+.hs-diff-t i, .hs-diff-t svg.j-ic { font-style: normal; color: var(--c-text-tertiary); }
+.hs-diff-t svg.j-ic { width: 1.2em; height: 1.2em; }
 .hs-foot { margin: 0; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); overflow-wrap: anywhere; }
 .hs-row details > .hs-foot { padding: 0 0 12px 42px; }
 .hs .hs-more { align-self: center; }
@@ -56,7 +58,8 @@
 .hs-older > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; cursor: pointer; }
 .hs-older > summary span:first-child { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .hs-older > summary b { font-size: var(--font-size-base, 14px); color: var(--c-text-primary); }
-.hs-older > summary i { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
+.hs-older > summary i, .hs-older > summary svg.j-ic { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
+.hs-older > summary svg.j-ic { width: 1.2em; height: 1.2em; }
 .hs-count { font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
 .hs-older-b { border-top: 1px solid var(--hairline); }
 .hs-older-b [data-oldlist] > .hs-foot, .hs-older-b [data-oldlist] > .hs-err { margin: 0; padding: 14px; }

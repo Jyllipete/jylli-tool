@@ -72,27 +72,27 @@
 
     function paint() {
       const t = S.test
-      const head = `<header class="nt-card-h"><div><b>${esc(T('testTitle'))}</b><span>${esc(T('testSub'))}</span></div>${t.phase === 'run' ? `<button type="button" class="nt-sec sm" data-t="stop"><i class="fa fa-stop" aria-hidden="true"></i>${esc(T('testStop'))}</button>` : ''}</header>`
+      const head = `<header class="nt-card-h"><div><b>${esc(T('testTitle'))}</b><span>${esc(T('testSub'))}</span></div>${t.phase === 'run' ? `<button type="button" class="nt-sec sm" data-t="stop">${JylliIcons.svg('stop')}${esc(T('testStop'))}</button>` : ''}</header>`
       if (t.phase === 'run') {
-        card.innerHTML = head + `<div class="gp-test-run"><canvas width="640" height="360" aria-hidden="true"></canvas><div class="gp-test-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="--p:0"></i></div><p class="gp-test-note" data-note>${esc(T('testRunning', { s: Math.round(dur / 1000) }))}</p></div>`
+        card.innerHTML = head + `<div class="gp-test-run"><canvas width="640" height="360" aria-hidden="true"></canvas><div class="gp-test-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="gp-test-note" data-note>${esc(T('testRunning', { s: Math.round(dur / 1000) }))}</p></div>`
         canvas = card.querySelector('canvas')
         return
       }
       canvas = null
       const rep = S.report || (S.tests && S.tests[0]) || null
       let body = ''
-      if (t.phase === 'abort') body += `<div class="gp-test-abort" data-tone="${t.reason === 'hot-core' || t.reason === 'hot-spot' ? 'warn' : 'info'}"><i class="fa fa-circle-info" aria-hidden="true"></i><div><b>${esc(T('abT_' + reasonKey(t.reason)))}</b><span>${esc(T('abS_' + reasonKey(t.reason)))}</span></div></div>`
+      if (t.phase === 'abort') body += `<div class="gp-test-abort" data-tone="${t.reason === 'hot-core' || t.reason === 'hot-spot' ? 'warn' : 'info'}">${JylliIcons.svg('circle-info')}<div><b>${esc(T('abT_' + reasonKey(t.reason)))}</b><span>${esc(T('abS_' + reasonKey(t.reason)))}</span></div></div>`
       if (rep && rep.ok) {
         const rows = P.reportRows(rep)
         const d = S.delta
         const dtxt = { work: d && d.work != null ? P.signed(d.work, 1) + '%' : null, clock: d && d.clock != null ? P.signed(d.clock) + ' MHz' : null, power: d && d.power != null ? P.signed(d.power) + ' W' : null, temp: d && d.temp != null ? P.signed(d.temp) + ' °C' : null }
         body += `<dl class="gp-rep">${rows.map(r => `<div data-tone="${r.tone || ''}"><dt>${esc(T('rep_' + r.k))}</dt><dd class="mono">${esc(r.main)}<small>${esc(r.unit)}</small></dd><dd class="gp-rep-sub">${r.sub ? esc(T('repSub_' + r.k, { v: r.sub })) : ''}${dtxt[r.k] ? `<span class="gp-delta" data-sign="${dtxt[r.k][0] === '+' ? 'up' : 'down'}">${esc(dtxt[r.k])}</span>` : ''}</dd></div>`).join('')}</dl>`
         const lim = rep.limiter ? T('repLim_' + rep.limiter.id, { pct: rep.limiter.pct }) : ''
-        body += `<p class="gp-rep-lim">${esc(lim)}${rep.wrongGpu ? ` <span class="gp-warn"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('repWrongGpu', { r: rep.renderer || '?' }))}</span>` : ''}</p>`
+        body += `<p class="gp-rep-lim">${esc(lim)}${rep.wrongGpu ? ` <span class="gp-warn">${JylliIcons.svg('triangle-exclamation')}${esc(T('repWrongGpu', { r: rep.renderer || '?' }))}</span>` : ''}</p>`
         body += `<p class="gp-rep-meta">${esc(T('repWhen', { when: agoText(rep.at) }))}${d && d.workSame ? ' · ' + esc(T('repSame')) : ''}</p>`
       } else if (t.phase !== 'abort') body += `<p class="gp-test-hint">${esc(T('testHint'))}</p>`
       const why = S.live === 'paused' ? 'game' : null
-      card.innerHTML = head + body + `<div class="nt-actions"><button type="button" class="nt-cta" data-t="start"${why || S.phase !== 'ready' ? ' disabled' : ''}><i class="fa fa-play" aria-hidden="true"></i>${esc(T(rep && rep.ok ? 'testAgain' : 'testRun'))}</button>${why ? `<span class="gp-test-why">${esc(T('abS_game'))}</span>` : ''}</div>`
+      card.innerHTML = head + body + `<div class="nt-actions"><button type="button" class="nt-cta" data-t="start"${why || S.phase !== 'ready' ? ' disabled' : ''}>${JylliIcons.svg('play')}${esc(T(rep && rep.ok ? 'testAgain' : 'testRun'))}</button>${why ? `<span class="gp-test-why">${esc(T('abS_game'))}</span>` : ''}</div>`
     }
 
     async function start() {

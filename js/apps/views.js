@@ -15,8 +15,8 @@
   V.levels = (ctx, a) => {
     const { T, esc, S } = ctx
     const premium = !!(S.snap && S.snap.premium)
-    if (a.levels.length < 2) return `<span class="ap-fixed"><i class="fa fa-lock" aria-hidden="true"></i>${esc(T('gtWhy_' + a.role))}</span>`
-    return `<div class="ap-lv" role="group" aria-label="${esc(T('lvLabel'))}">${a.levels.map(l => `<button type="button" data-act="level" data-id="${esc(a.id)}" data-level="${l.id}" aria-pressed="${a.level === l.id}"${l.locked ? ' data-locked="1"' : ''} title="${esc(T('lvS_' + l.id))}">${l.locked ? '<i class="fa fa-lock" aria-hidden="true"></i>' : ''}${esc(T('lv_' + l.id))}</button>`).join('')}</div>${premium ? '' : ''}`
+    if (a.levels.length < 2) return `<span class="ap-fixed">${JylliIcons.svg('lock')}${esc(T('gtWhy_' + a.role))}</span>`
+    return `<div class="ap-lv" role="group" aria-label="${esc(T('lvLabel'))}">${a.levels.map(l => `<button type="button" data-act="level" data-id="${esc(a.id)}" data-level="${l.id}" aria-pressed="${a.level === l.id}"${l.locked ? ' data-locked="1"' : ''} title="${esc(T('lvS_' + l.id))}">${l.locked ? '' + JylliIcons.svg('lock') + '' : ''}${esc(T('lv_' + l.id))}</button>`).join('')}</div>${premium ? '' : ''}`
   }
 
   V.gametime = function (host, ctx) {
@@ -42,7 +42,7 @@
         <p class="ap-foot">${esc(on ? T(stepping === 1 ? 'gtNow_1' : 'gtNow', { n: stepping }) : T('gtOffNote'))}</p>
       </section>
       <section class="ap-card"><div class="ap-card-h"><b>${esc(T('gtListT'))}</b><span>${esc(T('gtListS'))}</span></div>
-        <div class="ap-gl">${rows || `<div class="nt-empty"><i class="fa fa-grid-2" aria-hidden="true"></i><b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span></div>`}</div></section>
+        <div class="ap-gl">${rows || `<div class="nt-empty">${JylliIcons.svg('grid-2')}<b>${esc(T('emptyT'))}</b><span>${esc(T('emptyS'))}</span></div>`}</div></section>
       <section class="ap-card ap-how"><div class="ap-card-h"><b>${esc(T('gtHowT'))}</b></div>
         <ol><li>${esc(T('gtHow1'))}</li><li>${esc(T('gtHow2'))}</li><li>${esc(T('gtHow3'))}</li></ol>
         <p class="ap-foot">${esc(T('gtProtected'))}</p></section>`
@@ -56,15 +56,15 @@
     const runs = (h.runs || []).slice(0, 12).map(r => {
       const ok = r.items.filter(i => i.ok && !i.noop), undoable = ok.some(i => i.action === 'apply')
       const names = [...new Set(r.items.map(i => P.nameOf(i.app)))].slice(0, 3).join(', ')
-      return `<div class="ap-hr"><span class="ap-hr-i"><i class="fa fa-${undoable ? 'wand-magic-sparkles' : 'rotate-left'}" aria-hidden="true"></i></span><span class="ap-nm"><b>${esc(T('hRun', { ok: ok.length, total: r.items.length }))}</b><i>${esc(names)} · ${esc(when(r.at))}</i></span>${undoable ? `<button type="button" class="nt-sec sm" data-act="undorun" data-run="${esc(r.id)}">${esc(T('undo'))}</button>` : ''}</div>`
+      return `<div class="ap-hr"><span class="ap-hr-i">${JylliIcons.svg(undoable ? 'wand-magic-sparkles' : 'rotate-left')}</span><span class="ap-nm"><b>${esc(T('hRun', { ok: ok.length, total: r.items.length }))}</b><i>${esc(names)} · ${esc(when(r.at))}</i></span>${undoable ? `<button type="button" class="nt-sec sm" data-act="undorun" data-run="${esc(r.id)}">${esc(T('undo'))}</button>` : ''}</div>`
     }).join('')
     const sessions = (h.sessions || []).slice(0, 10).map(x => {
       const d = P.fmtDur(x.seconds)
-      return `<div class="ap-hr"><span class="ap-hr-i"><i class="fa fa-gamepad" aria-hidden="true"></i></span><span class="ap-nm"><b>${esc(x.name || T('gtAGame'))}</b><i>${esc(T('hSess', { n: x.procs, apps: x.apps, dur: T('dur_' + d.k, { n: d.n }) }))} · ${esc(when(x.at))}</i></span>${x.cpuBefore > 0 ? `<span class="ap-hr-v">${esc(P.fmtPct(x.cpuBefore))} → ${esc(P.fmtPct(x.cpuDuring))}</span>` : ''}</div>`
+      return `<div class="ap-hr"><span class="ap-hr-i">${JylliIcons.svg('gamepad')}</span><span class="ap-nm"><b>${esc(x.name || T('gtAGame'))}</b><i>${esc(T('hSess', { n: x.procs, apps: x.apps, dur: T('dur_' + d.k, { n: d.n }) }))} · ${esc(when(x.at))}</i></span>${x.cpuBefore > 0 ? `<span class="ap-hr-v">${esc(P.fmtPct(x.cpuBefore))} → ${esc(P.fmtPct(x.cpuDuring))}</span>` : ''}</div>`
     }).join('')
-    const drift = (h.drift || []).slice(0, 8).map(x => `<div class="ap-hr"><span class="ap-hr-i" data-tone="warn"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></span><span class="ap-nm"><b>${esc(T('row_' + x.row))}</b><i>${esc(P.nameOf(x.app))} · ${esc(when(x.at))}</i></span></div>`).join('')
+    const drift = (h.drift || []).slice(0, 8).map(x => `<div class="ap-hr"><span class="ap-hr-i" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}</span><span class="ap-nm"><b>${esc(T('row_' + x.row))}</b><i>${esc(P.nameOf(x.app))} · ${esc(when(x.at))}</i></span></div>`).join('')
     const sec = (title, sub, body, empty) => `<section class="ap-card"><div class="ap-card-h"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${body || `<div class="ap-hist-empty">${esc(empty)}</div>`}</section>`
     host.innerHTML = sec(T('hRunsT'), T('hRunsS'), runs, T('hRunsNone')) + sec(T('hSessT'), T('hSessS'), sessions, T('hSessNone')) + sec(T('hDriftT'), T('hDriftS'), drift, T('hDriftNone')) +
-      `<p class="ap-foot"><button type="button" class="nt-sec sm" data-act="journal"><i class="fa fa-book" aria-hidden="true"></i>${esc(T('journal'))}</button></p>`
+      `<p class="ap-foot"><button type="button" class="nt-sec sm" data-act="journal">${JylliIcons.svg('book')}${esc(T('journal'))}</button></p>`
   }
 })(typeof window !== 'undefined' ? window : globalThis)

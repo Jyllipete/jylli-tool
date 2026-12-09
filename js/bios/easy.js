@@ -3,7 +3,7 @@
 // (main process); this file only draws it. Every write still goes through the workstation's commit dialog (diff, hold to write,
 // snapshot, read-back, boot trial). Depends on js/bios/workstation.js (JylliBios._api), js/ui.js and index.html globals.
 ;(function (root) {
-  const { html } = root.ui
+  const { html, raw } = root.ui
   const T = (k, v) => root.tG('bios', k, v)
   const has = k => root.tG('bios', k) !== k          // a missing key renders as itself: treat as absent
   const tx = (k, v) => (has(k) ? T(k, v) : '')
@@ -35,12 +35,12 @@
     const canApply = s.changes.length && a.writable
     const btn = canApply ? html`<button type="button" class="j-btn j-btn-secondary j-btn-sm" data-apply="${s.id}">${s.status === 'leave' ? T('easy_putback') : T('easy_apply')}</button>` : ''
     const bios = s.status !== 'good' && (steps.length || s.id === 'raptor' || s.id === 'biosage' || s.id === 'secureboot' || s.reason === 'early-am5')
-      ? html`<button type="button" class="j-btn j-btn-ghost j-btn-sm" data-bios><i class="fa fa-arrow-rotate-right" aria-hidden="true"></i> ${T('easy_restartBios')}</button>` : ''
+      ? html`<button type="button" class="j-btn j-btn-ghost j-btn-sm" data-bios>${raw(JylliIcons.svg('arrow-rotate-right'))} ${T('easy_restartBios')}</button>` : ''
     return html`<article class="bw-sug bw-sug-${s.status}">
       <div class="bw-sug-head"><span class="j-badge j-badge-${tone(s.status)}">${T('easy_status_' + s.status)}</span><h4>${T('easy_' + s.id + '_title', v)}</h4></div>
       <p class="bw-sug-why">${textFor(s)}</p>
-      ${gain ? html`<p class="bw-sug-gain"><i class="fa fa-circle-up" aria-hidden="true"></i> ${gain}</p>` : ''}
-      ${trade ? html`<p class="bw-sug-trade"><i class="fa fa-scale-balanced" aria-hidden="true"></i> ${trade}</p>` : ''}
+      ${gain ? html`<p class="bw-sug-gain">${raw(JylliIcons.svg('circle-up'))} ${gain}</p>` : ''}
+      ${trade ? html`<p class="bw-sug-trade">${raw(JylliIcons.svg('scale-balanced'))} ${trade}</p>` : ''}
       ${s.changes.length && a.writable ? html`<ul class="bw-sug-changes">${s.changes.map(c => html`<li><span>${c.name}</span><span class="bw-mono">${c.fromLabel} → ${c.toLabel}</span></li>`)}</ul>` : ''}
       ${steps.length ? html`<ol class="bw-sug-steps">${steps.map(t => html`<li>${t}</li>`)}</ol>${v.where ? html`<p class="bw-muted">${T('easy_where', v)}</p>` : ''}` : ''}
       <div class="bw-sug-actions">${btn}${bios}</div>
@@ -119,10 +119,10 @@
   function draw() {
     const box = ST.box; if (!box) return
     const a = ST.advice
-    if (!a) { box.innerHTML = String(html`<div class="bw-empty bw-empty-flow"><i class="fa ${ST.loading ? 'fa-spinner fa-spin' : 'fa-triangle-exclamation'}" aria-hidden="true"></i><p>${ST.loading ? T('easy_loading') : T('easy_failed')}</p></div>`); return }
+    if (!a) { box.innerHTML = String(html`<div class="bw-empty bw-empty-flow">${raw(JylliIcons.svg(ST.loading ? 'spinner spin' : 'triangle-exclamation'))}<p>${ST.loading ? T('easy_loading') : T('easy_failed')}</p></div>`); return }
     const show = a.suggestions.filter(s => s.status !== 'good'), good = a.suggestions.filter(s => s.status === 'good')
     box.innerHTML = String(html`
-      ${ST.applied ? html`<section class="bw-done"><i class="fa fa-circle-check" aria-hidden="true"></i><div><strong>${T('easy_appliedTitle')}</strong><span>${T('easy_appliedBody')}</span></div>
+      ${ST.applied ? html`<section class="bw-done">${raw(JylliIcons.svg('circle-check'))}<div><strong>${T('easy_appliedTitle')}</strong><span>${T('easy_appliedBody')}</span></div>
         <button type="button" class="j-btn j-btn-primary j-btn-sm" data-restart>${T('easy_restartNow')}</button><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-undo>${T('easy_undo')}</button></section>` : ''}
       <section class="bw-easy-sec"><h3>${T('easy_pcTitle')}</h3>${factsBlock(a)}</section>
       ${firmwareBlock(a)}

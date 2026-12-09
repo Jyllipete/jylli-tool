@@ -4884,7 +4884,7 @@ function makeCard({ id, name, desc, icon = '<i class="fa fa-gear"></i>', danger 
   const _tierClass = danger ? 'tier-risk' : (safetyTier === 2 ? 'tier-caution' : 'tier-safe')
   d.className = 'tweak-card ' + _tierClass + (riskHtml ? ' tc-has-details tc-expandable' : '') + (danger ? ' tc-danger' : '') + (applied ? ' tc-applied' : '') + (preApplied ? ' tc-preapplied' : '') + (hasConflict ? ' tc-conflict' : '')
   d.id = `tcw-${id}`
-  d.dataset.tour = 'tweak-card'
+  d.dataset.tour = 'tweak-row'
   d.dataset.search = `${name} ${desc} ${id}`.toLowerCase()
   d.dataset.applied = applied ? '1' : '0'
   d.dataset.risk = String(danger ? 3 : (safetyTier || 1))

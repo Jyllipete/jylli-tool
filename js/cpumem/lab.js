@@ -13,33 +13,33 @@
     const st = { exe: '', plan: null, remember: false, games: [], finding: false, busy: '', prio: { level: 'above', real: {}, unread: false }, bn: { on: false, tick: null }, ram: null, timings: null, timingsBusy: false, ramBusy: false }
     let disposed = false, bnUnsub = null
 
-    const premiumPitch = () => `<section class="nt-card cm-lab-pitch"><i class="fa fa-crown" aria-hidden="true"></i><div><b>${esc(T('labPitchT'))}</b><p>${esc(T('labPitchS'))}</p><ul>${[1, 2, 3].map(n => `<li><i class="fa fa-check" aria-hidden="true"></i>${esc(T('labPitch' + n))}</li>`).join('')}</ul></div><button type="button" class="nt-cta" data-lab="premium"><i class="fa fa-crown" aria-hidden="true"></i>${esc(T('unlockLab'))}</button></section>`
+    const premiumPitch = () => `<section class="nt-card cm-lab-pitch">${JylliIcons.svg('crown')}<div><b>${esc(T('labPitchT'))}</b><p>${esc(T('labPitchS'))}</p><ul>${[1, 2, 3].map(n => `<li>${JylliIcons.svg('check')}${esc(T('labPitch' + n))}</li>`).join('')}</ul></div><button type="button" class="nt-cta" data-lab="premium">${JylliIcons.svg('crown')}${esc(T('unlockLab'))}</button></section>`
 
     function planCard() {
       const plans = (S.facts && S.facts.plans) || []
       const rules = S.rules.rules || {}, pinned = S.rules.pinned || {}
       const exeKey = st.exe.trim().toLowerCase()
       const opts = st.games.map(g => `<option value="${esc(g)}"></option>`).join('')
-      const list = plans.length ? plans.map(p => `<label class="cm-plan" data-on="${st.plan === p.kind ? '1' : '0'}"><input type="radio" name="cm-plan" value="${p.kind}" data-lab="plan"${st.plan === p.kind ? ' checked' : ''}><span class="cm-plan-ico"><i class="fa fa-${P.PLAN_ICON[p.kind] || 'microchip'}" aria-hidden="true"></i></span><span class="cm-plan-t"><b>${esc(T('plan_' + p.kind))}</b><span>${esc(T('planS_' + p.kind, { n: p.count, t: p.total }))}</span></span><em class="mono">${p.count}/${p.total}</em></label>`).join('')
-        : `<p class="cm-lab-none"><i class="fa fa-circle-info" aria-hidden="true"></i>${esc(T('planNone'))}</p>`
-      const ruleRows = Object.entries(rules).map(([exe, kind]) => `<li><span class="cm-rule-n">${esc(P.progName(exe))}</span><span>${esc(T('plan_' + kind))}</span>${pinned[exe] ? `<em class="cm-rule-on">${esc(T('pinnedNow'))}</em>` : ''}<button type="button" class="nt-sec sm" data-lab="forget" data-exe="${esc(exe)}" aria-label="${esc(T('forget'))}"><i class="fa fa-xmark" aria-hidden="true"></i></button></li>`).join('')
+      const list = plans.length ? plans.map(p => `<label class="cm-plan" data-on="${st.plan === p.kind ? '1' : '0'}"><input type="radio" name="cm-plan" value="${p.kind}" data-lab="plan"${st.plan === p.kind ? ' checked' : ''}><span class="cm-plan-ico">${JylliIcons.svg(P.PLAN_ICON[p.kind] || 'microchip')}</span><span class="cm-plan-t"><b>${esc(T('plan_' + p.kind))}</b><span>${esc(T('planS_' + p.kind, { n: p.count, t: p.total }))}</span></span><em class="mono">${p.count}/${p.total}</em></label>`).join('')
+        : `<p class="cm-lab-none">${JylliIcons.svg('circle-info')}${esc(T('planNone'))}</p>`
+      const ruleRows = Object.entries(rules).map(([exe, kind]) => `<li><span class="cm-rule-n">${esc(P.progName(exe))}</span><span>${esc(T('plan_' + kind))}</span>${pinned[exe] ? `<em class="cm-rule-on">${esc(T('pinnedNow'))}</em>` : ''}<button type="button" class="nt-sec sm" data-lab="forget" data-exe="${esc(exe)}" aria-label="${esc(T('forget'))}">${JylliIcons.svg('xmark')}</button></li>`).join('')
       return `<section class="nt-card cm-lab-card" data-lab-card="plan"><header class="nt-card-h"><div><b>${esc(T('planTitle'))}</b><span>${esc(T('planSub'))}</span></div></header>
         <div class="cm-exe"><label><span>${esc(T('exeLabel'))}</span><input type="text" data-lab="exe" list="cm-games" placeholder="game.exe" value="${esc(st.exe)}" spellcheck="false" autocomplete="off"></label><datalist id="cm-games">${opts}</datalist>
-          <button type="button" class="nt-sec sm" data-lab="find"${st.finding ? ' disabled' : ''}><i class="fa fa-${st.finding ? 'circle-notch fa-spin' : 'magnifying-glass'}" aria-hidden="true"></i>${esc(T('findGames'))}</button></div>
+          <button type="button" class="nt-sec sm" data-lab="find"${st.finding ? ' disabled' : ''}>${JylliIcons.svg(st.finding ? 'circle-notch spin' : 'magnifying-glass')}${esc(T('findGames'))}</button></div>
         ${st.games.length ? `<div class="cm-games">${st.games.map(g => `<button type="button" class="nt-chip" data-lab="pick" data-exe="${esc(g)}" aria-pressed="${g.toLowerCase() === exeKey}">${esc(P.progName(g))}</button>`).join('')}</div>` : ''}
         <div class="cm-plans" role="radiogroup" aria-label="${esc(T('planTitle'))}">${list}</div>
         ${plans.length ? `<label class="cm-check"><input type="checkbox" data-lab="remember"${st.remember ? ' checked' : ''}><span>${esc(T('planRemember'))}</span></label>` : ''}
-        <div class="cm-lab-act"><button type="button" class="nt-cta sm" data-lab="pin"${!plans.length || !st.plan || !exeKey || st.busy ? ' disabled' : ''}><i class="fa fa-${st.busy === 'pin' ? 'circle-notch fa-spin' : 'thumbtack'}" aria-hidden="true"></i>${esc(T('pinNow'))}</button><button type="button" class="nt-sec sm" data-lab="unpin"${!exeKey || st.busy ? ' disabled' : ''}><i class="fa fa-xmark" aria-hidden="true"></i>${esc(T('release'))}</button><span class="cm-note" data-lab-note aria-live="polite"></span></div>
+        <div class="cm-lab-act"><button type="button" class="nt-cta sm" data-lab="pin"${!plans.length || !st.plan || !exeKey || st.busy ? ' disabled' : ''}>${JylliIcons.svg(st.busy === 'pin' ? 'circle-notch spin' : 'thumbtack')}${esc(T('pinNow'))}</button><button type="button" class="nt-sec sm" data-lab="unpin"${!exeKey || st.busy ? ' disabled' : ''}>${JylliIcons.svg('xmark')}${esc(T('release'))}</button><span class="cm-note" data-lab-note aria-live="polite"></span></div>
         <p class="cm-fine">${esc(T('planFine'))}</p>
         ${ruleRows ? `<h4 class="cm-sub">${esc(T('rulesTitle'))}</h4><ul class="cm-rules">${ruleRows}</ul>` : ''}</section>`
     }
 
     function prioCard() {
-      const real = st.prio.real || {}, rows = Object.entries(real).filter(([, v]) => v).map(([exe, v]) => `<li><span class="cm-rule-n">${esc(P.progName(exe))}</span><span>${esc(T('prio_' + v))}</span><button type="button" class="nt-sec sm" data-lab="prio-clear" data-exe="${esc(exe)}" aria-label="${esc(T('forget'))}"><i class="fa fa-xmark" aria-hidden="true"></i></button></li>`).join('')
+      const real = st.prio.real || {}, rows = Object.entries(real).filter(([, v]) => v).map(([exe, v]) => `<li><span class="cm-rule-n">${esc(P.progName(exe))}</span><span>${esc(T('prio_' + v))}</span><button type="button" class="nt-sec sm" data-lab="prio-clear" data-exe="${esc(exe)}" aria-label="${esc(T('forget'))}">${JylliIcons.svg('xmark')}</button></li>`).join('')
       const exeKey = st.exe.trim()
       return `<section class="nt-card cm-lab-card" data-lab-card="prio"><header class="nt-card-h"><div><b>${esc(T('prioTitle'))}</b><span>${esc(T('prioSub'))}</span></div></header>
         <div class="cm-seg" role="radiogroup" aria-label="${esc(T('prioTitle'))}">${['above', 'high'].map(l => `<button type="button" role="radio" aria-checked="${st.prio.level === l}" data-lab="level" data-level="${l}"><b>${esc(T('prio_' + l))}</b><span>${esc(T('prioS_' + l))}</span></button>`).join('')}</div>
-        <div class="cm-lab-act"><button type="button" class="nt-cta sm" data-lab="prio-set"${!exeKey || st.busy ? ' disabled' : ''}><i class="fa fa-${st.busy === 'prio' ? 'circle-notch fa-spin' : 'gauge-high'}" aria-hidden="true"></i>${esc(T('prioSet', { exe: exeKey ? P.progName(exeKey) : '…' }))}</button><span class="cm-note" data-lab-note2 aria-live="polite"></span></div>
+        <div class="cm-lab-act"><button type="button" class="nt-cta sm" data-lab="prio-set"${!exeKey || st.busy ? ' disabled' : ''}>${JylliIcons.svg(st.busy === 'prio' ? 'circle-notch spin' : 'gauge-high')}${esc(T('prioSet', { exe: exeKey ? P.progName(exeKey) : '…' }))}</button><span class="cm-note" data-lab-note2 aria-live="polite"></span></div>
         <p class="cm-fine">${esc(T('prioFine'))}</p>${rows ? `<ul class="cm-rules">${rows}</ul>` : ''}${st.prio.unread ? `<p class="cm-fine">${esc(T('prioUnread'))}</p>` : ''}</section>`
     }
 
@@ -52,18 +52,18 @@
           ${t && t.cpuMs != null ? `<dl class="cm-mini"><div><dt>CPU</dt><dd class="mono">${t.cpuMs.toFixed(1)} ms</dd></div><div><dt>GPU</dt><dd class="mono">${t.gpuMs != null ? t.gpuMs.toFixed(1) : '–'} ms</dd></div><div><dt>${esc(T('bnDisp'))}</dt><dd class="mono">${t.dispMs != null ? t.dispMs.toFixed(1) : '–'} ms</dd></div></dl>` : ''}
           <p class="cm-fine">${esc(T('bnRunning'))}</p>`
       }
-      return `<section class="nt-card cm-lab-card" data-lab-card="bn"><header class="nt-card-h"><div><b>${esc(T('bnTitle'))}</b><span>${esc(T('bnSub'))}</span></div>${st.bn.on ? `<button type="button" class="nt-sec sm" data-lab="bn-stop"><i class="fa fa-stop" aria-hidden="true"></i>${esc(T('stop'))}</button>` : `<button type="button" class="nt-cta sm" data-lab="bn-start"><i class="fa fa-play" aria-hidden="true"></i>${esc(T('start'))}</button>`}</header>${body}</section>`
+      return `<section class="nt-card cm-lab-card" data-lab-card="bn"><header class="nt-card-h"><div><b>${esc(T('bnTitle'))}</b><span>${esc(T('bnSub'))}</span></div>${st.bn.on ? `<button type="button" class="nt-sec sm" data-lab="bn-stop">${JylliIcons.svg('stop')}${esc(T('stop'))}</button>` : `<button type="button" class="nt-cta sm" data-lab="bn-start">${JylliIcons.svg('play')}${esc(T('start'))}</button>`}</header>${body}</section>`
     }
 
     function checkCard() {
       const r = st.ram, tm = st.timings
-      const ramOut = st.ramBusy ? `<p class="cm-note"><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i> ${esc(T('ramRunning'))}</p>`
+      const ramOut = st.ramBusy ? `<p class="cm-note">${JylliIcons.svg('circle-notch', { cls: 'j-spin' })} ${esc(T('ramRunning'))}</p>`
         : r ? `<p class="cm-note" data-tone="${r.ok && r.passed ? 'ok' : 'bad'}">${esc(!r.ok ? T('ramFail') : r.passed ? T('ramPass', { n: r.passes || 0 }) : T('ramErrors', { n: r.errors || 0 }))}</p>` : ''
-      const tmOut = st.timingsBusy ? `<p class="cm-note"><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i> ${esc(T('timingsRunning'))}</p>`
+      const tmOut = st.timingsBusy ? `<p class="cm-note">${JylliIcons.svg('circle-notch', { cls: 'j-spin' })} ${esc(T('timingsRunning'))}</p>`
         : tm ? (tm.ok ? `<dl class="cm-mini"><div><dt>CL</dt><dd class="mono">${esc(tm.cl)}</dd></div><div><dt>tRCD</dt><dd class="mono">${esc(tm.trcd)}</dd></div><div><dt>tRP</dt><dd class="mono">${esc(tm.trp)}</dd></div><div><dt>tRAS</dt><dd class="mono">${esc(tm.tras)}</dd></div><div><dt>CR</dt><dd class="mono">${esc(tm.cr)}</dd></div></dl>` : `<p class="cm-note" data-tone="warn">${esc(T(tm.error === 'not_found' ? 'timingsMissing' : 'timingsFail'))}</p>`) : ''
       return `<section class="nt-card cm-lab-card" data-lab-card="checks"><header class="nt-card-h"><div><b>${esc(T('checksTitle'))}</b><span>${esc(T('checksSub'))}</span></div></header>
-        <div class="cm-check-row"><div><b>${esc(T('ramTitle'))}</b><span>${esc(T('ramSub'))}</span></div><button type="button" class="nt-sec sm" data-lab="ram"${st.ramBusy ? ' disabled' : ''}><i class="fa fa-play" aria-hidden="true"></i>${esc(T('ramRun'))}</button></div>${ramOut}
-        <div class="cm-check-row"><div><b>${esc(T('timingsTitle'))}</b><span>${esc(T('timingsSub'))}</span></div><button type="button" class="nt-sec sm" data-lab="timings"${st.timingsBusy ? ' disabled' : ''}><i class="fa fa-glasses" aria-hidden="true"></i>${esc(T('timingsRead'))}</button></div>${tmOut}</section>`
+        <div class="cm-check-row"><div><b>${esc(T('ramTitle'))}</b><span>${esc(T('ramSub'))}</span></div><button type="button" class="nt-sec sm" data-lab="ram"${st.ramBusy ? ' disabled' : ''}>${JylliIcons.svg('play')}${esc(T('ramRun'))}</button></div>${ramOut}
+        <div class="cm-check-row"><div><b>${esc(T('timingsTitle'))}</b><span>${esc(T('timingsSub'))}</span></div><button type="button" class="nt-sec sm" data-lab="timings"${st.timingsBusy ? ' disabled' : ''}>${JylliIcons.svg('glasses')}${esc(T('timingsRead'))}</button></div>${tmOut}</section>`
     }
 
     function paint() {

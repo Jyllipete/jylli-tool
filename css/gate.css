@@ -32,10 +32,10 @@
 .gt-values, .gt-trust { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .gt-values { margin-top: 6px; }
 .gt-values li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-3); color: var(--c-text-primary); }
-.gt-values i { width: 18px; text-align: center; color: var(--c-accent-text, var(--c-accent)); }
+.gt-values i, .gt-values svg.j-ic { width: 18px; text-align: center; color: var(--c-accent-text, var(--c-accent)); }
 .gt-trust { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--hairline); }
 .gt-trust li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-2); line-height: 1.45; color: var(--c-text-tertiary); }
-.gt-trust i { width: 18px; text-align: center; }
+.gt-trust i, .gt-trust svg.j-ic { width: 18px; text-align: center; }
 
 .gt-core { justify-self: start; width: min(480px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; animation: gt-rise calc(520ms * var(--motion-scale)) var(--ease-out) calc(200ms * var(--motion-scale)) both; }
 @keyframes gt-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -70,9 +70,10 @@
 /* the four real stages under the dial */
 .gt-stages { list-style: none; margin: 18px 0 0; padding: 0; display: flex; gap: 6px 14px; justify-content: center; flex-wrap: wrap; white-space: nowrap; }
 .gt-stages li { display: flex; align-items: center; gap: 6px; font-size: var(--fs-1); color: var(--c-text-tertiary); transition: color calc(200ms * var(--motion-scale)); }
-.gt-stages i { width: 6px; height: 6px; border-radius: 50%; background: var(--hairline-strong); transition: background calc(200ms * var(--motion-scale)); }
+.gt-stages i, .gt-stages svg.j-ic { width: 6px; height: 6px; border-radius: 50%; background: var(--hairline-strong); transition: background calc(200ms * var(--motion-scale)); }
 .gt-stages li.is-on { color: var(--c-text-secondary); }
-.gt-stages li.is-on i { background: var(--c-accent); }
+.gt-stages li.is-on i, .gt-stages li.is-on svg.j-ic { background: var(--c-accent); }
+.gt-stages li.is-on svg.j-ic { width: 1.2em; height: 1.2em; }
 .gt-stages li.is-live { color: var(--c-text-primary); }
 
 .gt-status { margin-top: 14px; min-height: 22px; max-width: 360px; font: 500 var(--fs-3)/1.4 var(--font); color: var(--c-text-primary); }
@@ -86,8 +87,8 @@
 
 /* success: the gate opens like an aperture from the dial centre onto the boot scan */
 #lock-screen.gt.gt-open {
-  -webkit-mask-image: radial-gradient(circle at var(--gt-cx) var(--gt-cy), transparent var(--gt-r), #000 calc(var(--gt-r) + 2px));
-          mask-image: radial-gradient(circle at var(--gt-cx) var(--gt-cy), transparent var(--gt-r), #000 calc(var(--gt-r) + 2px));
+  -webkit-mask-image: radial-gradient(circle at var(--gt-cx) var(--gt-cy), transparent var(--gt-r), black calc(var(--gt-r) + 2px));
+          mask-image: radial-gradient(circle at var(--gt-cx) var(--gt-cy), transparent var(--gt-r), black calc(var(--gt-r) + 2px));
   animation: gt-aperture calc(680ms * var(--motion-scale)) cubic-bezier(.55, .05, .2, 1) forwards;
 }
 @keyframes gt-aperture { from { --gt-r: 0px; } to { --gt-r: 150vmax; } }

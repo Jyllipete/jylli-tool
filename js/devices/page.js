@@ -31,7 +31,7 @@
     const bannerSlot = el('div', 'nt-banner-slot')
     const stage = el('section', 'dv-stage'); stage.id = 'dv-stage'
     const tools = el('div', 'nt-bar dv-tools')
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}"></div>`
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}"></div>`
     const finds = el('div', 'dv-finds')
     const list = el('div', 'dv-list-wrap'); list.setAttribute('aria-live', 'polite')
     host.append(bannerSlot, stage, tools, finds, list)
@@ -67,7 +67,7 @@
         lead = (parts.length ? parts.join(' · ') + '. ' : '') + (!n ? '' : s.unknown ? T('vUnknown', { n: s.unknown }) : T('vAllKnown'))
         const mice = (s.counts && s.counts.mouse) || 0
         const busy = S.busy === 'poll'
-        actions = `${mice ? `<button type="button" class="nt-cta" data-act="poll" ${S.busy ? 'disabled' : ''}><i class="fa fa-gauge-high" aria-hidden="true"></i>${esc(busy ? T('pollRunning', { n: S.count }) : T('pollBtn'))}</button>` : ''}<button type="button" class="nt-sec" data-act="rescan" ${S.busy ? 'disabled' : ''}><i class="fa fa-rotate" aria-hidden="true"></i>${esc(T('rescan'))}</button>`
+        actions = `${mice ? `<button type="button" class="nt-cta" data-act="poll" ${S.busy ? 'disabled' : ''}>${JylliIcons.svg('gauge-high')}${esc(busy ? T('pollRunning', { n: S.count }) : T('pollBtn'))}</button>` : ''}<button type="button" class="nt-sec" data-act="rescan" ${S.busy ? 'disabled' : ''}>${JylliIcons.svg('rotate')}${esc(T('rescan'))}</button>`
       }
       stage.dataset.tone = tone
       setHtml(stage, `<div class="dv-stage-main"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(eyebrow)}</div>
@@ -79,11 +79,11 @@
     function renderBanners() {
       const b = []
       const s = S.snap
-      if (S.failed && !S.unsupported) b.push(`<div class="nt-banner" role="alert"><span class="nt-banner-ico"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></span><div><b>${esc(T('bnFailT'))}</b><div>${esc(T('bnFailS'))}</div></div></div>`)
-      if (s && s.error === 'probe_failed') b.push(`<div class="nt-banner" role="alert"><span class="nt-banner-ico"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></span><div><b>${esc(T('bnProbeT'))}</b><div>${esc(T('bnProbeS'))}</div></div><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`)
+      if (S.failed && !S.unsupported) b.push(`<div class="nt-banner" role="alert"><span class="nt-banner-ico">${JylliIcons.svg('triangle-exclamation')}</span><div><b>${esc(T('bnFailT'))}</b><div>${esc(T('bnFailS'))}</div></div></div>`)
+      if (s && s.error === 'probe_failed') b.push(`<div class="nt-banner" role="alert"><span class="nt-banner-ico">${JylliIcons.svg('triangle-exclamation')}</span><div><b>${esc(T('bnProbeT'))}</b><div>${esc(T('bnProbeS'))}</div></div><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`)
       const failed = s && s.read ? P.failedSections(s) : []
-      if (failed.length) b.push(`<div class="nt-banner" role="status"><span class="nt-banner-ico"><i class="fa fa-lock" aria-hidden="true"></i></span><div><b>${esc(T('bnSecT', { n: failed.length }))}</b><div>${esc(T('bnSecS', { sections: failed.map(x => T('sec_' + x)).join(', ') }))}</div></div></div>`)
-      if (S.pollBanner) b.push(`<div class="nt-banner" data-tone="info" role="status"><span class="nt-banner-ico"><i class="fa fa-gauge-high" aria-hidden="true"></i></span><div><b>${esc(S.pollBanner.title)}</b><div>${esc(S.pollBanner.body)}</div></div><button type="button" class="nt-sec sm" data-act="dismiss">${esc(T('dismiss'))}</button></div>`)
+      if (failed.length) b.push(`<div class="nt-banner" role="status"><span class="nt-banner-ico">${JylliIcons.svg('lock')}</span><div><b>${esc(T('bnSecT', { n: failed.length }))}</b><div>${esc(T('bnSecS', { sections: failed.map(x => T('sec_' + x)).join(', ') }))}</div></div></div>`)
+      if (S.pollBanner) b.push(`<div class="nt-banner" data-tone="info" role="status"><span class="nt-banner-ico">${JylliIcons.svg('gauge-high')}</span><div><b>${esc(S.pollBanner.title)}</b><div>${esc(S.pollBanner.body)}</div></div><button type="button" class="nt-sec sm" data-act="dismiss">${esc(T('dismiss'))}</button></div>`)
       setHtml(bannerSlot, b.join(''))
     }
 
@@ -96,7 +96,7 @@
       if (S.loading && !S.snap) { setHtml(list, `<div class="dv-skel" aria-hidden="true"><span></span><span></span><span></span></div>`); return }
       if (!S.snap) { setHtml(list, ''); return }
       const secs = P.layout(S.snap, S.chip, S.q)
-      if (!secs.length) { setHtml(list, `<div class="nt-empty dv-empty"><i class="fa fa-plug-circle-xmark" aria-hidden="true"></i><b>${esc(S.q ? T('noMatch') : T('emptyT'))}</b><span>${esc(S.q ? T('noMatchS') : T('emptyS'))}</span>${S.q ? `<button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilter'))}</button>` : ''}</div>`); return }
+      if (!secs.length) { setHtml(list, `<div class="nt-empty dv-empty">${JylliIcons.svg('plug-circle-xmark')}<b>${esc(S.q ? T('noMatch') : T('emptyT'))}</b><span>${esc(S.q ? T('noMatchS') : T('emptyS'))}</span>${S.q ? `<button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilter'))}</button>` : ''}</div>`); return }
       setHtml(list, secs.map(sec => V().section(ctx, sec, S.open)).join(''))
     }
 

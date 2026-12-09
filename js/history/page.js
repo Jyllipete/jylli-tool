@@ -42,12 +42,12 @@
 
     const stage = el('section', 'nt-stage hs-stage'); stage.dataset.tour = 'history-journal'
     const tools = el('div', 'nt-tools hs-tools')
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q autocomplete="off" placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label>
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q autocomplete="off" placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label>
       <label class="hs-via"><span>${esc(T('viaLabel'))}</span><select data-via><option value="">${esc(T('viaAll'))}</option>${P.VIAS.map(v => `<option value="${v}">${esc(T('via_' + v))}</option>`).join('')}</select></label>
       <div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}" data-chips></div>`
     const list = el('div', 'hs-list')
     const older = el('details', 'hs-older'); older.dataset.tour = 'history-list'
-    older.innerHTML = `<summary><span><b>${esc(T('olderT'))}</b><i>${esc(T('olderS'))}</i></span><span class="hs-count" data-oldcount></span></summary><div class="hs-older-b"><div data-oldlist></div><div class="hs-older-f"><span class="hs-foot" data-path></span><button type="button" class="nt-sec sm warn" data-act="old-clear"><i class="fa fa-trash" aria-hidden="true"></i>${esc(T('olderClear'))}</button></div></div>`
+    older.innerHTML = `<summary><span><b>${esc(T('olderT'))}</b><i>${esc(T('olderS'))}</i></span><span class="hs-count" data-oldcount></span></summary><div class="hs-older-b"><div data-oldlist></div><div class="hs-older-f"><span class="hs-foot" data-path></span><button type="button" class="nt-sec sm warn" data-act="old-clear">${JylliIcons.svg('trash')}${esc(T('olderClear'))}</button></div></div>`
     host.append(stage, tools, list, older)
     const qIn = tools.querySelector('[data-q]'), chipsEl = tools.querySelector('[data-chips]'), viaEl = tools.querySelector('[data-via]')
     let qTimer = null
@@ -77,7 +77,7 @@
 
     function paintStage() {
       let tone = 'idle', eyebrow, title, lead, facts = '', actions = ''
-      const btn = (act, text, cls, icon, off) => `<button type="button" class="${cls}" data-act="${act}"${off ? ' aria-disabled="true"' : ''}><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(text)}</button>`
+      const btn = (act, text, cls, icon, off) => `<button type="button" class="${cls}" data-act="${act}"${off ? ' aria-disabled="true"' : ''}>${JylliIcons.svg(icon)}${esc(text)}</button>`
       if (S.failed) { tone = 'warn'; eyebrow = T('eyeFail'); title = T('vFail'); lead = T('vFailS'); actions = btn('reload', T('retry'), 'nt-cta', 'arrows-rotate') }
       else if (!S.entries) { eyebrow = T('eyeLoad'); title = T('vLoad'); lead = T('lead') }
       else {
@@ -86,7 +86,7 @@
         eyebrow = st.last ? T('eyeLast', { ago: ago(st.last) }) : T('eyeNone')
         title = st.total ? T(st.total === 1 ? 'vCount_1' : 'vCount', { n: S.entries.length >= LIMIT ? LIMIT + '+' : st.total }) : T('vNone')
         lead = st.total ? T('lead') : T('vNoneS')
-        const fact = (icon, text) => `<span class="nt-fact"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(text)}</span>`
+        const fact = (icon, text) => `<span class="nt-fact">${JylliIcons.svg(icon)}${esc(text)}</span>`
         if (st.total) {
           facts = fact('calendar-day', T('factToday', { n: st.today })) + fact('rotate-left', T('factUndoable', { n: st.undoable })) + fact('check', T('factUndone', { n: st.undone }))
           actions = btn('export-csv', T('exportCsv'), 'nt-sec', 'file-csv', S.exporting) + btn('export-json', T('exportJson'), 'nt-sec', 'file-code', S.exporting)
@@ -131,7 +131,7 @@
     }
 
     // ── actions ──
-    const ask = async (title, body, okText) => { try { await root.showConfirm({ title, body: esc(body), okText, okStyle: 'warning', icon: 'fa-rotate-left' }); return true } catch (e) { return false } }
+    const ask = async (title, body, okText) => { try { await root.showConfirm({ title, body: esc(body), okText, okStyle: 'warning', icon: 'rotate-left' }); return true } catch (e) { return false } }
 
     async function undo(target, key) {
       if (S.busy) return
@@ -202,7 +202,7 @@
       if (act === 'diff') { const d = P.diffFor(S.diffs, S.legacy[+b.dataset.i]); if (d) root.openTweakDiff(d.id, d.ts); return }
       if (act === 'old-flip') return oldFlip(S.legacy[+b.dataset.i])
       if (act === 'old-clear') {
-        try { await root.showConfirm({ title: T('olderClearT'), body: esc(T('olderClearB')), okText: T('olderClear'), okStyle: 'warning', icon: 'fa-trash' }) } catch (er) { return }
+        try { await root.showConfirm({ title: T('olderClearT'), body: esc(T('olderClearB')), okText: T('olderClear'), okStyle: 'warning', icon: 'trash' }) } catch (er) { return }
         let r = null
         try { r = await root.api.clearChangelog() } catch (er) { r = null }
         if (r && r.ok !== false) root.toast(T('olderCleared'), '', 'ok'); else root.toast(T('olderClearFail'), '', 'err')

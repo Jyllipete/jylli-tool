@@ -38,19 +38,23 @@ function build() {
   // Accepts a Fluent id or an old Font Awesome name ("fa-microchip" or "microchip"); null when neither is known.
   function id(n) { n = String(n == null ? '' : n).replace(/^fa-/, ''); return Object.prototype.hasOwnProperty.call(MAP, n) ? MAP[n] : known.has(n) ? n : null }
   function svg(n, o) {
-    const i = id(n) || 'question_circle'
+    // "circle-notch fa-spin": the first word is the icon, a trailing fa-spin spins it
+    const words = String(n == null ? '' : n).trim().split(' ').filter(Boolean)
+    const i = id(words[0]) || 'question_circle'
     const f = o && o.filled && FILLED.includes(i) ? '-f' : ''
-    const cls = 'j-ic' + (o && o.cls ? ' ' + o.cls : '')
+    const cls = 'j-ic' + ((words.includes('spin') || words.includes('fa-spin')) ? ' j-spin' : '') + (o && o.cls ? ' ' + o.cls : '')
     const label = o && o.label ? ' role="img" aria-label="' + String(o.label).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';') + '"' : ' aria-hidden="true"'
     return '<svg class="' + cls + '"' + label + ' focusable="false"><use href="#ji-' + i + f + '"/></svg>'
   }
+  // Replaces an icon element (an old <i> or an svg) in place; used where code swaps an icon at run time
+  function swap(el, n, o) { if (el && el.outerHTML != null) el.outerHTML = svg(n, o) }
   function inject(doc) {
     doc = doc || (typeof document !== 'undefined' ? document : null)
     if (!doc || doc.getElementById('ji-sprite')) return
     const host = doc.createElement('div'); host.id = 'ji-sprite'; host.hidden = true; host.innerHTML = SPRITE
     ;(doc.body || doc.documentElement).prepend(host)
   }
-  const api = { id, svg, inject, map: MAP, ids: IDS, filled: FILLED }
+  const api = { id, svg, swap, inject, map: MAP, ids: IDS, filled: FILLED }
   if (typeof module === 'object' && module.exports) module.exports = api
   else { root.JylliIcons = api; if (root.document) { if (root.document.body) inject(); else root.document.addEventListener('DOMContentLoaded', () => inject()) } }
 })(typeof window !== 'undefined' ? window : globalThis)

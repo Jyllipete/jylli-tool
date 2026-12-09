@@ -62,7 +62,7 @@
 
     function paint() {
       const r = S.report
-      if (!r) { stage.innerHTML = `<div class="dx-empty"><i class="fa fa-wave-square" aria-hidden="true"></i><b>${esc(T('tlNone'))}</b><span>${esc(T('tlNoneSub'))}</span></div>`; detail.innerHTML = ''; return }
+      if (!r) { stage.innerHTML = `<div class="dx-empty">${JylliIcons.svg('wave-square')}<b>${esc(T('tlNone'))}</b><span>${esc(T('tlNoneSub'))}</span></div>`; detail.innerHTML = ''; return }
       const to = r.takenAt, from = to - 30 * DAY, W = 960
       const serious = r.incidents.filter(i => i.kind !== 'app-crash' && i.kind !== 'app-hang' && i.ts >= from)
       const apps = r.incidents.filter(i => (i.kind === 'app-crash' || i.kind === 'app-hang') && i.ts >= from)
@@ -75,7 +75,7 @@
       const changes = (r.changes || []).filter(c => c.ts >= from).map(c => { const x = xOf(c.ts, from, to, W); return `<g class="dx-chg" data-k="${c.kind}"><title>${esc(c.label)}</title><rect x="${x - 3.5}" y="236" width="7" height="7" transform="rotate(45 ${x} 239.5)"/></g>` }).join('')
       stage.innerHTML = `<div class="dx-panel-h"><h3>${esc(T('tlTitle'))}</h3><div class="dx-legend"><span data-k="inc">${esc(T('tlLegInc'))}</span><span data-k="idx">${esc(T('tlLegIdx'))}</span><span data-k="driver">${esc(T('tlLegDriver'))}</span><span data-k="update">${esc(T('tlLegUpdate'))}</span><span data-k="tweak">${esc(T('tlLegTweak'))}</span></div></div>
         <svg class="dx-seis" viewBox="0 0 ${W} 280" preserveAspectRatio="none" role="img" aria-label="${esc(T('tlTitle'))}">${ticks}<line class="dx-centre-l" x1="0" x2="${W}" y1="72" y2="72"/>${appTicks}${spikes}<text class="dx-axis" x="8" y="130">${esc(T('tlBandIdx'))}</text>${line}<text class="dx-axis" x="8" y="232">${esc(T('tlBandChg'))}</text>${changes}</svg>
-        ${groups.length ? '' : `<p class="dx-calm"><i class="fa fa-circle-check" aria-hidden="true"></i> ${esc(T('tlCalm'))}</p>`}`
+        ${groups.length ? '' : `<p class="dx-calm">${JylliIcons.svg('circle-check')} ${esc(T('tlCalm'))}</p>`}`
       stage.querySelectorAll('.dx-spike').forEach(s => { const pick = () => { sel = +s.dataset.g; paint(); paintDetail(groups) }; s.addEventListener('click', pick); s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick() } }) })
       if (sel == null && groups.length) sel = groups.length - 1
       paintDetail(groups)
@@ -89,8 +89,8 @@
       let causeHtml = ''
       if (cause) {
         const k = cause.change.kind
-        const btn = k === 'tweak' && cause.change.id ? `<button type="button" class="dx-fix primary" data-undo="${esc(cause.change.id)}"><i class="fa fa-rotate-left" aria-hidden="true"></i><span>${esc(T('f_suspect-change'))}</span></button>` : k === 'driver' ? `<button type="button" class="dx-fix" data-view="drivers"><i class="fa fa-arrow-right" aria-hidden="true"></i><span>${esc(T('fv_drivers'))}</span></button>` : ''
-        causeHtml = `<div class="dx-cause" data-c="${cause.confidence}"><div class="dx-cause-h"><i class="fa fa-magnifying-glass-chart" aria-hidden="true"></i><b>${esc(T('causeTitle'))}</b><span class="dx-conf">${esc(T('conf_' + cause.confidence))}</span></div><p>${esc(T('t_suspect-change', { what: cause.change.label, h: Math.max(1, Math.round(cause.gapMs / 3600000)), n: cause.count, c: T('conf_' + cause.confidence) }))}</p>${btn}</div>`
+        const btn = k === 'tweak' && cause.change.id ? `<button type="button" class="dx-fix primary" data-undo="${esc(cause.change.id)}">${JylliIcons.svg('rotate-left')}<span>${esc(T('f_suspect-change'))}</span></button>` : k === 'driver' ? `<button type="button" class="dx-fix" data-view="drivers">${JylliIcons.svg('arrow-right')}<span>${esc(T('fv_drivers'))}</span></button>` : ''
+        causeHtml = `<div class="dx-cause" data-c="${cause.confidence}"><div class="dx-cause-h">${JylliIcons.svg('magnifying-glass-chart')}<b>${esc(T('causeTitle'))}</b><span class="dx-conf">${esc(T('conf_' + cause.confidence))}</span></div><p>${esc(T('t_suspect-change', { what: cause.change.label, h: Math.max(1, Math.round(cause.gapMs / 3600000)), n: cause.count, c: T('conf_' + cause.confidence) }))}</p>${btn}</div>`
       }
       detail.innerHTML = `<div class="dx-panel-h"><h3>${esc(T('tlDetail', { d: fmtDay(g.start) }))}</h3></div>${causeHtml}<ul class="dx-inc">${rows}</ul>`
       detail.querySelectorAll('[data-undo]').forEach(b => b.addEventListener('click', () => ctx.runFix({ fix: { kind: 'undo', id: b.dataset.undo } }, b)))
@@ -107,22 +107,22 @@
     host.appendChild(body)
     function paint() {
       const r = S.report
-      if (!r) { body.innerHTML = `<div class="dx-empty"><i class="fa fa-plug" aria-hidden="true"></i><b>${esc(T('drNone'))}</b><span>${esc(T('drNoneSub'))}</span><button type="button" class="dx-cta" data-run><i class="fa fa-stethoscope" aria-hidden="true"></i><span>${esc(T('runCheckup'))}</span></button></div>`; body.querySelector('[data-run]').onclick = () => ctx.rescan('quick'); return }
+      if (!r) { body.innerHTML = `<div class="dx-empty">${JylliIcons.svg('plug')}<b>${esc(T('drNone'))}</b><span>${esc(T('drNoneSub'))}</span><button type="button" class="dx-cta" data-run>${JylliIcons.svg('stethoscope')}<span>${esc(T('runCheckup'))}</span></button></div>`; body.querySelector('[data-run]').onclick = () => ctx.rescan('quick'); return }
       const now = r.takenAt
       const dev = r.facts.devices || []
       const list = (r.facts.drivers || []).map(d => ({ ...d, age: driverAge(d.t, now) })).sort((a, b) => (b.age == null ? -1 : b.age) - (a.age == null ? -1 : a.age))
       const miss = (r.facts.runtimes && r.facts.runtimes.missing) || []
       const gpuIssue = r.findings.some(f => f.id === 'gpu-driver-old' || f.id === 'crash-gpu-reset')
-      const devHtml = dev.length ? `<section class="dx-panel"><div class="dx-panel-h"><h3>${esc(T('drDevices'))}</h3><span class="dx-count" data-tone="danger">${dev.length}</span></div><ul class="dx-dev">${dev.map(d => `<li><i class="fa fa-triangle-exclamation" aria-hidden="true"></i><div><b>${esc(d.n || T('drUnknown'))}</b><span>${esc(T('drCode', { c: d.code }))}</span></div></li>`).join('')}</ul></section>` : ''
+      const devHtml = dev.length ? `<section class="dx-panel"><div class="dx-panel-h"><h3>${esc(T('drDevices'))}</h3><span class="dx-count" data-tone="danger">${dev.length}</span></div><ul class="dx-dev">${dev.map(d => `<li>${JylliIcons.svg('triangle-exclamation')}<div><b>${esc(d.n || T('drUnknown'))}</b><span>${esc(T('drCode', { c: d.code }))}</span></div></li>`).join('')}</ul></section>` : ''
       const rows = list.map(d => {
         const st = driverStatus(d.age), mfr = String(d.m || '').toLowerCase(), k = Object.keys(driverLinks).find(x => mfr.includes(x))
         const url = k ? driverLinks[k] : 'https://www.google.com/search?q=' + encodeURIComponent((d.m || '') + ' ' + (d.n || '') + ' driver download')
         const pct = d.age == null ? 0 : Math.min(100, Math.round(d.age / 730 * 100))
         return `<div class="dx-drow" data-st="${st}"><div class="dx-dname"><b>${esc(d.n)}</b><span>${esc(d.m)} · v${esc(d.v || '?')}</span></div><div class="dx-dage"><i style="width:${pct}%"></i></div><div class="dx-ddate">${esc(fmtDate(d.t))}</div><div class="dx-dst">${esc(T('drSt_' + st))}</div><button type="button" class="dx-link" data-url="${esc(url)}">${esc(T('drFind'))}</button></div>`
       }).join('')
-      const drvHtml = `<section class="dx-panel"><div class="dx-panel-h"><h3>${esc(T('drTitle'))}</h3><button type="button" class="dx-sec sm" data-run><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('drRescan'))}</span></button></div>${rows ? `<div class="dx-dlist">${rows}</div>` : `<p class="dx-muted">${esc(T('drNoList'))}</p>`}</section>`
-      const rtHtml = miss.length ? `<section class="dx-panel"><div class="dx-panel-h"><h3>${esc(T('rtTitle'))}</h3></div><p class="dx-muted">${esc(T('rtSub'))}</p><div class="dx-pills">${miss.map(m => `<span class="dx-pill">${esc(m)}</span>`).join('')}</div><div class="dx-f-foot"><button type="button" class="dx-fix primary" data-rt><i class="fa fa-box-open" aria-hidden="true"></i><span>${esc(T('f_runtimes-missing'))}</span></button></div></section>` : ''
-      const dduHtml = gpuIssue ? `<section class="dx-panel pf-action-card"><div class="dx-panel-h"><h3>${esc(tUI('pfDriverReinstallTitle'))}</h3></div><p class="dx-muted">${esc(tUI('pfDriverReinstallDesc'))}</p><div class="pf-action-footer"><button type="button" class="dx-fix primary" id="pf-ddu-btn" onclick="beginDduReinstall()"><i class="fa fa-play" aria-hidden="true"></i><span>${esc(tUI('pfDriverReinstallBtn'))}</span></button></div></section>` : ''
+      const drvHtml = `<section class="dx-panel"><div class="dx-panel-h"><h3>${esc(T('drTitle'))}</h3><button type="button" class="dx-sec sm" data-run>${JylliIcons.svg('rotate')}<span>${esc(T('drRescan'))}</span></button></div>${rows ? `<div class="dx-dlist">${rows}</div>` : `<p class="dx-muted">${esc(T('drNoList'))}</p>`}</section>`
+      const rtHtml = miss.length ? `<section class="dx-panel"><div class="dx-panel-h"><h3>${esc(T('rtTitle'))}</h3></div><p class="dx-muted">${esc(T('rtSub'))}</p><div class="dx-pills">${miss.map(m => `<span class="dx-pill">${esc(m)}</span>`).join('')}</div><div class="dx-f-foot"><button type="button" class="dx-fix primary" data-rt>${JylliIcons.svg('box-open')}<span>${esc(T('f_runtimes-missing'))}</span></button></div></section>` : ''
+      const dduHtml = gpuIssue ? `<section class="dx-panel pf-action-card"><div class="dx-panel-h"><h3>${esc(tUI('pfDriverReinstallTitle'))}</h3></div><p class="dx-muted">${esc(tUI('pfDriverReinstallDesc'))}</p><div class="pf-action-footer"><button type="button" class="dx-fix primary" id="pf-ddu-btn" onclick="beginDduReinstall()">${JylliIcons.svg('play')}<span>${esc(tUI('pfDriverReinstallBtn'))}</span></button></div></section>` : ''
       body.innerHTML = devHtml + drvHtml + rtHtml + dduHtml
       body.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', () => ctx.rescan('quick')))
       body.querySelectorAll('[data-url]').forEach(b => b.addEventListener('click', () => ctx.api.openExternal(b.dataset.url)))
@@ -146,13 +146,13 @@
 
     function paint() {
       const b = state(), last = b.runs[b.runs.length - 1] || null, d = last ? deltas(last, b.baseline) : {}
-      head.innerHTML = `<div><h3>${esc(T('bnTitle'))}</h3><p class="dx-muted">${esc(T('bnSub'))}</p></div><div class="dx-actions"><button type="button" class="dx-cta" data-run ${running ? 'disabled' : ''}><i class="fa fa-${running ? 'spinner fa-spin' : 'play'}" aria-hidden="true"></i><span>${esc(running ? T('bnRunning') : last ? T('bnAgain') : T('bnRun'))}</span></button>${b.runs.length ? `<button type="button" class="dx-sec" data-pin><span>${esc(T('bnPin'))}</span></button><button type="button" class="dx-sec" data-reset><span>${esc(T('bnReset'))}</span></button>` : ''}</div>`
+      head.innerHTML = `<div><h3>${esc(T('bnTitle'))}</h3><p class="dx-muted">${esc(T('bnSub'))}</p></div><div class="dx-actions"><button type="button" class="dx-cta" data-run ${running ? 'disabled' : ''}>${JylliIcons.svg(running ? 'spinner spin' : 'play')}<span>${esc(running ? T('bnRunning') : last ? T('bnAgain') : T('bnRun'))}</span></button>${b.runs.length ? `<button type="button" class="dx-sec" data-pin><span>${esc(T('bnPin'))}</span></button><button type="button" class="dx-sec" data-reset><span>${esc(T('bnReset'))}</span></button>` : ''}</div>`
       grid.innerHTML = KINDS.map(k => {
         const pts = last && last.points[k], hist = b.runs.map(r => r.points[k] == null ? null : r.points[k]), dl = d[k]
         const live = running && running.kind === k
         const chip = dl == null ? '' : `<span class="dx-delta" data-tone="${dl > 1 ? 'ok' : dl < -1 ? 'danger' : 'idle'}">${dl > 0 ? '+' : ''}${dl}%</span>`
         const poly = spark(hist, 160, 36)
-        return `<article class="dx-tile${live ? ' live' : ''}" data-k="${k}"><div class="dx-tile-h"><i class="fa fa-${ICON[k]}" aria-hidden="true"></i><b>${esc(T('bn_' + k))}</b>${chip}</div><div class="dx-tile-v">${pts != null ? pts.toLocaleString() : '–'}<small>${esc(T('bnPts'))}</small></div>${poly ? `<svg class="dx-spark" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${poly}"/></svg>` : '<div class="dx-spark-empty"></div>'}<span class="dx-tile-s">${esc(T('bnd_' + k))}</span></article>`
+        return `<article class="dx-tile${live ? ' live' : ''}" data-k="${k}"><div class="dx-tile-h">${JylliIcons.svg(ICON[k])}<b>${esc(T('bn_' + k))}</b>${chip}</div><div class="dx-tile-v">${pts != null ? pts.toLocaleString() : '–'}<small>${esc(T('bnPts'))}</small></div>${poly ? `<svg class="dx-spark" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${poly}"/></svg>` : '<div class="dx-spark-empty"></div>'}<span class="dx-tile-s">${esc(T('bnd_' + k))}</span></article>`
       }).join('')
       foot.textContent = b.baseline ? T('bnBase', { d: new Date(b.baseline.ts).toLocaleDateString() }) + ' ' + T('bnRef') : T('bnRef')
       if (last && last.detail && last.detail.disk && last.detail.disk.cached) foot.textContent += ' ' + T('bnCached')
@@ -208,7 +208,7 @@ ul{padding:0;list-style:none}li{background:${v('--surface-1')};border:1px solid 
     host.append(top, grid)
     function paint() {
       const h = S.history || [], r = S.report
-      top.innerHTML = `<div><h3>${esc(T('rpTitle'))}</h3><p class="dx-muted">${esc(r ? T('rpSub', { n: h.length }) : T('rpNone'))}</p></div><div class="dx-actions"><button type="button" class="dx-cta" data-exp ${r ? '' : 'disabled'}><i class="fa fa-file-export" aria-hidden="true"></i><span>${esc(T('rpExport'))}</span></button><button type="button" class="dx-sec" data-copy ${r ? '' : 'disabled'}><i class="fa fa-copy" aria-hidden="true"></i><span>${esc(T('rpCopy'))}</span></button></div>`
+      top.innerHTML = `<div><h3>${esc(T('rpTitle'))}</h3><p class="dx-muted">${esc(r ? T('rpSub', { n: h.length }) : T('rpNone'))}</p></div><div class="dx-actions"><button type="button" class="dx-cta" data-exp ${r ? '' : 'disabled'}>${JylliIcons.svg('file-export')}<span>${esc(T('rpExport'))}</span></button><button type="button" class="dx-sec" data-copy ${r ? '' : 'disabled'}>${JylliIcons.svg('copy')}<span>${esc(T('rpCopy'))}</span></button></div>`
       const series = [{ id: 'score', vals: h.map(x => x.score) }, ...SUBS().map(s => ({ id: s, vals: h.map(x => x.grades && x.grades[s] != null ? x.grades[s] : null) }))]
       grid.innerHTML = series.map(s => {
         const last = [...s.vals].reverse().find(x => x != null), poly = spark(s.vals, 200, 44, 0, 100)

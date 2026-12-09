@@ -40,14 +40,14 @@
       ]
     },
     "apps": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/apps/**",
         "css/apps.css"
       ]
     },
     "auto-opti": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/auto-opti/**",
         "css/auto-opti.css",
@@ -55,14 +55,14 @@
       ]
     },
     "bios": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/bios/**",
         "css/bios.css"
       ]
     },
     "boot": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/boot/**",
         "css/boot.css",
@@ -71,42 +71,42 @@
       ]
     },
     "cleanup": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/cleanup/**",
         "css/cleanup.css"
       ]
     },
     "compete": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/compete/**",
         "css/compete.css"
       ]
     },
     "cpumem": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/cpumem/**",
         "css/cpumem.css"
       ]
     },
     "debloat": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/debloat/**",
         "css/debloat.css"
       ]
     },
     "devices": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/devices/**",
         "css/devices.css"
       ]
     },
     "diagnostics": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/diagnostics/**",
         "css/diagnostics.css",
@@ -123,7 +123,7 @@
       ]
     },
     "fixes": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/fixes/**",
         "css/fixes.css",
@@ -131,21 +131,21 @@
       ]
     },
     "gameauto": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/gameauto/**",
         "css/gameauto.css"
       ]
     },
     "gameconfig": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/gameconfig/**",
         "css/gameconfig.css"
       ]
     },
     "games": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/games/**",
         "css/games.css",
@@ -153,21 +153,21 @@
       ]
     },
     "gate": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/gate/**",
         "css/gate.css"
       ]
     },
     "gpu": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/gpu/**",
         "css/gpu.css"
       ]
     },
     "history": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/history/**",
         "css/history.css",
@@ -175,7 +175,7 @@
       ]
     },
     "home": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/home/**",
         "css/home.css",
@@ -184,28 +184,28 @@
       ]
     },
     "latency": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/latency/**",
         "css/latency.css"
       ]
     },
     "network": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/network/**",
         "css/network.css"
       ]
     },
     "power": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/power/**",
         "css/power.css"
       ]
     },
     "processes": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/processes/**",
         "css/processes.css",
@@ -213,7 +213,7 @@
       ]
     },
     "pulse": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/pulse/**",
         "css/pulse.css",
@@ -224,7 +224,7 @@
       ]
     },
     "replay": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/replay/**",
         "css/replay.css",
@@ -232,14 +232,14 @@
       ]
     },
     "restore": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/restore/**",
         "css/restore.css"
       ]
     },
     "scheduler": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/scheduler/**",
         "css/scheduler.css",
@@ -247,7 +247,7 @@
       ]
     },
     "settings": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/settings/**",
         "css/settings.css",
@@ -255,21 +255,21 @@
       ]
     },
     "startup": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/startup/**",
         "css/startup.css"
       ]
     },
     "support": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/support/**",
         "css/support.css"
       ]
     },
     "windows": {
-      "migrated": false,
+      "migrated": true,
       "files": [
         "js/windows/**",
         "css/windows.css"

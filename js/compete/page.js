@@ -28,10 +28,10 @@
       else if (r.id === 'priority') ctl = `<select class="cp-sel" data-opt="priority" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_priority'))}">${['normal', 'above', 'high'].map(v => `<option value="${v}" ${o.priority === v ? 'selected' : ''}>${esc(T('p_' + v))}</option>`).join('')}</select>`
       else if (r.id === 'cores') ctl = `<select class="cp-sel" data-opt="cores" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_cores'))}">${U.coreChoices(st.cores).map(v => `<option value="${v}" ${o.cores === v ? 'selected' : ''}>${esc(T('c_' + v))}</option>`).join('')}</select>`
       let tag = ''
-      if (locked) tag = `<span class="cp-tag cp-tag-lock"><i class="fa fa-lock" aria-hidden="true"></i> ${esc(T('premium'))}</span>`
-      if (b) tag = b.kind === 'ok' ? `<span class="cp-tag cp-tag-ok"><i class="fa fa-check" aria-hidden="true"></i> ${esc(T('s_ok'))}</span>`
+      if (locked) tag = `<span class="cp-tag cp-tag-lock">${JylliIcons.svg('lock')} ${esc(T('premium'))}</span>`
+      if (b) tag = b.kind === 'ok' ? `<span class="cp-tag cp-tag-ok">${JylliIcons.svg('check')} ${esc(T('s_ok'))}</span>`
         : b.kind === 'skip' ? `<span class="cp-tag cp-tag-skip" title="${esc(T('r_' + b.reason))}">${esc(T('r_' + b.reason))}</span>`
-        : `<span class="cp-tag cp-tag-lock"><i class="fa fa-lock" aria-hidden="true"></i> ${esc(T('s_lock'))}</span>`
+        : `<span class="cp-tag cp-tag-lock">${JylliIcons.svg('lock')} ${esc(T('s_lock'))}</span>`
       const grid = r.id === 'cores' && o.cores === 'custom' && !locked ? customGrid(dis) : ''
       return `<div class="cp-row${locked ? ' cp-locked' : ''}" data-row="${r.id}"${locked ? ` title="${esc(T('locked'))}" tabindex="0" role="button"` : ''}>
         <label class="cp-lab"><span class="cp-name">${esc(T('o_' + r.id))}</span><span class="cp-help">${esc(T('h_' + r.id))}</span></label>
@@ -63,19 +63,19 @@
               <input class="cp-input" id="cp-input" type="text" role="combobox" aria-expanded="${st.open}" aria-controls="cp-list" autocomplete="off" spellcheck="false" ${busy() ? 'disabled' : ''}
                 placeholder="${esc(T('pick'))}" value="${esc(st.open ? st.query : shown)}" aria-label="${esc(T('search'))}">
               ${!st.open && sel && !busy() ? `<span class="cp-sel-badge">${badge(sel.source)}</span>` : ''}
-              <button type="button" class="cp-caret" id="cp-caret" tabindex="-1" aria-hidden="true" ${busy() ? 'disabled' : ''}><i class="fa fa-chevron-down"></i></button>
+              <button type="button" class="cp-caret" id="cp-caret" tabindex="-1" aria-hidden="true" ${busy() ? 'disabled' : ''}>${JylliIcons.svg('chevron-down')}</button>
               <div class="cp-list" id="cp-list" role="listbox" ${st.open ? '' : 'hidden'}>${st.open ? listHtml() : ''}</div>
             </div>
             <button type="button" class="cp-btn" id="cp-browse" ${busy() ? 'disabled' : ''}>${esc(T('browse'))}</button>
             <button type="button" class="cp-btn cp-go${busy() ? ' cp-stop' : ''}" id="cp-go" ${!busy() && !sel ? 'disabled' : ''}>${esc(busy() ? T(st.session.state === 'ending' ? 'ending' : 'stop') : T('start'))}</button>
           </div>
           <div class="cp-sub">
-            <span class="cp-status${st.error ? ' cp-err' : ''}" role="status">${st.error ? esc(T(st.error)) : (!busy() && !st.ended && !st.games.length ? '' : `<i class="fa fa-check-circle cp-ok" aria-hidden="true"></i> `) + esc(T(status.key, status.vars))}</span>
+            <span class="cp-status${st.error ? ' cp-err' : ''}" role="status">${st.error ? esc(T(st.error)) : (!busy() && !st.ended && !st.games.length ? '' : `${JylliIcons.svg('check-circle', { cls: 'cp-ok' })} `) + esc(T(status.key, status.vars))}</span>
             ${st.ended && st.ended.applied ? `<a href="#" class="cp-link" id="cp-hist">${esc(T('history'))}</a>` : ''}
             <span class="cp-actions">
-              <button type="button" class="cp-ghost" id="cp-shortcut" ${!sel || busy() ? 'disabled' : ''} ${!st.premium ? `title="${esc(T('locked'))}"` : ''}><i class="fa fa-up-right-from-square" aria-hidden="true"></i> ${esc(T('shortcut'))}${!st.premium ? ' <i class="fa fa-lock" aria-hidden="true"></i>' : ''}</button>
-              <button type="button" class="cp-ghost" id="cp-rescan" ${busy() ? 'disabled' : ''}><i class="fa fa-rotate" aria-hidden="true"></i> ${esc(T('rescan'))}</button>
-              <button type="button" class="cp-ghost" id="cp-toggle" aria-expanded="${st.showOpts}"><i class="fa fa-gear" aria-hidden="true"></i> ${esc(T(st.showOpts ? 'hideOpts' : 'showOpts'))}</button>
+              <button type="button" class="cp-ghost" id="cp-shortcut" ${!sel || busy() ? 'disabled' : ''} ${!st.premium ? `title="${esc(T('locked'))}"` : ''}>${JylliIcons.svg('up-right-from-square')} ${esc(T('shortcut'))}${!st.premium ? ' ' + JylliIcons.svg('lock') + '' : ''}</button>
+              <button type="button" class="cp-ghost" id="cp-rescan" ${busy() ? 'disabled' : ''}>${JylliIcons.svg('rotate')} ${esc(T('rescan'))}</button>
+              <button type="button" class="cp-ghost" id="cp-toggle" aria-expanded="${st.showOpts}">${JylliIcons.svg('gear')} ${esc(T(st.showOpts ? 'hideOpts' : 'showOpts'))}</button>
             </span>
           </div>
         </div>

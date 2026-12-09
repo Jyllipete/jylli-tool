@@ -201,8 +201,8 @@
       const L = S.lay = layout()
       const c = {
         line: css(canvas, '--hairline', 'rgba(255,255,255,.08)'), text: css(canvas, '--c-text-tertiary', '#888'), text1: css(canvas, '--c-text-primary', '#fff'),
-        accent: css(canvas, '--c-accent', '#8B7CF6'), rgb: css(canvas, '--c-accent-rgb', '139,124,246'), warn: css(canvas, '--c-warning', '#f5a524'),
-        ok: css(canvas, '--c-success', '#4ade80'), info: css(canvas, '--c-info', '#60a5fa'), surface: css(canvas, '--surface-1', '#111'), font: css(canvas, '--font', 'sans-serif'),
+        accent: css(canvas, '--j-accent', 'rgb(139,124,246)'), rgb: css(canvas, '--c-accent-rgb', '139,124,246'), warn: css(canvas, '--j-warn', 'rgb(245,165,36)'),
+        ok: css(canvas, '--j-ok', 'rgb(74,222,128)'), info: css(canvas, '--j-info', 'rgb(96,165,250)'), surface: css(canvas, '--j-layer', 'rgb(17,17,17)'), font: css(canvas, '--font', 'sans-serif'),
       }
       drawGrid(g, L, c)
       if (S.win === '7d') draw7d(g, L, c); else drawLive(g, L, c)

@@ -29,12 +29,12 @@
     // ── flow ──
     const flowEl = el('div', 'pw-flow'); flowEl.dataset.flow = '0'; flowEl.setAttribute('role', 'group'); flowEl.setAttribute('aria-label', T('flowAria'))
     flowEl.innerHTML = `
-      <button type="button" class="pw-node" data-node="src" data-go="energy"><span class="pw-n-k"><i class="fa fa-plug" aria-hidden="true"></i><span data-f="src-k"></span></span><span class="pw-n-v"><b data-f="src-v">–</b><small data-f="src-u"></small></span><span class="pw-n-s" data-f="src-s"></span></button>
+      <button type="button" class="pw-node" data-node="src" data-go="energy"><span class="pw-n-k">${JylliIcons.svg('plug')}<span data-f="src-k"></span></span><span class="pw-n-v"><b data-f="src-v">–</b><small data-f="src-u"></small></span><span class="pw-n-s" data-f="src-s"></span></button>
       <div class="pw-link" data-link="a" aria-hidden="true"><i></i></div>
-      <button type="button" class="pw-node pw-gov" data-node="gov" data-go="plans"><span class="pw-n-k"><i class="fa fa-layer-group" aria-hidden="true"></i><span>${esc(T('govK'))}</span></span><span class="pw-n-v"><b class="pw-gov-name" data-f="gov-v">–</b></span><span class="pw-n-s" data-f="gov-s"></span></button>
+      <button type="button" class="pw-node pw-gov" data-node="gov" data-go="plans"><span class="pw-n-k">${JylliIcons.svg('layer-group')}<span>${esc(T('govK'))}</span></span><span class="pw-n-v"><b class="pw-gov-name" data-f="gov-v">–</b></span><span class="pw-n-s" data-f="gov-s"></span></button>
       <div class="pw-link" data-link="b" aria-hidden="true"><i></i></div>
-      <button type="button" class="pw-node" data-node="cpu" data-go="energy"><span class="pw-n-k"><i class="fa fa-microchip" aria-hidden="true"></i><span>${esc(T('cpuK'))}</span></span><span class="pw-n-v"><b data-f="cpu-v">–</b><small>W</small></span><span class="pw-n-s" data-f="cpu-s"></span><span class="pw-bar"><i data-f="cpu-b"></i></span></button>
-      <button type="button" class="pw-node" data-node="gpu" data-go="energy"><span class="pw-n-k"><i class="fa fa-display" aria-hidden="true"></i><span>${esc(T('gpuK'))}</span></span><span class="pw-n-v"><b data-f="gpu-v">–</b><small>W</small></span><span class="pw-n-s" data-f="gpu-s"></span><span class="pw-bar"><i data-f="gpu-b"></i></span></button>`
+      <button type="button" class="pw-node" data-node="cpu" data-go="energy"><span class="pw-n-k">${JylliIcons.svg('microchip')}<span>${esc(T('cpuK'))}</span></span><span class="pw-n-v"><b data-f="cpu-v">–</b><small>W</small></span><span class="pw-n-s" data-f="cpu-s"></span><span class="pw-bar"><i data-f="cpu-b"></i></span></button>
+      <button type="button" class="pw-node" data-node="gpu" data-go="energy"><span class="pw-n-k">${JylliIcons.svg('display')}<span>${esc(T('gpuK'))}</span></span><span class="pw-n-v"><b data-f="gpu-v">–</b><small>W</small></span><span class="pw-n-s" data-f="gpu-s"></span><span class="pw-bar"><i data-f="gpu-b"></i></span></button>`
     flowSlot.appendChild(flowEl)
 
     const f = {}
@@ -65,7 +65,7 @@
 
     function paint() {
       const src = P.sourceOf(facts, frame)
-      flowEl.querySelector('[data-node="src"] .pw-n-k i').className = 'fa fa-' + (src.kind === 'battery' ? 'battery-three-quarters' : 'plug')
+      JylliIcons.swap(flowEl.querySelector('[data-node="src"] .pw-n-k i, [data-node="src"] .pw-n-k svg'), src.kind === 'battery' ? 'battery-three-quarters' : 'plug')
       set('src-k', T(src.kind === 'battery' ? 'srcBatteryK' : 'srcWallK'))
       f['src-v'].dataset.t = !facts || src.kind === 'wall' ? 'word' : ''
       if (!facts) { set('src-v', '–'); set('src-u', ''); set('src-s', T('flowUnread')) }

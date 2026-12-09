@@ -68,3 +68,8 @@ body.game-live #toast-container { bottom: 44px; }
 /* the over-budget bar flashes by opacity rather than a brightness/saturate filter */
 @keyframes bbFlash { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { #badge-boost::after, .aria-pulse::after, .btn-urgent-admin::after, .btn-urgent-warn::after, [style*="xmp-pulse"]::after { animation: none; } }
+
+/* spinner: JylliIcons.svg("name spin") */
+.j-spin { animation: j-spin .9s linear infinite; }
+@keyframes j-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .j-spin { animation-duration: 3s; } }

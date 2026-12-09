@@ -9,7 +9,7 @@
   V.desc = (c, e) => label(c, e.desc)
 
   const mark = (c, text) => (c.S.q ? c.Q.highlight(text, c.S.q).map(p => (p.hit ? `<mark>${c.esc(p.text)}</mark>` : c.esc(p.text))).join('') : c.esc(text))
-  const icon = (name, brand) => `<i class="${brand ? 'fa-brands' : 'fa'} fa-${name}" aria-hidden="true"></i>`
+  const icon = (name, brand) => brand ? `<i class="fab fa-${name}" aria-hidden="true"></i>` : JylliIcons.svg(name)
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
 
   /** The words for one value of a setting: used by the segmented controls and by the reset / import preview. */
@@ -74,7 +74,7 @@
 
   /** A row that runs something instead of holding a value. */
   V.actionRow = (c, a) => `<div class="st-row" data-block="${a.id}"><div class="st-txt"><span class="st-name">${mark(c, a.title)}</span>${a.desc ? `<span class="st-desc">${mark(c, a.desc)}</span>` : ''}</div><div class="st-side">${a.control}</div></div>`
-  V.button = (c, o) => `<button type="button" class="${o.primary ? 'nt-cta' : 'nt-sec'} sm${o.warn ? ' warn' : ''}"${o.id ? ` id="${o.id}"` : ''} data-act="${o.act}" data-fk="${o.fk || o.act}"${o.arg ? ` data-arg="${c.esc(o.arg)}"` : ''}${o.disabled ? ' disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${o.busy ? icon('spinner fa-spin') : o.icon ? icon(o.icon, o.brand) : ''}${c.esc(o.text)}</button>`
+  V.button = (c, o) => `<button type="button" class="${o.primary ? 'nt-cta' : 'nt-sec'} sm${o.warn ? ' warn' : ''}"${o.id ? ` id="${o.id}"` : ''} data-act="${o.act}" data-fk="${o.fk || o.act}"${o.arg ? ` data-arg="${c.esc(o.arg)}"` : ''}${o.disabled ? ' disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${o.busy ? icon('spinner spin') : o.icon ? icon(o.icon, o.brand) : ''}${c.esc(o.text)}</button>`
 
   V.skeleton = n => `<div class="st-card" aria-busy="true">${Array.from({ length: n }, () => '<div class="st-row sk"><span class="st-sk"></span><span class="st-sk short"></span></div>').join('')}</div>`
   V.failed = (c, text, act) => `<div class="st-card st-empty">${icon('plug-circle-xmark')}<b>${c.esc(text)}</b>${V.button(c, { act, text: c.T('retry'), icon: 'rotate' })}</div>`
@@ -174,7 +174,7 @@
     if (u === null) return V.failed(c, c.T('upS_error_other'), 'update-refresh')
     const v = c.S.version || '…'
     const st = u.status
-    const ico = { idle: 'circle-question', checking: 'rotate fa-spin', current: 'circle-check', available: 'circle-arrow-up', downloading: 'download', ready: 'power-off', error: 'triangle-exclamation', unsupported: 'code' }[st] || 'circle-question'
+    const ico = { idle: 'circle-question', checking: 'rotate spin', current: 'circle-check', available: 'circle-arrow-up', downloading: 'download', ready: 'power-off', error: 'triangle-exclamation', unsupported: 'code' }[st] || 'circle-question'
     const tone = { current: 'ok', available: 'accent', ready: 'accent', error: 'warn' }[st] || 'idle'
     const sub = st === 'error' ? c.T('upS_error_' + (u.errorKind || 'other')) : c.T('upS_' + st, { v: u.version || '' })
     const when = c.P.age(u.lastCheckAt, c.S.now())

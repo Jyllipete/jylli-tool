@@ -68,8 +68,10 @@
 .jh-row:focus-visible, .jh-cta:focus-visible, .jh-sec:focus-visible { outline: 2px solid var(--c-accent-ring); outline-offset: 2px; }
 .jh-row-name { font-size: var(--font-size-md); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jh-bar { height: 4px; border-radius: 2px; background: var(--hairline-strong); overflow: hidden; }
-.jh-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-accent-fg); transition: width calc(500ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out); }
-.jh-row[data-full="1"] .jh-bar i { background: var(--c-success); }
+.jh-bar i, .jh-bar svg.j-ic { display: block; height: 100%; border-radius: inherit; background: var(--c-accent-fg); transition: width calc(500ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out); }
+.jh-bar svg.j-ic { width: 1.2em; height: 1.2em; }
+.jh-row[data-full="1"] .jh-bar i, .jh-row[data-full="1"] .jh-bar svg.j-ic { background: var(--c-success); }
+.jh-row[data-full="1"] .jh-bar svg.j-ic { width: 1.2em; height: 1.2em; }
 .jh-row-n { font-family: var(--font-mono); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; color: var(--c-text-tertiary); }
 .jh-row[data-full="1"] .jh-row-n { color: var(--c-success); }
 
@@ -141,8 +143,10 @@
 .tk-sec-prog[data-full="1"] { color: var(--c-success); background: var(--c-success-muted); }
 .tk-sec-tog { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); cursor: pointer; color: var(--c-text-tertiary); background: transparent; }
 .tk-sec-tog:hover { background: rgba(var(--fx), .06); color: var(--c-text-primary); }
-.tk-sec-tog i { transition: transform calc(160ms * var(--motion-scale, 1)); }
-.tk-sec[data-collapsed="1"] .tk-sec-tog i { transform: rotate(-90deg); }
+.tk-sec-tog i, .tk-sec-tog svg.j-ic { transition: transform calc(160ms * var(--motion-scale, 1)); }
+.tk-sec-tog svg.j-ic { width: 1.2em; height: 1.2em; }
+.tk-sec[data-collapsed="1"] .tk-sec-tog i, .tk-sec[data-collapsed="1"] .tk-sec-tog svg.j-ic { transform: rotate(-90deg); }
+.tk-sec[data-collapsed="1"] .tk-sec-tog svg.j-ic { width: 1.2em; height: 1.2em; }
 .tk-sec[data-collapsed="1"]:not([data-search-open]) .tk-sec-body { display: none; }
 .tk-sec-body { border-top: 1px solid var(--hairline); }
 

@@ -145,7 +145,7 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
         const pl = players(lv.players, lv.max)
         return `<div class="fv-srv" data-active="${s.id === S.active}"><button type="button" class="fv-srv-main" data-act="use" data-id="${esc(s.id)}" aria-pressed="${s.id === S.active}">` +
           `<span class="fv-srv-name">${esc(s.name || s.host)}</span><span class="fv-srv-sub">${esc(s.host)}:${s.port}${pl ? ' · ' + esc(pl) : lv.hidden ? ' · ' + esc(T('infoHidden')) : ''}</span></button>` +
-          `<button type="button" class="fv-x" data-act="remove" data-id="${esc(s.id)}" aria-label="${esc(T('removeServer', { name: s.name || s.host }))}"><i class="fa fa-xmark" aria-hidden="true"></i></button></div>`
+          `<button type="button" class="fv-x" data-act="remove" data-id="${esc(s.id)}" aria-label="${esc(T('removeServer', { name: s.name || s.host }))}">${JylliIcons.svg('xmark')}</button></div>`
       }).join('')
       const old = rail.querySelector('#fv-add-in'), typed = old && !S.clearAdd ? old.value : '', typing = !!old && document.activeElement === old
       S.clearAdd = false
@@ -177,7 +177,7 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
       verdict.dataset.tone = tone
       verdict.dataset.live = String(S.tracing)
       setHtml(vText, `<div class="fv-eyebrow"><span class="fv-dot"></span><span>${esc(eyebrow)}</span></div><h2 class="fv-title">${esc(title)}</h2><p class="fv-lead">${esc(lead)}</p>${note ? `<p class="fv-muted">${esc(note)}</p>` : ''}`)
-      const btn = (act, icon, label, off, cls) => `<button type="button" class="${cls || 'fv-sec'}" data-act="${act}"${off ? ' disabled' : ''}><i class="fa fa-${icon}" aria-hidden="true"></i><span>${esc(label)}</span></button>`
+      const btn = (act, icon, label, off, cls) => `<button type="button" class="${cls || 'fv-sec'}" data-act="${act}"${off ? ' disabled' : ''}>${JylliIcons.svg(icon)}<span>${esc(label)}</span></button>`
       const traceLabel = S.starting ? T('starting') : S.tracing ? T('stopTrace') : a ? T('traceAgain') : T('startTrace')
       setHtml(vActions, !sv ? '' : [
         btn('connect', 'rocket', T('connect'), false, 'fv-cta'),
@@ -276,7 +276,7 @@ const fmt = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLoc
       const list = r.findings.filter(f => f.id !== 'route')
       const items = list.map(f => `<article class="fv-find" data-sev="${esc(f.sev)}"><div class="fv-find-t"><h4>${esc(T('t_' + f.id, f.vars))}</h4><p>${esc(T('w_' + f.id, f.vars))}</p></div>${f.action ? `<button type="button" class="fv-sec" data-act="${esc(f.action)}">${esc(T('a_' + f.id))}</button>` : ''}</article>`).join('')
       const ok = r.passed.filter(id => id !== 'route').length
-      const head = `<div class="fv-sh"><h3 class="fv-h">${esc(T('preflight'))}</h3><button type="button" class="fv-sec" data-act="rescan"${S.scanning ? ' disabled' : ''}><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(S.scanning ? T('checking') : T('recheck'))}</span></button></div>`
+      const head = `<div class="fv-sh"><h3 class="fv-h">${esc(T('preflight'))}</h3><button type="button" class="fv-sec" data-act="rescan"${S.scanning ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(S.scanning ? T('checking') : T('recheck'))}</span></button></div>`
       setHtml(findings, `${head}${S.scanError ? noReport() : ''}${items || `<p class="fv-muted">${esc(T('allClear'))}</p>`}${items && ok ? `<p class="fv-muted">${esc(T('passedN', { n: ok }))}</p>` : ''}`)
     }
 

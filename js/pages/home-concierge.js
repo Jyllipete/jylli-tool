@@ -65,7 +65,7 @@ async function conciergeDo(id) {
   if (a.type === 'tab') return showPage(a.page, a.tab)
   if (a.type === 'autoOpti') { if (a.useCase) settings.aom_use_case = a.useCase; return runAutoOpti() }
   if (a.type === 'batch') {
-    const ok = await showConfirm({ title: conciergeMoveText(m, 'titleKey'), body: tG('concierge', 'confirmBatch', { n: a.ids.length }), okText: tG('concierge', 'doThis'), okStyle: 'primary', icon: 'fa-circle-check' })
+    const ok = await showConfirm({ title: conciergeMoveText(m, 'titleKey'), body: tG('concierge', 'confirmBatch', { n: a.ids.length }), okText: tG('concierge', 'doThis'), okStyle: 'primary', icon: 'circle-check' })
     if (!ok) return
     await applyTweakBatch(a.ids, 'apply')
     conciergeMark(id, 'done')

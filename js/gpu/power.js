@@ -25,16 +25,16 @@
       const head = `<header class="nt-card-h"><div><b>${esc(ui('plTitle'))}</b><span>${esc(st && st.name ? st.name : T('pwrSub'))}</span></div>${st && st.supported ? `<span class="nt-chip-s${st.current !== st.default ? ' rec' : ''}">${esc(ui(st.current !== st.default ? 'plCustom' : 'plStock'))}</span>` : ''}</header>`
       if (!st) { card.innerHTML = head + `<div class="gp-sk"></div>`; return }
       if (st.error) { card.innerHTML = head + `<p class="gp-note">${esc(ui('plUnavailable'))}</p>`; return }
-      if (!st.supported) { card.innerHTML = head + `<p class="gp-note"><i class="fa fa-circle-info" aria-hidden="true"></i>${esc(ui(WHY[st.reason] || 'plUnsupported'))}</p>`; return }
+      if (!st.supported) { card.innerHTML = head + `<p class="gp-note">${JylliIcons.svg('circle-info')}${esc(ui(WHY[st.reason] || 'plUnsupported'))}</p>`; return }
       const cur = st.current
       const free = !S.premium
       card.innerHTML = head + `<p class="gp-note">${esc(ui('plDesc'))}</p>
-        <div class="gp-pwr"><div class="gp-pwr-now"><span>${esc(T('pwrNow'))}</span><b class="mono" data-live>–</b></div><div class="gp-pwr-track" aria-hidden="true"><i data-pbar style="--p:0"></i><u style="left:${Math.round((st.default - st.min) / (st.max - st.min) * 100)}%"></u></div></div>
+        <div class="gp-pwr"><div class="gp-pwr-now"><span>${esc(T('pwrNow'))}</span><b class="mono" data-live>–</b></div><div class="gp-pwr-track" aria-hidden="true"><i data-pbar></i><u style="left:${Math.round((st.default - st.min) / (st.max - st.min) * 100)}%"></u></div></div>
         <div class="gp-pl-row"><input type="range" data-range min="${st.min}" max="${st.max}" step="1" value="${cur}" aria-label="${esc(ui('plTitle'))}"${free || busy ? ' disabled' : ''}><output class="mono" data-out>${cur} W</output></div>
         <div class="gp-pl-scale mono"><span>${st.min} W</span><span>${esc(ui('plDefault'))}: ${st.default} W</span><span>${st.max} W</span></div>
-        ${st.needsAdmin ? `<p class="gp-warn"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(ui('plNeedsAdmin'))} <a href="#" data-admin>${esc(ui('dashRelaunchAdmin'))}</a></p>` : ''}
+        ${st.needsAdmin ? `<p class="gp-warn">${JylliIcons.svg('triangle-exclamation')}${esc(ui('plNeedsAdmin'))} <a href="#" data-admin>${esc(ui('dashRelaunchAdmin'))}</a></p>` : ''}
         <div class="nt-actions">${free
-    ? `<button type="button" class="nt-sec" data-p="premium"><i class="fa fa-crown" aria-hidden="true"></i>${esc(T('unlock'))}</button>`
+    ? `<button type="button" class="nt-sec" data-p="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
     : `<button type="button" class="nt-cta" data-p="apply"${busy ? ' disabled' : ''}>${esc(ui('plApply'))}</button><button type="button" class="nt-sec" data-p="reset"${busy || cur === st.default ? ' disabled' : ''}>${esc(ui('plReset'))}</button>`}</div>
         <div class="gp-pl-pol"><span>${esc(ui('plPolicy'))}</span><span class="j-seg">${['session', 'persist'].map(v => `<button type="button" data-pol="${v}" class="j-seg-item${(R.settings.gpuPowerLimitPolicy || 'session') === v ? ' j-seg-active' : ''}">${esc(ui('plPolicy_' + v))}</button>`).join('')}</span></div>
         <p class="gp-note" data-msg aria-live="polite">${esc(msg)}</p>`

@@ -7,7 +7,7 @@
   if (typeof document === 'undefined') return
 
   const act = (ctx, name, r, cls, icon, label, aria, extra) =>
-    `<button type="button" class="${cls}" data-act="${name}" data-id="${ctx.esc(r.id)}" aria-label="${ctx.esc(aria)}"${extra || ''}>${icon ? `<i class="fa fa-${icon}" aria-hidden="true"></i>` : ''}${label ? `<span>${ctx.esc(label)}</span>` : ''}</button>`
+    `<button type="button" class="${cls}" data-act="${name}" data-id="${ctx.esc(r.id)}" aria-label="${ctx.esc(aria)}"${extra || ''}>${icon ? `${JylliIcons.svg(icon)}` : ''}${label ? `<span>${ctx.esc(label)}</span>` : ''}</button>`
 
   /** Freeze / Resume / End for one row. A protected row offers none of them and says so. */
   V.actions = function (ctx, r, compact) {
@@ -15,14 +15,14 @@
     const name = ctx.label(r), busy = S.busy.has(r.id)
     const dis = busy ? ' aria-disabled="true"' : ''       // not `disabled`: the button keeps keyboard focus while Windows works
     if (r.frozen === 'jylli') {
-      return act(ctx, 'thaw', r, 'nt-cta sm', busy ? 'circle-notch fa-spin' : 'play', T('resume'), T('resumeA', { name }), dis) +
+      return act(ctx, 'thaw', r, 'nt-cta sm', busy ? 'circle-notch spin' : 'play', T('resume'), T('resumeA', { name }), dis) +
         (compact ? '' : act(ctx, 'kill', r, 'nt-sec sm warn', 'xmark', T('end'), T('endA', { name }), dis))
     }
-    if (r.prot) return `<span class="px-lock" title="${esc(T('prot_' + r.prot))}"><i class="fa fa-shield-halved" aria-hidden="true"></i>${esc(T('protected'))}</span>`
+    if (r.prot) return `<span class="px-lock" title="${esc(T('prot_' + r.prot))}">${JylliIcons.svg('shield-halved')}${esc(T('protected'))}</span>`
     let h = ''
     if (r.frozen !== 'other') {
       const locked = !(S.snap && S.snap.premium)
-      h += act(ctx, locked ? 'premium' : 'freeze', r, 'nt-sec sm', busy ? 'circle-notch fa-spin' : locked ? 'crown' : 'snowflake', T('freeze'), T(locked ? 'freezeLockedA' : 'freezeA', { name }), dis)
+      h += act(ctx, locked ? 'premium' : 'freeze', r, 'nt-sec sm', busy ? 'circle-notch spin' : locked ? 'crown' : 'snowflake', T('freeze'), T(locked ? 'freezeLockedA' : 'freezeA', { name }), dis)
     }
     if (!compact) h += act(ctx, 'kill', r, 'nt-sec sm warn', 'xmark', T('end'), T('endA', { name }), dis)
     return h
@@ -31,8 +31,8 @@
   V.tags = function (ctx, r) {
     const { T, esc } = ctx
     const tags = []
-    if (r.frozen === 'jylli') tags.push(`<span class="nt-chip-s px-frozen"><i class="fa fa-snowflake" aria-hidden="true"></i>${esc(T('tagFrozen'))}</span>`)
-    else if (r.frozen === 'other') tags.push(`<span class="nt-chip-s" title="${esc(T('tagSuspendedTip'))}"><i class="fa fa-pause" aria-hidden="true"></i>${esc(T('tagSuspended'))}</span>`)
+    if (r.frozen === 'jylli') tags.push(`<span class="nt-chip-s px-frozen">${JylliIcons.svg('snowflake')}${esc(T('tagFrozen'))}</span>`)
+    else if (r.frozen === 'other') tags.push(`<span class="nt-chip-s" title="${esc(T('tagSuspendedTip'))}">${JylliIcons.svg('pause')}${esc(T('tagSuspended'))}</span>`)
     if (r.count > 1) tags.push(`<span class="nt-chip-s">${esc(T('nProcesses', { n: r.count }))}</span>`)
     return tags.join('')
   }
@@ -57,7 +57,7 @@
     const { T, esc } = ctx
     const name = ctx.label(r)
     const state = r.frozen === 'jylli'
-      ? `<span class="px-hog-state"><i class="fa fa-snowflake" aria-hidden="true"></i>${esc(T('tagFrozen'))}</span>`
+      ? `<span class="px-hog-state">${JylliIcons.svg('snowflake')}${esc(T('tagFrozen'))}</span>`
       : `<span class="px-hog-cpu">${esc(ctx.fmtPct(r.cpu))} CPU</span>`
     return `<button type="button" class="px-title" data-act="details" data-id="${esc(r.id)}" aria-label="${esc(T('detailsA', { name }))}">${esc(name)}</button>
       <div class="px-hog-sub">${state}<span>${esc(ctx.fmtMem(r.ram))}</span></div><div class="px-hog-act">${V.actions(ctx, r, true)}</div>`
@@ -69,7 +69,7 @@
     const rows = [...r.members].sort((a, b) => b.ws - a.ws).slice(0, 40).map(p => `<tr><td>${esc(p.name)}</td><td>${p.pid}</td><td>${p.cpu == null ? '–' : esc(ctx.fmtPct(p.cpu))}</td><td>${esc(ctx.fmtMem(p.ws))}</td><td>${esc(p.frozen === 'jylli' ? T('tagFrozen') : p.frozen === 'other' ? T('tagSuspended') : p.prot ? T('protected') : T('running'))}</td></tr>`).join('')
     const more = r.members.length > 40 ? `<p class="px-foot">${esc(T('moreProcesses', { n: r.members.length - 40 }))}</p>` : ''
     return `<header class="nt-sheet-h"><h3>${esc(name)}</h3><p>${esc(ctx.about(r))}</p></header>
-      <div class="px-sheet-b">${r.prot ? `<p class="px-warn"><i class="fa fa-shield-halved" aria-hidden="true"></i>${esc(T('prot_' + r.prot))}</p>` : ''}
+      <div class="px-sheet-b">${r.prot ? `<p class="px-warn">${JylliIcons.svg('shield-halved')}${esc(T('prot_' + r.prot))}</p>` : ''}
         <div class="px-sheet-t" tabindex="0" role="region" aria-label="${esc(T('processList'))}"><table><thead><tr><th scope="col">${esc(T('colProcess'))}</th><th scope="col">PID</th><th scope="col">CPU</th><th scope="col">${esc(T('colRam'))}</th><th scope="col">${esc(T('colState'))}</th></tr></thead><tbody>${rows}</tbody></table></div>${more}</div>
       <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('close'))}</button>${V.actions(ctx, r)}</footer>`
   }
@@ -79,7 +79,7 @@
     const name = ctx.label(r), n = r.targets.length
     const kept = r.members.length - n
     return `<header class="nt-sheet-h"><h3>${esc(T('killT', { name }))}</h3><p>${esc(T(n === 1 ? 'killS_1' : 'killS', { n }))}</p></header>
-      <div class="px-sheet-b">${kept > 0 ? `<p class="px-foot">${esc(T('killKept', { n: kept }))}</p>` : ''}${r.homeId || r.appId ? '' : `<p class="px-warn"><i class="fa fa-circle-question" aria-hidden="true"></i>${esc(T('killUnknown'))}</p>`}</div>
-      <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta px-danger" data-go><i class="fa fa-xmark" aria-hidden="true"></i>${esc(T('killGo'))}</button></footer>`
+      <div class="px-sheet-b">${kept > 0 ? `<p class="px-foot">${esc(T('killKept', { n: kept }))}</p>` : ''}${r.homeId || r.appId ? '' : `<p class="px-warn">${JylliIcons.svg('circle-question')}${esc(T('killUnknown'))}</p>`}</div>
+      <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta px-danger" data-go>${JylliIcons.svg('xmark')}${esc(T('killGo'))}</button></footer>`
   }
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -12,10 +12,10 @@
   const fmtDate = ts => { try { return new Date(ts).toLocaleString(currentLang === 'fi' ? 'fi-FI' : undefined, { dateStyle: 'medium', timeStyle: 'short' }) } catch (e) { return '' } }
   const head = (ctx, title, sub, right) => `<header class="nt-card-h"><div><b>${ctx.esc(title)}</b>${sub ? `<span>${ctx.esc(sub)}</span>` : ''}</div>${right || ''}</header>`
   const sk = () => '<div class="gp-sk"></div>'
-  const note = (ctx, icon, text) => `<p class="gp-note"><i class="fa fa-${icon}" aria-hidden="true"></i>${ctx.esc(text)}</p>`
+  const note = (ctx, icon, text) => `<p class="gp-note">${JylliIcons.svg(icon)}${ctx.esc(text)}</p>`
   const tail = n => { const s = String(n || ''); const i = s.lastIndexOf('\\'); return i >= 0 && i < s.length - 1 ? s.slice(i + 1) : s }
   const unread = (ctx, key) => note(ctx, 'circle-question', ctx.T(key || 'unreadFact'))
-  const spin = '<i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>'
+  const spin = '' + JylliIcons.svg('circle-notch', { cls: 'j-spin' }) + ''
 
   // ── Overview: what this PC does ─────────────────────────────────────────────────────────────
   V.facts = function (card, ctx) {
@@ -30,7 +30,7 @@
       ['display', 'factDisplay', two('display')], ['moon', 'factSleep', two('sleep')], ['bolt', 'factMode', f.overlayAc ? T(modes[f.overlayAc] || 'modeOther') : '–'],
       ['power-off', 'factFast', yn(f.fastStartup)], ['bed', 'factHibernate', yn(f.hibernate)], ['moon', 'factModern', yn(f.modernStandby)], ['hard-drive', 'factTrim', f.trim == null ? '–' : T(f.trim === 0 ? 'trimOn' : 'trimOff')],
     ]
-    card.innerHTML = head(ctx, T('factsT'), T('factsS')) + `<dl class="pw-facts">${rows.map(r => `<div><dt><i class="fa fa-${r[0]}" aria-hidden="true"></i>${esc(T(r[1]))}</dt><dd class="mono">${esc(r[2])}</dd></div>`).join('')}</dl>`
+    card.innerHTML = head(ctx, T('factsT'), T('factsS')) + `<dl class="pw-facts">${rows.map(r => `<div><dt>${JylliIcons.svg(r[0])}${esc(T(r[1]))}</dt><dd class="mono">${esc(r[2])}</dd></div>`).join('')}</dl>`
   }
 
   // ── Overview: battery (laptops) ─────────────────────────────────────────────────────────────
@@ -52,7 +52,7 @@
     card.hidden = false
     const O = Pl().OVERLAY, opts = [[O.efficiency, 'modeEfficiency', 'leaf', 'modeEfficiencyS'], [O.balanced, 'modeBalanced', 'scale-balanced', 'modeBalancedS'], [O.performance, 'modePerformance', 'gauge-high', 'modePerformanceS']]
     const cur = f.overlayAc, known = opts.some(o => o[0] === cur)
-    card.innerHTML = head(ctx, T('modeT'), T('modeS')) + `<div class="pw-modes" role="radiogroup" aria-label="${esc(T('modeT'))}">${opts.map((o, i) => `<button type="button" role="radio" class="pw-mode" aria-checked="${cur === o[0]}" tabindex="${cur === o[0] || (!known && i === 0) ? 0 : -1}" data-act="mode" data-overlay="${o[0]}"${S.busy ? ' disabled' : ''}><i class="fa fa-${o[2]}" aria-hidden="true"></i><b>${esc(T(o[1]))}</b><small>${esc(T(o[3]))}</small>${S.pending === 'mode:' + o[0] ? spin : ''}</button>`).join('')}</div>`
+    card.innerHTML = head(ctx, T('modeT'), T('modeS')) + `<div class="pw-modes" role="radiogroup" aria-label="${esc(T('modeT'))}">${opts.map((o, i) => `<button type="button" role="radio" class="pw-mode" aria-checked="${cur === o[0]}" tabindex="${cur === o[0] || (!known && i === 0) ? 0 : -1}" data-act="mode" data-overlay="${o[0]}"${S.busy ? ' disabled' : ''}>${JylliIcons.svg(o[2])}<b>${esc(T(o[1]))}</b><small>${esc(T(o[3]))}</small>${S.pending === 'mode:' + o[0] ? spin : ''}</button>`).join('')}</div>`
     card.querySelector('.pw-modes').onkeydown = e => {
       const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
       if (!(e.key in keys)) return
@@ -72,7 +72,7 @@
     const drives = (rig && rig.drives) || []
     const trim = S.facts && S.facts.read ? S.facts.trim : null
     card.innerHTML = head(ctx, T('drvT'), T('drvS'), trim == null ? '' : `<span class="nt-chip-s${trim === 0 ? ' rec' : ''}">${esc(T('trim') + ' · ' + T(trim === 0 ? 'trimOn' : 'trimOff'))}</span>`)
-      + (drives.length ? `<ul class="pw-drives">${drives.map(d => `<li><i class="fa fa-hard-drive" aria-hidden="true"></i><span class="pw-dn">${esc(d.name)}</span><span class="pw-dm">${esc([d.bus, d.media, d.sizeGB ? d.sizeGB + ' GB' : ''].filter(Boolean).join(' · '))}</span>${d.health ? `<span class="nt-chip-s" data-ok="${d.health === 'Healthy' ? 1 : 0}">${esc(d.health)}</span>` : ''}</li>`).join('')}</ul>` : note(ctx, 'circle-question', T('drvNone')))
+      + (drives.length ? `<ul class="pw-drives">${drives.map(d => `<li>${JylliIcons.svg('hard-drive')}<span class="pw-dn">${esc(d.name)}</span><span class="pw-dm">${esc([d.bus, d.media, d.sizeGB ? d.sizeGB + ' GB' : ''].filter(Boolean).join(' · '))}</span>${d.health ? `<span class="nt-chip-s" data-ok="${d.health === 'Healthy' ? 1 : 0}">${esc(d.health)}</span>` : ''}</li>`).join('')}</ul>` : note(ctx, 'circle-question', T('drvNone')))
   }
 
   // ── Plans ───────────────────────────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@
     function heroCard(p, f) {
       const stats = [['boost', 'stBoost'], ['epp', 'an_epp'], ['parking', 'an_parking'], ['aspm', 'stAspm'], ['display', 'an_display'], ['sleep', 'an_sleep']].map(([id, k]) => stat(f, p, id, k)).join('')
       return `<article class="pw-hero" data-guid="${esc(p.guid)}" data-flash="${S.flash['plan:' + p.guid] || ''}">
-        <header><div><span class="pw-eyebrow"><i class="fa fa-circle-check" aria-hidden="true"></i>${esc(T('planInUse'))}</span><h3>${esc(p.name || p.guid)}</h3><p>${esc(T('char_' + p.character.kind))}</p></div><span class="pw-tags">${tags({ ...p, active: false })}</span></header>
+        <header><div><span class="pw-eyebrow">${JylliIcons.svg('circle-check')}${esc(T('planInUse'))}</span><h3>${esc(p.name || p.guid)}</h3><p>${esc(T('char_' + p.character.kind))}</p></div><span class="pw-tags">${tags({ ...p, active: false })}</span></header>
         <div class="pw-hero-prof"><span>${esc(T('stCpuRange'))}</span>${profile(f, p)}</div>
         <dl class="pw-stats pw-stats-6">${stats}</dl></article>`
     }
@@ -106,8 +106,8 @@
         <p class="pw-plan-ch">${esc(T('char_' + p.character.kind))}</p>
         ${profile(f, p)}
         <dl class="pw-stats">${stat(f, p, 'boost', 'stBoost')}${stat(f, p, 'aspm', 'stAspm')}${stat(f, p, 'sleep', 'an_sleep')}</dl>
-        <footer><button type="button" class="nt-sec sm" data-act="plan-set" data-guid="${esc(p.guid)}"${S.busy ? ' disabled' : ''}>${pend ? spin : '<i class="fa fa-check" aria-hidden="true"></i>'}${esc(T(pend ? 'planSwitching' : 'planUse'))}</button>
-          <button type="button" class="pw-ghost" data-act="plan-compare" data-guid="${esc(p.guid)}" aria-pressed="${compare === p.guid}" title="${esc(T('planCompare'))}"><i class="fa fa-code-compare" aria-hidden="true"></i><span>${esc(T('planCompare'))}</span></button></footer>
+        <footer><button type="button" class="nt-sec sm" data-act="plan-set" data-guid="${esc(p.guid)}"${S.busy ? ' disabled' : ''}>${pend ? spin : '' + JylliIcons.svg('check') + ''}${esc(T(pend ? 'planSwitching' : 'planUse'))}</button>
+          <button type="button" class="pw-ghost" data-act="plan-compare" data-guid="${esc(p.guid)}" aria-pressed="${compare === p.guid}" title="${esc(T('planCompare'))}">${JylliIcons.svg('code-compare')}<span>${esc(T('planCompare'))}</span></button></footer>
       </article>`
     }
 
@@ -118,7 +118,7 @@
       const cols = f.laptop ? ['ac', 'dc'] : ['ac']
       const cell = (id, g, side) => esc(txt(id, val(f.idx, g, id, side)))
       const nDiff = groups.reduce((n, g) => n + g.rows.filter(r => r.differs).length, 0)
-      return `<section class="nt-card pw-compare" id="pw-compare">${head(ctx, T('cmpT', { a: a.name, b: b.name }), (nDiff ? ctx.Tn('cmpDiff', { n: nDiff }) : T('cmpSame')), `<button type="button" class="nt-sec sm" data-act="plan-compare" data-guid="${esc(compare)}"><i class="fa fa-xmark" aria-hidden="true"></i>${esc(T('close'))}</button>`)}
+      return `<section class="nt-card pw-compare" id="pw-compare">${head(ctx, T('cmpT', { a: a.name, b: b.name }), (nDiff ? ctx.Tn('cmpDiff', { n: nDiff }) : T('cmpSame')), `<button type="button" class="nt-sec sm" data-act="plan-compare" data-guid="${esc(compare)}">${JylliIcons.svg('xmark')}${esc(T('close'))}</button>`)}
         <div class="pw-cmp-wrap"><table class="pw-cmp"><thead><tr><th></th>${cols.map(c => `<th colspan="2">${esc(T(c === 'ac' ? 'sideAc' : 'sideDc'))}</th>`).join('')}</tr><tr><th></th>${cols.map(() => `<th>${esc(a.name)}</th><th>${esc(b.name)}</th>`).join('')}</tr></thead><tbody>
         ${groups.map(g => `<tr class="pw-cmp-g"><th colspan="${1 + cols.length * 2}">${esc(T('grp_' + g.group))}</th></tr>${g.rows.map(r => `<tr data-diff="${r.differs ? 1 : 0}"><th>${esc(T('an_' + r.id))}</th>${cols.map(c => `<td class="mono">${cell(r.id, f.activeGuid, c)}</td><td class="mono">${cell(r.id, compare, c)}</td>`).join('')}</tr>`).join('')}`).join('')}
         </tbody></table></div></section>`
@@ -130,9 +130,9 @@
         const cur = val(f.idx, f.activeGuid, id, side), key = 'to:' + id + side
         const list = cur != null && !P.TIMEOUTS.includes(cur) ? [...P.TIMEOUTS, cur].sort((x, y) => (x || 1e9) - (y || 1e9)) : P.TIMEOUTS
         const sel = `<select data-act="timeout" data-id="${id}" data-side="${side}" aria-label="${esc(T('an_' + id) + ' · ' + T(side === 'ac' ? 'sideAc' : 'sideDc'))}"${cur == null || S.busy ? ' disabled' : ''}>${cur == null ? `<option>–</option>` : list.map(s => `<option value="${s}"${s === cur ? ' selected' : ''}>${esc(txt(id, s))}</option>`).join('')}</select>`
-        return `<label data-flash="${S.flash[key] || ''}">${f.laptop ? `<small>${esc(T(side === 'ac' ? 'sideAc' : 'sideDc'))}</small>` : ''}${sel}<i class="fa fa-circle-check pw-saved" aria-hidden="true"></i></label>`
+        return `<label data-flash="${S.flash[key] || ''}">${f.laptop ? `<small>${esc(T(side === 'ac' ? 'sideAc' : 'sideDc'))}</small>` : ''}${sel}${JylliIcons.svg('circle-check', { cls: 'pw-saved' })}</label>`
       }).join('')}</span></div>`
-      return `<section class="nt-card pw-timeouts">${head(ctx, T('toT', { plan: f.activeName || '' }), T('toS'))}${row('display')}${row('sleep')}<p class="gp-note"><i class="fa fa-circle-info" aria-hidden="true"></i>${esc(T('toNote'))}</p></section>`
+      return `<section class="nt-card pw-timeouts">${head(ctx, T('toT', { plan: f.activeName || '' }), T('toS'))}${row('display')}${row('sleep')}<p class="gp-note">${JylliIcons.svg('circle-info')}${esc(T('toNote'))}</p></section>`
     }
 
     function paint() {
@@ -142,7 +142,7 @@
       dup = new Set(Pl().duplicates(f.plans).map(d => d.name))
       const tidy = others.filter(p => p.tidy).length
       slot.innerHTML = (act ? heroCard(act, f) : note(ctx, 'circle-question', T('plansNone')))
-        + `<section class="nt-card">${head(ctx, T('othersT'), T('othersS', { n: others.length }), tidy ? `<button type="button" class="nt-sec sm" data-act="tidy"><i class="fa fa-broom" aria-hidden="true"></i>${esc(ctx.Tn('planTidy', { n: tidy }))}</button>` : '')}
+        + `<section class="nt-card">${head(ctx, T('othersT'), T('othersS', { n: others.length }), tidy ? `<button type="button" class="nt-sec sm" data-act="tidy">${JylliIcons.svg('broom')}${esc(ctx.Tn('planTidy', { n: tidy }))}</button>` : '')}
           ${others.length ? `<div class="pw-plans">${others.map(p => planCard(p, f)).join('')}</div>` : note(ctx, 'circle-info', T('othersNone'))}</section>`
         + (compare ? compareCard(f) : '') + timeoutsCard(f)
     }
@@ -169,7 +169,7 @@
     const pre = p => dupes.has(p.guid) || p.own
     const { wrap, p } = VV.openSheet(ctx, `<header class="nt-sheet-h"><h3>${esc(T('tidyT'))}</h3><p>${esc(T('tidyS'))}</p></header>
       <ul class="pw-tidy">${list.map(x => `<li><label><input type="checkbox" data-g="${esc(x.guid)}"${pre(x) ? ' checked' : ''}><span><b>${esc(x.name || x.guid)}</b><small>${esc(T('char_' + x.character.kind))}${dupes.has(x.guid) ? ' · ' + esc(T('tidyDupe')) : ''} · <span class="mono">${esc(P.shortId(x.guid))}</span></small></span></label></li>`).join('')}</ul>
-      <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go><i class="fa fa-broom" aria-hidden="true"></i><span data-n></span></button></footer>`, T('tidyT'))
+      <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go>${JylliIcons.svg('broom')}<span data-n></span></button></footer>`, T('tidyT'))
     const go = wrap.querySelector('[data-go]'), count = () => wrap.querySelectorAll('input:checked').length
     const upd = () => { go.disabled = !count(); go.querySelector('[data-n]').textContent = ctx.Tn('tidyGo', { n: count() }) }
     wrap.addEventListener('change', upd); upd()
@@ -188,8 +188,8 @@
       const lastLines = (f.lastWake && f.lastWake.lines.join('\n')) || ''
       const rq = f.requests
       const awake = `<section class="nt-card">${head(ctx, T('awakeT'), T('awakeS'))}${
-        !rq ? unread(ctx, 'awakeUnread') : !rq.keepsAwake.length ? `<div class="gp-clear"><i class="fa fa-circle-check" aria-hidden="true"></i><div><b>${esc(T('awakeNoneT'))}</b><span>${esc(T('awakeNoneS'))}</span></div></div>`
-          : `<ul class="pw-list">${rq.keepsAwake.map(i => `<li><span class="nt-chip-s">${esc(T('rq_' + i.section))}</span><span class="pw-li-n mono" title="${esc(i.name)}">${esc(tail(i.name))}</span><em>${esc(i.type)}</em></li>`).join('')}</ul><p class="gp-note"><i class="fa fa-circle-info" aria-hidden="true"></i>${esc(T('awakeNote'))}</p>`}</section>`
+        !rq ? unread(ctx, 'awakeUnread') : !rq.keepsAwake.length ? `<div class="gp-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(T('awakeNoneT'))}</b><span>${esc(T('awakeNoneS'))}</span></div></div>`
+          : `<ul class="pw-list">${rq.keepsAwake.map(i => `<li><span class="nt-chip-s">${esc(T('rq_' + i.section))}</span><span class="pw-li-n mono" title="${esc(i.name)}">${esc(tail(i.name))}</span><em>${esc(i.type)}</em></li>`).join('')}</ul><p class="gp-note">${JylliIcons.svg('circle-info')}${esc(T('awakeNote'))}</p>`}</section>`
       const lw = f.lastWake
       const last = `<section class="nt-card">${head(ctx, T('lastT'), T('lastS'))}${!lw ? unread(ctx, 'lastUnread') : lw.count === 0 ? note(ctx, 'circle-check', T('lastNone')) : `<p class="gp-note">${esc(ctx.Tn('lastCount', { n: lw.count }))}</p><pre class="pw-pre mono">${esc(lw.lines.join('\n'))}</pre>`}</section>`
       const wd = f.wakeDevices
@@ -238,9 +238,9 @@
       refs.rows.innerHTML = rows.map(r => {
         const val = r[4] === 'bat' && r[2] != null ? (r[2] > 0 ? '+' : r[2] < 0 ? '−' : '') + P.fmtW(Math.abs(r[2])) : P.fmtW(r[2])
         const fillv = r[2] == null ? null : P.wattFill(Math.abs(r[2]), r[6])
-        return `<div class="pw-mr" data-k="${r[4]}"><span class="pw-mr-k"><i class="fa fa-${r[0]}" aria-hidden="true"></i>${esc(T(r[1]))}</span><span class="pw-mr-v"><b class="mono">${esc(val)}</b><small>W</small></span><span class="pw-bar" data-on="${fillv == null ? 0 : 1}" aria-hidden="true"><i style="--p:${fillv == null ? 0 : fillv}"></i></span><span class="pw-mr-s">${esc(r[3] ? T('src_' + r[3]) : r[5])}</span></div>`
+        return `<div class="pw-mr" data-k="${r[4]}"><span class="pw-mr-k">${JylliIcons.svg(r[0])}${esc(T(r[1]))}</span><span class="pw-mr-v"><b class="mono">${esc(val)}</b><small>W</small></span><span class="pw-bar" data-on="${fillv == null ? 0 : 1}" aria-hidden="true"><i style="--p:${fillv == null ? 0 : fillv}"></i></span><span class="pw-mr-s">${esc(r[3] ? T('src_' + r[3]) : r[5])}</span></div>`
       }).join('')
-      refs.why.innerHTML = w.total == null ? '' : `<i class="fa fa-circle-info" aria-hidden="true"></i>${esc(T('meterNote'))}`
+      refs.why.innerHTML = w.total == null ? '' : `${JylliIcons.svg('circle-info')}${esc(T('meterNote'))}`
     }
     function paintSession() {
       if (!built) return
@@ -248,10 +248,10 @@
       const priceRow = `<div class="pw-price"><label><span>${esc(T('priceK'))}</span><input type="number" min="0" max="10" step="0.001" inputmode="decimal" data-price value="${price.perKwh == null ? '' : price.perKwh}" placeholder="0.00" aria-label="${esc(T('priceK'))}"></label><label><span>${esc(T('currencyK'))}</span><input type="text" maxlength="4" data-cur value="${esc(price.currency || 'EUR')}" aria-label="${esc(T('currencyK'))}"></label></div>`
       if (s) {
         const wh = s.whTotal, cost = wh != null && price.perKwh != null ? (wh / 1000) * price.perKwh : null
-        refs.session.innerHTML = `<div class="pw-sess-run"><div class="pw-sess-big"><b class="mono" data-s="wh">${esc(P.fmtWh(wh))}</b><span><i class="pw-rec" aria-hidden="true"></i>${esc(T('sessRecording'))}</span></div><dl class="pw-facts"><div><dt>${esc(T('sessTime'))}</dt><dd class="mono" data-s="t">${esc(P.fmtDur(s.ms))}</dd></div><div><dt>${esc(T('sessCost'))}</dt><dd class="mono" data-s="c">${esc(P.fmtCost(cost, price.currency))}</dd></div><div><dt>${esc(T('sessAvg'))}</dt><dd class="mono" data-s="a">${esc(s.cpu || s.gpu ? P.fmtW(((s.cpu ? s.cpu.avgW : 0) + (s.gpu ? s.gpu.avgW : 0))) + ' W' : '–')}</dd></div></dl>${s.game ? `<p class="gp-note"><i class="fa fa-gamepad" aria-hidden="true"></i>${esc(T('sessGame', { game: s.game }))}</p>` : ''}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-stop"><i class="fa fa-stop" aria-hidden="true"></i>${esc(T('sessStop'))}</button></div></div>`
+        refs.session.innerHTML = `<div class="pw-sess-run"><div class="pw-sess-big"><b class="mono" data-s="wh">${esc(P.fmtWh(wh))}</b><span><i class="pw-rec" aria-hidden="true"></i>${esc(T('sessRecording'))}</span></div><dl class="pw-facts"><div><dt>${esc(T('sessTime'))}</dt><dd class="mono" data-s="t">${esc(P.fmtDur(s.ms))}</dd></div><div><dt>${esc(T('sessCost'))}</dt><dd class="mono" data-s="c">${esc(P.fmtCost(cost, price.currency))}</dd></div><div><dt>${esc(T('sessAvg'))}</dt><dd class="mono" data-s="a">${esc(s.cpu || s.gpu ? P.fmtW(((s.cpu ? s.cpu.avgW : 0) + (s.gpu ? s.gpu.avgW : 0))) + ' W' : '–')}</dd></div></dl>${s.game ? `<p class="gp-note">${JylliIcons.svg('gamepad')}${esc(T('sessGame', { game: s.game }))}</p>` : ''}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-stop">${JylliIcons.svg('stop')}${esc(T('sessStop'))}</button></div></div>`
       } else {
         const can = S.live === 'on' || S.live === 'paused'
-        refs.session.innerHTML = `<p class="gp-note">${esc(T('sessIntro'))}</p>${priceRow}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-start"${can ? '' : ' disabled'}><i class="fa fa-play" aria-hidden="true"></i>${esc(T('sessStart'))}</button></div>${can ? '' : `<p class="gp-note">${esc(T('sessNeedLive'))}</p>`}`
+        refs.session.innerHTML = `<p class="gp-note">${esc(T('sessIntro'))}</p>${priceRow}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-start"${can ? '' : ' disabled'}>${JylliIcons.svg('play')}${esc(T('sessStart'))}</button></div>${can ? '' : `<p class="gp-note">${esc(T('sessNeedLive'))}</p>`}`
       }
     }
     function tickSession() {

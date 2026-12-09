@@ -52,7 +52,7 @@
     const ovSlot = el('div', 'nt-ov'); views.overview.appendChild(ovSlot)
     const resolverSlot = el('div', 'nt-resolver-slot')
     const tools = el('div', 'nt-tools')
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('filterBy'))}"></div>`
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('filterBy'))}"></div>`
     const lanesEl = el('div', 'nt-lanes')
     const footEl = el('p', 'nt-foot nt-unavail'); footEl.hidden = true
     views.tune.append(resolverSlot, tools, lanesEl, footEl)
@@ -100,7 +100,7 @@
       else if (S.stale) rows.push({ tone: 'warn', icon: 'clock', t: T('bnStaleT', { when: agoText(S.when) }), s: T('bnStaleS'), act: 'rescan', label: T('retry') })
       if (m && m.drifted.length) rows.push({ tone: 'warn', icon: 'rotate-left', t: T('bnDriftT', { n: m.drifted.length }), s: T('bnDriftS'), act: 'putback', label: T('ctaPutBack', { n: m.drifted.length }) })
       if (m && m.pendingRestart.length) rows.push({ tone: 'info', icon: 'rotate-right', t: T('bnRestartT', { n: m.pendingRestart.length }), s: T('bnRestartS'), act: 'reboot', label: T('restartNow') })
-      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico"><i class="fa fa-${r.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span><button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button></div>`).join('')
+      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico">${JylliIcons.svg(r.icon)}</span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span><button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button></div>`).join('')
     }
 
     // The path the stage shows: a live trace beats a checkup in progress beats the last checkup beats "nothing measured yet" (the link and PC nodes always come from the latest read).
@@ -125,11 +125,11 @@
       let tone = 'idle', eyebrow = '', title = '', lead = '', actions = '', chips = ''
       if (S.phase === 'checkup') {
         tone = 'accent'; eyebrow = T('eyeCk'); title = T('vCk'); lead = T('leadCk')
-        actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+        actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
       } else if (S.phase === 'running') {
         const p = S.progress
         tone = 'accent'; eyebrow = T('eyeRun'); title = T('vRun'); lead = p && p.id ? T('leadRun', { name: nameOf(p.id), step: p.step || 1, total: p.total || S.runIds.size }) : T('leadRunRp')
-        actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+        actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
       } else if (!m) {
         eyebrow = T('eyeScan'); title = T('vScan'); lead = T('leadScan')
       } else {
@@ -142,14 +142,14 @@
         const f = m.facts
         if (f && f.adapter) {
           const w = f.wlan
-          chips += `<span class="nt-fact"><i class="fa fa-${f.adapter.wifi ? 'wifi' : 'ethernet'}" aria-hidden="true"></i>${esc(f.adapter.wifi && w && w.ssid ? w.ssid : f.adapter.name)}</span>`
-          if (f.gateway) chips += `<span class="nt-fact"><i class="fa fa-tower-broadcast" aria-hidden="true"></i>${S.router ? esc(S.router) + ' · ' : ''}<span class="mono">${esc(f.gateway)}</span></span>`
+          chips += `<span class="nt-fact">${JylliIcons.svg(f.adapter.wifi ? 'wifi' : 'ethernet')}${esc(f.adapter.wifi && w && w.ssid ? w.ssid : f.adapter.name)}</span>`
+          if (f.gateway) chips += `<span class="nt-fact">${JylliIcons.svg('tower-broadcast')}${S.router ? esc(S.router) + ' · ' : ''}<span class="mono">${esc(f.gateway)}</span></span>`
         }
-        if (m.resolver && m.resolver.known && m.resolver.current) chips += `<span class="nt-fact"><i class="fa fa-globe" aria-hidden="true"></i>${esc(T('preset_' + m.resolver.current))}</span>`
-        const prim = `<button type="button" class="nt-cta" data-act="checkup" data-tour="net-checkup"><i class="fa fa-stethoscope" aria-hidden="true"></i>${esc(T(S.last ? 'ctaCheckupAgain' : 'ctaCheckup'))}</button>`
-        const put = m.drifted.length ? `<button type="button" class="nt-sec warn" data-act="putback"><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(T('ctaPutBack', { n: m.drifted.length }))}</button>` : ''
-        const rec = m.recommendedIds.length ? `<button type="button" class="nt-sec" data-act="recommended"><i class="fa fa-wand-magic-sparkles" aria-hidden="true"></i>${esc(T('ctaApply', { n: m.recommendedIds.length }))}</button>` : ''
-        actions = prim + put + rec + (S.lastBatch ? `<button type="button" class="nt-sec" data-act="undolast" data-tour="net-undo"><i class="fa fa-rotate-left" aria-hidden="true"></i>${esc(T('undoLast'))}</button>` : '')
+        if (m.resolver && m.resolver.known && m.resolver.current) chips += `<span class="nt-fact">${JylliIcons.svg('globe')}${esc(T('preset_' + m.resolver.current))}</span>`
+        const prim = `<button type="button" class="nt-cta" data-act="checkup" data-tour="net-checkup">${JylliIcons.svg('stethoscope')}${esc(T(S.last ? 'ctaCheckupAgain' : 'ctaCheckup'))}</button>`
+        const put = m.drifted.length ? `<button type="button" class="nt-sec warn" data-act="putback">${JylliIcons.svg('rotate-left')}${esc(T('ctaPutBack', { n: m.drifted.length }))}</button>` : ''
+        const rec = m.recommendedIds.length ? `<button type="button" class="nt-sec" data-act="recommended">${JylliIcons.svg('wand-magic-sparkles')}${esc(T('ctaApply', { n: m.recommendedIds.length }))}</button>` : ''
+        actions = prim + put + rec + (S.lastBatch ? `<button type="button" class="nt-sec" data-act="undolast" data-tour="net-undo">${JylliIcons.svg('rotate-left')}${esc(T('undoLast'))}</button>` : '')
       }
       verdictEl.dataset.tone = tone
       verdictEl.innerHTML = `<div class="nt-eyebrow"><span class="nt-dot"></span>${esc(eyebrow)}</div><h2 class="nt-title">${esc(title)}</h2><p class="nt-lead">${esc(lead)}</p>${chips ? `<div class="nt-facts-row">${chips}</div>` : ''}<div class="nt-actions">${actions}</div>`
@@ -183,13 +183,13 @@
         const pct = l.total ? Math.round((l.on / l.total) * 100) : 0
         const body = col ? '' : rows.map(it => { const h = rowHtml(it, first); first = false; return h }).join('')
         const once = l.id === 'repair'
-        return `<section class="nt-lane" data-lane="${l.id}" data-collapsed="${col ? '1' : '0'}"><button type="button" class="nt-lane-h" data-act="lane" data-lane="${l.id}" aria-expanded="${!col}"><span class="nt-lane-ico"><i class="fa fa-${P.LANE_ICON[l.id] || 'circle'}" aria-hidden="true"></i></span><span class="nt-lane-t"><b>${esc(T('lane_' + l.id))}</b><span>${esc(T('laneSub_' + l.id))}</span></span>${once ? '<span></span><span></span>' : `<span class="nt-lane-n">${l.on}<small>/${l.total}</small></span><span class="nt-lane-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`}<i class="fa fa-chevron-down nt-lane-chev" aria-hidden="true"></i></button>${l.id === 'retired' && !col ? `<div class="nt-lane-warn"><i class="fa fa-box-archive" aria-hidden="true"></i>${esc(T('retiredWarn'))}</div>` : ''}<div class="nt-rows">${body}</div></section>`
+        return `<section class="nt-lane" data-lane="${l.id}" data-collapsed="${col ? '1' : '0'}"><button type="button" class="nt-lane-h" data-act="lane" data-lane="${l.id}" aria-expanded="${!col}"><span class="nt-lane-ico">${JylliIcons.svg(P.LANE_ICON[l.id] || 'circle')}</span><span class="nt-lane-t"><b>${esc(T('lane_' + l.id))}</b><span>${esc(T('laneSub_' + l.id))}</span></span>${once ? '<span></span><span></span>' : `<span class="nt-lane-n">${l.on}<small>/${l.total}</small></span><span class="nt-lane-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`}${JylliIcons.svg('chevron-down', { cls: 'nt-lane-chev' })}</button>${l.id === 'retired' && !col ? `<div class="nt-lane-warn">${JylliIcons.svg('box-archive')}${esc(T('retiredWarn'))}</div>` : ''}<div class="nt-rows">${body}</div></section>`
       }).join('')
-      lanesEl.innerHTML = html || `<div class="nt-empty"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilter'))}</button></div>`
+      lanesEl.innerHTML = html || `<div class="nt-empty">${JylliIcons.svg('magnifying-glass')}<b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilter'))}</button></div>`
       if (focusId) { const f = lanesEl.querySelector(`#tcw-${CSS.escape(focusId)} [data-act="${focusAct}"]`) || lanesEl.querySelector(`#tcw-${CSS.escape(focusId)} .nt-head`); if (f) f.focus({ preventScroll: true }) }
       for (const id of S.open) { const row = lanesEl.querySelector('#tcw-' + CSS.escape(id)); if (row) buildDetails(row, item(id)) }
       footEl.hidden = !m.unavailable.length
-      if (m.unavailable.length) { footEl.innerHTML = `<i class="fa fa-circle-info" aria-hidden="true"></i>${esc(T('unavailable', { n: m.unavailable.length }))}`; footEl.title = m.unavailable.map(nameOf).join(', ') }
+      if (m.unavailable.length) { footEl.innerHTML = `${JylliIcons.svg('circle-info')}${esc(T('unavailable', { n: m.unavailable.length }))}`; footEl.title = m.unavailable.map(nameOf).join(', ') }
     }
 
     function statusText(it) {
@@ -201,18 +201,18 @@
     function rowHtml(it, isFirst) {
       const id = it.id, look = P.statusLook(it.status), on = P.isOn(it), busy = S.runIds.has(id), open = S.open.has(id)
       const chips = []
-      if (it.rec) chips.push(`<span class="nt-chip-s rec"><i class="fa fa-thumbs-up" aria-hidden="true"></i>${esc(T('tagRec'))}</span>`)
-      if (it.reboot) chips.push(`<span class="nt-chip-s"><i class="fa fa-rotate-right" aria-hidden="true"></i>${esc(T('tagRestart'))}</span>`)
-      if (it.tier >= 2) chips.push(`<span class="nt-chip-s risk2"><i class="fa fa-circle-exclamation" aria-hidden="true"></i>${esc(T('tagCaution'))}</span>`)
+      if (it.rec) chips.push(`<span class="nt-chip-s rec">${JylliIcons.svg('thumbs-up')}${esc(T('tagRec'))}</span>`)
+      if (it.reboot) chips.push(`<span class="nt-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>`)
+      if (it.tier >= 2) chips.push(`<span class="nt-chip-s risk2">${JylliIcons.svg('circle-exclamation')}${esc(T('tagCaution'))}</span>`)
       const notes = []
       if (it.caution) notes.push(ui('applic_' + it.caution))
       let ctl
-      if (it.once) ctl = `<button type="button" class="nt-sec sm" data-act="once" data-id="${esc(id)}"${busy || S.phase !== 'ready' ? ' disabled' : ''}><i class="fa fa-play" aria-hidden="true"></i>${esc(T('runOnce'))}</button>`
+      if (it.once) ctl = `<button type="button" class="nt-sec sm" data-act="once" data-id="${esc(id)}"${busy || S.phase !== 'ready' ? ' disabled' : ''}>${JylliIcons.svg('play')}${esc(T('runOnce'))}</button>`
       else if (it.retired) ctl = it.remembered === 'applied' ? `<button type="button" class="nt-sec sm" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('restore'))}</button>` : ''
       else if (it.status === 'drifted') ctl = `<button type="button" class="nt-sec sm warn" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('putBack'))}</button>`
       else ctl = `<button type="button" role="switch" class="nt-sw${busy ? ' busy' : ''}" aria-checked="${on}" aria-label="${esc(nameOf(id))}" data-act="flip" data-id="${esc(id)}"${busy || P.isLocked(it) ? ' disabled' : ''}${P.isLocked(it) ? ` title="${esc(T('lockedWhy'))}"` : ''}><span class="nt-knob"></span></button>`
-      return `<article class="nt-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-card"' : ''}${open ? ' data-open="1"' : ''}>
-        <div class="nt-main"><button type="button" class="nt-head" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="ntd-${esc(id)}"><span class="nt-glyph" data-tone="${look.tone}"><i class="fa fa-${look.glyph}" aria-hidden="true"></i></span><span class="nt-txt"><span class="nt-name">${esc(nameOf(id))}</span><span class="nt-desc">${esc(descOf(id))}</span>${notes.length ? `<span class="nt-note"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(notes[0])}</span>` : ''}</span></button>
+      return `<article class="nt-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-row"' : ''}${open ? ' data-open="1"' : ''}>
+        <div class="nt-main"><button type="button" class="nt-head" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="ntd-${esc(id)}"><span class="nt-glyph" data-tone="${look.tone}">${JylliIcons.svg(look.glyph)}</span><span class="nt-txt"><span class="nt-name">${esc(nameOf(id))}</span><span class="nt-desc">${esc(descOf(id))}</span>${notes.length ? `<span class="nt-note">${JylliIcons.svg('triangle-exclamation')}${esc(notes[0])}</span>` : ''}</span></button>
         <span class="nt-chips">${chips.join('')}</span><span class="nt-state" data-tone="${look.tone}">${esc(statusText(it))}</span><div class="nt-ctl">${ctl}</div></div>
         <div class="nt-details" id="ntd-${esc(id)}"${open ? '' : ' hidden'}></div></article>`
     }
@@ -279,7 +279,7 @@
     async function gate(ids) {
       for (const id of ids) {
         const cf = root.checkSmartConflict ? await root.checkSmartConflict(id) : null
-        if (cf) { try { await root.showConfirm({ title: cf.title, body: cf.body, okText: ui('conflictEngineApplyAnyway'), okStyle: cf.severity || 'warning', icon: cf.icon || 'fa-triangle-exclamation' }) } catch (e) { return false } }
+        if (cf) { try { await root.showConfirm({ title: cf.title, body: cf.body, okText: ui('conflictEngineApplyAnyway'), okStyle: cf.severity || 'warning', icon: cf.icon || 'triangle-exclamation' }) } catch (e) { return false } }
         if (root.confirmTier && !(await root.confirmTier(id))) return false
       }
       return true
@@ -371,7 +371,7 @@
     async function undo(target, force) {
       let r = await root.api.net2Undo({ target, force: !!force })
       if (r && !r.ok && r.conflict && !force) {
-        try { await root.showConfirm({ title: T('conflictT'), body: esc(T('conflictS')), okText: T('conflictOk'), okStyle: 'warning', icon: 'fa-triangle-exclamation' }) } catch (e) { return r }
+        try { await root.showConfirm({ title: T('conflictT'), body: esc(T('conflictS')), okText: T('conflictOk'), okStyle: 'warning', icon: 'triangle-exclamation' }) } catch (e) { return r }
         r = await root.api.net2Undo({ target, force: true })
       }
       if (r && r.model) { S.model = r.model; S.when = r.when; S.stale = false; S.read = true; S.outdated = true }
@@ -382,7 +382,7 @@
 
     async function undoLast() {
       const b = S.lastBatch; if (!b) return
-      try { await root.showConfirm({ title: T('undoLastT'), body: esc(T('undoLastS', { n: b.entries.filter(x => !x.undone).length })), okText: T('undoLast'), okStyle: 'warning', icon: 'fa-rotate-left' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('undoLastT'), body: esc(T('undoLastS', { n: b.entries.filter(x => !x.undone).length })), okText: T('undoLast'), okStyle: 'warning', icon: 'rotate-left' }) } catch (e) { return }
       await undo({ batchId: b.batchId })
     }
 

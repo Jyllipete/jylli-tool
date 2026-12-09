@@ -46,15 +46,15 @@
     rail.dataset.tour = 'processes-hogs'
     rail.innerHTML = `<div class="px-h"><h3>${esc(T('railT'))}</h3><p>${esc(T('railS'))}</p></div><div class="px-hogs" data-hogs></div><p class="px-sr" role="status" aria-live="polite" data-live></p>`
     const tools = el('div', 'nt-tools px-tools')
-    tools.innerHTML = `<label class="nt-search" data-tour="processes-filter"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q autocomplete="off" placeholder="${esc(T('filter'))}" aria-label="${esc(T('filter'))}"></label>
+    tools.innerHTML = `<label class="nt-search" data-tour="processes-filter">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q autocomplete="off" placeholder="${esc(T('filter'))}" aria-label="${esc(T('filter'))}"></label>
       <span data-seg></span><span class="px-count" data-count></span><span class="px-grow"></span>
       <button type="button" class="nt-sec sm" data-act="pause" aria-pressed="false"></button>
-      <button type="button" class="nt-sec sm" data-act="rescan"><i class="fa fa-arrows-rotate" aria-hidden="true"></i><span>${esc(T('refresh'))}</span></button>`
+      <button type="button" class="nt-sec sm" data-act="rescan">${JylliIcons.svg('arrows-rotate')}<span>${esc(T('refresh'))}</span></button>`
     const seg = root.JylliTab.seg(P.VIEWS.map(v => ({ id: v, label: T('view_' + v), icon: P.VIEW_ICON[v] })), S.view, id => { S.view = id; S.order = []; S.all = false; lsSet('px_view', id); paintList() })
     tools.querySelector('[data-seg]').replaceWith(seg.el)
     const listWrap = el('div', 'px-list')
     listWrap.dataset.tour = 'processes-list'
-    const th = (key, text) => `<th scope="col" data-col="${key}"><button type="button" data-act="sort" data-key="${key}"><span>${esc(text)}</span><i class="fa fa-sort" aria-hidden="true"></i></button></th>`
+    const th = (key, text) => `<th scope="col" data-col="${key}"><button type="button" data-act="sort" data-key="${key}"><span>${esc(text)}</span>${JylliIcons.svg('sort')}</button></th>`
     listWrap.innerHTML = `<div class="px-scroll"><table class="px-table"><caption class="px-sr">${esc(T('tableCaption'))}</caption><thead><tr>${th('name', T('colProgram'))}${th('cpu', 'CPU')}${th('ram', T('colRam'))}<th scope="col"><span class="px-sr">${esc(T('colActions'))}</span></th></tr></thead><tbody data-body></tbody></table></div><div data-extra></div>`
     host.append(bannerSlot, stage, rail, tools, listWrap)
     const body = listWrap.querySelector('[data-body]'), extra = listWrap.querySelector('[data-extra]'), hogsEl = rail.querySelector('[data-hogs]'), liveEl = rail.querySelector('[data-live]')
@@ -117,7 +117,7 @@
     function paintBanners() {
       const rows = P.banners(S.snap, S.stale)
       const act = { stale: ['rescan', T('retry')], frozen: ['thawAll', T('resumeAll')] }
-      setHtml(bannerSlot, rows.map(b => `<div class="nt-banner" data-tone="${b.tone}"><span class="nt-banner-ico"><i class="fa fa-${b.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(T('bn_' + b.id, { n: b.n }))}</b><span>${esc(T('bnS_' + b.id))}</span></span>${act[b.id] ? `<button type="button" class="nt-sec sm" data-act="${act[b.id][0]}"${S.busy.has('all') ? ' disabled' : ''}>${esc(act[b.id][1])}</button>` : ''}</div>`).join(''))
+      setHtml(bannerSlot, rows.map(b => `<div class="nt-banner" data-tone="${b.tone}"><span class="nt-banner-ico">${JylliIcons.svg(b.icon)}</span><span class="nt-banner-t"><b>${esc(T('bn_' + b.id, { n: b.n }))}</b><span>${esc(T('bnS_' + b.id))}</span></span>${act[b.id] ? `<button type="button" class="nt-sec sm" data-act="${act[b.id][0]}"${S.busy.has('all') ? ' disabled' : ''}>${esc(act[b.id][1])}</button>` : ''}</div>`).join(''))
     }
 
     function paintStage() {
@@ -127,14 +127,14 @@
       if (!s) {
         tone = S.failed ? 'warn' : 'idle'
         eyebrow = T(S.failed ? 'eyeFail' : 'eyeScan'); title = T(S.failed ? 'vFail' : 'vScan'); lead = T(S.failed ? 'vFailS' : 'vScanS')
-        if (S.failed) actions = `<button type="button" class="nt-cta" data-act="rescan"><i class="fa fa-arrows-rotate" aria-hidden="true"></i>${esc(T('retry'))}</button>`
+        if (S.failed) actions = `<button type="button" class="nt-cta" data-act="rescan">${JylliIcons.svg('arrows-rotate')}${esc(T('retry'))}</button>`
       } else {
         const v = P.verdict(s, S.groups, label)
         tone = v.tone
         eyebrow = T(S.paused ? 'eyePaused' : s.game ? 'eyeGame' : 'eyeLive')
         title = T('v_' + v.key, v.vars)
         lead = T('vS_' + v.key, { ...v.vars, mem: A.fmtMem(v.vars.mb) })
-        const fact = (icon, text) => `<span class="nt-fact"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(text)}</span>`
+        const fact = (icon, text) => `<span class="nt-fact">${JylliIcons.svg(icon)}${esc(text)}</span>`
         facts = fact('microchip', 'CPU ' + (s.cpu == null ? '–' : A.fmtPct(s.cpu))) +
           (s.totalMB ? fact('memory', 'RAM ' + A.fmtMem(s.usedMB) + ' / ' + A.fmtMem(s.totalMB)) : '') +
           fact('layer-group', T('factProcs', { n: s.procs.length }))
@@ -156,7 +156,7 @@
     function paintTools() {
       const b = tools.querySelector('[data-act="pause"]')
       b.setAttribute('aria-pressed', String(S.paused))
-      setHtml(b, `<i class="fa fa-${S.paused ? 'play' : 'pause'}" aria-hidden="true"></i><span>${esc(T(S.paused ? 'unpause' : 'pause'))}</span>`)
+      setHtml(b, `${JylliIcons.svg(S.paused ? 'play' : 'pause')}<span>${esc(T(S.paused ? 'unpause' : 'pause'))}</span>`)
     }
 
     function paintList() {
@@ -164,7 +164,7 @@
       for (const h of listWrap.querySelectorAll('th[data-col]')) {
         const k = h.dataset.col, sort = P.ariaSort(S.sort, k)
         h.setAttribute('aria-sort', sort)
-        h.querySelector('i').className = 'fa fa-' + (sort === 'none' ? 'sort' : sort === 'ascending' ? 'sort-up' : 'sort-down')
+        JylliIcons.swap(h.querySelector('i, svg'), sort === 'none' ? 'sort' : sort === 'ascending' ? 'sort-up' : 'sort-down')
       }
       const count = tools.querySelector('[data-count]')
       if (!S.snap) {

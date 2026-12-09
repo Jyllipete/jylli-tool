@@ -55,14 +55,14 @@
           <h1 class="gt-title" data-g="h_title">${T('h_title')}</h1>
           <p class="gt-sub" data-g="h_sub">${T('h_sub')}</p>
           <ul class="gt-values">
-            <li><i class="fa fa-gauge-high" aria-hidden="true"></i>${g('v_1')}</li>
-            <li><i class="fa fa-rotate-left" aria-hidden="true"></i>${g('v_2')}</li>
-            <li><i class="fa fa-house-lock" aria-hidden="true"></i>${g('v_3')}</li>
+            <li>${raw(JylliIcons.svg('gauge-high'))}${g('v_1')}</li>
+            <li>${raw(JylliIcons.svg('rotate-left'))}${g('v_2')}</li>
+            <li>${raw(JylliIcons.svg('house-lock'))}${g('v_3')}</li>
           </ul>
           <ul class="gt-trust">
             <li><i class="fab fa-discord" aria-hidden="true"></i>${g('tr_1')}</li>
-            <li><i class="fa fa-lock" aria-hidden="true"></i>${g('tr_2')}</li>
-            <li><i class="fa fa-calendar-check" aria-hidden="true"></i>${g('tr_3')}</li>
+            <li>${raw(JylliIcons.svg('lock'))}${g('tr_2')}</li>
+            <li>${raw(JylliIcons.svg('calendar-check'))}${g('tr_3')}</li>
           </ul>
         </section>
         <section class="gt-core">
@@ -115,17 +115,17 @@
     }
 
     function btn(act, label, kind, icon) {
-      return `<button type="button" class="j-btn ${kind === 'primary' ? 'j-btn-primary gt-cta' : kind === 'ghost' ? 'j-btn-ghost' : 'j-btn-secondary'}" data-act="${act}">${icon ? `<i class="${icon}" aria-hidden="true"></i> ` : ''}${esc(label)}</button>`
+      return `<button type="button" class="j-btn ${kind === 'primary' ? 'j-btn-primary gt-cta' : kind === 'ghost' ? 'j-btn-ghost' : 'j-btn-secondary'}" data-act="${act}">${icon ? (/^fab /.test(icon) ? `<i class="${icon}" aria-hidden="true"></i>` : JylliIcons.svg(icon)) + ' ' : ''}${esc(label)}</button>`
     }
 
     function actionsFor() {
       const out = []
       const primary = P.primaryAction(state, reason)
       if (primary === 'link') out.push(btn('start', T('b_link'), 'primary', 'fab fa-discord'))
-      if (primary === 'again') out.push(btn('start', T('b_again'), 'primary', 'fa fa-rotate-right'))
+      if (primary === 'again') out.push(btn('start', T('b_again'), 'primary', 'rotate-right'))
       if (primary === 'join') out.push(btn('join', T('b_join'), 'primary', 'fab fa-discord'), btn('start', T('b_joined'), 'secondary'))
-      if (primary === 'reopen') out.push(btn('reopen', T('b_reopen'), 'primary', 'fa fa-arrow-up-right-from-square'), btn('copy', copied ? T('b_copied') : T('b_copy'), 'secondary', 'fa fa-copy'))
-      if (state === 'waiting' && slow && url) out.push(btn('reopen', T('b_reopen'), 'secondary', 'fa fa-arrow-up-right-from-square'), btn('copy', copied ? T('b_copied') : T('b_copy'), 'secondary', 'fa fa-copy'))
+      if (primary === 'reopen') out.push(btn('reopen', T('b_reopen'), 'primary', 'arrow-up-right-from-square'), btn('copy', copied ? T('b_copied') : T('b_copy'), 'secondary', 'copy'))
+      if (state === 'waiting' && slow && url) out.push(btn('reopen', T('b_reopen'), 'secondary', 'arrow-up-right-from-square'), btn('copy', copied ? T('b_copied') : T('b_copy'), 'secondary', 'copy'))
       if (state === 'opening' || state === 'waiting' || state === 'browserFailed') out.push(btn('cancel', T('b_cancel'), 'ghost'))
       if (['idle', 'expired', 'noSession', 'timeout', 'offline', 'denied'].includes(state)) out.push(`<div class="gt-saved">${esc(T('hasAccess'))} <button type="button" class="j-link" data-act="saved">${esc(T('b_saved'))}</button></div>`)
       return out.join('')

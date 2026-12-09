@@ -3,7 +3,7 @@
 // measurement, so a BIOS change can be judged by numbers (passes/s, errors, temperature) instead of feel. Logic: lib/bios/instruments.js.
 // Nothing here changes the PC. Runs are stored in this browser profile only (localStorage), newest first.
 ;(function (root) {
-  const { html } = root.ui
+  const { html, raw } = root.ui
   const T = (k, v) => root.tG('bios', k, v)
   const I = root.JylliBiosInstruments
   const KEY = 'jt_bios_proof'
@@ -32,7 +32,7 @@
       <div class="bw-instr-bar">
         <label>${T('instr_label')}<input id="bi-label" class="bw-input" maxlength="60" placeholder="${T('instr_labelHint')}" value="${S.label}"></label>
         <label>${T('instr_duration')}<select id="bi-secs" class="bw-input">${I.DURATIONS.map(d => html`<option value="${d}" ${d === S.secs ? 'selected' : ''}>${d} s</option>`)}</select></label>
-        <button type="button" class="j-btn j-btn-primary j-btn-sm" id="bi-run" ${S.busy ? 'disabled' : ''}><i class="fa ${S.busy ? 'fa-spinner fa-spin' : 'fa-memory'}" aria-hidden="true"></i> ${S.busy ? T('instr_running', { secs: S.secs }) : T('instr_run')}</button>
+        <button type="button" class="j-btn j-btn-primary j-btn-sm" id="bi-run" ${S.busy ? 'disabled' : ''}>${raw(JylliIcons.svg(S.busy ? 'spinner spin' : 'memory'))} ${S.busy ? T('instr_running', { secs: S.secs }) : T('instr_run')}</button>
         ${S.runs.length ? html`<button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bi-clear" ${S.busy ? 'disabled' : ''}>${T('instr_clear')}</button>` : ''}
       </div>
       <p class="bw-muted bw-pad bw-instr-note">${T('instr_note')}</p>

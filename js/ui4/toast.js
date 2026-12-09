@@ -54,7 +54,7 @@
     if (opts.tag) t.dataset.tag = opts.tag
     t.innerHTML = `<span class="toast-icon-wrap"><i class="fa ${ICON[safeType]}" aria-hidden="true"></i></span>
       <div class="toast-body"><div class="toast-title"></div><div class="toast-msg"></div><div class="toast-actions"></div><div class="toast-bar"></div></div>
-      <button type="button" class="toast-close" aria-label="${typeof escAttr === 'function' ? escAttr(tUI('ttDismiss')) : 'Dismiss'}"><i class="fa fa-xmark" aria-hidden="true"></i></button>`
+      <button type="button" class="toast-close" aria-label="${typeof escAttr === 'function' ? escAttr(tUI('ttDismiss')) : 'Dismiss'}">${JylliIcons.svg('xmark')}</button>`
     t.querySelector('.toast-title').textContent = heading
     t.querySelector('.toast-title').title = String(title == null ? '' : title)
     const msgEl = t.querySelector('.toast-msg'); if (detail) msgEl.textContent = detail; else msgEl.remove()

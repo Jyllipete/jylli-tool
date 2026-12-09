@@ -103,7 +103,7 @@
       st.rows = r.sessions
       paintList()
       if (!st.sel && st.rows.length) select(st.rows[0].id)
-      else if (!st.rows.length) detail.innerHTML = `<div class="fv-empty"><i class="fa fa-chart-line" aria-hidden="true"></i><h3>${esc(T('noSessionsT'))}</h3><p>${esc(T('noSessionsB'))}</p></div>`
+      else if (!st.rows.length) detail.innerHTML = `<div class="fv-empty">${JylliIcons.svg('chart-line')}<h3>${esc(T('noSessionsT'))}</h3><p>${esc(T('noSessionsB'))}</p></div>`
     }
     async function select(id) {
       st.sel = id; paintList()
@@ -211,7 +211,7 @@
         `<div class="fv-ggrid">${groups}</div>` +
         `<div class="fv-bar2"><span class="fv-muted">${esc(n ? T('pending', { n }) : T('noPending'))}</span><span class="fv-bar2-b"><button type="button" class="fv-sec" data-act="undo"${(r.undoable || {}).gfx && !running() ? '' : ' disabled'}>${esc(T('undoGfx'))}</button><button type="button" class="fv-sec" data-act="discard"${n ? '' : ' disabled'}>${esc(T('discard'))}</button><button type="button" class="fv-cta" data-act="apply"${n && !running() ? '' : ' disabled'}>${esc(n ? T('applyN', { n }) : T('apply'))}</button></span></div>`
     }
-    const empty = k => `<div class="fv-empty"><i class="fa fa-sliders" aria-hidden="true"></i><h3>${esc(T('e_' + k + 'T'))}</h3><p>${esc(T('e_' + k + 'B'))}</p></div>`
+    const empty = k => `<div class="fv-empty">${JylliIcons.svg('sliders')}<h3>${esc(T('e_' + k + 'T'))}</h3><p>${esc(T('e_' + k + 'B'))}</p></div>`
 
     box.addEventListener('change', e => {
       const s = e.target.closest('select[data-key]'); if (!s || !s.value) return
@@ -288,7 +288,7 @@
     function paint() {
       const r = S.report
       if (!r) { box.innerHTML = ctx.noReport(); return }
-      if (!r.loc.installed) { box.innerHTML = `<div class="fv-empty"><i class="fa fa-screwdriver-wrench" aria-hidden="true"></i><h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`; return }
+      if (!r.loc.installed) { box.innerHTML = `<div class="fv-empty">${JylliIcons.svg('screwdriver-wrench')}<h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`; return }
       const lock = running() ? runningBanner(ctx) : ''
       const tw = r.tweaks.map(t => tweakCard(t, r)).join('')
       const ini = r.ini
@@ -380,7 +380,7 @@
 
     function paint() {
       if (!S.report) { box.innerHTML = ctx.noReport(); return }
-      if (!S.report.loc.installed) { box.innerHTML = `<div class="fv-empty"><i class="fa fa-bug" aria-hidden="true"></i><h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`; return }
+      if (!S.report.loc.installed) { box.innerHTML = `<div class="fv-empty">${JylliIcons.svg('bug')}<h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`; return }
       const L = st.log
       let diag = '', logHtml = ''
       if (L && L.ok) {
@@ -393,7 +393,7 @@
       else logHtml = `<p class="fv-muted">${esc(T('loading'))}</p>`
       const M = st.mods
       const modsHtml = M && M.ok ? (M.found.length ? M.found.map(m => `<article class="fv-find" data-sev="${m.sev === 'high' ? 'bad' : m.sev === 'medium' ? 'warn' : 'info'}"><div class="fv-find-t"><h4>${esc(m.file)}</h4><p>${esc(T('mod_' + m.id))}</p><p class="fv-mono fv-sample">${esc(m.dir)}</p></div></article>`).join('') : `<p class="fv-muted">${esc(T('noMods'))}</p>`) : `<p class="fv-muted">${esc(T('loading'))}</p>`
-      box.innerHTML = `<div class="fv-cols"><section><div class="fv-sh"><h3 class="fv-h">${esc(T('diagT'))}</h3><button type="button" class="fv-sec" data-act="reload"><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('reload'))}</span></button></div>${diag || ''}<p class="fv-muted">${esc(T('diagNote'))}</p>${logHtml}</section>` +
+      box.innerHTML = `<div class="fv-cols"><section><div class="fv-sh"><h3 class="fv-h">${esc(T('diagT'))}</h3><button type="button" class="fv-sec" data-act="reload">${JylliIcons.svg('rotate')}<span>${esc(T('reload'))}</span></button></div>${diag || ''}<p class="fv-muted">${esc(T('diagNote'))}</p>${logHtml}</section>` +
         `<section><h3 class="fv-h">${esc(T('modsT'))}</h3><p class="fv-muted">${esc(T('modsB'))}</p>${modsHtml}</section></div>`
     }
     box.addEventListener('click', e => {

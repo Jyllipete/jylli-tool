@@ -22,9 +22,9 @@
       traces[id] = P.createTrace()
       const a = document.createElement('article')
       a.className = 'gp-rail'; a.dataset.rail = id; a.dataset.tone = ''; a.dataset.lim = '0'
-      a.innerHTML = `<header><i class="fa fa-${P.RAIL_ICON[id]}" aria-hidden="true"></i><span>${esc(T('rail_' + id))}</span><em>${esc(T('railLimiting'))}</em></header>
+      a.innerHTML = `<header>${JylliIcons.svg(P.RAIL_ICON[id])}<span>${esc(T('rail_' + id))}</span><em>${esc(T('railLimiting'))}</em></header>
         <div class="gp-rail-val"><b class="mono" data-v>–</b><small data-u></small></div>
-        <div class="gp-rail-bar" aria-hidden="true"><i style="--p:0"></i></div>
+        <div class="gp-rail-bar" aria-hidden="true"><i></i></div>
         <div class="gp-rail-ceil" data-c>&nbsp;</div>
         <svg class="gp-rail-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>`
       railsEl.appendChild(a)
@@ -36,8 +36,8 @@
     function setFacts(f) {
       facts = f
       const g = f && f.gpu
-      const chips = P.identity(f).map(c => `<span class="nt-fact"><i class="fa fa-${c.icon}" aria-hidden="true"></i>${esc(T('id_' + c.k, c.vars))}</span>`).join('')
-      idEl.innerHTML = `<div class="gp-id-name"><i class="fa fa-display" aria-hidden="true"></i><span>${esc(f ? (g ? g.name : T('gpuUnknown')) : T('gpuReading'))}</span></div>${chips ? `<div class="nt-facts-row">${chips}</div>` : ''}`
+      const chips = P.identity(f).map(c => `<span class="nt-fact">${JylliIcons.svg(c.icon)}${esc(T('id_' + c.k, c.vars))}</span>`).join('')
+      idEl.innerHTML = `<div class="gp-id-name">${JylliIcons.svg('display')}<span>${esc(f ? (g ? g.name : T('gpuUnknown')) : T('gpuReading'))}</span></div>${chips ? `<div class="nt-facts-row">${chips}</div>` : ''}`
       paintLimiter()
     }
 
@@ -67,7 +67,7 @@
       const l = lim || (last ? L.limiterOf(last, (facts && facts.limits) || {}) : null)
       limEl.dataset.id = paused ? 'paused' : l ? l.id : 'wait'
       const key = paused ? 'paused' : l ? l.id : 'wait'
-      limEl.innerHTML = `<i class="fa fa-${ICON[key] || 'circle-info'}" aria-hidden="true"></i><div><b>${esc(T('limT_' + key))}</b><span>${esc(T('limS_' + key))}</span></div>`
+      limEl.innerHTML = `${JylliIcons.svg(ICON[key] || 'circle-info')}<div><b>${esc(T('limT_' + key))}</b><span>${esc(T('limS_' + key))}</span></div>`
     }
     const ICON = { idle: 'moon', none: 'circle-check', power: 'bolt', thermal: 'temperature-arrow-up', hardware: 'triangle-exclamation', load: 'gauge-high', unknown: 'circle-question', wait: 'hourglass-half', paused: 'gamepad' }
 
@@ -82,7 +82,7 @@
     card.innerHTML = `<header class="nt-card-h"><div><b>${esc(T('engTitle'))}</b><span>${esc(T('engSub'))}</span></div></header>
       <div class="gp-eng" data-eng></div><div class="gp-procs"><h4>${esc(T('procTitle'))}</h4><ul data-procs></ul></div>`
     const eng = card.querySelector('[data-eng]'), procs = card.querySelector('[data-procs]')
-    eng.innerHTML = P.ENGINES.map(id => `<div class="gp-er" data-e="${id}"><span>${esc(T('eng_' + id))}</span><i class="gp-er-bar"><u style="--p:0"></u></i><b class="mono">–</b></div>`).join('')
+    eng.innerHTML = P.ENGINES.map(id => `<div class="gp-er" data-e="${id}"><span>${esc(T('eng_' + id))}</span><i class="gp-er-bar"><u></u></i><b class="mono">–</b></div>`).join('')
     procs.innerHTML = `<li class="gp-proc-none">${esc(T('procWait'))}</li>`
     let key = ''
     return {

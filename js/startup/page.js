@@ -43,7 +43,7 @@
 
     const finds = el('div', 'su-finds')
     const tools = el('div', 'nt-tools su-tools'); tools.id = 'su-tools'
-    tools.innerHTML = `<label class="nt-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}"></div>`
+    tools.innerHTML = `<label class="nt-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="nt-chips-bar" role="group" aria-label="${esc(T('chipsLabel'))}"></div>`
     const lib = el('div', 'su-lib')
     const listWrap = el('div', 'su-list-wrap'); listWrap.id = 'su-list'; const  detail = el('aside', 'su-detail'); detail.setAttribute('aria-label', T('detailLabel'))
     lib.append(listWrap, detail)
@@ -111,17 +111,17 @@
       if (S.failed) rows.push({ tone: 'warn', icon: 'plug-circle-exclamation', t: T('bnFailT'), s: T('bnFailS'), act: 'rescan', label: T('retry') })
       if (s && s.legacy && s.legacy.length) rows.push({ tone: 'warn', icon: 'rotate-left', t: T('bnLegacyT', { n: s.legacy.length }), s: T('bnLegacyS'), act: 'migrate', label: T('bnLegacyCta') })
       if (s && s.read && s.admin === false) rows.push({ tone: 'info', icon: 'user-shield', t: T('bnAdminT'), s: T('bnAdminS') })
-      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico"><i class="fa fa-${r.icon}" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
+      bannerSlot.innerHTML = rows.map(r => `<div class="nt-banner" data-tone="${r.tone}"><span class="nt-banner-ico">${JylliIcons.svg(r.icon)}</span><span class="nt-banner-t"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span>${r.act ? `<button type="button" class="nt-sec sm" data-act="${r.act}">${esc(r.label)}</button>` : ''}</div>`).join('')
     }
 
     function paintStage() {
       const s = S.snap
       stage.dataset.state = S.busy ? 'run' : S.loading ? 'scan' : 'ready'
       let tone = 'idle', eyebrow, title, lead, actions = ''
-      const btn = (act, label, cls, icon) => `<button type="button" class="${cls}" data-act="${act}">${icon ? `<i class="fa fa-${icon}" aria-hidden="true"></i>` : ''}${esc(label)}</button>`
+      const btn = (act, label, cls, icon) => `<button type="button" class="${cls}" data-act="${act}">${icon ? `${JylliIcons.svg(icon)}` : ''}${esc(label)}</button>`
       if (S.busy) {
         tone = 'accent'; eyebrow = T('eyeRun'); title = T('vRun'); lead = T('vRunS', { what: S.busy })
-        actions = `<button type="button" class="nt-cta" disabled><i class="fa fa-circle-notch fa-spin" aria-hidden="true"></i>${esc(T('working'))}</button>`
+        actions = `<button type="button" class="nt-cta" disabled>${JylliIcons.svg('circle-notch', { cls: 'j-spin' })}${esc(T('working'))}</button>`
       } else if (!s) {
         eyebrow = T('eyeScan'); title = S.failed ? T('vFail') : T('vScan'); lead = S.failed ? T('vFailS') : T('vScanS'); tone = S.failed ? 'warn' : 'idle'
         if (S.failed) actions = btn('rescan', T('retry'), 'nt-cta', 'arrows-rotate')
@@ -165,7 +165,7 @@
         const nm = e ? P.display(e) : ''
         return p.pct < 14 ? `<span class="su-seg tiny" data-lane="${esc(p.lane)}" style="flex-grow:${p.pct}" title="${esc(nm)}"></span>`
           : `<button type="button" class="su-seg" data-lane="${esc(p.lane)}" data-measured="${p.measured ? 1 : 0}" data-act="open" data-id="${esc(p.id)}" style="flex-grow:${p.pct}" title="${esc(nm)}" aria-label="${esc(nm)}"></button>`
-      }).join('') : `<span class="su-seg empty" style="flex-grow:1"></span>`
+      }).join('') : `<span class="su-seg empty"></span>`
       const c = s.counts
       const stack = `<div class="su-meter"><div class="su-meter-h"><span>${esc(T('stackT'))}</span><b>${esc(T('stackN', { n: c.on }))}</b></div>
         <div class="su-stack" role="img" aria-label="${esc(T('stackT'))}">${stackBar}</div>
@@ -184,7 +184,7 @@
         const act = f.act === 'open' && f.ids[0] ? `<button type="button" class="nt-sec sm" data-act="open" data-id="${esc(f.ids[0])}">${esc(T('review'))}</button>` : ''
         const e = f.ids[0] ? entryOf(f.ids[0]) : null
         if (e) v.name = P.display(e)
-        return `<div class="su-find" data-tone="${f.tone}"><span class="su-find-i"><i class="fa fa-${f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info'}" aria-hidden="true"></i></span><span class="su-find-t"><b>${esc(T('fT_' + f.kind, v))}</b><span>${esc(T('fS_' + f.kind, v))}</span></span>${act}</div>`
+        return `<div class="su-find" data-tone="${f.tone}"><span class="su-find-i">${JylliIcons.svg(f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span><span class="su-find-t"><b>${esc(T('fT_' + f.kind, v))}</b><span>${esc(T('fS_' + f.kind, v))}</span></span>${act}</div>`
       }).join(''))
     }
 
@@ -216,20 +216,20 @@
     function paintList() {
       const s = S.snap
       if (!s) {
-        setHtml(listWrap, S.failed ? `<div class="nt-empty su-empty"><i class="fa fa-plug-circle-exclamation" aria-hidden="true"></i><b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
+        setHtml(listWrap, S.failed ? `<div class="nt-empty su-empty">${JylliIcons.svg('plug-circle-exclamation')}<b>${esc(T('vFail'))}</b><span>${esc(T('vFailS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('retry'))}</button></div>`
           : `<div class="su-list" aria-busy="true">${Array.from({ length: 7 }, () => '<div class="su-rowsk"></div>').join('')}</div>`)
         return
       }
-      if (!s.entries.length) { setHtml(listWrap, `<div class="nt-empty su-empty"><i class="fa fa-rocket" aria-hidden="true"></i><b>${esc(s.read ? T('emptyT') : T('unreadT'))}</b><span>${esc(s.read ? T('emptyS') : T('unreadS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('rescan'))}</button></div>`); return }
+      if (!s.entries.length) { setHtml(listWrap, `<div class="nt-empty su-empty">${JylliIcons.svg('rocket')}<b>${esc(s.read ? T('emptyT') : T('unreadT'))}</b><span>${esc(s.read ? T('emptyS') : T('unreadS'))}</span><button type="button" class="nt-sec sm" data-act="rescan">${esc(T('rescan'))}</button></div>`); return }
       const filtered = s.entries.filter(e => P.chipMatch(e, S.chip) && P.matches(e, S.q))
-      if (!filtered.length) { setHtml(listWrap, `<div class="nt-empty su-empty"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q || T('chip_' + S.chip) }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilter'))}</button></div>`); return }
+      if (!filtered.length) { setHtml(listWrap, `<div class="nt-empty su-empty">${JylliIcons.svg('magnifying-glass')}<b>${esc(T('noMatchT'))}</b><span>${esc(T('noMatchS', { q: S.q || T('chip_' + S.chip) }))}</span><button type="button" class="nt-sec sm" data-act="clear">${esc(T('clearFilter'))}</button></div>`); return }
       const focusId = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('su-row') ? document.activeElement.dataset.id : null
       const by = P.byLane(filtered)
       const filtering = S.chip !== 'all' || !!S.q.trim()
       const body = P.LANES.filter(l => by[l].length).map(l => {
         const open = l !== 'off' || filtering || S.laneOpen.off
         const bulk = l === 'worth' && s.rec.length ? `<button type="button" class="nt-sec sm" data-act="tune">${esc(T('laneAll', { n: s.rec.length }))}</button>` : l === 'off' && !filtering ? `<button type="button" class="nt-sec sm" data-act="lane-toggle" data-lane="off" aria-expanded="${open}">${esc(T(open ? 'laneHide' : 'laneShow'))}</button>` : ''
-        return `<div class="su-lane" data-lane="${l}"><span class="su-lane-i"><i class="fa fa-${P.LANE_ICON[l]}" aria-hidden="true"></i></span><span class="su-lane-t"><b>${esc(T('lane_' + l))}</b><i>${esc(T('laneS_' + l))}</i></span><span class="su-lane-n">${by[l].length}</span>${bulk}</div>${open ? by[l].map(rowHtml).join('') : ''}`
+        return `<div class="su-lane" data-lane="${l}"><span class="su-lane-i">${JylliIcons.svg(P.LANE_ICON[l])}</span><span class="su-lane-t"><b>${esc(T('lane_' + l))}</b><i>${esc(T('laneS_' + l))}</i></span><span class="su-lane-n">${by[l].length}</span>${bulk}</div>${open ? by[l].map(rowHtml).join('') : ''}`
       }).join('')
       const changed = setHtml(listWrap, `<div class="su-list" role="listbox" aria-label="${esc(T('listLabel'))}"><div class="su-th" aria-hidden="true"><span></span><span>${esc(T('colName'))}</span><span class="su-th-c"></span><span>${esc(T('colImpact'))}</span><span></span></div>${body}</div>`)
       if (changed && focusId) { const f = listWrap.querySelector(`.su-row[data-id="${CSS.escape(focusId)}"]`); if (f) f.focus({ preventScroll: true }) }
@@ -258,18 +258,18 @@
     function paintDetail() {
       const s = S.snap, e = s && S.sel ? entryOf(S.sel) : null
       detail.dataset.open = S.drawer ? '1' : '0'
-      if (!e) { detail.innerHTML = `<div class="nt-empty su-empty"><i class="fa fa-hand-pointer" aria-hidden="true"></i><b>${esc(T('pickT'))}</b><span>${esc(T('pickS'))}</span></div>`; return }
+      if (!e) { detail.innerHTML = `<div class="nt-empty su-empty">${JylliIcons.svg('hand-pointer')}<b>${esc(T('pickT'))}</b><span>${esc(T('pickS'))}</span></div>`; return }
       const on = e.enabled || e.delayed, name = P.display(e)
       const stateLine = e.kind === 'appx' ? T('dStartsAppx') : e.delayed ? T('dStartsDelayed', { s: e.delay.sec }) : e.enabled ? T('dStartsOn') : T('dStartsOff', { when: e.offAt ? T('dSince', { date: new Date(e.offAt).toLocaleDateString() }) : '' })
       const why = e.lane === 'off' || e.lane === 'delayed' ? '' : T('why_' + e.why)
       const delayBtns = e.canDelay ? `<div class="su-lv" role="group" aria-label="${esc(T('dDelayT'))}">${P.DELAYS.map(sec => `<button type="button" data-act="delay" data-id="${esc(e.id)}" data-sec="${sec}">${esc(T('dDelay', { s: sec }))}</button>`).join('')}</div>`
         : e.delayed ? `<div class="su-lv" role="group" aria-label="${esc(T('dDelayT'))}">${P.DELAYS.map(sec => `<button type="button" data-act="delay" data-id="${esc(e.id)}" data-sec="${sec}" aria-pressed="${sec === e.delay.sec}">${esc(T('dDelay', { s: sec }))}</button>`).join('')}<button type="button" data-act="undelay" data-id="${esc(e.id)}">${esc(T('dUndelay'))}</button></div>` : ''
       const keepBlock = e.kind === 'appx' ? '' : `<section><div class="su-sec-h"><b>${esc(T('dKeepT'))}</b></div><p class="su-p">${esc(T('dKeepS'))}</p>
-          <button type="button" class="su-sw" role="switch" aria-checked="${e.pinned}" data-act="keep" data-id="${esc(e.id)}" aria-label="${esc(T('dKeepT'))}" ${e.canToggle ? '' : 'disabled'}><i></i></button>${premium() ? '' : `<span class="su-lock"><i class="fa fa-lock" aria-hidden="true"></i>${esc(T('dKeepLocked'))}</span>`}</section>`
-      const appBtn = e.appId ? `<button type="button" class="nt-sec sm" data-act="goto" data-page="app-optimizer"><i class="fa fa-table-cells-large" aria-hidden="true"></i>${esc(T('dShowApps'))}</button>` : ''
-      const fileBtn = e.file || e.exe ? `<button type="button" class="nt-sec sm" data-act="reveal" data-id="${esc(e.id)}"><i class="fa fa-folder-open" aria-hidden="true"></i>${esc(T('dOpenFile'))}</button>` : ''
-      const winBtn = e.kind === 'appx' ? `<button type="button" class="nt-sec sm" data-act="winsettings"><i class="fa fa-gear" aria-hidden="true"></i>${esc(T('dManageWin'))}</button>` : ''
-      detail.innerHTML = `<header class="su-d-hero" style="--h:${P.hue(e.id)}"><button type="button" class="su-d-close" data-act="close" aria-label="${esc(T('close'))}"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+          <button type="button" class="su-sw" role="switch" aria-checked="${e.pinned}" data-act="keep" data-id="${esc(e.id)}" aria-label="${esc(T('dKeepT'))}" ${e.canToggle ? '' : 'disabled'}><i></i></button>${premium() ? '' : `<span class="su-lock">${JylliIcons.svg('lock')}${esc(T('dKeepLocked'))}</span>`}</section>`
+      const appBtn = e.appId ? `<button type="button" class="nt-sec sm" data-act="goto" data-page="app-optimizer">${JylliIcons.svg('table-cells-large')}${esc(T('dShowApps'))}</button>` : ''
+      const fileBtn = e.file || e.exe ? `<button type="button" class="nt-sec sm" data-act="reveal" data-id="${esc(e.id)}">${JylliIcons.svg('folder-open')}${esc(T('dOpenFile'))}</button>` : ''
+      const winBtn = e.kind === 'appx' ? `<button type="button" class="nt-sec sm" data-act="winsettings">${JylliIcons.svg('gear')}${esc(T('dManageWin'))}</button>` : ''
+      detail.innerHTML = `<header class="su-d-hero" style="--h:${P.hue(e.id)}"><button type="button" class="su-d-close" data-act="close" aria-label="${esc(T('close'))}">${JylliIcons.svg('xmark')}</button>
           <div class="su-d-id">${root.JylliStartupViews.icon(ctx, e, 'su-ico big')}<div class="su-d-name"><h3>${esc(name)}</h3><span>${esc(P.sub(e) ? P.sub(e) + ' · ' : '')}${esc(T('src_' + e.src))}</span></div></div>
           <div class="su-chips">${stateChips(e)}</div>${e.isNew ? `<button type="button" class="nt-sec sm su-ack" data-act="ack" data-id="${esc(e.id)}">${esc(T('dAck'))}</button>` : ''}</header>
         <div class="su-d-body">
@@ -321,14 +321,14 @@
     async function tuneAll() {
       const s = S.snap; if (!s || !s.rec.length) return
       const n = s.rec.length
-      try { await root.showConfirm({ title: T('ctaTune', { n }), body: esc(T('confirmBody', { n })), okText: T('apply'), okStyle: 'primary', icon: 'fa-wand-magic-sparkles' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('ctaTune', { n }), body: esc(T('confirmBody', { n })), okText: T('apply'), okStyle: 'primary', icon: 'wand-magic-sparkles' }) } catch (e) { return }
       execute(s.rec.map(id => ({ id, action: 'off' })), T('whatAll', { n }))
     }
     async function toggle(id) {
       const e = entryOf(id); if (!e || !e.canToggle) return
       const turningOff = e.enabled || e.delayed
       if (turningOff && !e.delayed && e.lane === 'keep') {
-        try { await root.showConfirm({ title: T('confirmKeepT', { name: P.display(e) }), body: esc(T('confirmKeepB')), okText: T('confirmKeepOk'), okStyle: 'warning', icon: 'fa-shield-halved' }) } catch (er) { paintList(); return }
+        try { await root.showConfirm({ title: T('confirmKeepT', { name: P.display(e) }), body: esc(T('confirmKeepB')), okText: T('confirmKeepOk'), okStyle: 'warning', icon: 'shield-halved' }) } catch (er) { paintList(); return }
       }
       execute([{ id, action: turningOff ? 'off' : 'on' }], P.display(e))
     }

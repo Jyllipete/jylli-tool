@@ -81,15 +81,15 @@
     el.querySelector('#bw-strip').innerHTML = String(html`
       <div class="bw-seg bw-modeseg" role="tablist" aria-label="${T('easy_modeLabel')}"><button type="button" role="tab" aria-selected="${String(S.mode === 'easy')}" data-mode="easy">${T('easy_modeEasy')}</button><button type="button" role="tab" aria-selected="${String(S.mode === 'workstation')}" data-mode="workstation">${T('easy_modeWs')}</button></div>
       <div class="bw-id">
-        <i class="fa fa-microchip" aria-hidden="true"></i>
+        ${raw(JylliIcons.svg('microchip'))}
         <div class="bw-id-text"><strong>${i.board || T('boardUnknown')}</strong><span class="bw-mono">${[i.vendor, i.biosVersion, i.biosDate].filter(Boolean).join(' · ')}</span></div>
       </div>
       ${eng ? html`<span class="bw-chip" title="${T('cap_title')}">${T('engine_' + eng.id)} · ${T('cap_read_' + (eng.read || 'unavailable'))} · ${T('cap_write_' + (eng.write || 'locked'))}</span>` : html`<span class="bw-chip bw-chip-off">${T('noEngine')}</span>`}
       ${idChips()}
-      <label class="bw-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input id="bw-q" type="search" value="${S.q}" placeholder="${T('searchPlaceholder', { n: S.settings.length })}" aria-label="${T('search')}" ${S.settings.length ? '' : 'disabled'}></label>
+      <label class="bw-search">${raw(JylliIcons.svg('magnifying-glass'))}<input id="bw-q" type="search" value="${S.q}" placeholder="${T('searchPlaceholder', { n: S.settings.length })}" aria-label="${T('search')}" ${S.settings.length ? '' : 'disabled'}></label>
       <label class="bw-toggle"><input id="bw-changed" type="checkbox" ${S.changed ? 'checked' : ''}> ${T('changedOnly')}</label>
       <span class="bw-staged bw-mono">${T('staged', { n: staged })}</span>
-      ${trialBanner()}<button class="j-btn j-btn-primary j-btn-sm" id="bw-commit" type="button" ${staged ? '' : 'disabled'}><i class="fa ${writable() ? 'fa-pen-to-square' : 'fa-lock'}" aria-hidden="true"></i> ${T('commit')}</button>`)
+      ${trialBanner()}<button class="j-btn j-btn-primary j-btn-sm" id="bw-commit" type="button" ${staged ? '' : 'disabled'}>${raw(JylliIcons.svg(writable() ? 'pen-to-square' : 'lock'))} ${T('commit')}</button>`)
     const q = el.querySelector('#bw-q')
     q.addEventListener('input', () => { S.q = q.value; S.sel = null; refreshGrid() })
     el.querySelector('#bw-changed').addEventListener('change', e => { S.changed = e.target.checked; refreshGrid() })
@@ -115,7 +115,7 @@
   function control(s) {
     const staged = S.staged.get(s.key)
     const val = staged != null ? staged : s.current
-    if (s.tier === 'readonly') return html`<span class="bw-lock"><i class="fa fa-lock" aria-hidden="true"></i> ${T('readonly')}</span>`
+    if (s.tier === 'readonly') return html`<span class="bw-lock">${raw(JylliIcons.svg('lock'))} ${T('readonly')}</span>`
     if (s.kind === 'option') return html`<select class="bw-input ${staged != null ? 'bw-dirty' : ''}" data-key="${s.key}" aria-label="${s.name}">${s.options.map(o => html`<option value="${o.value}" ${o.value === val ? 'selected' : ''}>${o.label}</option>`)}</select>`
     if (s.kind === 'number') return html`<input class="bw-input bw-mono ${staged != null ? 'bw-dirty' : ''}" data-key="${s.key}" value="${val}" aria-label="${s.name}" spellcheck="false">`
     return html`<span class="bw-mono">${s.current}</span>`
@@ -151,11 +151,11 @@
     let e = wrap.querySelector('.bw-empty'); if (e) e.remove()
     if (S._list.length) return
     const div = document.createElement('div'); div.className = 'bw-empty'
-    div.innerHTML = String(S.loading ? html`<i class="fa fa-spinner fa-spin" aria-hidden="true"></i><p>${T('loading')}</p>`
-      : S.settings.length ? html`<i class="fa fa-filter" aria-hidden="true"></i><h4>${T('emptyFilter')}</h4><p>${T('emptyFilterSub')}</p>`
-      : S.error ? html`<i class="fa fa-triangle-exclamation" aria-hidden="true"></i><h4>${T('err_' + S.error) === 'err_' + S.error ? T('err_generic') : T('err_' + S.error)}</h4><p>${T('errSub')}</p>${S.error === 'confirm_required' ? '' : html`<button class="j-btn j-btn-secondary j-btn-sm" id="bw-retry" type="button">${T('retry')}</button>`}`
-      : S.engines.length ? html`<i class="fa fa-microchip" aria-hidden="true"></i><h4>${T('emptyReady')}</h4>`
-      : html`<i class="fa fa-plug-circle-xmark" aria-hidden="true"></i><h4>${T('emptyNoEngine')}</h4><p>${T('emptyNoEngineSub')}</p>`)
+    div.innerHTML = String(S.loading ? html`${raw(JylliIcons.svg('spinner', { cls: 'j-spin' }))}<p>${T('loading')}</p>`
+      : S.settings.length ? html`${raw(JylliIcons.svg('filter'))}<h4>${T('emptyFilter')}</h4><p>${T('emptyFilterSub')}</p>`
+      : S.error ? html`${raw(JylliIcons.svg('triangle-exclamation'))}<h4>${T('err_' + S.error) === 'err_' + S.error ? T('err_generic') : T('err_' + S.error)}</h4><p>${T('errSub')}</p>${S.error === 'confirm_required' ? '' : html`<button class="j-btn j-btn-secondary j-btn-sm" id="bw-retry" type="button">${T('retry')}</button>`}`
+      : S.engines.length ? html`${raw(JylliIcons.svg('microchip'))}<h4>${T('emptyReady')}</h4>`
+      : html`${raw(JylliIcons.svg('plug-circle-xmark'))}<h4>${T('emptyNoEngine')}</h4><p>${T('emptyNoEngineSub')}</p>`)
     wrap.appendChild(div)
     const r = div.querySelector('#bw-retry'); if (r) r.addEventListener('click', () => load(S.engine))
   }
@@ -165,7 +165,7 @@
   function drawInspector() {
     const s = S.settings.find(x => x.key === S.sel)
     const box = el.querySelector('#bw-inspector')
-    if (!s) { box.innerHTML = String(html`<div class="bw-insp-empty"><i class="fa fa-arrow-pointer" aria-hidden="true"></i><p>${T('inspectHint')}</p></div>`); return }
+    if (!s) { box.innerHTML = String(html`<div class="bw-insp-empty">${raw(JylliIcons.svg('arrow-pointer'))}<p>${T('inspectHint')}</p></div>`); return }
     const kv = (k, v, mono) => v == null || v === '' ? '' : html`<dt>${k}</dt><dd class="${mono ? 'bw-mono' : ''}">${v}</dd>`
     box.innerHTML = String(html`
       <h4>${s.name}</h4>
@@ -193,7 +193,7 @@
       : S.deck === 'timeline'
         ? (S.snaps.length ? html`<ul class="bw-changes">${S.snaps.map(n => html`<li><span>${new Date(n.ts).toLocaleString()} · ${n.reason === 'restore' ? T('reasonRestore') : T('reasonCommit')}</span><span class="bw-mono">${T('snapshotChanges', { n: (n.changes || []).length })}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-restore="${n.id}" ${writable() ? '' : 'disabled'}>${T('restore')}</button></li>`)}</ul>` : html`<p class="bw-muted bw-pad">${T('noSnapshots')}</p>`) + auditList()
       : S.deck === 'doctor'
-        ? html`<ul class="bw-doctor">${S.findings.map(f => html`<li class="bw-f bw-f-${f.level}"><i class="fa ${f.level === 'ok' ? 'fa-circle-check' : f.level === 'block' ? 'fa-circle-xmark' : 'fa-circle-info'}" aria-hidden="true"></i><div><strong>${T('doctor_' + f.id + '_title')}</strong><span>${T('doctor_' + f.id + '_fix')}</span></div></li>`)}</ul>${S.engines.some(e => e.id === 'scewin') || (S.findings.some(f => /^scewin_/.test(f.id))) ? html`<div class="bw-pad"><button class="j-btn j-btn-secondary j-btn-sm" id="bw-import" type="button"><i class="fa fa-folder-open" aria-hidden="true"></i> ${T('importScewin')}</button></div>` : ''}`
+        ? html`<ul class="bw-doctor">${S.findings.map(f => html`<li class="bw-f bw-f-${f.level}">${raw(JylliIcons.svg(f.level === 'ok' ? 'circle-check' : f.level === 'block' ? 'circle-xmark' : 'circle-info'))}<div><strong>${T('doctor_' + f.id + '_title')}</strong><span>${T('doctor_' + f.id + '_fix')}</span></div></li>`)}</ul>${S.engines.some(e => e.id === 'scewin') || (S.findings.some(f => /^scewin_/.test(f.id))) ? html`<div class="bw-pad"><button class="j-btn j-btn-secondary j-btn-sm" id="bw-import" type="button">${raw(JylliIcons.svg('folder-open'))} ${T('importScewin')}</button></div>` : ''}`
         : S.deck === 'instruments' ? html`<div id="bw-instr"></div>`
         : html`<pre class="bw-console bw-mono">${S.log.join('\n') || T('consoleEmpty')}</pre>`
     el.querySelector('#bw-deck').innerHTML = String(html`
@@ -234,9 +234,9 @@
   function trialBanner() {
     const t = S.trial
     if (!t) return ''
-    if (t.status === 'armed') return html`<div class="bw-trial bw-trial-armed"><i class="fa fa-shield-halved" aria-hidden="true"></i><span>${T('trialArmed')}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bw-disarm">${T('trialDisarm')}</button></div>`
-    if (t.status === 'reverted') return html`<div class="bw-trial bw-trial-bad"><i class="fa fa-rotate-left" aria-hidden="true"></i><span>${T('trialReverted', { names: (t.names || []).join(', ') })}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bw-trial-ok">${T('trialOk')}</button></div>`
-    if (t.status === 'revert_failed') return html`<div class="bw-trial bw-trial-bad"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i><span>${T('trialRevertFailed', { names: (t.names || []).join(', ') })}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bw-trial-ok">${T('trialOk')}</button></div>`
+    if (t.status === 'armed') return html`<div class="bw-trial bw-trial-armed">${raw(JylliIcons.svg('shield-halved'))}<span>${T('trialArmed')}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bw-disarm">${T('trialDisarm')}</button></div>`
+    if (t.status === 'reverted') return html`<div class="bw-trial bw-trial-bad">${raw(JylliIcons.svg('rotate-left'))}<span>${T('trialReverted', { names: (t.names || []).join(', ') })}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bw-trial-ok">${T('trialOk')}</button></div>`
+    if (t.status === 'revert_failed') return html`<div class="bw-trial bw-trial-bad">${raw(JylliIcons.svg('triangle-exclamation'))}<span>${T('trialRevertFailed', { names: (t.names || []).join(', ') })}</span><button type="button" class="j-btn j-btn-ghost j-btn-sm" id="bw-trial-ok">${T('trialOk')}</button></div>`
     return ''
   }
   async function loadTrial() {
@@ -256,7 +256,7 @@
         <p>${note || T('restartNote')}</p>
         ${critical || typedFirst ? html`<div class="bw-recovery"><strong>${T('recoveryTitle')}</strong><p>${T('recoveryBody')}</p><label>${T('typeToConfirm', { word: 'WRITE' })}<input id="bw-typed" class="bw-input bw-mono" autocomplete="off" spellcheck="false"></label></div>` : ''}
       </div>
-      <div class="bw-dlg-foot"><button type="button" class="j-btn j-btn-ghost" id="bw-cancel">${T('cancel')}</button><button type="button" class="j-btn j-btn-primary" id="bw-go2"><i class="fa fa-pen-to-square" aria-hidden="true"></i> ${confirmLabel}</button></div>
+      <div class="bw-dlg-foot"><button type="button" class="j-btn j-btn-ghost" id="bw-cancel">${T('cancel')}</button><button type="button" class="j-btn j-btn-primary" id="bw-go2">${raw(JylliIcons.svg('pen-to-square'))} ${confirmLabel}</button></div>
     </div>`)
     document.body.appendChild(bd)
     requestAnimationFrame(() => bd.classList.add('j-open'))
@@ -352,7 +352,7 @@
 
   async function open() {
     const st = await api.bios2Status()
-    if (!st.ok) { el.innerHTML = String(html`<div class="bw-empty"><i class="fa fa-lock" aria-hidden="true"></i><h4>${T('proOnly')}</h4></div>`); return }
+    if (!st.ok) { el.innerHTML = String(html`<div class="bw-empty">${raw(JylliIcons.svg('lock'))}<h4>${T('proOnly')}</h4></div>`); return }
     S.info = st.info; S.engines = st.engines; S.findings = st.findings; S.identity = st.identity || null; S.pending = !!st.pending; S.blockers = st.blockers || []
     try { const tr = await api.bios2Trial(); S.trial = tr && tr.ok ? tr.trial : null } catch { S.trial = null }
     const ready = st.engines.find(e => e.state === 'ready')
@@ -364,7 +364,7 @@
 
   function offerScewin() {
     const wrap = el.querySelector('.bw-grid-wrap .bw-empty'); if (!wrap) return
-    wrap.innerHTML = String(html`<i class="fa fa-shield-halved" aria-hidden="true"></i><h4>${T('scewinConfirmTitle')}</h4><p>${T('scewinConfirmBody')}</p><button class="j-btn j-btn-primary j-btn-sm" id="bw-go" type="button">${T('scewinConfirmGo')}</button>`)
+    wrap.innerHTML = String(html`${raw(JylliIcons.svg('shield-halved'))}<h4>${T('scewinConfirmTitle')}</h4><p>${T('scewinConfirmBody')}</p><button class="j-btn j-btn-primary j-btn-sm" id="bw-go" type="button">${T('scewinConfirmGo')}</button>`)
     wrap.querySelector('#bw-go').addEventListener('click', () => load('scewin', true))
   }
 

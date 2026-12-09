@@ -21,7 +21,7 @@
       const at = order.indexOf(ck.phase)
       const step = (id, ico, sub) => {
         const i = order.indexOf(id), st = i < at ? 'done' : i === at ? 'on' : 'wait'
-        return `<li data-s="${st}"><span class="nt-step-ico"><i class="fa fa-${st === 'done' ? 'check' : st === 'on' ? 'circle-notch fa-spin' : ico}" aria-hidden="true"></i></span><span class="nt-step-t"><b>${esc(T('ckStep_' + id))}</b><span>${esc(sub)}</span></span></li>`
+        return `<li data-s="${st}"><span class="nt-step-ico">${JylliIcons.svg(st === 'done' ? 'check' : st === 'on' ? 'circle-notch spin' : ico)}</span><span class="nt-step-t"><b>${esc(T('ckStep_' + id))}</b><span>${esc(sub)}</span></span></li>`
       }
       const pathSub = ck.phase === 'path' && ck.total ? T('ckPathProg', { n: ck.done || 0, total: ck.total }) : T('ckStepS_path')
       slot.innerHTML = `<section class="nt-card nt-run" role="status" aria-live="polite"><header class="nt-card-h"><div><b>${esc(T('ckRunT'))}</b><span>${esc(T('ckRunS'))}</span></div></header>
@@ -31,9 +31,9 @@
     }
     const last = S.last
     if (!last) {
-      slot.innerHTML = `<section class="nt-card nt-intro"><div class="nt-intro-ico"><i class="fa fa-route" aria-hidden="true"></i></div><div class="nt-intro-t"><b>${esc(T('introT'))}</b><p>${esc(T('introS'))}</p>
-        <ul class="nt-intro-list"><li><i class="fa fa-toggle-on" aria-hidden="true"></i>${esc(T('introA'))}</li><li><i class="fa fa-route" aria-hidden="true"></i>${esc(T('introB'))}</li><li><i class="fa fa-globe" aria-hidden="true"></i>${esc(T('introC'))}</li></ul>
-        <button type="button" class="nt-cta" data-act="checkup"><i class="fa fa-stethoscope" aria-hidden="true"></i>${esc(T('ctaCheckup'))}</button></div></section>`
+      slot.innerHTML = `<section class="nt-card nt-intro"><div class="nt-intro-ico">${JylliIcons.svg('route')}</div><div class="nt-intro-t"><b>${esc(T('introT'))}</b><p>${esc(T('introS'))}</p>
+        <ul class="nt-intro-list"><li>${JylliIcons.svg('toggle-on')}${esc(T('introA'))}</li><li>${JylliIcons.svg('route')}${esc(T('introB'))}</li><li>${JylliIcons.svg('globe')}${esc(T('introC'))}</li></ul>
+        <button type="button" class="nt-cta" data-act="checkup">${JylliIcons.svg('stethoscope')}${esc(T('ctaCheckup'))}</button></div></section>`
       return
     }
     const nameOf = ctx.nameOf
@@ -43,10 +43,10 @@
       const n = (last.path && last.path.nodes) || []
       const rt = n.find(x => x.id === 'router'), net = n.find(x => x.id === 'internet')
       const dns = last.bench && last.bench.current && !last.bench.current.fail ? last.bench.current.median : null
-      head.push(`<section class="nt-card nt-healthy" data-tone="ok"><span class="nt-find-ico"><i class="fa fa-check" aria-hidden="true"></i></span><div class="nt-find-t"><b>${esc(T('healthyT'))}</b><span>${esc(T('healthyS'))}</span></div>
+      head.push(`<section class="nt-card nt-healthy" data-tone="ok"><span class="nt-find-ico">${JylliIcons.svg('check')}</span><div class="nt-find-t"><b>${esc(T('healthyT'))}</b><span>${esc(T('healthyS'))}</span></div>
         <dl class="nt-facts">${rt && rt.ms != null ? `<div><dt>${esc(T('nd_router'))}</dt><dd>${esc(P.fmtMs(rt.ms))}<small>ms</small></dd></div>` : ''}${net && net.ms != null ? `<div><dt>${esc(T('nd_internet'))}</dt><dd>${esc(P.fmtMs(net.ms))}<small>ms</small></dd></div>` : ''}${dns != null ? `<div><dt>${esc(T('factDns'))}</dt><dd>${esc(P.fmtMs(dns))}<small>ms</small></dd></div>` : ''}</dl></section>`)
     } else if (!last.measured) {
-      head.push(`<section class="nt-card nt-warnbox" data-tone="warn"><span class="nt-find-ico"><i class="fa fa-plug-circle-exclamation" aria-hidden="true"></i></span><div class="nt-find-t"><b>${esc(T('noTraceT'))}</b><span>${esc(T('noTraceS'))}</span></div></section>`)
+      head.push(`<section class="nt-card nt-warnbox" data-tone="warn"><span class="nt-find-ico">${JylliIcons.svg('plug-circle-exclamation')}</span><div class="nt-find-t"><b>${esc(T('noTraceT'))}</b><span>${esc(T('noTraceS'))}</span></div></section>`)
     }
     const rows = finds.map(f => {
       const v = P.findingVars(f, nameOf)
@@ -54,20 +54,20 @@
       const icon = f.id.startsWith('path-') ? 'route' : FIND_ICON[f.id] || 'circle-info'
       const a = f.action || {}
       let btn = ''
-      if (S.doneFinds && S.doneFinds.has(f.id) && (a.kind === 'tweak' || a.kind === 'dns')) btn = `<span class="nt-done"><i class="fa fa-check" aria-hidden="true"></i>${esc(T('done'))}</span>`
-      else if (a.kind === 'tweak') btn = `<button type="button" class="nt-cta sm" data-act="find-tweak" data-id="${esc(f.id)}"><i class="fa fa-${f.id === 'drifted' ? 'rotate-left' : 'wand-magic-sparkles'}" aria-hidden="true"></i>${esc(T(f.id === 'drifted' ? 'ctaPutBack' : 'ctaApply', { n: v.n }))}</button>`
-      else if (a.kind === 'dns') btn = `<button type="button" class="nt-cta sm" data-act="find-dns" data-preset="${esc(a.preset)}"><i class="fa fa-globe" aria-hidden="true"></i>${esc(T('ctaUseDns', { best: T('preset_' + a.preset) }))}</button>`
-      else if (a.kind === 'view') btn = `<button type="button" class="nt-sec sm" data-act="find-view" data-view="${esc(a.view)}"><i class="fa fa-chart-line" aria-hidden="true"></i>${esc(T('ctaWatch'))}</button>`
-      return `<article class="nt-find" data-tone="${f.tone}" data-id="${esc(f.id)}"><span class="nt-find-ico"><i class="fa fa-${icon}" aria-hidden="true"></i></span><div class="nt-find-t"><b>${esc(T('fT_' + f.id, v))}</b><span>${esc(T('fS_' + f.id, v))}</span></div><div class="nt-find-act">${btn}</div></article>`
+      if (S.doneFinds && S.doneFinds.has(f.id) && (a.kind === 'tweak' || a.kind === 'dns')) btn = `<span class="nt-done">${JylliIcons.svg('check')}${esc(T('done'))}</span>`
+      else if (a.kind === 'tweak') btn = `<button type="button" class="nt-cta sm" data-act="find-tweak" data-id="${esc(f.id)}">${JylliIcons.svg(f.id === 'drifted' ? 'rotate-left' : 'wand-magic-sparkles')}${esc(T(f.id === 'drifted' ? 'ctaPutBack' : 'ctaApply', { n: v.n }))}</button>`
+      else if (a.kind === 'dns') btn = `<button type="button" class="nt-cta sm" data-act="find-dns" data-preset="${esc(a.preset)}">${JylliIcons.svg('globe')}${esc(T('ctaUseDns', { best: T('preset_' + a.preset) }))}</button>`
+      else if (a.kind === 'view') btn = `<button type="button" class="nt-sec sm" data-act="find-view" data-view="${esc(a.view)}">${JylliIcons.svg('chart-line')}${esc(T('ctaWatch'))}</button>`
+      return `<article class="nt-find" data-tone="${f.tone}" data-id="${esc(f.id)}"><span class="nt-find-ico">${JylliIcons.svg(icon)}</span><div class="nt-find-t"><b>${esc(T('fT_' + f.id, v))}</b><span>${esc(T('fS_' + f.id, v))}</span></div><div class="nt-find-act">${btn}</div></article>`
     }).join('')
-    slot.innerHTML = `${head.join('')}${rows ? `<div class="nt-finds">${rows}</div>` : ''}<p class="nt-foot"><i class="fa fa-clock" aria-hidden="true"></i>${esc(T('ckWhen', { when: fmtAgo(ctx, last.at) }))}${S.outdated ? `<span>${esc(T('ckOutdated'))}</span><button type="button" class="nt-link" data-act="checkup">${esc(T('ckAgain'))}</button>` : ''}</p>`
+    slot.innerHTML = `${head.join('')}${rows ? `<div class="nt-finds">${rows}</div>` : ''}<p class="nt-foot">${JylliIcons.svg('clock')}${esc(T('ckWhen', { when: fmtAgo(ctx, last.at) }))}${S.outdated ? `<span>${esc(T('ckOutdated'))}</span><button type="button" class="nt-link" data-act="checkup">${esc(T('ckAgain'))}</button>` : ''}</p>`
   }
 
   // ───────────────────────── Resolver ─────────────────────────
   C.resolver = function (slot, ctx, rowHtml) {
     const { S, T, esc, P } = ctx
     const m = ctx.model()
-    if (!m) { slot.innerHTML = `<section class="nt-card nt-resolver sk"><div class="nt-sk" style="height:130px"></div></section>`; return }
+    if (!m) { slot.innerHTML = `<section class="nt-card nt-resolver sk"><div class="nt-sk nt-sk-tall"></div></section>`; return }
     const rs = m.resolver
     const bench = S.bench || {}
     const busy = S.phase === 'running'
@@ -77,14 +77,14 @@
       const b = bench[p.id]
       const ms = b && !b.fail && b.median != null ? `<span class="nt-ms mono">${esc(P.fmtMs(b.median))}<small>ms</small></span>` : b && b.fail ? `<span class="nt-ms mono down">${esc(T('dnsDown'))}</span>` : ''
       return `<button type="button" role="radio" aria-checked="${on}" class="nt-preset${on ? ' on' : ''}" data-act="preset" data-preset="${p.id}"${busy ? ' disabled' : ''}>
-        <span class="nt-preset-h"><b>${esc(T('preset_' + p.id))}</b>${ms}</span><span class="nt-preset-s">${esc(T('presetS_' + p.id))}</span><span class="nt-preset-ip mono">${esc(p.servers.join(' · ') || (p.id === 'custom' ? T('dnsNotSet') : ''))}</span>${on ? `<i class="nt-preset-tick fa fa-check" aria-hidden="true"></i>` : ''}</button>`
+        <span class="nt-preset-h"><b>${esc(T('preset_' + p.id))}</b>${ms}</span><span class="nt-preset-s">${esc(T('presetS_' + p.id))}</span><span class="nt-preset-ip mono">${esc(p.servers.join(' · ') || (p.id === 'custom' ? T('dnsNotSet') : ''))}</span>${on ? `${JylliIcons.svg('check', { cls: 'nt-preset-tick' })}` : ''}</button>`
     }
     const now = !rs.known ? T('dnsUnknown') : rs.current === 'other' ? T('dnsOther', { ip: rs.servers.join(', ') }) : T('dnsNow', { name: T('preset_' + rs.current), ip: rs.servers.join(', ') })
     slot.innerHTML = `<section class="nt-card nt-resolver" data-tour="net-resolver"><header class="nt-card-h"><div><b>${esc(T('resolverT'))}</b><span>${esc(rs.adapter ? T('resolverS', { adapter: rs.adapter }) : T('resolverS0'))}</span></div>
-      <button type="button" class="nt-sec sm" data-act="bench"${S.benching || busy ? ' disabled' : ''}><i class="fa fa-${S.benching ? 'circle-notch fa-spin' : 'stopwatch'}" aria-hidden="true"></i>${esc(T(S.benching ? 'benching' : 'ctaBench'))}</button></header>
+      <button type="button" class="nt-sec sm" data-act="bench"${S.benching || busy ? ' disabled' : ''}>${JylliIcons.svg(S.benching ? 'circle-notch spin' : 'stopwatch')}${esc(T(S.benching ? 'benching' : 'ctaBench'))}</button></header>
       <div class="nt-presets" role="radiogroup" aria-label="${esc(T('resolverT'))}">${presets.map(card).join('')}</div>
-      <p class="nt-now"><i class="fa fa-circle-info" aria-hidden="true"></i>${esc(now)}</p>
-      ${rs.differs.length ? `<p class="nt-now warn"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('dnsDiffers', { n: rs.differs.length, names: rs.differs.slice(0, 2).join(', ') }))}</p>` : ''}
+      <p class="nt-now">${JylliIcons.svg('circle-info')}${esc(now)}</p>
+      ${rs.differs.length ? `<p class="nt-now warn">${JylliIcons.svg('triangle-exclamation')}${esc(T('dnsDiffers', { n: rs.differs.length, names: rs.differs.slice(0, 2).join(', ') }))}</p>` : ''}
       ${rowHtml ? `<div class="nt-rows nt-doh">${rowHtml}</div>` : ''}</section>`
   }
 
@@ -118,12 +118,12 @@
       } else if (s.state === 'fail') {
         body = `<p class="nt-hint warn">${esc(T(s.reason === 'already-running' ? 'spBusy' : 'spFail'))}</p>`
       } else body = `<p class="nt-hint">${esc(T('spIntro'))}</p>`
-      sp.innerHTML = `<header class="nt-card-h"><div><b>${esc(T('spT'))}</b><span>${esc(last && !run ? T('spMeta', { when: fmtAgo(ctx, last.t || last.startedAt), colo: last.colo || '–' }) : T('spS'))}</span></div><button type="button" class="nt-cta sm" data-m="speed"${run ? ' disabled' : ''}><i class="fa fa-${run ? 'circle-notch fa-spin' : 'gauge-high'}" aria-hidden="true"></i>${esc(T(run ? 'spRunning' : last ? 'spAgain' : 'spRun'))}</button></header>${body}`
+      sp.innerHTML = `<header class="nt-card-h"><div><b>${esc(T('spT'))}</b><span>${esc(last && !run ? T('spMeta', { when: fmtAgo(ctx, last.t || last.startedAt), colo: last.colo || '–' }) : T('spS'))}</span></div><button type="button" class="nt-cta sm" data-m="speed"${run ? ' disabled' : ''}>${JylliIcons.svg(run ? 'circle-notch spin' : 'gauge-high')}${esc(T(run ? 'spRunning' : last ? 'spAgain' : 'spRun'))}</button></header>${body}`
     }
     async function runSpeed() {
       const s = M.speed
       if (s.state === 'run') return
-      try { await root.showConfirm({ title: T('spConfirmT'), body: esc(T('spConfirmS')), okText: T('spRun'), okStyle: 'info', icon: 'fa-gauge-high' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('spConfirmT'), body: esc(T('spConfirmS')), okText: T('spRun'), okStyle: 'info', icon: 'gauge-high' }) } catch (e) { return }
       s.state = 'run'; s.phase = 'down'; s.mbps = null; paintSpeed()
       offSpeed = api.onSpeedTestProgress ? api.onSpeedTestProgress(p => { if (ctx.S.disposed) return; s.phase = p.phase; s.mbps = p.mbps; paintSpeed() }) : null
       let r = null
@@ -144,7 +144,7 @@
         const tone = P.pingTone(r), ok = r.avg != null && r.avg >= 0, d = P.pingDelta(r, g.prev && g.prev.rows)
         return `<li data-tone="${tone}"><span class="nt-g-name"><b>${esc(r.name)}</b><span>${esc(r.category || '')}</span></span><span class="nt-g-bar" aria-hidden="true"><i style="width:${ok ? Math.max(4, Math.min(100, Math.round((r.avg / 200) * 100))) : 100}%"></i></span><span class="nt-g-v mono">${ok ? esc(P.fmtMs(r.avg)) + '<small>ms</small>' : esc(T('gDown'))}</span><span class="nt-g-d mono" data-d="${d.k}"${d.t ? ' title="' + esc(d.t) + '"' : ''}>${esc(d.v)}</span><span class="nt-g-j mono">${ok ? esc(T('gJit', { v: P.fmtMs(r.jitter) })) + ' · ' + esc(T('gLoss', { v: r.packetLoss || 0 })) : ''}</span></li>`
       }).join('')
-      gm.innerHTML = `<header class="nt-card-h"><div><b>${esc(T('gmT'))}</b><span>${esc(g.state === 'idle' ? (readSnap() ? T('gmLast', { when: fmtAgo(ctx, readSnap().t) }) : T('gmS')) : run ? T('gmRun', { n: g.done, total: g.total || '…' }) : g.prev ? T('gmVs', { when: fmtAgo(ctx, g.prev.t) }) : T('gmDone'))}</span></div><button type="button" class="nt-sec sm" data-m="games"${run ? ' disabled' : ''}><i class="fa fa-${run ? 'circle-notch fa-spin' : 'satellite-dish'}" aria-hidden="true"></i>${esc(T(run ? 'gmRunning' : g.rows.length ? 'gmAgain' : 'gmRun2'))}</button></header>
+      gm.innerHTML = `<header class="nt-card-h"><div><b>${esc(T('gmT'))}</b><span>${esc(g.state === 'idle' ? (readSnap() ? T('gmLast', { when: fmtAgo(ctx, readSnap().t) }) : T('gmS')) : run ? T('gmRun', { n: g.done, total: g.total || '…' }) : g.prev ? T('gmVs', { when: fmtAgo(ctx, g.prev.t) }) : T('gmDone'))}</span></div><button type="button" class="nt-sec sm" data-m="games"${run ? ' disabled' : ''}>${JylliIcons.svg(run ? 'circle-notch spin' : 'satellite-dish')}${esc(T(run ? 'gmRunning' : g.rows.length ? 'gmAgain' : 'gmRun2'))}</button></header>
         ${list ? `<ul class="nt-games-list">${list}</ul>` : `<p class="nt-hint">${esc(T('gmIntro'))}</p>`}`
     }
     async function runGames() {
@@ -171,7 +171,7 @@
       lv.innerHTML = `<header class="nt-card-h"><div><b>${esc(T('lvT'))}</b><span>${esc(run ? T('lvRun', { host: l.host, n: l.rounds }) : T('lvS'))}</span></div>
         <div class="nt-live-ctl"><select data-m="host" aria-label="${esc(T('lvTarget'))}"${run ? ' disabled' : ''}>${['1.1.1.1', '8.8.8.8', '9.9.9.9'].map(h => `<option value="${h}"${l.host === h ? ' selected' : ''}>${h}</option>`).join('')}<option value="custom"${!['1.1.1.1', '8.8.8.8', '9.9.9.9'].includes(l.host) ? ' selected' : ''}>${esc(T('lvCustom'))}</option></select>
         ${!['1.1.1.1', '8.8.8.8', '9.9.9.9'].includes(l.host) ? `<input type="text" data-m="custom" value="${esc(l.host)}" placeholder="example.com" aria-label="${esc(T('lvTarget'))}" spellcheck="false" autocomplete="off"${run ? ' disabled' : ''}>` : ''}
-        <button type="button" class="nt-cta sm" data-m="live"><i class="fa fa-${run ? 'stop' : 'play'}" aria-hidden="true"></i>${esc(T(run ? 'lvStop' : 'lvStart'))}</button></div></header>
+        <button type="button" class="nt-cta sm" data-m="live">${JylliIcons.svg(run ? 'stop' : 'play')}${esc(T(run ? 'lvStop' : 'lvStart'))}</button></div></header>
         ${run || l.hops.length ? `<div class="nt-live-chart">${pts ? `<svg class="nt-live-svg" viewBox="0 0 320 56" preserveAspectRatio="none" role="img" aria-label="${esc(T('lvChart'))}"><polyline points="${pts}" fill="none"/></svg>` : `<span class="nt-hint">${esc(T('lvWait'))}</span>`}</div>
         <ul class="nt-hops">${hops}</ul>` : `<p class="nt-hint">${esc(T('lvIntro'))}</p>`}${l.err ? `<p class="nt-hint warn">${esc(T('lvErr_' + l.err) || T('lvErr_x'))}</p>` : ''}`
     }

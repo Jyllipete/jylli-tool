@@ -5,7 +5,7 @@
   root.JylliSchedulerViews = V
   if (typeof module !== 'undefined' && module.exports) module.exports = V
 
-  const icon = (n, extra) => `<i class="fa fa-${n}${extra ? ' ' + extra : ''}" aria-hidden="true"></i>`
+  const icon = (n, extra) => JylliIcons.svg(n + (extra ? ' ' + extra : ''))
   const now = () => Date.now()
 
   const fmt = (ctx, ts, opts) => { try { return new Date(ts).toLocaleString(ctx.locale(), opts) } catch (e) { return '' } }
@@ -181,7 +181,7 @@
       <div class="sd-row-bars">${bars(ctx, r)}</div>
       <div class="sd-row-act">
         ${legacy && r.upgradable ? `<button type="button" class="nt-sec sm warn" data-act="upgrade" data-id="${esc(r.id)}">${icon('circle-up')}${esc(T('upgrade'))}</button>` : ''}
-        <button type="button" class="nt-sec sm sd-run" data-act="run" data-id="${esc(r.id)}"${running ? ' aria-disabled="true"' : ''}>${running ? icon('spinner', 'fa-spin') : icon('play')}<span>${esc(running ? T('running') : T('runNow'))}</span></button>
+        <button type="button" class="nt-sec sm sd-run" data-act="run" data-id="${esc(r.id)}"${running ? ' aria-disabled="true"' : ''}>${running ? icon('spinner', 'spin') : icon('play')}<span>${esc(running ? T('running') : T('runNow'))}</span></button>
         <button type="button" class="nt-sw${S.pending.has(r.id) ? ' busy' : ''}" role="switch" aria-checked="${r.enabled}" data-act="toggle" data-id="${esc(r.id)}" aria-label="${esc(T(r.enabled ? 'swPause' : 'swResume', { name }))}"${S.pending.has(r.id) ? ' aria-disabled="true"' : ''}><span class="nt-knob"></span></button>
         ${legacy ? '' : `<button type="button" class="sd-icobtn" data-act="edit" data-id="${esc(r.id)}" aria-label="${esc(T('editName', { name }))}" title="${esc(T('edit'))}"${running ? ' disabled' : ''}>${icon('pen')}</button>`}
         <button type="button" class="sd-icobtn" data-act="menu" data-id="${esc(r.id)}" aria-haspopup="true" aria-expanded="${S.menu === r.id}" aria-label="${esc(T('moreName', { name }))}" title="${esc(T('more'))}">${icon('ellipsis')}</button>

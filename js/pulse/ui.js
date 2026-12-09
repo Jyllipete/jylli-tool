@@ -75,7 +75,7 @@
   // ── limiter ───────────────────────────────────────────────────────────────────
   function limiterHtml(l, T) {
     l = l || { id: 'idle', tone: 'idle', evidence: {}, suggest: { kind: 'none' } }
-    const sg = l.suggest && l.suggest.kind !== 'none' ? `<button type="button" class="pu-sec" data-act="suggest" data-kind="${esc(l.suggest.kind)}" data-target="${esc(l.suggest.target)}">${esc(T('sug_' + l.suggest.target))}<i class="fa fa-arrow-right" aria-hidden="true"></i></button>` : ''
+    const sg = l.suggest && l.suggest.kind !== 'none' ? `<button type="button" class="pu-sec" data-act="suggest" data-kind="${esc(l.suggest.kind)}" data-target="${esc(l.suggest.target)}">${esc(T('sug_' + l.suggest.target))}${JylliIcons.svg('arrow-right')}</button>` : ''
     return `<div class="pu-eyebrow"><span class="pu-dot" data-tone="${esc(l.tone)}"></span><span>${esc(T('limiter'))}</span></div><h3 class="pu-lim-t">${esc(T('lim_' + l.id, vars(l.evidence)))}</h3><p class="pu-muted">${esc(T('limw_' + l.id, vars(l.evidence)))}</p>${sg}`
   }
 
@@ -104,7 +104,7 @@
     const why = s.state === 'skip' ? T('stepSkip_' + (v.reason || 'unknown'), v) : s.state === 'fail' ? T('stepFail_' + (v.reason || 'not-changed'), v) : T('stepWhy_' + s.id, v)
     const fine = s.state === 'ok' ? `<p class="pu-muted pu-fine">${esc(T('stepEffect_' + s.id))} ${esc(T('stepTrade_' + s.id))}</p>` : ''
     const label = s.state === 'ok' && s.verified ? T('stepState_ok') : T('stepState_' + s.state)
-    return `<li data-state="${esc(s.state)}" title="${esc(s.detail || '')}"><i class="fa fa-${STEP_ICON[s.state] || 'circle'}" aria-hidden="true"></i><div class="pu-step-b"><span>${esc(T('step_' + s.id))}</span><p class="pu-muted">${esc(why)}</p>${fine}</div><em>${esc(label)}</em></li>`
+    return `<li data-state="${esc(s.state)}" title="${esc(s.detail || '')}">${JylliIcons.svg(STEP_ICON[s.state] || 'circle')}<div class="pu-step-b"><span>${esc(T('step_' + s.id))}</span><p class="pu-muted">${esc(why)}</p>${fine}</div><em>${esc(label)}</em></li>`
   }
   function measureHtml(m, T) {
     if (!m) return ''
@@ -125,7 +125,7 @@
     for (const s of b.steps || []) by[s.id] = s
     const rows = Steps.IDS.filter(id => by[id]).map(id => stepRow(by[id], T))
     const none = b.none && (b.active || (b.steps || []).length) ? `<p class="pu-muted pu-none">${esc(T('receiptNone'))}</p>` : ''
-    const recs = (b.recs || []).length ? `<h4 class="pu-h">${esc(T('receiptRecs'))}</h4><ul class="pu-recs">${b.recs.map(r => `<li><i class="fa fa-lightbulb" aria-hidden="true"></i><span>${esc(T('rec_' + r.id, vars(r.vars || {})))}</span></li>`).join('')}</ul>` : ''
+    const recs = (b.recs || []).length ? `<h4 class="pu-h">${esc(T('receiptRecs'))}</h4><ul class="pu-recs">${b.recs.map(r => `<li>${JylliIcons.svg('lightbulb')}<span>${esc(T('rec_' + r.id, vars(r.vars || {})))}</span></li>`).join('')}</ul>` : ''
     return `${none}<ul class="pu-steps">${rows.join('')}</ul>${recs}${measureHtml(b.measure, T)}`
   }
 
@@ -136,7 +136,7 @@
       const fix = i.fix ? `<button type="button" class="pu-sec" data-act="fix" data-kind="${esc(i.fix.kind)}" data-target="${esc(i.fix.target || '')}">${esc(T('pfFix_' + (i.fix.target || i.fix.kind)))}</button>` : ''
       const vis = i.state === 'keep' ? 'ok' : i.state
       const icon = vis === 'ok' ? 'circle-check' : i.state === 'unknown' ? 'circle-question' : i.state === 'bad' ? 'circle-exclamation' : 'triangle-exclamation'
-      return `<li class="pu-pf" data-state="${vis}"><i class="fa fa-${icon}" aria-hidden="true"></i><div><h4>${esc(T('pf_' + i.id))}</h4><p class="pu-muted">${esc(T('pfw_' + i.id + '_' + i.state, vars(i.evidence)))}</p></div>${fix}</li>`
+      return `<li class="pu-pf" data-state="${vis}">${JylliIcons.svg(icon)}<div><h4>${esc(T('pf_' + i.id))}</h4><p class="pu-muted">${esc(T('pfw_' + i.id + '_' + i.state, vars(i.evidence)))}</p></div>${fix}</li>`
     })
     return `<ul class="pu-pf-list">${items.join('')}</ul>`
   }
@@ -165,7 +165,7 @@
     return d
   }
   function sessionsHtml(list, T) {
-    if (!list || !list.length) return `<div class="pu-empty"><i class="fa fa-wave-square" aria-hidden="true"></i><h3>${esc(T('noSessions'))}</h3><p class="pu-muted">${esc(T('noSessionsWhy'))}</p></div>`
+    if (!list || !list.length) return `<div class="pu-empty">${JylliIcons.svg('wave-square')}<h3>${esc(T('noSessions'))}</h3><p class="pu-muted">${esc(T('noSessionsWhy'))}</p></div>`
     return `<ul class="pu-sess">${list.map(s => {
       const tone = Score.tone(s.score)
       const name = esc((s.game && s.game.name) || (s.game && s.game.id) || '')

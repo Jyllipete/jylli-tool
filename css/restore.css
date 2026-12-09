@@ -14,7 +14,7 @@
 .rs-stage-side { flex: 0 1 430px; min-width: 0; display: flex; align-items: center; } .rs-stage-side[hidden] { display: none; }
 .rs-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--c-text-tertiary); }
 .rs-steps li { display: inline-flex; align-items: center; gap: 8px; } .rs-steps li[data-state="now"] { color: var(--c-text-primary); } .rs-steps li[data-state="done"] { color: var(--c-success); }
-.rs-steps i { width: 14px; font-size: 12px; text-align: center; }
+.rs-steps i, .rs-steps svg.j-ic { width: 14px; font-size: 12px; text-align: center; }
 
 /* ── facts ── */
 .rs-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
@@ -72,7 +72,8 @@
 .rs-ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--surface-3); color: var(--c-text-secondary); font-size: 14px; flex: none; }
 .rs-ico[data-group="jylli"] { background: var(--c-accent-muted); color: var(--c-accent-fg, var(--c-accent)); } .rs-ico.big { width: 44px; height: 44px; font-size: 18px; border-radius: 12px; }
 .rs-nm, .rs-when { display: flex; flex-direction: column; gap: 1px; min-width: 0; } .rs-nm b, .rs-when b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rs-when b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.rs-nm i, .rs-when i { font-style: normal; font-size: 11.5px; color: var(--c-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-nm i, .rs-when i, .rs-nm svg.j-ic, .rs-when svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--c-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-nm svg.j-ic, .rs-when svg.j-ic { width: 1.2em; height: 1.2em; }
 .rs-after em { font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--surface-3); color: var(--c-text-secondary); white-space: nowrap; }
 .rs-go { color: var(--c-text-tertiary); font-size: 11px; }
 .rs-rowsk { height: 54px; margin: 8px 16px; border-radius: var(--r-md); background: var(--surface-2); animation: rs-pulse calc(900ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
@@ -88,7 +89,7 @@
 .rs-pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--surface-3); color: var(--c-text-secondary); } .rs-pill[data-on="1"] { background: rgba(var(--c-success-rgb), .16); color: var(--c-success); }
 .rs-sw-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .rs-sw { position: relative; flex: none; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: var(--surface-3); cursor: pointer; transition: background var(--rs-t); }
-.rs-sw i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-text-secondary); transition: transform var(--rs-t), background var(--rs-t); }
+.rs-sw i, .rs-sw svg.j-ic { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-text-secondary); transition: transform var(--rs-t), background var(--rs-t); }
 .rs-sw[aria-checked="true"] { background: var(--c-accent); } .rs-sw[aria-checked="true"] i { transform: translateX(18px); background: var(--on-accent, var(--c-text-primary)); } .rs-sw:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .rs-cap { display: flex; flex-direction: column; gap: 8px; } .rs-cap-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--c-text-secondary); } .rs-cap-h b { font-family: var(--font-mono); font-weight: 500; font-size: 13px; color: var(--c-text-primary); }
 .rs-chips { flex-wrap: wrap; } .rs-card .rs-note { font-size: 11.5px; color: var(--c-text-tertiary); } .rs-note[data-tone="warn"] { color: var(--rs-warm); }
@@ -107,4 +108,5 @@
 .rs-sh-f { align-items: center; } .rs-grow { flex: 1; }
 
 :root.motion-reduced .rs *, body.game-live .rs * { animation: none !important; }
-:root.motion-reduced .rs-pt::before, :root.motion-reduced .rs-sw i { transition: none !important; }
+:root.motion-reduced .rs-pt::before, :root.motion-reduced .rs-sw i, :root.motion-reduced .rs-sw svg.j-ic { transition: none !important; }
+:root.motion-reduced .rs-sw svg.j-ic { width: 1.2em; height: 1.2em; }

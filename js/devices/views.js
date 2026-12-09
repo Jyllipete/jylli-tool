@@ -53,15 +53,15 @@
     const { T, P } = ctx
     const f = d.facts || {}
     const id = esc(d.id)
-    const problem = d.problem ? `<span class="dv-pill" data-tone="warn" title="${esc(T('problemT', { code: d.problem.code == null ? '?' : d.problem.code }))}"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i>${esc(T('problem'))}</span>` : ''
+    const problem = d.problem ? `<span class="dv-pill" data-tone="warn" title="${esc(T('problemT', { code: d.problem.code == null ? '?' : d.problem.code }))}">${JylliIcons.svg('triangle-exclamation')}${esc(T('problem'))}</span>` : ''
     const dots = d.disconnected || d.core ? '' : `<span class="dv-dots" aria-hidden="true">${dot(ctx, T('f_vendor'), f.vendor)}${dot(ctx, T('f_model'), f.model)}${dot(ctx, T('f_connection'), f.connection)}</span>`
     const title = d.title || T('unnamed')
     return `<article class="dv-card" data-id="${id}" data-cat="${esc(d.category)}" data-open="${open ? '1' : '0'}"${d.virtual ? ' data-virtual="1"' : ''}${d.disconnected ? ' data-gone="1"' : ''}>
       <button type="button" class="dv-card-h" data-act="toggle" data-id="${id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="dv-d-${id}">
-        <span class="dv-ico" aria-hidden="true"><i class="fa fa-${P.iconOf(d.category)}"></i></span>
+        <span class="dv-ico" aria-hidden="true">${JylliIcons.svg(P.iconOf(d.category))}</span>
         <span class="dv-ct"><b>${esc(title)}</b><em>${sub(ctx, d)}</em></span>
         <span class="dv-badges">${problem}${dots}</span>
-        <i class="fa fa-chevron-down dv-chev" aria-hidden="true"></i>
+        ${JylliIcons.svg('chevron-down', { cls: 'dv-chev' })}
       </button>
       <div class="dv-detail" id="dv-d-${id}"${open ? '' : ' hidden'}>${open ? api.detail(ctx, d) : ''}</div>
     </article>`
@@ -92,7 +92,7 @@
   api.detail = (ctx, d) => {
     const { T, P } = ctx
     if (d.disconnected) {
-      return `<div class="dv-d-body"><p class="dv-foot">${esc(T('goneNote'))}</p><div class="dv-ctl-row"><button type="button" class="nt-sec sm" data-act="forget" data-id="${esc(d.id)}"><i class="fa fa-trash-can" aria-hidden="true"></i>${esc(T('forget'))}</button></div></div>`
+      return `<div class="dv-d-body"><p class="dv-foot">${esc(T('goneNote'))}</p><div class="dv-ctl-row"><button type="button" class="nt-sec sm" data-act="forget" data-id="${esc(d.id)}">${JylliIcons.svg('trash-can')}${esc(T('forget'))}</button></div></div>`
     }
     const rows = P.rowsOf(d).map(k => factRow(ctx, k, d.facts[k])).join('')
     const kind = d.kindSource ? `<tr><th scope="row">${esc(T('f_kind'))}</th><td>${esc(T('cat_' + d.category))}</td><td><span class="dv-src" data-s="${esc(d.kindSource.source)}">${esc(T('src_' + d.kindSource.source))}</span></td><td><span class="dv-conf" data-c="${esc(d.kindSource.confidence)}">${esc(T('conf_' + d.kindSource.confidence))}</span></td></tr>` : ''
@@ -121,7 +121,7 @@
       const p = d.facts.polling
       const last = S.pollNote && S.pollNote[d.id]
       out += `<div class="dv-ctl"><h4>${esc(T('ctl_measure'))}</h4><p>${esc(T('ctl_measureS'))}</p>
-        <div class="dv-ctl-row"><button type="button" class="nt-sec sm" data-act="poll" ${S.busy ? 'disabled' : ''}><i class="fa fa-gauge-high" aria-hidden="true"></i>${esc(T('pollBtn'))}</button>
+        <div class="dv-ctl-row"><button type="button" class="nt-sec sm" data-act="poll" ${S.busy ? 'disabled' : ''}>${JylliIcons.svg('gauge-high')}${esc(T('pollBtn'))}</button>
         ${p && p.value != null ? `<span class="dv-res"><b>${esc(p.value + ' Hz')}</b> ${esc(T('conf_' + p.confidence))}${p.snapped === false ? ' · ' + esc(T('pollOdd', { raw: p.rawHz })) : ''}</span>` : `<span class="dv-res dv-na">${esc(T('why_not_measured'))}</span>`}</div>
         ${last ? `<p class="dv-foot">${esc(T('pollRes_' + last))}</p>` : ''}<p class="dv-foot">${esc(T('pollLimits'))}</p></div>`
     }
@@ -144,10 +144,10 @@
     }
     if (c.info.length || c.app) {
       const app = c.app
-      out += `<div class="dv-ctl dv-only"><h4><i class="fa fa-eye" aria-hidden="true"></i>${esc(T('ctl_info'))}</h4>
+      out += `<div class="dv-ctl dv-only"><h4>${JylliIcons.svg('eye')}${esc(T('ctl_info'))}</h4>
         <p>${esc(app ? T('ctl_infoApp', { app: app.name }) : T('ctl_infoNoApp'))}</p>
         ${c.info.length ? `<ul class="dv-chips">${c.info.map(k => `<li>${esc(T('info_' + k))}</li>`).join('')}</ul>` : ''}
-        ${app ? `<div class="dv-ctl-row">${app.installed === true && app.id ? `<button type="button" class="nt-sec sm" data-act="openapp" data-app="${esc(app.id)}"><i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>${esc(T('openApp', { app: app.name }))}</button>` : `<span class="dv-na">${esc(app.installed === false ? T('appMissing', { app: app.name }) : T('appUnknown', { app: app.name }))}</span>`}</div>` : ''}
+        ${app ? `<div class="dv-ctl-row">${app.installed === true && app.id ? `<button type="button" class="nt-sec sm" data-act="openapp" data-app="${esc(app.id)}">${JylliIcons.svg('arrow-up-right-from-square')}${esc(T('openApp', { app: app.name }))}</button>` : `<span class="dv-na">${esc(app.installed === false ? T('appMissing', { app: app.name }) : T('appUnknown', { app: app.name }))}</span>`}</div>` : ''}
         <p class="dv-foot">${esc(T('noWrites'))}</p></div>`
     }
     return `<div class="dv-controls" data-for="${id}">${out}</div>`
@@ -158,12 +158,12 @@
     const { T } = ctx
     const folded = sec.kind === 'software' || sec.kind === 'gone'
     const cards = sec.items.map(d => api.card(ctx, d, openSet.has(d.id))).join('')
-    return `<section class="dv-sec" data-sec="${esc(sec.id)}"><header class="dv-sec-h"><span class="dv-sec-i" aria-hidden="true"><i class="fa fa-${esc(sec.icon)}"></i></span><h3>${esc(T('grp_' + sec.id))}<b>${sec.items.length}</b></h3><p>${esc(T('grpS_' + sec.id))}</p></header>
+    return `<section class="dv-sec" data-sec="${esc(sec.id)}"><header class="dv-sec-h"><span class="dv-sec-i" aria-hidden="true">${JylliIcons.svg(esc(sec.icon))}</span><h3>${esc(T('grp_' + sec.id))}<b>${sec.items.length}</b></h3><p>${esc(T('grpS_' + sec.id))}</p></header>
       <div class="dv-grid${folded ? ' dv-soft' : ''}">${cards}</div></section>`
   }
 
   api.finding = (ctx, f) => {
     const { T } = ctx
-    return `<div class="dv-find" data-tone="${f.level === 'warn' ? 'warn' : 'info'}"><span class="dv-find-i" aria-hidden="true"><i class="fa fa-${f.level === 'warn' ? 'triangle-exclamation' : 'circle-info'}"></i></span><div class="dv-find-t"><b>${esc(T('fT_' + f.id, f.vars))}</b><span>${esc(T('fS_' + f.id, f.vars))}</span></div>${f.device ? `<button type="button" class="nt-sec sm" data-act="reveal" data-id="${esc(f.device)}">${esc(T('show'))}</button>` : ''}</div>`
+    return `<div class="dv-find" data-tone="${f.level === 'warn' ? 'warn' : 'info'}"><span class="dv-find-i" aria-hidden="true">${JylliIcons.svg(f.level === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span><div class="dv-find-t"><b>${esc(T('fT_' + f.id, f.vars))}</b><span>${esc(T('fS_' + f.id, f.vars))}</span></div>${f.device ? `<button type="button" class="nt-sec sm" data-act="reveal" data-id="${esc(f.device)}">${esc(T('show'))}</button>` : ''}</div>`
   }
 })(typeof window !== 'undefined' ? window : globalThis)

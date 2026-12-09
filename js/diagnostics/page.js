@@ -97,11 +97,11 @@
     function paintVerdict() {
       const r = S.report, ph = S.phase
       let eyebrow = T('eyIdle'), title = T('tIdle'), lead = T('lIdle'), tone = 'idle', stats = '', btns = ''
-      const run = `<button type="button" class="dx-cta" data-act="scan" id="pf-scan-btn"><i class="fa fa-stethoscope" aria-hidden="true"></i><span>${esc(r ? T('runAgain') : T('runCheckup'))}</span></button>`
+      const run = `<button type="button" class="dx-cta" data-act="scan" id="pf-scan-btn">${JylliIcons.svg('stethoscope')}<span>${esc(r ? T('runAgain') : T('runCheckup'))}</span></button>`
       const modeSw = `<div class="dx-mode" role="group" aria-label="${esc(T('modeLabel'))}"><button type="button" data-mode="quick" aria-pressed="${S.mode === 'quick'}">${esc(T('modeQuick'))}</button><button type="button" data-mode="deep" aria-pressed="${S.mode === 'deep'}">${esc(T('modeDeep'))}</button></div>`
       if (ph === 'scan') {
         eyebrow = T('eyScan'); title = T('tScan'); lead = S.mode === 'deep' ? T('lScanDeep') : T('lScan'); tone = 'idle'
-        btns = `<button type="button" class="dx-sec" data-act="stop"><i class="fa fa-stop" aria-hidden="true"></i><span>${esc(T('stop'))}</span></button>`
+        btns = `<button type="button" class="dx-sec" data-act="stop">${JylliIcons.svg('stop')}<span>${esc(T('stop'))}</span></button>`
       } else if (ph === 'failed') {
         eyebrow = T('eyFail'); title = T('tFail'); lead = S.error === 'game-running' ? T('lGame') : T('lFail'); tone = 'danger'
         btns = run + modeSw
@@ -143,14 +143,14 @@
       const x = f.fix; if (!x) return ''
       const label = x.kind === 'repair' || x.kind === 'undo' ? T('f_' + f.id) : x.kind === 'external' ? T('f_' + f.id) : x.kind === 'view' ? T('fv_' + x.id) : T('open')
       const icon = x.kind === 'repair' ? 'wrench' : x.kind === 'undo' ? 'rotate-left' : x.kind === 'external' ? 'arrow-up-right-from-square' : 'arrow-right'
-      return `<button type="button" class="dx-fix${x.kind === 'repair' || x.kind === 'undo' ? ' primary' : ''}" data-fix="${esc(f.id)}"><i class="fa fa-${icon}" aria-hidden="true"></i><span>${esc(label)}</span></button>`
+      return `<button type="button" class="dx-fix${x.kind === 'repair' || x.kind === 'undo' ? ' primary' : ''}" data-fix="${esc(f.id)}">${JylliIcons.svg(icon)}<span>${esc(label)}</span></button>`
     }
 
     function paintFindings() {
       const r = S.report
       if (!r) { list.innerHTML = ''; passedSlot.innerHTML = ''; return }
       const vis = visible(r.findings, S.filter)
-      if (!vis.length) list.innerHTML = `<div class="dx-clear"><i class="fa fa-circle-check" aria-hidden="true"></i><div><b>${esc(S.filter ? T('clearSub', { sub: names[S.filter] }) : T('clearAll'))}</b><span>${esc(T('clearSub2'))}</span></div></div>`
+      if (!vis.length) list.innerHTML = `<div class="dx-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(S.filter ? T('clearSub', { sub: names[S.filter] }) : T('clearAll'))}</b><span>${esc(T('clearSub2'))}</span></div></div>`
       else list.innerHTML = vis.map(f => {
         const e = f.evidence
         const evHtml = e ? `<dl class="dx-ev" hidden><div><dt>${esc(T('evMeasured'))}</dt><dd>${esc(e.value)}${e.unit ? ' <small>' + esc(e.unit) + '</small>' : ''}</dd></div>${e.limit != null ? `<div><dt>${esc(T('evLimit'))}</dt><dd>${esc(e.limit)}</dd></div>` : ''}<div class="wide"><dt>${esc(T('evSource'))}</dt><dd>${esc(e.source)}</dd></div></dl>` : ''
@@ -166,7 +166,7 @@
         }
       })
       const n = r.passed.length
-      passedSlot.innerHTML = n ? `<button type="button" class="dx-passed" aria-expanded="false"><i class="fa fa-circle-check" aria-hidden="true"></i><span>${esc(T('passedN', { n }))}</span><i class="fa fa-chevron-down dx-chev" aria-hidden="true"></i></button><div class="dx-passed-list" hidden>${r.passed.map(p => `<span class="dx-pill" data-s="${p.subsystem}">${esc(T('t_' + p.id + '_ok'))}</span>`).join('')}</div>` : ''
+      passedSlot.innerHTML = n ? `<button type="button" class="dx-passed" aria-expanded="false">${JylliIcons.svg('circle-check')}<span>${esc(T('passedN', { n }))}</span>${JylliIcons.svg('chevron-down', { cls: 'dx-chev' })}</button><div class="dx-passed-list" hidden>${r.passed.map(p => `<span class="dx-pill" data-s="${p.subsystem}">${esc(T('t_' + p.id + '_ok'))}</span>`).join('')}</div>` : ''
     }
     list.addEventListener('click', e => {
       const ev = e.target.closest('[data-ev]')
@@ -188,7 +188,7 @@
       for (const [s, v] of Object.entries(d.deltas)) parts.push(chip(`${names[s]} ${v > 0 ? '+' : ''}${v}`, v > 0 ? 'ok' : 'danger'))
       if (d.resolved.length) parts.push(chip(T('dResolved', { n: d.resolved.length }), 'ok'))
       if (d.appeared.length) parts.push(chip(T('dAppeared', { n: d.appeared.length }), 'warn'))
-      diffSlot.innerHTML = `<div class="dx-diff"><span class="dx-diff-t"><i class="fa fa-code-compare" aria-hidden="true"></i> ${esc(T('dTitle', { t: ago(Date.now() - d.since) }))}</span>${parts.join('')}</div>`
+      diffSlot.innerHTML = `<div class="dx-diff"><span class="dx-diff-t">${JylliIcons.svg('code-compare')} ${esc(T('dTitle', { t: ago(Date.now() - d.since) }))}</span>${parts.join('')}</div>`
     }
 
     function paintNotes() {
@@ -199,7 +199,7 @@
         const failed = Object.entries(r.probes).filter(([, p]) => !p.ok && p.error !== 'skipped').length
         if (failed) out.push(['circle-question', T('unmeasured', { n: failed })])
       }
-      notes.innerHTML = out.map(([i, t]) => `<div class="dx-note"><i class="fa fa-${i}" aria-hidden="true"></i><span>${esc(t)}</span></div>`).join('')
+      notes.innerHTML = out.map(([i, t]) => `<div class="dx-note">${JylliIcons.svg(i)}<span>${esc(t)}</span></div>`).join('')
     }
 
     function badge(r) {

@@ -34,7 +34,7 @@
     const stage = el('section', 'nt-stage fx-stage')
     const banner = el('div', 'nt-banner-slot')
     const tools = el('div', 'nt-tools')
-    tools.innerHTML = `<label class="nt-search" data-tour="fixes-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="fix-search-input" autocomplete="off" placeholder="${esc(root.tUI('fixSearchPlaceholder'))}" aria-label="${esc(root.tUI('fixSearchPlaceholder'))}"></label>`
+    tools.innerHTML = `<label class="nt-search" data-tour="fixes-search">${JylliIcons.svg('magnifying-glass')}<input type="search" id="fix-search-input" autocomplete="off" placeholder="${esc(root.tUI('fixSearchPlaceholder'))}" aria-label="${esc(root.tUI('fixSearchPlaceholder'))}"></label>`
     const list = el('div', 'fx-list')
     host.append(stage, banner, tools, list)
     const input = tools.querySelector('input')
@@ -86,7 +86,7 @@
       const need = count('needed'), fineN = count('fine')
       const busy = !S.ready || (S.checking && !S.verdicts)
       const title = !S.ready ? T('vLoad') : need ? T(need === 1 ? 'vNeed_1' : 'vNeed', { n: need }) : n ? T(n === 1 ? 'vRec_1' : 'vRec', { n }) : T('vNone')
-      const fact = (icon, text) => `<span class="nt-fact"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(text)}</span>`
+      const fact = (icon, text) => `<span class="nt-fact">${JylliIcons.svg(icon)}${esc(text)}</span>`
       stage.dataset.state = busy ? 'scan' : 'ready'
       stage.innerHTML = `<div class="nt-verdict" data-tone="${S.ready && need ? 'warn' : S.ready && n ? '' : 'idle'}"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(T(!S.ready ? 'eyeLoad' : S.checking ? 'eyeCheck' : S.checkFailed ? 'checkFail' : 'eyeReady'))}</div>
         <h2 class="nt-title">${esc(title)}</h2><p class="nt-lead">${esc(T('lead'))}</p>
@@ -94,13 +94,13 @@
     }
 
     function paintBanner() {
-      banner.innerHTML = S.lghub ? `<div class="nt-banner" data-tone="info"><span class="nt-banner-ico"><i class="fa fa-circle-info" aria-hidden="true"></i></span><span class="nt-banner-t"><b>${esc(T('lghubT'))}</b><span>${esc(T('lghubS'))}</span></span></div>` : ''
+      banner.innerHTML = S.lghub ? `<div class="nt-banner" data-tone="info"><span class="nt-banner-ico">${JylliIcons.svg('circle-info')}</span><span class="nt-banner-t"><b>${esc(T('lghubT'))}</b><span>${esc(T('lghubS'))}</span></span></div>` : ''
     }
 
     function resultHtml(id) {
       const r = results.get(id)
       if (!r) return ''
-      const btn = (act, text, icon) => `<button type="button" class="nt-sec sm" data-act="${act}" data-id="${esc(id)}"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(text)}</button>`
+      const btn = (act, text, icon) => `<button type="button" class="nt-sec sm" data-act="${act}" data-id="${esc(id)}">${JylliIcons.svg(icon)}${esc(text)}</button>`
       let tone, title, body = '', actions = ''
       if (r.restorePointRequired) { tone = 'warn'; title = T('rpT'); body = `<p>${esc(T('rpS'))}${r.guidance ? ' ' + esc(r.guidance) : ''}</p>`; actions = btn('restore', T('openRestore'), 'clock-rotate-left') }
       else if (r.ok) { tone = 'ok'; title = T('ok'); body = `<p>${esc(T('okS'))}${F.BY_ID[id].reboot ? ' <b>' + esc(T('okReboot')) + '</b>' : ''}</p>`; if (F.BY_ID[id].reboot) actions = btn('restart', T('restartNow'), 'rotate-right') }
@@ -117,23 +117,23 @@
     function checkLine(id) {
       const x = S.verdicts && S.verdicts[id]
       if (!x) return ''
-      if (x.why === 'unread') return `<span class="fx-chk" data-st="unknown"><i class="fa fa-circle-question" aria-hidden="true"></i>${esc(T('chkNone'))}</span>`
+      if (x.why === 'unread') return `<span class="fx-chk" data-st="unknown">${JylliIcons.svg('circle-question')}${esc(T('chkNone'))}</span>`
       const key = x.state === 'needed' ? 'chkNeeded' : x.state === 'fine' ? 'chkFine' : 'chkInfo'
       const icon = x.state === 'needed' ? 'triangle-exclamation' : x.state === 'fine' ? 'circle-check' : 'circle-question'
-      return `<span class="fx-chk" data-st="${esc(x.state)}"><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(T(key, { why: T('chk_' + x.why, x.vars) }))}</span>`
+      return `<span class="fx-chk" data-st="${esc(x.state)}">${JylliIcons.svg(icon)}${esc(T(key, { why: T('chk_' + x.why, x.vars) }))}</span>`
     }
 
     function rowHtml(f, why) {
       const n = name(f.id), busy = running.id === f.id, locked = !!running.id
       const tags = []
-      if (why) tags.push(`<span class="nt-chip-s rec"><i class="fa fa-star" aria-hidden="true"></i>${esc(T('why_' + why))}</span>`)
-      if (f.reboot) tags.push(`<span class="nt-chip-s"><i class="fa fa-rotate-right" aria-hidden="true"></i>${esc(T('tagReboot'))}</span>`)
-      if (S.tiers[f.id] >= 2) tags.push(`<span class="nt-chip-s"><i class="fa fa-shield-halved" aria-hidden="true"></i>${esc(T('tagRp'))}</span>`)
+      if (why) tags.push(`<span class="nt-chip-s rec">${JylliIcons.svg('star')}${esc(T('why_' + why))}</span>`)
+      if (f.reboot) tags.push(`<span class="nt-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagReboot'))}</span>`)
+      if (S.tiers[f.id] >= 2) tags.push(`<span class="nt-chip-s">${JylliIcons.svg('shield-halved')}${esc(T('tagRp'))}</span>`)
       const last = lastLine(S.runs[f.id], Date.now(), T)
       return `<li class="fx-row fix-card" id="fix-card-${esc(f.id)}">
-        <span class="fx-ico" aria-hidden="true"><i class="fa fa-${f.icon}"></i></span>
+        <span class="fx-ico" aria-hidden="true">${JylliIcons.svg(f.icon)}</span>
         <div class="fx-main"><h4>${esc(n)}</h4><p>${esc(desc(f.id))}</p>${checkLine(f.id)}<div class="fx-tags">${tags.join('')}</div>${last ? `<span class="fx-last" data-st="${esc(S.runs[f.id].status)}">${esc(last)}</span>` : ''}</div>
-        <button type="button" class="nt-sec sm fx-run" id="fix-btn-${esc(f.id)}" data-act="run" data-id="${esc(f.id)}" aria-label="${esc(T('runA', { name: n }))}"${locked ? ' aria-disabled="true"' : ''}><i class="fa fa-${busy ? 'circle-notch fa-spin' : 'play'}" aria-hidden="true"></i><span>${esc(T(busy ? 'running' : S.runs[f.id] ? 'again' : 'run'))}</span></button>
+        <button type="button" class="nt-sec sm fx-run" id="fix-btn-${esc(f.id)}" data-act="run" data-id="${esc(f.id)}" aria-label="${esc(T('runA', { name: n }))}"${locked ? ' aria-disabled="true"' : ''}>${JylliIcons.svg(busy ? 'circle-notch spin' : 'play')}<span>${esc(T(busy ? 'running' : S.runs[f.id] ? 'again' : 'run'))}</span></button>
         ${resultHtml(f.id)}</li>`
     }
 
@@ -144,7 +144,7 @@
       const words = S.q.toLowerCase().split(/\s+/).filter(Boolean)
       const hit = f => { const hay = (name(f.id) + ' ' + desc(f.id) + ' ' + f.id).toLowerCase(); return words.every(w => hay.includes(w)) }
       const recIds = new Map(S.rec.map(r => [r.id, r.why]))
-      const section = (key, title, sub, icon, fixes) => (fixes.length ? `<section class="fx-cat fix-cat-${key}"><header><h3><i class="fa fa-${icon}" aria-hidden="true"></i>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</header><ul class="fx-rows">${fixes.map(f => rowHtml(f, recIds.get(f.id))).join('')}</ul></section>` : '')
+      const section = (key, title, sub, icon, fixes) => (fixes.length ? `<section class="fx-cat fix-cat-${key}"><header><h3>${JylliIcons.svg(icon)}${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</header><ul class="fx-rows">${fixes.map(f => rowHtml(f, recIds.get(f.id))).join('')}</ul></section>` : '')
       const html = section('rec', T('recT'), T('recS'), 'star', S.rec.map(r => F.BY_ID[r.id]).filter(hit)) +
         F.CATS.map(cat => section(cat.id, root.tUI(CAT_KEY[cat.id]), '', cat.icon, F.FIXES.filter(f => f.cat === cat.id && !recIds.has(f.id) && hit(f)))).join('')
       list.innerHTML = html
@@ -160,8 +160,8 @@
     async function run(id) {
       const f = F.BY_ID[id]
       if (!f || running.id) return
-      if (f.lghub && S.lghub && !(await ask({ title: T('lghubT'), body: esc(T('lghubS')), okText: T('lghubGo'), okStyle: 'warning', icon: 'fa-triangle-exclamation' }))) return
-      if (f.confirm && !(await ask({ title: T('confirmT', { name: name(id) }), body: esc(T('confirm_' + id)), okText: T('run'), okStyle: 'warning', icon: 'fa-screwdriver-wrench' }))) return
+      if (f.lghub && S.lghub && !(await ask({ title: T('lghubT'), body: esc(T('lghubS')), okText: T('lghubGo'), okStyle: 'warning', icon: 'triangle-exclamation' }))) return
+      if (f.confirm && !(await ask({ title: T('confirmT', { name: name(id) }), body: esc(T('confirm_' + id)), okText: T('run'), okStyle: 'warning', icon: 'screwdriver-wrench' }))) return
       if (running.id) return
       running.id = id; results.delete(id)
       paintList()
@@ -176,7 +176,7 @@
     }
 
     async function restart() {
-      if (!(await ask({ title: T('restartT'), body: esc(T('restartB')), okText: T('restartNow'), okStyle: 'warning', icon: 'fa-rotate-right' }))) return
+      if (!(await ask({ title: T('restartT'), body: esc(T('restartB')), okText: T('restartNow'), okStyle: 'warning', icon: 'rotate-right' }))) return
       let r = null
       try { r = await root.api.runFix('reboot-now') } catch (e) { r = null }
       root.toast(T(r && r.ok ? 'restarting' : 'restartFail'), '', r && r.ok ? 'info' : 'err')

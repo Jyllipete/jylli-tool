@@ -35,12 +35,12 @@
     const listCard = el('section', 'sd-list'); listCard.id = 'sd-routines'
     const listHead = el('header', 'sd-list-h')
     const headSlot = el('div', 'sd-head-slot')
-    const compose = el('button', 'nt-cta sm', `<i class="fa fa-plus" aria-hidden="true"></i>${esc(T('newBtn'))}`); compose.type = 'button'; compose.id = 'sd-compose'; compose.dataset.act = 'new'
+    const compose = el('button', 'nt-cta sm', `${JylliIcons.svg('plus')}${esc(T('newBtn'))}`); compose.type = 'button'; compose.id = 'sd-compose'; compose.dataset.act = 'new'
     listHead.append(headSlot, compose)
     const listBody = el('div', 'sd-list-body')
     listCard.append(listHead, listBody)
-    const foot = el('footer', 'sd-foot', `<p><i class="fa fa-circle-info" aria-hidden="true"></i>${esc(T('footNote'))}</p>
-      <button type="button" class="nt-sec sm" data-act="rescan"><i class="fa fa-arrows-rotate" aria-hidden="true"></i>${esc(T('rescan'))}</button>`)
+    const foot = el('footer', 'sd-foot', `<p>${JylliIcons.svg('circle-info')}${esc(T('footNote'))}</p>
+      <button type="button" class="nt-sec sm" data-act="rescan">${JylliIcons.svg('arrows-rotate')}${esc(T('rescan'))}</button>`)
     const live = el('div', 'sd-sr'); live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite')
     host.append(banners, stage, finds, listCard, foot, live)
     const say = msg => { live.textContent = ''; setTimeout(() => { live.textContent = msg }, 30) }
@@ -193,7 +193,7 @@
     const toggle = (ids, on) => change(ids, () => root.api.sched2Toggle({ ids, on }), r => T(on ? 'tResumed' : 'tPaused', { n: r.changed.length, name: nameOf(r.changed[0]) }))
     async function remove(ids) {
       const one = ids.length === 1 ? nameOf(ids[0]) : null
-      try { await root.showConfirm({ title: one ? T('delT', { name: one }) : T('delTn', { n: ids.length }), body: esc(T(one ? 'delB' : 'delBn')), okText: T('delOk'), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      try { await root.showConfirm({ title: one ? T('delT', { name: one }) : T('delTn', { n: ids.length }), body: esc(T(one ? 'delB' : 'delBn')), okText: T('delOk'), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }
       const r = await change(ids, () => root.api.sched2Remove({ ids }), x => T('tRemoved', { n: x.changed.length, name: one || '' }))
       if (r && r.ok) { ids.forEach(i => S.sel.delete(i)); paint() }
     }
@@ -325,7 +325,7 @@
       async function commit() {
         if (saving || P.problems(d, S.snap.steps).length) return
         saving = true; serverErr = ''; save.disabled = true
-        save.querySelector('span').textContent = T('saving'); save.querySelector('i').className = 'fa fa-spinner fa-spin'
+        save.querySelector('span').textContent = T('saving'); JylliIcons.swap(save.querySelector('i, svg'), 'spinner spin')
         const spec = P.specOf(d)
         let r = null
         try { r = editId ? await root.api.sched2Update({ id: editId, spec }) : await root.api.sched2Create({ spec }) } catch (e) { r = { ok: false, error: 'failed', reason: String((e && e.message) || e) } }
@@ -343,7 +343,7 @@
         serverErr = first ? T('r_' + first) : errText(r)
         paint()
         if (closed) { toast(T('title'), serverErr, 'err', 9000); return }
-        save.querySelector('span').textContent = T(editId ? 'save' : 'create'); save.querySelector('i').className = 'fa fa-check'
+        save.querySelector('span').textContent = T(editId ? 'save' : 'create'); JylliIcons.swap(save.querySelector('i, svg'), 'check')
         sync({ ask: false })
       }
       p.then(() => { closed = true; sheetOpen = false; clearTimeout(pvTimer) })

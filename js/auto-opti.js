@@ -149,7 +149,7 @@
        <header class="ao-head">
          <div class="ao-brand"><span class="ao-brand-mark"><span class="j-brandmark" aria-hidden="true"></span></span><span id="ao-title">${esc(g('brand'))}</span></div>
          <ol class="ao-trail" aria-label="${esc(g('trailLabel'))}">${TRAIL.map((s, i) => `<li data-s="${s}" data-state="todo">${esc(g('trail_' + s))}</li>`).join('')}</ol>
-         <button type="button" class="j-btn j-btn-ghost ao-x" id="ao-close" aria-label="${esc(g('close'))}"><i class="fa fa-xmark"></i></button>
+         <button type="button" class="j-btn j-btn-ghost ao-x" id="ao-close" aria-label="${esc(g('close'))}">${JylliIcons.svg('xmark')}</button>
        </header>
        <div class="ao-body">
          <section class="ao-left"><div id="ao-reactor"></div><div class="ao-live" id="ao-live" aria-live="polite"></div></section>
@@ -275,15 +275,15 @@
     const conf = f.confidence === 'likely' ? `<span class="ao-badge" data-k="warn">${esc(g('likely'))}</span>` : ''
     return `<article class="ao-find" data-impact="${f.impact}"><div class="ao-find-t">${esc(g(f.titleKey, v))}</div><div>${conf} ${f.kind === 'info' ? '' : impactBadge(f)}</div>
       <div class="ao-find-w">${esc(g(f.whyKey, v))}</div>${baStrip(f)}
-      ${f.link ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-link="${esc(f.link)}"><i class="fa fa-arrow-up-right-from-square"></i> ${esc(g('openLink'))}</button>` : ''}
-      ${f.optIn === 'hvci' ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-hvci="1"><i class="fa fa-shield-halved"></i> ${esc(g('hvciBtn'))}</button>` : ''}
+      ${f.link ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-link="${esc(f.link)}">${JylliIcons.svg('arrow-up-right-from-square')} ${esc(g('openLink'))}</button>` : ''}
+      ${f.optIn === 'hvci' ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-hvci="1">${JylliIcons.svg('shield-halved')} ${esc(g('hvciBtn'))}</button>` : ''}
       ${f.undoable === false ? `<div class="ao-find-w ao-muted">${esc(g('notUndoable'))}</div>` : ''}</article>`
   }
   function shieldHtml(profile) {
     const s = (profile && profile.security) || {}
     const av = (s.thirdPartyAv || [])[0]
     const row = (ok, text) => `<li data-ok="${ok !== false}">${esc(text)}</li>`
-    return `<aside class="ao-shield"><div class="ao-shield-t"><i class="fa fa-shield-halved"></i>${esc(g('shieldTitle'))}</div><ul>
+    return `<aside class="ao-shield"><div class="ao-shield-t">${JylliIcons.svg('shield-halved')}${esc(g('shieldTitle'))}</div><ul>
       ${row(av ? true : s.defenderRtp, av ? g('shieldAv', { name: av }) : g('shieldDefender'))}${row(s.firewallOn, g('shieldFirewall'))}${row(s.smartScreen !== 'off', g('shieldSmart'))}${row(s.windowsUpdate !== 'disabled', g('shieldUpdate'))}${row(s.uac !== 'off', g('shieldUac'))}</ul>
       <div class="ao-muted">${esc(g('shieldNote'))}</div></aside>`
   }
@@ -305,7 +305,7 @@
       ${maxHintHtml()}
       <div class="ao-actions"><span class="ao-spacer ao-muted">${esc(g('scanTook', { ms: A.profile.scanMs || 0 }))}</span>
         <button class="j-btn j-btn-ghost" id="ao-rescan">${esc(g('rescan'))}</button>
-        <button class="j-btn j-btn-primary" id="ao-next" ${gr.weFix.length ? '' : 'disabled'}>${esc(g('toPlan'))} <i class="fa fa-arrow-right"></i></button></div></div>`)
+        <button class="j-btn j-btn-primary" id="ao-next" ${gr.weFix.length ? '' : 'disabled'}>${esc(g('toPlan'))} ${JylliIcons.svg('arrow-right')}</button></div></div>`)
     r.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => root.api.openExternal(b.dataset.link) })
     r.querySelectorAll('[data-hvci]').forEach(b => { b.onclick = () => hvciOptIn(b) })
     r.querySelector('#ao-rescan').onclick = () => startScan(true)
@@ -346,7 +346,7 @@
   const riskLabel = f => (f.risk >= 2 ? `<span class="ao-badge" data-k="risk${f.risk}">${esc(g('risk_' + f.risk))}</span>` : '')
   const riskBlock = f => { const id = f.steps && f.steps[0] && f.steps[0].id; const h = id && root.tRisk ? root.tRisk(id) : ''; return h ? `<div class="ao-risk">${h}</div>` : '' }
   function modeSwitchHtml() {
-    const b = (id, k, locked) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.intensity === id}" data-intensity="${id}"><b>${esc(g(k))}${locked ? ' <i class="fa fa-lock"></i>' : ''}</b><span>${esc(g(k + 'S'))}</span></button>`
+    const b = (id, k, locked) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.intensity === id}" data-intensity="${id}"><b>${esc(g(k))}${locked ? ' ' + JylliIcons.svg('lock') + '' : ''}</b><span>${esc(g(k + 'S'))}</span></button>`
     return `<div class="ao-tiles ao-modes" role="radiogroup" aria-label="${esc(g('modeLabel'))}">${b('safe', 'modeSafe', false)}${b('max', 'modeMax', !premiumOn())}</div>`
   }
   function expertHtml() {
@@ -358,7 +358,7 @@
   }
   function maxHintHtml() {
     if (A.intensity === 'max' || !(A.maxExtra > 0)) return ''
-    return `<aside class="ao-note"><i class="fa fa-gauge-high"></i><span>${esc(g(premiumOn() ? 'maxHint' : 'maxHintLocked', { n: A.maxExtra }))}</span>${premiumOn() ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" id="ao-max-go">${esc(g('maxHintBtn'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" id="ao-max-buy">${esc(g('maxBuyBtn'))}</button>`}</aside>`
+    return `<aside class="ao-note">${JylliIcons.svg('gauge-high')}<span>${esc(g(premiumOn() ? 'maxHint' : 'maxHintLocked', { n: A.maxExtra }))}</span>${premiumOn() ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" id="ao-max-go">${esc(g('maxHintBtn'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" id="ao-max-buy">${esc(g('maxBuyBtn'))}</button>`}</aside>`
   }
 
   // ── scene 3: plan ──
@@ -388,7 +388,7 @@
     const p = A.plan
     return `${views.map(m => `<div class="ao-mod" data-mod="${m.id}" data-on="${m.on}" data-open="${A.expanded.has(m.id)}">
         <div class="ao-mod-h" data-toggle-open="${m.id}"><label class="j-switch" data-stop="1"><input type="checkbox" data-mod-on="${m.id}" ${m.on ? 'checked' : ''} aria-label="${esc(g('mod_' + m.id))}"><span class="j-switch-track"></span></label>
-          <b>${esc(g('mod_' + m.id))}</b><span class="ao-count">${m.onCount}/${m.total}</span><i class="fa fa-chevron-right ao-chev"></i></div>
+          <b>${esc(g('mod_' + m.id))}</b><span class="ao-count">${m.onCount}/${m.total}</span>${JylliIcons.svg('chevron-right', { cls: 'ao-chev' })}</div>
         ${A.expanded.has(m.id) ? `<div class="ao-mod-items">${m.items.map(f => `<div class="ao-item"><input type="checkbox" id="ao-i-${f.id}" data-find="${f.id}" ${f.on ? 'checked' : ''}>
           <div><label for="ao-i-${f.id}" class="ao-item-t">${esc(g(f.titleKey, f.vars || {}))}</label><div class="ao-item-s">${esc(g(f.whyKey, f.vars || {}))}</div>${f.intensity === 'max' ? riskBlock(f) : ''}${f.on || f.id === 'hibernate' ? itemSub(f) : ''}
             ${f.undoable === false ? `<div class="ao-item-s">${esc(g('notUndoable'))}</div>` : ''}</div>${impactBadge(f)}</div>`).join('')}</div>` : ''}</div>`).join('')}
@@ -415,9 +415,9 @@
       ${modeSwitchHtml()}
       <div class="ao-tiles" role="radiogroup" aria-label="${esc(g('goalLabel'))}">${USE.map(([id, k]) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.useCase === id}" data-use="${id}"><b>${esc(g(k))}</b><span>${esc(g(k + 'S'))}</span></button>`).join('')}</div>
       <div class="ao-mods" id="ao-mods">${planBody()}</div>
-      <div class="ao-note"><i class="fa fa-life-ring"></i><span>${esc(g('safetyNote'))}</span></div>
-      <div class="ao-actions"><button class="j-btn j-btn-ghost" id="ao-back"><i class="fa fa-arrow-left"></i> ${esc(g('back'))}</button><span class="ao-spacer"></span>
-        <button class="j-btn j-btn-primary" id="ao-go" ${steps ? '' : 'disabled'}><i class="fa fa-bolt"></i> ${esc(g('go', { n: steps }))}</button></div></div>`)
+      <div class="ao-note">${JylliIcons.svg('life-ring')}<span>${esc(g('safetyNote'))}</span></div>
+      <div class="ao-actions"><button class="j-btn j-btn-ghost" id="ao-back">${JylliIcons.svg('arrow-left')} ${esc(g('back'))}</button><span class="ao-spacer"></span>
+        <button class="j-btn j-btn-primary" id="ao-go" ${steps ? '' : 'disabled'}>${JylliIcons.svg('bolt')} ${esc(g('go', { n: steps }))}</button></div></div>`)
     wirePlan(r)
     const go = r.querySelector('#ao-go'); if (!go.disabled) go.focus()
   }
@@ -436,7 +436,7 @@
       await refreshPlan(); if (A && A.scene === 'plan') renderPlan()
     } })
     const redraw = async () => { await refreshPlan(); if (!A || A.scene !== 'plan') return; const m = $('#ao-mods'); if (m) m.innerHTML = planBody(); wireMods(); renderCounts() }
-    const renderCounts = () => { const p = A.plan; A.reactor.center(String(p ? p.steps.length : 0), g('stepsLabel')); const go = $('#ao-go'); if (go) { go.disabled = !(p && p.steps.length); go.innerHTML = `<i class="fa fa-bolt"></i> ${esc(g('go', { n: p ? p.steps.length : 0 }))}` }
+    const renderCounts = () => { const p = A.plan; A.reactor.center(String(p ? p.steps.length : 0), g('stepsLabel')); const go = $('#ao-go'); if (go) { go.disabled = !(p && p.steps.length); go.innerHTML = `${JylliIcons.svg('bolt')} ${esc(g('go', { n: p ? p.steps.length : 0 }))}` }
       const modsInPlan = p ? p.modules.map(m => m.id) : []; MODULE_ORDER.forEach(m => A.reactor.module(m, modsInPlan.includes(m) ? 'planned' : 'idle')) }
     const wireMods = () => {
       const box = $('#ao-mods'); if (!box) return
@@ -602,12 +602,12 @@
       <div class="ao-counters">${recapRows(res).map(([k, v]) => `<div class="ao-counter"><div class="ao-counter-n">${esc(v)}</div><div class="ao-counter-l">${esc(g(k))}</div></div>`).join('')}</div>
       ${(res.rows || []).length ? `<h2 class="ao-h2">${esc(g('beforeAfter'))}</h2><table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th></tr></thead><tbody>${res.rows.map(rowHtml).join('')}</tbody></table>
         <div class="ao-muted">${esc(g('afterRestartNote'))}</div>` : ''}
-      ${res.shield && res.shield.checked ? `<div class="ao-shield"><div class="ao-shield-t"><i class="fa fa-shield-halved"></i>${esc(res.shield.ok ? g('shieldOk') : g('shieldChanged'))}</div></div>` : ''}
+      ${res.shield && res.shield.checked ? `<div class="ao-shield"><div class="ao-shield-t">${JylliIcons.svg('shield-halved')}${esc(res.shield.ok ? g('shieldOk') : g('shieldChanged'))}</div></div>` : ''}
       ${bad.length ? `<h2 class="ao-h2">${esc(g('didntApply'))} <b>${bad.length}</b></h2>${bad.map(b => `<article class="ao-find"><div class="ao-find-t">${esc(stepTitle(b.stepId, A.plan))}</div><div class="ao-find-w">${esc(b.error || g('rGeneric'))}</div></article>`).join('')}` : ''}
       ${needs.length ? `<h2 class="ao-h2">${esc(g('needsYou'))} <b>${needs.length}</b></h2><div class="ao-cols">${needs.map(findCard).join('')}</div>` : ''}
       <div class="ao-actions">${res.batchId ? `<button class="j-btn j-btn-ghost" id="ao-undo">${esc(g('undo'))}</button><button class="j-btn j-btn-ghost" id="ao-history">${esc(g('history'))}</button>` : ''}<span class="ao-spacer"></span>
         <button class="j-btn j-btn-ghost" id="ao-later">${esc(res.rebootRequired || ok ? g('later') : g('done'))}</button>
-        ${ok ? `<button class="j-btn j-btn-primary ao-restart" id="ao-restart"><i class="fa fa-power-off"></i> ${esc(g('restartNow'))}</button>` : ''}</div></div>`)
+        ${ok ? `<button class="j-btn j-btn-primary ao-restart" id="ao-restart">${JylliIcons.svg('power-off')} ${esc(g('restartNow'))}</button>` : ''}</div></div>`)
     r.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => root.api.openExternal(b.dataset.link) })
     r.querySelector('#ao-later').onclick = () => close(true)
     const rb = r.querySelector('#ao-restart'); if (rb) { rb.onclick = () => confirmRestart(); rb.focus() }
@@ -616,20 +616,20 @@
   }
 
   async function confirmRestart() {
-    const ok = await root.showConfirm({ title: g('rsTitle'), body: g('rsBody'), okText: g('restartNow'), okStyle: 'warning', icon: 'fa-power-off' })
+    const ok = await root.showConfirm({ title: g('rsTitle'), body: g('rsBody'), okText: g('restartNow'), okStyle: 'warning', icon: 'power-off' })
     if (ok) { await root.api.reboot() }
   }
 
   async function undoRun(batchId, force) {
     if (A.undoBusy) return
-    const ok = await root.showConfirm({ title: g('undoTitle'), body: g('undoBody'), okText: g('undo'), okStyle: 'warning', icon: 'fa-rotate-left' })
+    const ok = await root.showConfirm({ title: g('undoTitle'), body: g('undoBody'), okText: g('undo'), okStyle: 'warning', icon: 'rotate-left' })
     if (!ok) return
     A.undoBusy = true
     const res = await root.api.aoUndo({ batchId, force: !!force }).catch(e => ({ ok: false, error: String(e) }))
     A.undoBusy = false
     if (res && res.ok) { root.toast(g('undoneT'), g('undoneM'), 'ok'); try { root.settings = await root.api.loadSettings() } catch {} close(true); return }
     if (res && res.conflicts && res.conflicts.length && !force) {
-      const f = await root.showConfirm({ title: g('undoConflictT'), body: g('undoConflictB', { n: res.conflicts.length }), okText: g('undoForce'), okStyle: 'warning', icon: 'fa-triangle-exclamation' })
+      const f = await root.showConfirm({ title: g('undoConflictT'), body: g('undoConflictB', { n: res.conflicts.length }), okText: g('undoForce'), okStyle: 'warning', icon: 'triangle-exclamation' })
       if (f) { A.undoBusy = false; return undoRunForce(batchId) }
       return
     }

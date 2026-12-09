@@ -149,7 +149,7 @@
         const title = cap.tag.type === 'game' ? T('bnRecGame', { game: cap.tag.game }) : T('bnRec')
         const time = p.total ? T('bnRecOf', { time: P.clock(p.elapsed), total: P.clock(p.total) }) : P.clock(p.elapsed)
         const sub = !cap.seconds ? T('recKeeps') : cap.traced ? T('bnRecS', { us: V.dur(x, Math.max(cap.dpcUs, cap.isrUs)) }) : T('bnRecCounters')
-        morph(recSlot, `<div class="nt-banner lt-rec" data-tone="info"><span class="lt-rec-dot" aria-hidden="true"></span><span class="nt-banner-t"><b>${esc(title)} · <span class="mono">${esc(time)}</span></b><span>${esc(sub)}</span></span><button type="button" class="nt-cta sm" data-act="stop"${S.busy ? ' disabled' : ''}><i class="fa fa-stop" aria-hidden="true"></i>${esc(T('stop'))}</button>${p.total ? `<span class="lt-rec-bar"><i style="width:${p.pct.toFixed(1)}%"></i></span>` : ''}</div>`)
+        morph(recSlot, `<div class="nt-banner lt-rec" data-tone="info"><span class="lt-rec-dot" aria-hidden="true"></span><span class="nt-banner-t"><b>${esc(title)} · <span class="mono">${esc(time)}</span></b><span>${esc(sub)}</span></span><button type="button" class="nt-cta sm" data-act="stop"${S.busy ? ' disabled' : ''}>${JylliIcons.svg('stop')}${esc(T('stop'))}</button>${p.total ? `<span class="lt-rec-bar"><i style="width:${p.pct.toFixed(1)}%"></i></span>` : ''}</div>`)
       } else morph(recSlot, '')
     }
 
@@ -160,11 +160,11 @@
       stage.dataset.state = S.fatal ? 'fail' : r && r.verdict.id !== 'waiting' ? 'ready' : 'scan'
       const counters = !!(r && !r.traced && r.seconds >= x.F.T.MIN_SECONDS)
       const record = S.capture
-        ? `<button type="button" class="nt-sec" data-act="view-sessions"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i>${esc(T('seeRecordings'))}</button>`
-        : `<button type="button" class="${counters ? 'nt-sec' : 'nt-cta'}" data-act="record-sheet"><i class="fa fa-circle-dot" aria-hidden="true"></i>${esc(T('recordCta'))}</button>`
+        ? `<button type="button" class="nt-sec" data-act="view-sessions">${JylliIcons.svg('clock-rotate-left')}${esc(T('seeRecordings'))}</button>`
+        : `<button type="button" class="${counters ? 'nt-sec' : 'nt-cta'}" data-act="record-sheet">${JylliIcons.svg('circle-dot')}${esc(T('recordCta'))}</button>`
       const actions = S.fatal || (S.live === 'off' && !document.hidden)
-        ? `<button type="button" class="nt-cta" data-act="retry"><i class="fa fa-rotate-right" aria-hidden="true"></i>${esc(T('retry'))}</button>`
-        : (counters ? `<button type="button" class="nt-cta" data-act="retry"><i class="fa fa-rotate-right" aria-hidden="true"></i>${esc(T('retry'))}</button>` : '') + record + (S.sessions && S.sessions.length && !S.capture ? `<button type="button" class="nt-sec" data-act="view-sessions"><i class="fa fa-code-compare" aria-hidden="true"></i>${esc(T('compareCta'))}</button>` : '')
+        ? `<button type="button" class="nt-cta" data-act="retry">${JylliIcons.svg('rotate-right')}${esc(T('retry'))}</button>`
+        : (counters ? `<button type="button" class="nt-cta" data-act="retry">${JylliIcons.svg('rotate-right')}${esc(T('retry'))}</button>` : '') + record + (S.sessions && S.sessions.length && !S.capture ? `<button type="button" class="nt-sec" data-act="view-sessions">${JylliIcons.svg('code-compare')}${esc(T('compareCta'))}</button>` : '')
       morph(verdictEl, `<span class="nt-eyebrow"><span class="nt-dot"></span>${esc(h.eyebrow)}</span><h2 class="nt-title">${esc(h.title)}</h2><p class="nt-lead">${esc(h.lead)}</p><div class="nt-actions">${actions}</div>`)
       readoutEl.dataset.tone = h.tone
       readoutEl.hidden = !h.readout
@@ -207,7 +207,7 @@
       cul.el.dataset.held = held ? '1' : '0'
       if (!shown.length) {
         morph(culList, '')
-        morph(culEmpty, r && !r.traced && r.seconds >= x.F.T.MIN_SECONDS ? `<div class="lt-empty"><i class="fa fa-lock" aria-hidden="true"></i><span>${esc(T('culUntraced'))}</span></div>` : waiting())
+        morph(culEmpty, r && !r.traced && r.seconds >= x.F.T.MIN_SECONDS ? `<div class="lt-empty">${JylliIcons.svg('lock')}<span>${esc(T('culUntraced'))}</span></div>` : waiting())
       } else {
         morph(culEmpty, '')
         morph(culList, shown.map(row => V.culpritButton(x, row).replace('<button ', `<button data-key="${esc(row.file || '-')}" `)).join(''))
@@ -276,7 +276,7 @@
     }
     async function deleteSession() {
       const id = S.openId; if (!id) return
-      try { await root.showConfirm({ title: T('delT'), body: esc(T('delS')), okText: T('delete'), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('delT'), body: esc(T('delS')), okText: T('delete'), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }
       let r = null
       try { r = await bridge.latency2SessionRemove({ id }) } catch (e) { r = null }
       if (S.disposed) return
@@ -309,7 +309,7 @@
         if (open) { const tab = open.dataset.open; root.JylliNetworkViews.closeSheet(); root.showPage(x.D.TAB_PAGE[tab], tab); return }
         const copy = e.target.closest('[data-copy]')
         if (copy) {
-          try { await navigator.clipboard.writeText(file); copy.innerHTML = `<i class="fa fa-check" aria-hidden="true"></i>${esc(T('shCopied'))}` }
+          try { await navigator.clipboard.writeText(file); copy.innerHTML = `${JylliIcons.svg('check')}${esc(T('shCopied'))}` }
           catch (err) { toast(T('shCopyFailT'), file, 'err') }
         }
       })
@@ -319,7 +319,7 @@
     }
     async function recordSheet() {
       const body = () => `<header class="nt-sheet-h"><h3>${esc(T('recT'))}</h3><p>${esc(T('recS'))}</p></header><div class="lt-sh-body">${V.durationChips(x, S.duration)}<p class="lt-note">${esc(T('recKeeps'))}</p>${V.autoRow(x, S.auto)}</div>
-        <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go><i class="fa fa-circle-dot" aria-hidden="true"></i>${esc(T('recStart'))}</button></footer>`
+        <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go>${JylliIcons.svg('circle-dot')}${esc(T('recStart'))}</button></footer>`
       const sheet = openSheet(body(), T('recT'))
       sheet.wrap.addEventListener('click', e => {
         const d = e.target.closest('[data-act="duration"]')

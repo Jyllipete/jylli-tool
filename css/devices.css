@@ -97,7 +97,8 @@
 .dv-skel span { height: 72px; border-radius: var(--r-xl); background: var(--surface-2); animation: dv-pulse calc(1100ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
 @keyframes dv-pulse { from { opacity: .45; } to { opacity: 1; } }
 .dv-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 16px; text-align: center; color: var(--c-text-secondary); }
-.dv-empty i { font-size: 26px; color: var(--c-text-tertiary); }
+.dv-empty i, .dv-empty svg.j-ic { font-size: 26px; color: var(--c-text-tertiary); }
+.dv-empty svg.j-ic { width: 1.2em; height: 1.2em; }
 @media (max-width: 720px) {
   .dv-stage { padding: 18px; }
   .dv-kbd label { grid-template-columns: minmax(0, 1fr) 80px; } .dv-kbd label input { grid-column: 1 / -1; grid-row: 2; }

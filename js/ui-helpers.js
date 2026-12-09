@@ -70,7 +70,7 @@ function _closeModal(id) {
 
 // ─── Custom confirm dialog ────────────────────────────────────────────────────
 let _confirmResolve = null, _confirmReject = null
-function showConfirm({ title, body, okText = 'Confirm', okStyle = 'danger', icon = 'fa-triangle-exclamation' }) {
+function showConfirm({ title, body, okText = 'Confirm', okStyle = 'danger', icon = 'triangle-exclamation' }) {
   _supersedePendingDialog()
   const styles = {
     danger:  { bg: 'var(--c-danger-muted)',  border: 'var(--c-danger-ring)',  color: 'var(--c-danger)',  btnBg: 'var(--c-danger)',  btnColor: '#fff' },
@@ -80,7 +80,7 @@ function showConfirm({ title, body, okText = 'Confirm', okStyle = 'danger', icon
   const s = styles[okStyle] || styles.danger
   const iconEl = document.getElementById('confirm-modal-icon')
   iconEl.style.cssText = `width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:${s.bg};border:1px solid ${s.border};color:${s.color}`
-  iconEl.innerHTML = `<i class="fa ${icon}"></i>`
+  iconEl.innerHTML = JylliIcons.svg(icon)
   document.getElementById('confirm-modal-title').textContent = title
   document.getElementById('confirm-modal-body').innerHTML = body
   const okBtn = document.getElementById('confirm-modal-ok')
@@ -106,12 +106,12 @@ function _supersedePendingDialog() {
 
 // ─── Prompt dialog (text input) ───────────────────────────────────────────────
 let _promptResolve = null
-function showPrompt({ title, body = '', placeholder = '', okText = 'OK', icon = 'fa-pencil' }) {
+function showPrompt({ title, body = '', placeholder = '', okText = 'OK', icon = 'pencil' }) {
   _supersedePendingDialog()
   const iRgb = getComputedStyle(document.documentElement).getPropertyValue('--info-rgb').trim() || '52,152,219'
   const iconEl = document.getElementById('confirm-modal-icon')
   iconEl.style.cssText = `width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(${iRgb},0.12);border:1px solid rgba(${iRgb},0.3);color:var(--info)`
-  iconEl.innerHTML = `<i class="fa ${icon}"></i>`
+  iconEl.innerHTML = JylliIcons.svg(icon)
   document.getElementById('confirm-modal-title').textContent = title
   document.getElementById('confirm-modal-body').innerHTML = `${body ? `<div style="margin-bottom:10px">${body}</div>` : ''}<input id="_prompt-input" type="text" placeholder="${escAttr(placeholder)}" maxlength="48" style="width:100%;box-sizing:border-box;background:var(--c-bg-base);border:1px solid var(--c-border-default);border-radius:7px;padding:7px 11px;color:var(--white);font-size:11px;font-family:inherit;outline:none;transition:border-color var(--dur-short),box-shadow var(--dur-short)" onfocus="this.style.borderColor = 'var(--c-accent)';this.style.boxShadow='0 0 0 3px var(--c-accent-ring)'" onblur="this.style.borderColor = '';this.style.boxShadow=''" onkeydown="if(event.key==='Enter')_promptModalResolve()"><div id="_prompt-err" style="font-size:9.5px;color:var(--danger);margin-top:4px;display:none"></div>`
   const okBtn = document.getElementById('confirm-modal-ok')
@@ -173,7 +173,7 @@ function _wnUpdateStaticText() {
   const closeBtn = document.getElementById('wn-close-btn')
   if (title)    title.textContent    = tUI('whatsNewTitle')
   if (subtitle) subtitle.textContent = tUI('whatsNewSubtitle')
-  if (closeBtn) closeBtn.innerHTML   = `<i class="fa fa-xmark"></i> ${tUI('whatsNewClose')}`
+  if (closeBtn) closeBtn.innerHTML   = `${JylliIcons.svg('xmark')} ${tUI('whatsNewClose')}`
 }
 
 async function showWhatsNew(version) {
@@ -236,7 +236,7 @@ function showBugReport() {
   document.getElementById('br-desc-count').textContent = '0 / 1800'
   document.getElementById('br-steps-count').textContent = '0 / 900'
   document.getElementById('br-submit-btn').disabled = false
-  document.getElementById('br-submit-btn').innerHTML = `<i class="fa fa-paper-plane"></i> <span>${tUI('brSendReport')}</span>`
+  document.getElementById('br-submit-btn').innerHTML = `${JylliIcons.svg('paper-plane')} <span>${tUI('brSendReport')}</span>`
   // Apply i18n to static labels
   document.querySelectorAll('#br-overlay [data-i18n]').forEach(el => { const k = el.dataset.i18n; if (k) el.textContent = tUI(k) })
   document.querySelectorAll('#br-overlay [data-i18n-placeholder]').forEach(el => { const k = el.dataset.i18nPlaceholder; if (k) el.placeholder = tUI(k) })
@@ -264,7 +264,7 @@ async function submitBugReport() {
 
   const btn = document.getElementById('br-submit-btn')
   btn.disabled = true
-  btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> <span>${tUI('brSending')}</span>`
+  btn.innerHTML = `${JylliIcons.svg('spinner', { cls: 'j-spin' })} <span>${tUI('brSending')}</span>`
 
   try {
     await api.submitBugReport({ title, description, steps: steps || null, page: currentPage })
@@ -272,7 +272,7 @@ async function submitBugReport() {
     toast(tUI('bugReportSent'), tUI('bugReportThanks'), 'ok')
   } finally {
     btn.disabled = false
-    btn.innerHTML = `<i class="fa fa-paper-plane"></i> <span>${tUI('brSendReport')}</span>`
+    btn.innerHTML = `${JylliIcons.svg('paper-plane')} <span>${tUI('brSendReport')}</span>`
   }
 }
 
@@ -357,7 +357,7 @@ function toast(title, msg = '', type = 'ok', duration = 3500, opts) {
       <div class="toast-msg"></div>
       <div class="toast-bar"></div>
     </div>
-    <button class="toast-close" onclick="this.closest('.toast').remove()" aria-label="${escAttr(tUI('ttDismiss'))}"><i class="fa fa-xmark"></i></button>
+    <button class="toast-close" onclick="this.closest('.toast').remove()" aria-label="${escAttr(tUI('ttDismiss'))}">${JylliIcons.svg('xmark')}</button>
   `
   t.querySelector('.toast-title').textContent = title == null ? '' : String(title)
   const msgEl = t.querySelector('.toast-msg')

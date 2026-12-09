@@ -21,12 +21,13 @@
 .jp-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
 .jp-badge { display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 10px; border-radius: 99px; font: 600 var(--fs-1, 11px)/1 var(--font); letter-spacing: .06em; text-transform: uppercase;
   color: var(--c-accent-fg); background: rgba(var(--c-accent-rgb), .14); border: 1px solid rgba(var(--c-accent-rgb), .34); }
-.jp-badge i { color: var(--c-warning); }
+.jp-badge i, .jp-badge svg.j-ic { color: var(--c-warning); }
+.jp-badge svg.j-ic { width: 1.2em; height: 1.2em; }
 .jp-title { margin: 0; font: 600 var(--fs-7, 28px)/1.12 var(--font); letter-spacing: -.025em; color: var(--c-text-primary); text-wrap: balance; }
 .jp-lead { margin: 0; max-width: 46ch; font-size: var(--fs-4, 14px); line-height: 1.55; color: var(--c-text-secondary); }
 .jp-points { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .jp-points li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-3, 13px); line-height: 1.45; color: var(--c-text-primary); }
-.jp-points i { flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; font-size: 10px; border-radius: 50%; color: var(--c-success); background: var(--c-success-muted); border: 1px solid var(--c-success-ring); }
+.jp-points i, .jp-points svg.j-ic { flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; font-size: 10px; border-radius: 50%; color: var(--c-success); background: var(--c-success-muted); border: 1px solid var(--c-success-ring); }
 
 .jp-pc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 28px; margin-top: 2px; }
 .jp-pc[hidden], .jp [hidden] { display: none !important; }
@@ -44,13 +45,15 @@
 }
 .jp-cta:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 14px 34px -8px rgba(var(--c-accent-rgb), .9), inset 0 1px 0 rgba(255, 255, 255, .4); }
 .jp-cta:active { transform: scale(.98); }
-#page-content .jp-cta, #page-content .jp-cta span, #page-content .jp-cta i { color: var(--on-accent, #0b0b10); }
+#page-content .jp-cta, #page-content .jp-cta span, #page-content .jp-cta i, #page-content .jp-cta svg.j-ic { color: var(--on-accent, #0b0b10); }
+#page-content .jp-cta svg.j-ic { width: 1.2em; height: 1.2em; }
 .jp-cta:focus-visible, .jp-bchip:focus-visible { outline: 2px solid var(--c-accent-fg); outline-offset: 2px; }
 .jp-price { display: flex; flex-direction: column; gap: 3px; }
 .jp-price b { font: 600 var(--fs-6, 20px)/1 var(--font); letter-spacing: -.02em; color: var(--c-text-primary); }
 .jp-price span { font-size: var(--fs-2, 12px); color: var(--c-text-tertiary); }
 .jp-note { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 0; max-width: 56ch; font-size: var(--fs-2, 12px); line-height: 1.5; color: var(--c-text-tertiary); }
-.jp-note i { margin-top: 2px; }
+.jp-note i, .jp-note svg.j-ic { margin-top: 2px; }
+.jp-note svg.j-ic { width: 1.2em; height: 1.2em; }
 
 /* example stage */
 .jp-stage { position: relative; min-width: 0; padding: 18px; border-radius: 12px; background: rgba(0, 0, 0, .28); border: 1px solid var(--c-border-default); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
@@ -64,7 +67,7 @@
 .jp-chip.jp-on { color: var(--c-accent-fg); border-color: rgba(var(--c-accent-rgb), .5); background: rgba(var(--c-accent-rgb), .14); animation: jp-glow 3.2s ease-in-out infinite; }
 .jp-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: var(--fs-2, 12px); color: var(--c-success); }
 .jp-bar { display: block; height: 5px; border-radius: 99px; background: var(--c-border-default); overflow: hidden; }
-.jp-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--c-accent); transform-origin: left; transform: scaleX(var(--w)); animation: jp-fill 1.1s var(--ease-snap, ease-out) both; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
+.jp-bar i, .jp-bar svg.j-ic { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--c-accent); transform-origin: left; transform: scaleX(var(--w)); animation: jp-fill 1.1s var(--ease-snap, ease-out) both; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
 .jp-cards { flex-direction: row; gap: 10px; }
 .jp-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; background: var(--c-bg-hover, rgba(255, 255, 255, .05)); border: 1px solid var(--c-border-default); animation: jp-in .55s var(--ease-snap, ease-out) both; animation-delay: calc(var(--i, 0) * 120ms); }
 .jp-card-t { font: 600 var(--fs-3, 13px)/1 var(--font); color: var(--c-text-primary); }
@@ -94,11 +97,13 @@
 .jp-bundle-h span { font-size: var(--fs-2, 12px); color: var(--c-text-tertiary); }
 .jp-bundle-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .jp-bchip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 13px; border-radius: 99px; cursor: pointer; font: 500 var(--fs-2, 12px)/1 var(--font); color: var(--c-text-primary); background: var(--c-bg-hover, rgba(255, 255, 255, .05)); border: 1px solid var(--c-border-default); transition: border-color .15s, background .15s, transform .15s var(--ease-snap, ease-out); }
-.jp-bchip i { color: var(--c-accent-fg); }
+.jp-bchip i, .jp-bchip svg.j-ic { color: var(--c-accent-fg); }
+.jp-bchip svg.j-ic { width: 1.2em; height: 1.2em; }
 .jp-bchip:hover { border-color: rgba(var(--c-accent-rgb), .5); background: rgba(var(--c-accent-rgb), .1); transform: translateY(-1px); }
 .jp-perks { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 12px; border-top: 1px solid var(--c-border-subtle); }
 .jp-perks span { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-2, 12px); color: var(--c-text-secondary); }
-.jp-perks i { font-size: 10px; color: var(--c-warning); }
+.jp-perks i, .jp-perks svg.j-ic { font-size: 10px; color: var(--c-warning); }
+.jp-perks svg.j-ic { width: 1.2em; height: 1.2em; }
 
 @keyframes jp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes jp-fill { from { transform: scaleX(0); } }

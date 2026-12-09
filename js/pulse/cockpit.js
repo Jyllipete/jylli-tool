@@ -28,18 +28,18 @@
   root.innerHTML = `<section class="pu-ck-hero" id="ck-hero">
       <div class="pu-ck-big"><div class="pu-ck-fps"><b id="ck-fps">–</b><small>FPS</small></div><div class="pu-ck-lows"><span id="ck-low1"></span><span id="ck-score"></span></div></div>
       <div class="pu-ck-ctl"><label class="pu-ck-sel"><span>${esc(T('ck_game'))}</span><select id="ck-game" class="pu-in"></select></label>
-        <button type="button" class="pu-cta" id="ck-boost"><i class="fa fa-bolt" aria-hidden="true"></i><span></span></button></div></section>
+        <button type="button" class="pu-cta" id="ck-boost">${JylliIcons.svg('bolt')}<span></span></button></div></section>
     <div class="pu-ck-grid"><div class="pu-ck-main">
       <section class="pu-stage"><div class="pu-stage-h"><div class="pu-eyebrow"><span class="pu-dot" id="ck-sdot" data-tone="idle"></span><span id="ck-sstate"></span></div>
-        <div class="pu-stage-a"><button type="button" class="pu-ghost" id="ck-mark"><i class="fa fa-flag" aria-hidden="true"></i><span>${esc(T('mark'))}</span></button></div></div>
+        <div class="pu-stage-a"><button type="button" class="pu-ghost" id="ck-mark">${JylliIcons.svg('flag')}<span>${esc(T('mark'))}</span></button></div></div>
         <div class="pu-river" id="ck-river" role="img" aria-label="${esc(T('riverAria'))}" data-hint="${esc(T('riverHint'))}"></div><dl class="pu-fps" id="ck-fpsdl"></dl></section>
       <aside class="pu-limiter" id="ck-lim" data-tone="idle" aria-live="polite"></aside>
       <div class="pu-vitals" id="ck-vitals">${UI.vitalsHtml(T)}</div></div>
     <div class="pu-ck-side">
-      <section class="pu-card"><h3 class="pu-h">${esc(T('receiptTitle'))}</h3><div id="ck-recv"></div><button type="button" class="pu-ghost" id="ck-fixmouse"><i class="fa fa-computer-mouse" aria-hidden="true"></i><span>${esc(T('fixMouse'))}</span></button></section>
+      <section class="pu-card"><h3 class="pu-h">${esc(T('receiptTitle'))}</h3><div id="ck-recv"></div><button type="button" class="pu-ghost" id="ck-fixmouse">${JylliIcons.svg('computer-mouse')}<span>${esc(T('fixMouse'))}</span></button></section>
       <section class="pu-card"><h3 class="pu-h">${esc(T('ck_cores'))}</h3><div class="pu-cores" id="ck-cores"></div><p class="pu-muted" id="ck-cores-n"></p></section>
-      <section class="pu-card"><div class="pu-stage-h"><h3 class="pu-h">${esc(T('ck_thermal'))}</h3><button type="button" class="pu-sec" id="ck-audit"><i class="fa fa-temperature-half" aria-hidden="true"></i><span>${esc(T('ck_auditRun'))}</span></button></div><div id="ck-thermal"><p class="pu-muted">${esc(T('ck_auditWhy'))}</p></div></section>
-      <section class="pu-card"><div class="pu-stage-h"><h3 class="pu-h">${esc(T('ck_procs'))}</h3><button type="button" class="pu-ghost" id="ck-proc-refresh"><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('ck_refresh'))}</span></button></div><div id="ck-procs"></div></section>
+      <section class="pu-card"><div class="pu-stage-h"><h3 class="pu-h">${esc(T('ck_thermal'))}</h3><button type="button" class="pu-sec" id="ck-audit">${JylliIcons.svg('temperature-half')}<span>${esc(T('ck_auditRun'))}</span></button></div><div id="ck-thermal"><p class="pu-muted">${esc(T('ck_auditWhy'))}</p></div></section>
+      <section class="pu-card"><div class="pu-stage-h"><h3 class="pu-h">${esc(T('ck_procs'))}</h3><button type="button" class="pu-ghost" id="ck-proc-refresh">${JylliIcons.svg('rotate')}<span>${esc(T('ck_refresh'))}</span></button></div><div id="ck-procs"></div></section>
     </div></div>`
 
   const river = window.JylliPulseRiverView.mount($('ck-river'), { mode: 'live', label: (col, i, n) => {
@@ -62,7 +62,7 @@
     const active = S.boost.active
     b.disabled = S.busy || (!active && !S.selected)
     b.querySelector('span').textContent = S.busy ? T('ctaWorking') : active ? T('ctaEnd') : S.selected ? T('ctaBoost', { game: presetName(S.selected) }) : T('ctaChoose')
-    b.querySelector('i').className = 'fa fa-' + (S.busy ? 'circle-notch' : active ? 'stop' : 'bolt')
+    JylliIcons.swap(b.querySelector('i, svg'), S.busy ? 'circle-notch' : active ? 'stop' : 'bolt')
   }
   function paintLive() {
     const L = S.live; if (!L) return
@@ -128,7 +128,7 @@
   // ── thermal audit ──
   function paintThermal() {
     const host = $('ck-thermal'), t = S.thermal
-    if (S.audit) { host.innerHTML = `<p class="pu-muted" id="ck-audit-p">${esc(T('ck_auditRunning', { n: 0, of: 10 }))}</p><div class="pu-prog"><i id="ck-audit-bar" style="--w:0%"></i></div>`; return }
+    if (S.audit) { host.innerHTML = `<p class="pu-muted" id="ck-audit-p">${esc(T('ck_auditRunning', { n: 0, of: 10 }))}</p><div class="pu-prog"><i id="ck-audit-bar"></i></div>`; return }
     if (!t) { host.innerHTML = `<p class="pu-muted">${esc(T('ck_auditWhy'))}</p>`; return }
     if (!t.ok) { host.innerHTML = `<p class="pu-muted">${esc(T('ck_auditFail'))}</p>`; return }
     const sev = { none: 'ok', light: 'ok', moderate: 'warn', heavy: 'danger' }[t.severity] || 'idle'

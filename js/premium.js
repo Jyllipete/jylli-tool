@@ -44,7 +44,7 @@
     switch (tab) {
       case 'pulse': return `<div class="jp-pv"><div class="jp-chips"><span class="jp-chip jp-on">FiveM</span><span class="jp-chip">CS2</span><span class="jp-chip">Valorant</span></div>
         ${row('Timer', '0.5 ms', 1, 'ok')}${row('Priority', 'High', 2, 'ok')}${row('CPU cores', '8 / 8', 3, 'ok')}${row('Background apps', T('pvPulseBg'), 4)}
-        <div class="jp-foot"><i class="fa fa-rotate-left"></i>${T('pvPulseRestore')}</div></div>`
+        <div class="jp-foot">${JylliIcons.svg('rotate-left')}${T('pvPulseRestore')}</div></div>`
       case 'games': return `<div class="jp-pv jp-cards">${['FiveM', 'CS2', 'Rust'].map((g, i) => `<div class="jp-card" style="--i:${i + 1}"><div class="jp-card-t">${g}</div>${bar([86, 64, 72][i], i + 1)}<div class="jp-card-s">${[12, 9, 7][i]} ${T('pvTweaks')}</div></div>`).join('')}</div>`
       case 'fivem': return `<div class="jp-pv jp-split"><svg viewBox="0 0 80 80" class="jp-ring" aria-hidden="true"><circle cx="40" cy="40" r="32" class="jp-ring-bg"/><circle cx="40" cy="40" r="32" class="jp-ring-fg" pathLength="100"/></svg>
         <div class="jp-col">${row(T('pvFivemRow1'), T('pvFivemTier'), 1, 'ok')}${row(T('pvFivemRow2'), T('pvFivemTweaks'), 2)}${row(T('pvFivemRow3'), T('pvFivemCache'), 3)}</div></div>`
@@ -52,7 +52,7 @@
         <polyline class="jp-line" pathLength="100" points="0,52 20,50 40,53 60,49 80,51 95,12 105,48 125,52 150,50 170,53 190,49 220,51"/><circle class="jp-spot" cx="95" cy="12" r="3.5"/></svg>
         ${row('nvlddmkm.sys', T('pvLatSpike'), 1, 'bad')}${row('ndis.sys', 'OK', 2, 'ok')}</div>`
       case 'bios': return `<div class="jp-pv">${row('XMP / EXPO', T('pvBiosLow'), 1, 'ok')}${row('Hyper-V', T('pvBiosLow'), 2, 'ok')}${row('C-States', T('pvBiosMid'), 3, 'warn')}${row('Resizable BAR', T('pvBiosMid'), 4, 'warn')}
-        <div class="jp-foot"><i class="fa fa-shield-halved"></i>${T('pvBiosVerify')}</div></div>`
+        <div class="jp-foot">${JylliIcons.svg('shield-halved')}${T('pvBiosVerify')}</div></div>`
       case 'scheduler': return `<div class="jp-pv"><div class="jp-week">${[0, 1, 2, 3, 4, 5, 6].map(d => `<span class="${d === 6 ? 'jp-day jp-on' : 'jp-day'}" style="--i:${d}"></span>`).join('')}</div>
         ${row(T('pvSchedClean'), T('pvSchedWeekly'), 1, 'ok')}${row(T('pvSchedRestore'), T('pvSchedMonthly'), 2)}</div>`
       case 'gpu': return `<div class="jp-pv jp-split"><svg viewBox="0 0 80 50" class="jp-gauge" aria-hidden="true"><path class="jp-ring-bg" d="M8 44A32 32 0 0 1 72 44" pathLength="100"/><path class="jp-ring-fg" d="M8 44A32 32 0 0 1 72 44" pathLength="100"/></svg>
@@ -94,23 +94,23 @@
     el.innerHTML = `
       <div class="jp-hero">
         <div class="jp-copy">
-          <span class="jp-badge"><i class="fa fa-crown" aria-hidden="true"></i>${tg('badge')}</span>
+          <span class="jp-badge">${JylliIcons.svg('crown')}${tg('badge')}</span>
           <h2 class="jp-title">${tg('head_' + tab)}</h2>
           <p class="jp-lead">${tg('lead_' + tab)}</p>
-          <ul class="jp-points">${[1, 2, 3].map(n => `<li><i class="fa fa-check" aria-hidden="true"></i>${tg('b' + n + '_' + tab)}</li>`).join('')}</ul>
+          <ul class="jp-points">${[1, 2, 3].map(n => `<li>${JylliIcons.svg('check')}${tg('b' + n + '_' + tab)}</li>`).join('')}</ul>
           <div class="jp-pc" ${pc || wantGames ? '' : 'hidden'}><span class="jp-pc-h">${tg('onYourPc')}</span><span class="jp-facts">${pc}<span id="jp-games-slot"></span></span></div>
           <div class="jp-cta-row">
-            <button type="button" class="jp-cta" data-tour="prolock-cta"><i class="fa fa-crown" aria-hidden="true"></i><span>${tg('cta').replace('{name}', tg('name_' + tab))}</span></button>
+            <button type="button" class="jp-cta" data-tour="prolock-cta">${JylliIcons.svg('crown')}<span>${tg('cta').replace('{name}', tg('name_' + tab))}</span></button>
             <div class="jp-price"><b>${tg('price')}</b><span>${tg('priceNote')}</span></div>
           </div>
-          <p class="jp-note"><i class="fa fa-lock-open" aria-hidden="true"></i>${tg('freeStays')} ${tg('deliveryNote')}</p>
+          <p class="jp-note">${JylliIcons.svg('lock-open')}${tg('freeStays')} ${tg('deliveryNote')}</p>
         </div>
         <div class="jp-stage" aria-hidden="true">${previewHtml(tab, tg)}<span class="jp-ex">${tg('example')}</span></div>
       </div>
       <div class="jp-bundle">
         <div class="jp-bundle-h"><b>${tg('bundleTitle')}</b><span>${tg('bundleSub')}</span></div>
-        <div class="jp-bundle-chips">${ORDER.filter(t => t !== tab).map(t => `<button type="button" class="jp-bchip" data-go="${t}"><i class="fa fa-${TABS[t].icon}" aria-hidden="true"></i>${tg('name_' + t)}</button>`).join('')}</div>
-        <div class="jp-perks">${['perkMax', 'perkAria', 'perkHud', 'perkAuto'].map(k => `<span><i class="fa fa-crown" aria-hidden="true"></i>${tg(k)}</span>`).join('')}</div>
+        <div class="jp-bundle-chips">${ORDER.filter(t => t !== tab).map(t => `<button type="button" class="jp-bchip" data-go="${t}">${JylliIcons.svg(TABS[t].icon)}${tg('name_' + t)}</button>`).join('')}</div>
+        <div class="jp-perks">${['perkMax', 'perkAria', 'perkHud', 'perkAuto'].map(k => `<span>${JylliIcons.svg('crown')}${tg(k)}</span>`).join('')}</div>
       </div>`
     c.appendChild(el)
     el.querySelector('.jp-cta').addEventListener('click', open)

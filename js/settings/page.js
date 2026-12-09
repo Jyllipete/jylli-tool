@@ -121,7 +121,7 @@
     // ── shell ──
     const bannerSlot = el('div', 'nt-banner-slot'); bannerSlot.id = 'fingerprint-slot'
     const top = el('div', 'st-top')
-    top.innerHTML = `<form class="st-search" role="search" novalidate><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="st-search-input" autocomplete="off" spellcheck="false" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('searchPh'))}"><span class="st-count mono" aria-live="polite"></span><kbd aria-hidden="true">/</kbd></form>`
+    top.innerHTML = `<form class="st-search" role="search" novalidate>${JylliIcons.svg('magnifying-glass')}<input type="search" id="st-search-input" autocomplete="off" spellcheck="false" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('searchPh'))}"><span class="st-count mono" aria-live="polite"></span><kbd aria-hidden="true">/</kbd></form>`
     const tiles = el('div', 'st-tiles'); tiles.setAttribute('role', 'group'); tiles.setAttribute('aria-label', T('statusLabel'))
     const body = el('div', 'st-body')
     const rail = el('nav', 'st-rail'); rail.setAttribute('aria-label', T('navLabel'))
@@ -200,13 +200,13 @@
       },
       gaming: h => {
         const list = rows(['silentModeEnabled', 'lowResourceMode', 'thermalGuardEnabled', 'ariaEnabled', 'ariaFpsHudEnabled'], h)
-        return V.group(list) + (h ? '' : `<p class="st-aside"><i class="fa fa-bolt" aria-hidden="true"></i><span>${esc(U('launchRulesManaged'))}</span><button type="button" class="nt-link" data-act="pulse" data-fk="pulse">${esc(U('launchRulesTitle'))}</button></p>`)
+        return V.group(list) + (h ? '' : `<p class="st-aside">${JylliIcons.svg('bolt')}<span>${esc(U('launchRulesManaged'))}</span><button type="button" class="nt-link" data-act="pulse" data-fk="pulse">${esc(U('launchRulesTitle'))}</button></p>`)
       },
       sensors: h => block('sensors', () => V.sensors(ctx), h),
       discord: h => {
         const list = rows(['discordRpcEnabled', 'discordPresence.detail', 'discordPresence.showGame', 'discordPresence.whenHidden', 'discordPresence.buttons'], h)
         if (!list.length) return ''
-        return `<div class="st-dp-grid"><div>${V.group(list)}</div><div class="st-dp-col">${V.discordLive(ctx)}<p class="st-aside"><i class="fa fa-user-shield" aria-hidden="true"></i><span>${esc(U('dpPrivacy'))}</span></p></div></div>`
+        return `<div class="st-dp-grid"><div>${V.group(list)}</div><div class="st-dp-col">${V.discordLive(ctx)}<p class="st-aside">${JylliIcons.svg('user-shield')}<span>${esc(U('dpPrivacy'))}</span></p></div></div>`
       },
       account: h => block('account', () => V.account(ctx), h),
       privacy: h => V.group(rows(['analyticsConsent'], h).concat(block('report', () => V.report(ctx), h) || []))
@@ -257,8 +257,8 @@
       let list = []
       const dismissed = Date.now() - (settings.fingerprintDismissedTs || 0) < 7 * 86400000
       if (!dismissed) { try { list = scanFingerprintMismatches() } catch (e) { list = [] } }
-      setHtml(bannerSlot, list.length ? `<div class="nt-banner" id="fingerprint-banner"><span class="nt-banner-ico"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i></span><div class="nt-banner-t"><b>${esc(U('fingerprintBannerTitle'))}</b><span>${esc(T(list.length === 1 ? 'fingerprint_1' : 'fingerprint', { n: list.length }))}</span></div>
-        <button type="button" class="nt-sec sm" data-act="fp-review" data-arg="${esc(list[0].id)}">${esc(U('fingerprintBannerReview').replace(/\s*→\s*$/, ''))}</button><button type="button" class="st-icobtn" data-act="fp-dismiss" aria-label="${esc(U('fingerprintDismiss'))}" title="${esc(U('fingerprintDismiss'))}"><i class="fa fa-xmark" aria-hidden="true"></i></button></div>` : '')
+      setHtml(bannerSlot, list.length ? `<div class="nt-banner" id="fingerprint-banner"><span class="nt-banner-ico">${JylliIcons.svg('triangle-exclamation')}</span><div class="nt-banner-t"><b>${esc(U('fingerprintBannerTitle'))}</b><span>${esc(T(list.length === 1 ? 'fingerprint_1' : 'fingerprint', { n: list.length }))}</span></div>
+        <button type="button" class="nt-sec sm" data-act="fp-review" data-arg="${esc(list[0].id)}">${esc(U('fingerprintBannerReview').replace(/\s*→\s*$/, ''))}</button><button type="button" class="st-icobtn" data-act="fp-dismiss" aria-label="${esc(U('fingerprintDismiss'))}" title="${esc(U('fingerprintDismiss'))}">${JylliIcons.svg('xmark')}</button></div>` : '')
     }
     function paintAll() {
       if (S.disposed) return

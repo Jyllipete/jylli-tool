@@ -19,8 +19,8 @@
 
 /* ── switch ── */
 .gx-sw { position: relative; width: 42px; height: 24px; flex: none; border-radius: 999px; border: 1px solid var(--hairline-strong); background: var(--surface-3); cursor: pointer; padding: 0; transition: background var(--gx-t), border-color var(--gx-t); }
-.gx-sw i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-text-secondary); transition: transform var(--gx-t) var(--ease-out-expo, ease-out), background var(--gx-t); }
-.gx-sw[aria-checked="true"] { background: var(--c-accent); border-color: transparent; } .gx-sw[aria-checked="true"] i { transform: translateX(18px); background: var(--on-accent, #fff); }
+.gx-sw i, .gx-sw svg.j-ic { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-text-secondary); transition: transform var(--gx-t) var(--ease-out-expo, ease-out), background var(--gx-t); }
+.gx-sw[aria-checked="true"] { background: var(--c-accent); border-color: transparent; } .gx-sw[aria-checked="true"] i { transform: translateX(18px); background: var(--on-accent, white); }
 .gx-sw:disabled { opacity: .45; cursor: progress; }
 
 /* ── chips ── */
@@ -98,7 +98,9 @@
 /* ── ledger ── */
 .gx-ev { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .gx-ev li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--hairline-strong); font-size: 12.5px; line-height: 1.5; color: var(--c-text-secondary); } .gx-ev li:first-child { border-top: 0; }
-.gx-ev li i { font-size: 12px; color: var(--c-text-tertiary); } .gx-ev li[data-tone="ok"] i { color: var(--c-success); } .gx-ev li[data-tone="bad"] { color: var(--c-text-primary); } .gx-ev li[data-tone="bad"] i { color: var(--c-danger); } .gx-ev li[data-tone="info"] i { color: var(--c-info); }
+.gx-ev li i, .gx-ev li svg.j-ic { font-size: 12px; color: var(--c-text-tertiary); }
+.gx-ev li svg.j-ic { width: 1.2em; height: 1.2em; } .gx-ev li[data-tone="ok"] i { color: var(--c-success); } .gx-ev li[data-tone="bad"] { color: var(--c-text-primary); } .gx-ev li[data-tone="bad"] i { color: var(--c-danger); } .gx-ev li[data-tone="info"] i, .gx-ev li[data-tone="info"] svg.j-ic { color: var(--c-info); }
+ .gx-ev li[data-tone="info"] svg.j-ic { width: 1.2em; height: 1.2em; }
 .gx-ev time, .gx-hist time { font-family: var(--font-mono); font-size: 11px; color: var(--c-text-tertiary); font-variant-numeric: tabular-nums; }
 .gx-hist { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .gx-hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; font-size: 12.5px; color: var(--c-text-secondary); } .gx-hist em { font-style: normal; color: var(--c-text-tertiary); }
 

@@ -56,7 +56,7 @@
     d.hidden = n === 0
     document.body.classList.toggle('has-stage', n > 0)
     if (!n) { d.innerHTML = ''; return }
-    d.innerHTML = `<span class="j-stage-count"><i class="fa fa-layer-group" aria-hidden="true"></i> ${esc(t(n === 1 ? 'stageOne' : 'stageMany', { n }))}</span>
+    d.innerHTML = `<span class="j-stage-count">${JylliIcons.svg('layer-group')} ${esc(t(n === 1 ? 'stageOne' : 'stageMany', { n }))}</span>
       <span class="j-grow"></span>
       <button type="button" class="j-btn j-btn-ghost j-btn-sm" id="stage-discard">${esc(tUI('stageDiscard'))}</button>
       <button type="button" class="j-btn j-btn-sm" id="stage-review">${esc(tUI('stageReview'))}</button>
@@ -70,7 +70,7 @@
   function mark(id) {
     const badge = document.getElementById(`badge-${id}`)
     if (!badge) return
-    if (staged.has(id)) { badge.innerHTML = `<i class="fa fa-layer-group"></i> ${esc(tUI('stageStaged'))}`; badge.className = 'tweak-badge staged' }
+    if (staged.has(id)) { badge.innerHTML = `${JylliIcons.svg('layer-group')} ${esc(tUI('stageStaged'))}`; badge.className = 'tweak-badge staged' }
     else { badge.innerHTML = typeof badgeText === 'function' ? badgeText(id) : ''; badge.className = 'tweak-badge ' + (typeof badgeClass === 'function' ? badgeClass(id) : '') }
   }
 

@@ -73,8 +73,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = V
   if (typeof document === 'undefined') return
 
-  const loadingHtml = (ctx, k) => `<div class="db-wait"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i><span>${ctx.esc(ctx.T(k))}</span></div>`
-  const errHtml = (ctx, retry) => `<div class="db-wait err"><i class="fa fa-triangle-exclamation" aria-hidden="true"></i><span>${ctx.esc(ctx.T('loadFailed'))}</span><button type="button" class="db-sec sm" data-retry>${ctx.esc(ctx.T('retry'))}</button></div>`
+  const loadingHtml = (ctx, k) => `<div class="db-wait">${JylliIcons.svg('spinner', { cls: 'j-spin' })}<span>${ctx.esc(ctx.T(k))}</span></div>`
+  const errHtml = (ctx, retry) => `<div class="db-wait err">${JylliIcons.svg('triangle-exclamation')}<span>${ctx.esc(ctx.T('loadFailed'))}</span><button type="button" class="db-sec sm" data-retry>${ctx.esc(ctx.T('retry'))}</button></div>`
   const when = (ctx, ts) => { const d = Math.floor((Date.now() - ts) / DAY); return d < 1 ? ctx.T('agoToday') : d < 60 ? ctx.T('agoDays', { n: d }) : d < 700 ? ctx.T('agoMonths', { n: Math.round(d / 30) }) : ctx.T('agoYears', { n: Math.round(d / 365) }) }
   const holdOr = (btn, run) => { if (root.JylliHold) root.JylliHold.attach(btn, 650, run); btn.addEventListener('click', () => { if (!(root.JylliFriction && root.JylliFriction.holdToApply())) run() }) }
   const label = (ctx, id) => id.startsWith('shell:') ? ctx.T('shellEntry', { id: id.slice(6) }) : ctx.nameOf(id)
@@ -90,7 +90,7 @@
       const items = ads(), on = items.filter(i => i.state === 'on')
       if (!local.init && items.length) { local.init = true; on.forEach(i => { const v = ctx.S.verdicts[i.id]; if (v && v.lane === 'safe') local.sel.add(i.id) }); local.cur = Object.keys(PINS).find(s => active(s).length) || 'lock' }
       for (const id of [...local.sel]) if (!on.some(i => i.id === id)) local.sel.delete(id)
-      const pins = Object.entries(PINS).map(([s, [x, y]]) => { const n = active(s).length; return `<button type="button" class="db-pin${n ? ' on' : ' off'}${local.cur === s ? ' cur' : ''}" data-surface="${s}" style="left:${x}%;top:${y}%" aria-label="${esc(T('surface_' + s))}: ${n ? esc(T('adsOn', { n })) : esc(T('adsOff'))}">${n ? `<b>${n}</b>` : '<i class="fa fa-check" aria-hidden="true"></i>'}</button>` }).join('')
+      const pins = Object.entries(PINS).map(([s, [x, y]]) => { const n = active(s).length; return `<button type="button" class="db-pin${n ? ' on' : ' off'}${local.cur === s ? ' cur' : ''}" data-surface="${s}" style="left:${x}%;top:${y}%" aria-label="${esc(T('surface_' + s))}: ${n ? esc(T('adsOn', { n })) : esc(T('adsOff'))}">${n ? `<b>${n}</b>` : '' + JylliIcons.svg('check') + ''}</button>` }).join('')
       const list = ads().filter(i => !local.cur || i.surface === local.cur)
       const rows = list.map(i => `<label class="db-ad${i.state === 'on' ? '' : ' off'}"><input type="checkbox" data-ad="${esc(i.id)}"${local.sel.has(i.id) ? ' checked' : ''}${i.state === 'on' ? '' : ' disabled'}><span class="db-ad-k"></span>
         <span class="db-ad-t"><b>${esc(ctx.nameOf(i.id))}</b><em>${esc(T('d_' + i.id))}</em></span><span class="db-chip-i ${i.state === 'on' ? 'warn' : 'keep'}">${esc(T(i.state === 'on' ? 'adOn' : 'adOffNow'))}</span></label>`).join('')
@@ -102,7 +102,7 @@
           <div class="db-win db-w-start"><span class="db-w-t">${esc(T('surface_start'))}</span><div class="db-w-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div><i class="db-w-rec"></i></div>
           <div class="db-taskbar"><i class="db-tb-w"></i><i class="db-tb-s"></i><i class="db-tb-search"></i><i class="db-tb-tray"></i></div>${pins}</div>
         <div class="db-adside"><h4>${esc(T('surface_' + (local.cur || 'lock')))}</h4><div class="db-ads">${rows || `<p class="db-empty">${esc(T('nothingHere'))}</p>`}</div>
-          <div class="db-adact"><button type="button" class="db-cta" data-act="go"${local.sel.size && !local.busy ? '' : ' disabled'}><i class="fa fa-ban" aria-hidden="true"></i><span>${esc(T('adsGo', { n: local.sel.size }))}</span></button>
+          <div class="db-adact"><button type="button" class="db-cta" data-act="go"${local.sel.size && !local.busy ? '' : ' disabled'}>${JylliIcons.svg('ban')}<span>${esc(T('adsGo', { n: local.sel.size }))}</span></button>
           <button type="button" class="db-sec sm" data-act="all">${esc(T('adsAll'))}</button></div><p class="db-note">${esc(T('adsUndo'))}</p></div></div></section>`
       const go = host.querySelector('[data-act="go"]'); if (go) holdOr(go, run)
     }
@@ -132,8 +132,8 @@
   V.programs = function (host, ctx) {
     const { T, esc } = ctx
     const L = { apps: [], sel: new Set(), q: '', filter: 'all', sort: 'name', dir: 1, state: 'idle', busy: false }
-    host.innerHTML = `<section class="db-prog"><header class="db-sec-h"><div><h3>${esc(T('pgTitle'))}</h3><p>${esc(T('pgSub'))}</p></div><button type="button" class="db-sec" data-act="load"><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('pgLoad'))}</span></button></header>
-      <div class="db-tools"><label class="db-search"><i class="fa fa-magnifying-glass" aria-hidden="true"></i><input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label>
+    host.innerHTML = `<section class="db-prog"><header class="db-sec-h"><div><h3>${esc(T('pgTitle'))}</h3><p>${esc(T('pgSub'))}</p></div><button type="button" class="db-sec" data-act="load">${JylliIcons.svg('rotate')}<span>${esc(T('pgLoad'))}</span></button></header>
+      <div class="db-tools"><label class="db-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label>
       <div class="db-chips" data-fx></div><div class="db-chips" data-sx></div></div><div data-body></div><div class="db-bar-act" data-bar hidden></div><div data-prog class="db-run-prog" hidden></div></section>`
     const body = host.querySelector('[data-body]'), bar = host.querySelector('[data-bar]'), prog = host.querySelector('[data-prog]')
     const chipsF = host.querySelector("[data-fx]"), chipsS = host.querySelector("[data-sx]")
@@ -145,7 +145,7 @@
       const chosen = L.apps.filter(a => L.sel.has(a.key)), bytes = chosen.reduce((s, a) => s + a.size, 0)
       bar.hidden = !chosen.length
       if (!chosen.length) return
-      bar.innerHTML = `<span>${esc(T('pgSelected', { n: chosen.length }))}${bytes ? ' · ' + esc(T('pgFree', { s: ctx.fmt(bytes) })) : ''}</span><span class="db-note">${esc(T('pgNoUndo'))}</span><button type="button" class="db-cta" data-act="go"><i class="fa fa-trash" aria-hidden="true"></i><span>${esc(T('pgUninstall', { n: chosen.length }))}</span></button>`
+      bar.innerHTML = `<span>${esc(T('pgSelected', { n: chosen.length }))}${bytes ? ' · ' + esc(T('pgFree', { s: ctx.fmt(bytes) })) : ''}</span><span class="db-note">${esc(T('pgNoUndo'))}</span><button type="button" class="db-cta" data-act="go">${JylliIcons.svg('trash')}<span>${esc(T('pgUninstall', { n: chosen.length }))}</span></button>`
       holdOr(bar.querySelector('[data-act="go"]'), uninstall)
     }
     function paint() {
@@ -159,7 +159,7 @@
       body.innerHTML = head + (rows.length ? `<div class="db-plist">${rows.map(a => `<article class="db-prow${a.system ? ' sys' : ''}${L.sel.has(a.key) ? ' on' : ''}" data-key="${esc(a.key)}">
         <label class="db-check"><input type="checkbox" data-pk="${esc(a.key)}"${L.sel.has(a.key) ? ' checked' : ''}${a.system ? ' disabled' : ''} aria-label="${esc(a.name)}"><span></span></label>
         <div class="db-main"><div class="db-name">${esc(a.name)}${a.version ? `<small>${esc(a.version)}</small>` : ''}</div><div class="db-desc">${esc(a.publisher || '')}</div>
-          <div class="db-chips-i">${a.system ? `<span class="db-chip-i keep"><i class="fa fa-lock" aria-hidden="true"></i>${esc(T('pgSystem'))}</span>` : ''}${a.oem ? `<span class="db-chip-i warn">${esc(T('pgOem'))}</span>` : ''}${a.last ? `<span class="db-chip-i${Date.now() - a.last.ts > 180 * DAY ? ' warn' : ''}" title="${esc(new Date(a.last.ts).toLocaleDateString())}">${esc(T('pgOpened', { when: when(ctx, a.last.ts) }))}${a.last.count ? ` · ${a.last.count}×` : ''}</span>` : (a.system ? '' : `<span class="db-chip-i">${esc(T('pgNoRecord'))}</span>`)}</div></div>
+          <div class="db-chips-i">${a.system ? `<span class="db-chip-i keep">${JylliIcons.svg('lock')}${esc(T('pgSystem'))}</span>` : ''}${a.oem ? `<span class="db-chip-i warn">${esc(T('pgOem'))}</span>` : ''}${a.last ? `<span class="db-chip-i${Date.now() - a.last.ts > 180 * DAY ? ' warn' : ''}" title="${esc(new Date(a.last.ts).toLocaleDateString())}">${esc(T('pgOpened', { when: when(ctx, a.last.ts) }))}${a.last.count ? ` · ${a.last.count}×` : ''}</span>` : (a.system ? '' : `<span class="db-chip-i">${esc(T('pgNoRecord'))}</span>`)}</div></div>
         <div class="db-size"><div class="db-num">${a.size ? (() => { const p = ctx.parts(a.size); return `<b>${esc(p.v)}</b><small>${esc(p.u)}</small>` })() : '<b class="muted">–</b>'}</div><div class="db-state">${esc(a.date)}</div></div></article>`).join('')}</div>` : `<p class="db-empty">${esc(T('noMatch'))}</p>`)
       barPaint()
     }
@@ -176,10 +176,10 @@
     async function uninstall() {
       if (L.busy) return
       const chosen = L.apps.filter(a => L.sel.has(a.key)); if (!chosen.length) return
-      try { await root.showConfirm({ title: T('pgConfirmTitle', { n: chosen.length }), body: `<div class="db-confirm-list">${chosen.slice(0, 12).map(a => `<div>• ${esc(a.name)}</div>`).join('')}${chosen.length > 12 ? `<div>… +${chosen.length - 12}</div>` : ''}</div><p>${esc(T('pgConfirmBody'))}</p>`, okText: T('pgUninstall', { n: chosen.length }), okStyle: 'danger', icon: 'fa-trash' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('pgConfirmTitle', { n: chosen.length }), body: `<div class="db-confirm-list">${chosen.slice(0, 12).map(a => `<div>• ${esc(a.name)}</div>`).join('')}${chosen.length > 12 ? `<div>… +${chosen.length - 12}</div>` : ''}</div><p>${esc(T('pgConfirmBody'))}</p>`, okText: T('pgUninstall', { n: chosen.length }), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }
       L.busy = true; prog.hidden = false; prog.innerHTML = `<div class="db-run-l">${esc(T('rpCreating'))}</div><div class="db-run-t"><i></i></div>`
       let rp = null; try { rp = await root.api.createRestorePoint('JylliTool_Debloat') } catch (e) { rp = null }
-      if (!rp || rp.ok === false) { let go = false; try { await root.showConfirm({ title: T('rpFailTitle'), body: esc(T('rpFailBody')), okText: T('rpFailGo'), okStyle: 'danger', icon: 'fa-shield-halved' }); go = true } catch (e) { /* stay */ } if (!go) { L.busy = false; prog.hidden = true; return } }
+      if (!rp || rp.ok === false) { let go = false; try { await root.showConfirm({ title: T('rpFailTitle'), body: esc(T('rpFailBody')), okText: T('rpFailGo'), okStyle: 'danger', icon: 'shield-halved' }); go = true } catch (e) { /* stay */ } if (!go) { L.busy = false; prog.hidden = true; return } }
       const unsub = root.api.onDebloatProgress ? root.api.onDebloatProgress(p => { prog.innerHTML = `<div class="db-run-l">${esc(T('pgRemoving', { a: p.current, b: p.total, name: p.pkg || '' }))}</div><div class="db-run-t"><i style="width:${Math.round((p.current / Math.max(1, p.total)) * 100)}%"></i></div>` }) : null
       let res = []
       try { res = await root.api.uninstallWin32Apps(chosen.map(a => ({ name: a.name, key: a.key }))) } catch (e) { res = [] }
@@ -210,14 +210,14 @@
       dev.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('devTitle'))}</h3><p>${esc(T('devSub'))}</p></div></header>${loadingHtml(ctx, 'devScanning')}`
       try { devices = await root.api.getUnusedDevices() } catch (e) { dev.innerHTML = errHtml(ctx).replace('data-retry', 'data-retry="dev"'); return }
       devices = Array.isArray(devices) ? devices : []
-      dev.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('devTitle'))}</h3><p>${esc(T('devSub'))}</p></div><button type="button" class="db-sec sm" data-act="dev-load"><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('rescan'))}</span></button></header>
+      dev.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('devTitle'))}</h3><p>${esc(T('devSub'))}</p></div><button type="button" class="db-sec sm" data-act="dev-load">${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></header>
         ${devices.length ? `<div class="db-plist">${devices.map((d, i) => `<article class="db-prow on"><label class="db-check"><input type="checkbox" data-dev="${i}" checked aria-label="${esc(d.name)}"><span></span></label><div class="db-main"><div class="db-name">${esc(d.name)}</div><div class="db-desc">${esc(d.cls || '')}</div></div><div class="db-size"><div class="db-state">${esc(T(d.present ? 'devError' : 'devGhost'))}</div></div></article>`).join('')}</div>
-        <div class="db-bar-act"><span class="db-note">${esc(T('devNote'))}</span><button type="button" class="db-cta" data-act="dev-go"><i class="fa fa-plug-circle-xmark" aria-hidden="true"></i><span>${esc(T('devRemove'))}</span></button></div>` : `<p class="db-empty"><i class="fa fa-circle-check" aria-hidden="true"></i> ${esc(T('devNone'))}</p>`}`
+        <div class="db-bar-act"><span class="db-note">${esc(T('devNote'))}</span><button type="button" class="db-cta" data-act="dev-go">${JylliIcons.svg('plug-circle-xmark')}<span>${esc(T('devRemove'))}</span></button></div>` : `<p class="db-empty">${JylliIcons.svg('circle-check')} ${esc(T('devNone'))}</p>`}`
       const go = dev.querySelector('[data-act="dev-go"]'); if (go) holdOr(go, removeDevices)
     }
     async function removeDevices() {
       const chosen = devices.filter((d, i) => dev.querySelector(`[data-dev="${i}"]`)?.checked); if (!chosen.length) return
-      try { await root.showConfirm({ title: T('devConfirm', { n: chosen.length }), body: esc(T('devConfirmBody')), okText: T('devRemove'), okStyle: 'warning', icon: 'fa-microchip' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('devConfirm', { n: chosen.length }), body: esc(T('devConfirmBody')), okText: T('devRemove'), okStyle: 'warning', icon: 'microchip' }) } catch (e) { return }
       dev.querySelector('[data-act="dev-go"]').disabled = true
       try { await root.api.removeDevices(chosen.map(d => d.id)) } catch (e) { /* the rescan shows the truth */ }
       ctx.toast('', T('devDone', { n: chosen.length }), 'ok', 3500)
@@ -228,14 +228,14 @@
       try { shells = await root.api.getShellExtensions() } catch (e) { sh.innerHTML = errHtml(ctx).replace('data-retry', 'data-retry="shell"'); return }
       shells = Array.isArray(shells) ? shells : []
       const orphan = shells.filter(s => !s.dllExists).length
-      sh.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('shellTitle'))}</h3><p>${esc(T('shellSub'))}</p></div><button type="button" class="db-sec sm" data-act="shell-load"><i class="fa fa-rotate" aria-hidden="true"></i><span>${esc(T('rescan'))}</span></button></header>
+      sh.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('shellTitle'))}</h3><p>${esc(T('shellSub'))}</p></div><button type="button" class="db-sec sm" data-act="shell-load">${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></header>
         ${shells.length ? `<p class="db-prog-sum"><b>${shells.length}</b> ${esc(T('shellFound'))} · <b>${orphan}</b> ${esc(T('shellOrphans'))}</p><div class="db-plist">${shells.map((s, i) => `<article class="db-prow${s.dllExists ? '' : ' on'}"><label class="db-check"><input type="checkbox" data-sh="${i}"${s.dllExists ? '' : ' checked'} aria-label="${esc(s.name || s.clsid)}"><span></span></label><div class="db-main"><div class="db-name">${esc(s.name || s.clsid)}</div><div class="db-desc mono">${esc(s.dllPath || T('shellNoDll'))}</div></div><div class="db-size"><span class="db-chip-i ${s.dllExists ? 'keep' : 'warn'}">${esc(T(s.dllExists ? 'shellActive' : 'shellOrphan'))}</span></div></article>`).join('')}</div>
-        <div class="db-bar-act"><span class="db-note">${esc(T('shellNote'))}</span><button type="button" class="db-cta" data-act="shell-go"><i class="fa fa-ban" aria-hidden="true"></i><span>${esc(T('shellRemove'))}</span></button></div>` : `<p class="db-empty"><i class="fa fa-circle-check" aria-hidden="true"></i> ${esc(T('shellNone'))}</p>`}`
+        <div class="db-bar-act"><span class="db-note">${esc(T('shellNote'))}</span><button type="button" class="db-cta" data-act="shell-go">${JylliIcons.svg('ban')}<span>${esc(T('shellRemove'))}</span></button></div>` : `<p class="db-empty">${JylliIcons.svg('circle-check')} ${esc(T('shellNone'))}</p>`}`
       const go = sh.querySelector('[data-act="shell-go"]'); if (go) holdOr(go, removeShell)
     }
     async function removeShell() {
       const chosen = shells.filter((s, i) => sh.querySelector(`[data-sh="${i}"]`)?.checked); if (!chosen.length) return
-      try { await root.showConfirm({ title: T('shellConfirm', { n: chosen.length }), body: esc(T('shellConfirmBody')), okText: T('shellRemove'), okStyle: 'danger', icon: 'fa-ban' }) } catch (e) { return }
+      try { await root.showConfirm({ title: T('shellConfirm', { n: chosen.length }), body: esc(T('shellConfirmBody')), okText: T('shellRemove'), okStyle: 'danger', icon: 'ban' }) } catch (e) { return }
       const r = await root.api.debloat2ShellRemove({ clsids: chosen.map(s => s.clsid) })
       const ok = r && r.ok ? r.rows.filter(x => x.ok).length : 0
       ctx.toast('', T('shellDone', { n: ok }), ok ? 'ok' : 'warn', 4000)
@@ -262,7 +262,7 @@
       const rowHtml = e => `<li class="${e.undone ? 'undone' : ''}"><span><b>${esc(label(ctx, e.id))}</b><em>${esc(e.result === 'ok' || !e.result ? '' : T('itemFailed'))}${e.undone ? esc(T('histUndone')) : ''}</em></span>
         <span class="db-hist-act">${e.undone ? '' : `<button type="button" class="db-mini" data-undo="${esc(e.entryId)}">${esc(T('histUndo'))}</button>`}${e.id.startsWith('app:') ? `<button type="button" class="db-mini" data-wb="${esc(e.id)}">${esc(T('wbBtn'))}</button>` : ''}</span></li>`
       host.innerHTML = `<section class="db-hist"><header class="db-sec-h"><div><h3>${esc(T('histTitle'))}</h3><p>${esc(T('histSub'))}</p></div></header>
-        ${batches.length ? batches.map(b => `<article class="db-batch${b.undone ? ' undone' : ''}"><header><div><b>${esc(new Date(b.ts).toLocaleString())}</b><span>${esc(T('histItems', { n: b.rows.length }))}</span></div>${!b.undone && b.batchId ? `<button type="button" class="db-sec sm" data-undo-batch="${esc(b.batchId)}"><i class="fa fa-rotate-left" aria-hidden="true"></i><span>${esc(T('histUndoRun'))}</span></button>` : ''}</header><ul>${b.rows.map(rowHtml).join('')}</ul></article>`).join('') : `<p class="db-empty">${esc(T('histEmpty'))}</p>`}
+        ${batches.length ? batches.map(b => `<article class="db-batch${b.undone ? ' undone' : ''}"><header><div><b>${esc(new Date(b.ts).toLocaleString())}</b><span>${esc(T('histItems', { n: b.rows.length }))}</span></div>${!b.undone && b.batchId ? `<button type="button" class="db-sec sm" data-undo-batch="${esc(b.batchId)}">${JylliIcons.svg('rotate-left')}<span>${esc(T('histUndoRun'))}</span></button>` : ''}</header><ul>${b.rows.map(rowHtml).join('')}</ul></article>`).join('') : `<p class="db-empty">${esc(T('histEmpty'))}</p>`}
         ${legacy.length ? `<details class="db-legacy"><summary>${esc(T('histLegacy', { n: legacy.length }))}</summary><ul>${legacy.slice(0, 50).map(l => `<li><span>${esc(l.name || '')}</span><em>${esc(new Date(l.ts).toLocaleDateString())}</em></li>`).join('')}</ul></details>` : ''}</section>`
     }
     host.addEventListener('click', async e => {

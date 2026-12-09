@@ -4,3 +4,6 @@
 .fab, .fa-brands { font-family: 'Font Awesome 7 Brands'; font-weight: 400; font-style: normal; display: inline-block; line-height: 1; text-rendering: auto; -webkit-font-smoothing: antialiased; }
 .fa-discord::before { content: "\f392"; }
 .fa-windows::before { content: "\f17a"; }
+
+/* old spinner class kept for markup not yet moved to JylliIcons */
+.fa-spin { animation: j-spin .9s linear infinite; }

@@ -2,7 +2,7 @@
 // Home: installed games as cover cards (Steam covers come from Steam's own cache on this PC, nothing is downloaded; other games
 // fall back to the executable's icon, and last to a generated card). Click opens the Games tab.
 async function buildGameCarousel(parent) {
-  const { html } = ui
+  const { html, raw } = ui
   const sec = document.createElement('section')
   sec.id = 'home-games'
   sec.className = 'j-home-games'
