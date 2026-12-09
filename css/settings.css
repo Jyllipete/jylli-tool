@@ -110,7 +110,6 @@
 .st-theme-n { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 600; color: var(--c-text-primary); }
 .st-theme-n i { color: var(--swatch); }
 .st-theme-d { font-size: 11px; line-height: 1.4; color: var(--c-text-tertiary); }
-.st-hex { font-size: 12px; color: var(--c-text-secondary); min-width: 62px; }
 
 /* ───────── sensors ───────── */
 .st-cover { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 16px 18px; border-bottom: 1px solid var(--hairline); }

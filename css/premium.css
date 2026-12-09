@@ -120,8 +120,8 @@
 @media (max-height: 700px) { .jp-hero { padding-block: 22px; } .jp-lead { display: none; } .jp-note { display: none; } }
 
 /* light scheme: the stage and chips are tinted dark on the dark theme only */
-:root[data-scheme="light"] .jp-stage, body.scheme-light .jp-stage { background: rgba(0, 0, 0, .04); }
-:root[data-scheme="light"] .jp-cta, body.scheme-light .jp-cta { color: #fff; }
+:root[data-scheme="light"] .jp-stage { background: rgba(0, 0, 0, .04); }
+:root[data-scheme="light"] .jp-cta { color: #fff; }
 
 body.game-live .jp *, body.game-live .jp::before, body.game-live .jp-hero::before { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .jp *, .jp-hero::before { animation: none !important; } .jp-ring-fg { stroke-dashoffset: 25; } .jp-line { stroke-dashoffset: 0; } .jp-gauge .jp-ring-fg { stroke-dashoffset: 30; } .jp-spot { opacity: 1; } .jp-hero::before { display: none; } }

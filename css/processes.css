@@ -65,7 +65,7 @@
 .px-sheet-b .px-warn { display: flex; gap: 10px; margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--c-warning-muted); border: 1px solid var(--c-warning-ring); font-size: 13px; line-height: 1.45; color: var(--c-text-primary); }
 .px-sheet-b .px-warn i { margin-top: 2px; color: var(--c-warning); }
 .px-foot { margin: 0; font-size: var(--font-size-sm, 12px); color: var(--c-text-tertiary); }
-.px-sheet-wrap .nt-sheet-f { flex-wrap: wrap; }
+
 .nt-sheet .px-lock { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--c-text-tertiary); }
 .jk .nt-cta.px-danger { background: var(--c-danger-muted); border: 1px solid var(--c-danger-ring); color: var(--c-danger); box-shadow: none; }
 .jk .nt-cta.px-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--c-danger) 22%, transparent); }

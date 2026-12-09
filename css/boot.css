@@ -90,9 +90,7 @@
 .boot-leader { fill: none; stroke: var(--c-accent); stroke-opacity: .55; stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset calc(650ms * var(--motion-scale)) var(--ease-out), stroke-opacity var(--dur-short) var(--ease-out), opacity var(--dur-medium) var(--ease-out); }
 .boot-leader.is-drawn { stroke-dashoffset: 0; }
 .boot-leader.is-hot { stroke-opacity: 1; stroke-width: 1.5; }
-.boot-leader-dot { fill: var(--c-accent); transition: opacity var(--dur-medium) var(--ease-out); }
-.boot-reticle { fill: none; stroke: var(--c-accent); stroke-width: 1.25; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.boot-reticle.is-lock { animation: btLock calc(520ms * var(--motion-scale)) var(--ease-out) both; }
+
 @keyframes btLock { from { opacity: 0; transform: scale(2); } to { opacity: .9; transform: scale(1); } }
 /* static silhouette (WebGL off): a stage's rects fade in when that stage lands */
 

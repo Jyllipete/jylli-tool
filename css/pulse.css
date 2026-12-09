@@ -214,9 +214,7 @@ body.game-live .pu-flash { animation: none; }
 @media (max-width: 899px) { .pu-ck-grid { grid-template-columns: minmax(0, 1fr); } .pu-ck-fps b { font-size: 48px; } }
 
 /* the shared launch-rule builders (js/pages/gaming-pulse.js) keep their old classes; bring them to this tab's rules */
-.pu .j-pu-label { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--font-size-md, 12px); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--c-text-secondary); }
-.pu input.gs-slider { height: 24px; min-height: 24px; background: transparent; border: 0; }
-.pu .j-pu-excl { display: flex; flex-direction: column; gap: 8px; }
-.pu .j-pu-shield { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
 
-.pu-steps + .pu-h, .pu-recs-h { margin-top: 14px; }
+.pu input.gs-slider { height: 24px; min-height: 24px; background: transparent; border: 0; }
+
+.pu-steps + .pu-h { margin-top: 14px; }

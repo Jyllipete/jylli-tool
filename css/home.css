@@ -96,7 +96,7 @@
 .hm-next-r:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 .hm-next-i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--surface-3); font-size: 11px; color: var(--c-text-secondary); }
 .hm-next-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hm-next-m { font-size: var(--fs-1); color: var(--c-text-tertiary); }
+
 .hm-next-c { font-size: 10px; color: var(--c-text-tertiary); }
 
 /* ───────── why drawer ───────── */
@@ -237,7 +237,7 @@
 .hm-hint { font-size: var(--fs-1); color: var(--c-text-tertiary); padding-left: 12px; }
 
 /* entry */
-.hm > section, .hm > .hm-ribbon { animation: hm-rise calc(480ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out) both; }
+.hm > section { animation: hm-rise calc(480ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out) both; }
 .hm > section:nth-child(2) { animation-delay: calc(60ms * var(--motion-scale, 1)); }
 .hm > section:nth-child(3) { animation-delay: calc(110ms * var(--motion-scale, 1)); }
 .hm > section:nth-child(n+4) { animation-delay: calc(160ms * var(--motion-scale, 1)); }
