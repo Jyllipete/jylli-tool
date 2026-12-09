@@ -2,7 +2,7 @@
  "arma-settings.html": {
   "hex": 7,
   "inlineStyle": 14,
-  "fontAwesome": 33
+  "fontAwesome": 32
  },
  "fivem-hud.html": {
   "hex": 16,
@@ -19,10 +19,10 @@
   "inlineStyle": 61,
   "legacyCss": 3,
   "legacyClass": 250,
-  "fontAwesome": 246
+  "fontAwesome": 245
  },
  "pulse.html": {
-  "fontAwesome": 6
+  "fontAwesome": 5
  },
  "css/apps.css": {
   "hex": 1

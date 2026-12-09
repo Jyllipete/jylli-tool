@@ -1,0 +1,6 @@
+/* Brand marks (Discord, Windows) have no Fluent icon, so these two keep the Font Awesome Brands glyphs (SIL OFL / CC BY 4.0 icons).
+   Everything else draws from the Fluent sprite or css/fluent-bridge.css. */
+@font-face { font-family: 'Font Awesome 7 Brands'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/fa/webfonts/fa-brands-400.woff2') format('woff2'); }
+.fab, .fa-brands { font-family: 'Font Awesome 7 Brands'; font-weight: 400; font-style: normal; display: inline-block; line-height: 1; text-rendering: auto; -webkit-font-smoothing: antialiased; }
+.fa-discord::before { content: "\f392"; }
+.fa-windows::before { content: "\f17a"; }

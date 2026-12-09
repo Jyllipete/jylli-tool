@@ -13,7 +13,8 @@
     "js/vendor/**",
     "js/theme-data.js",
     "js/icons.js",
-    "css/fluent-bridge.css"
+    "css/fluent-bridge.css",
+    "css/jy-brands.css"
   ],
   "skipDirs": [
     "js/vendor"
