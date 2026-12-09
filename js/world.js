@@ -23,9 +23,14 @@
   const mode = () => (MODES.includes(root.settings && root.settings.uiMode) ? root.settings.uiMode : 'balanced')
   const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) || (root.settings && root.settings.motionMode === 'none') || (typeof document !== 'undefined' && document.body.classList.contains('motion-reduced'))
   const scheme = () => (root.JylliTheme ? root.JylliTheme.scheme() : 'dark')
-  const enabled = () => mode() !== 'classic' && scheme() === 'dark' && !(root.settings && root.settings.visuals3d === 'off')
+  // Redesign Phase 3: the 3D stage no longer renders (cost measured in docs/redesign: about 8x idle CPU on Home); js/twin, the
+  // chronoline and this file are deleted in Phase 6. Hold-to-apply is safety friction and keeps its old condition exactly
+  // (not classic mode, dark scheme, visuals3d not off), independent of whether the stage draws.
+  const RIG_RENDERS = false
+  const stageWanted = () => mode() !== 'classic' && scheme() === 'dark' && !(root.settings && root.settings.visuals3d === 'off')
+  const enabled = () => RIG_RENDERS && stageWanted()
   const rolling = () => enabled() && !reduced()
-  const holdToApply = () => enabled()
+  const holdToApply = () => stageWanted()
 
   /** Re-read settings and scheme: body classes drive every CSS tier. Called at startup and after the related settings change. */
   function apply() {

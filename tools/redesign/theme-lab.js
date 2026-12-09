@@ -234,6 +234,7 @@ function build() {
         check(T, M, `text1 on ${n}`, k.t1, s, 7); check(T, M, `text2 on ${n}`, k.t2, s, 4.5); check(T, M, `text3 on ${n}`, k.t3, s, 4.5)
         check(T, M, `accent text on ${n}`, k.accentText, s, 4.5)
       }
+      for (const n of ['text2', 'text3']) check(T, M, `${n} on hover`, k[n === 'text2' ? 't2' : 't3'], k.hover, 4.5)
       check(T, M, 'accent text on accent soft', k.accentText, k.accentSoft, 4.5)
       check(T, M, 'on-accent on accent', k.onAccent, k.accent, 4.5); check(T, M, 'on-accent on accent (hover)', k.onAccent, k.accentHover, 4.5); check(T, M, 'on-accent on accent (pressed)', k.onAccent, k.accentPress, 4.5)
       for (const s of [k.bg, k.layer, k.card, k.raised]) { check(T, M, 'focus ring on ' + s, k.focus, s, 3, 'ui'); check(T, M, 'selection on ' + s, k.select, s, 3, 'ui') }
@@ -304,6 +305,14 @@ function emitCss(results) {
     for (const [st, o] of Object.entries(m.status)) v.push(`--j-${st}: ${o.text};`, `--j-${st}-soft: ${o.soft};`, `--j-${st}-fill: ${o.fill};`, `--j-on-${st}: ${o.onFill};`)
     const legacy = m.tokens.select
     const onLegacy = ratio('#0B0A14', legacy) >= ratio('#FFFFFF', legacy) ? '#0B0A14' : '#FFFFFF'
+    // legacy neutrals and status names, mapped onto the new tokens so pages not migrated yet follow the theme (Phase 6 deletes these)
+    const rgb = h => hexToRgb(h).join(',')
+    v.push('--surface-0: var(--j-layer);', '--surface-1: var(--j-card);', '--surface-2: var(--j-raised);', '--surface-3: var(--j-hover);', '--surface-sunken: var(--j-sunken);',
+      '--c-bg-base: var(--j-layer);', '--c-bg-elevated: var(--j-card);', '--c-bg-raised: var(--j-raised);', '--c-bg-card: var(--j-card);', '--c-bg-deep: var(--j-sunken);', '--c-bg-hover: var(--j-hover);', `--bg-rgb: ${rgb(m.tokens.layer)};`,
+      '--c-text-primary: var(--j-t1);', '--c-text-secondary: var(--j-t2);', '--c-text-tertiary: var(--j-t3);', '--c-text-muted: var(--j-t3);',
+      '--hairline: var(--j-line);', '--hairline-strong: var(--j-line-strong);', '--c-border-subtle: var(--j-line);', '--c-border-default: var(--j-line);', '--c-border-strong: var(--j-line-strong);',
+      '--c-accent-muted: var(--j-accent-soft);')
+    for (const [old, st] of [['success', 'ok'], ['warning', 'warn'], ['danger', 'danger'], ['info', 'info']]) v.push(`--c-${old}: var(--j-${st});`, `--c-${old}-muted: var(--j-${st}-soft);`, `--c-${old}-rgb: ${rgb(m.status[st].text)};`)
     v.push(`--c-accent: ${legacy};`, `--c-accent-rgb: ${hexToRgb(legacy).join(',')};`, `--c-accent-fg: ${m.tokens.accentText};`, `--on-accent: ${onLegacy};`)
     return v.map(x => '  ' + x).join('\n')
   }
