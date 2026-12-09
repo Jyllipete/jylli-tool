@@ -4,7 +4,7 @@
 ;(function (root) {
   const P = () => root.JylliHomePure
   const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]))
-  const ic = (name, extra) => `<i class="fa fa-${name}${extra ? ' ' + extra : ''}" aria-hidden="true"></i>`
+  const ic = (name, extra) => JylliIcons.svg(name, extra ? { cls: extra } : undefined)
 
   const SUBS = ['stability', 'storage', 'memory', 'cpu', 'gpu', 'drivers', 'windows', 'security', 'network', 'config']
   const PILLARS = ['health', 'tuned', 'protected']

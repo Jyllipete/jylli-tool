@@ -122,7 +122,7 @@
     if (it.retired) parts.push(`<div class="nt-d-sec"><b>${esc(T('dRetired'))}</b><p>${esc(it.retiredWhy || T('retiredWarn'))}</p></div>`)
     if (it.values && it.values.length) {
       parts.push(`<div class="nt-d-sec"><b>${esc(T('dChanges'))}</b><table class="nt-d-tab"><thead><tr><th>${esc(T('dWhat'))}</th><th>${esc(T('dWant'))}</th><th>${esc(T('dNow'))}</th><th></th></tr></thead><tbody>${it.values.map(v =>
-        `<tr><td class="mono">${esc(v.what)}</td><td class="mono">${esc(v.want)}</td><td class="mono">${v.now == null || v.now === '' ? esc(T('dNotSet')) : esc(v.now)}</td><td><i class="fa fa-${v.ok === true ? 'check' : v.ok === false ? 'xmark' : 'minus'} nt-d-ok" data-ok="${String(v.ok)}" aria-label="${esc(v.ok === true ? T('dMatch') : v.ok === false ? T('dDiffers') : T('dNa'))}"></i></td></tr>`).join('')}</tbody></table></div>`)
+        `<tr><td class="mono">${esc(v.what)}</td><td class="mono">${esc(v.want)}</td><td class="mono">${v.now == null || v.now === '' ? esc(T('dNotSet')) : esc(v.now)}</td><td><span class="nt-d-ok" data-ok="${String(v.ok)}" role="img" aria-label="${esc(v.ok === true ? T('dMatch') : v.ok === false ? T('dDiffers') : T('dNa'))}">${JylliIcons.svg(v.ok === true ? 'check' : v.ok === false ? 'xmark' : 'minus')}</span></td></tr>`).join('')}</tbody></table></div>`)
     } else if (!it.hasProbe && !it.once) parts.push(`<div class="nt-d-sec"><b>${esc(T('dChanges'))}</b><p>${esc(T('dNoProbe'))}</p></div>`)
     if (it.tier >= 2 && root.tRisk) { const r = root.tRisk(it.id, { avoid: false }); if (r) parts.push(`<div class="nt-d-sec nt-d-risk">${r}</div>`) }
     if (it.rec) parts.push(`<div class="nt-d-sec"><b>${esc(T('dWhy'))}</b><p>${esc(T('dWhyPc'))}</p></div>`)

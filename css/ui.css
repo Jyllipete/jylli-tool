@@ -578,3 +578,8 @@
 .rp-pulse::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 4px rgba(var(--c-warning-rgb), .4); animation: jxRing 2s ease-in-out infinite; }
 .j-nav-dot.rp-pulse::after, .rp-tab-dot.rp-pulse::after { border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { .rp-pulse::after { animation: none; opacity: 1; } }
+
+.dash-ic { display: inline-flex; margin-top: 1px; min-width: 14px; }
+.dash-ic[data-tone="danger"] { color: var(--j-danger); }
+.dash-ic[data-tone="warning"] { color: var(--j-warn); }
+.dash-ic-in { display: inline-flex; margin-right: 5px; vertical-align: -3px; }

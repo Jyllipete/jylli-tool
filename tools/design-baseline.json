@@ -1,10 +1,10 @@
 {
  "index.html": {
-  "hex": 8,
-  "inlineStyle": 34,
+  "hex": 7,
+  "inlineStyle": 23,
   "legacyCss": 3,
-  "legacyClass": 249,
-  "fontAwesome": 244
+  "legacyClass": 162,
+  "fontAwesome": 5
  },
  "css/inline-extract.css": {
   "hex": 2,
@@ -60,13 +60,9 @@
   "hex": 6
  },
  "js/ui-helpers.js": {
-  "inlineStyle": 3,
-  "fontAwesome": 4
+  "inlineStyle": 3
  },
  "js/ui.js": {
   "fontAwesome": 1
- },
- "js/ui4/toast.js": {
-  "fontAwesome": 4
  }
 }

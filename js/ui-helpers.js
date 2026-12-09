@@ -346,12 +346,12 @@ function toast(title, msg = '', type = 'ok', duration = 3500, opts) {
   const t_type = typeMap[type] || type
   const validTypes = { ok: 1, err: 1, warn: 1, info: 1 }
   const safeType = validTypes[t_type] ? t_type : 'info'
-  const icons = { ok: 'fa-circle-check', err: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' }
+  const icons = { ok: 'circle-check', err: 'circle-xmark', warn: 'triangle-exclamation', info: 'circle-info' }
   const t = document.createElement('div')
   t.className = `toast ${safeType}`
   // title / msg are plain text — callers routinely pass process names, error messages and API data
   t.innerHTML = `
-    <span class="toast-icon-wrap"><i class="fa ${icons[safeType]}"></i></span>
+    <span class="toast-icon-wrap">${JylliIcons.svg(icons[safeType])}</span>
     <div class="toast-body">
       <div class="toast-title"></div>
       <div class="toast-msg"></div>

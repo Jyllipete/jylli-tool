@@ -24,7 +24,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
 
-  const ICON = { ok: 'fa-circle-check', err: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-info' }
+  const ICON = { ok: 'circle-check', err: 'circle-xmark', warn: 'triangle-exclamation', info: 'circle-info' }
   const TYPES = { ok: 'ok', err: 'err', warn: 'warn', info: 'info', success: 'ok', error: 'err' }
   const box = () => document.getElementById('toast-container')
 
@@ -52,7 +52,7 @@
     t.className = `toast ${safeType}`
     t.setAttribute('role', safeType === 'err' || safeType === 'warn' ? 'alert' : 'status')
     if (opts.tag) t.dataset.tag = opts.tag
-    t.innerHTML = `<span class="toast-icon-wrap"><i class="fa ${ICON[safeType]}" aria-hidden="true"></i></span>
+    t.innerHTML = `<span class="toast-icon-wrap">${JylliIcons.svg(ICON[safeType])}</span>
       <div class="toast-body"><div class="toast-title"></div><div class="toast-msg"></div><div class="toast-actions"></div><div class="toast-bar"></div></div>
       <button type="button" class="toast-close" aria-label="${typeof escAttr === 'function' ? escAttr(tUI('ttDismiss')) : 'Dismiss'}">${JylliIcons.svg('xmark')}</button>`
     t.querySelector('.toast-title').textContent = heading
