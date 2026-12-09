@@ -738,10 +738,6 @@ function tDesc(id)    { return (LANG[currentLang]?.tweakDescs?.[id]  ?? LANG.en.
 function tName(id)    { return (LANG[currentLang]?.tweakNames?.[id]    ?? LANG.en.tweakNames?.[id])    ?? null }
 function tWarn(id)    { return (LANG[currentLang]?.tweakWarnings?.[id] ?? LANG.en.tweakWarnings?.[id]) ?? null }
 function tRiskLines(id) { return (LANG[currentLang]?.tweakRisk?.[id] ?? LANG.en.tweakRisk?.[id]) ?? [] }
-function tRiskAvoid(id) {   // the standalone 'do not apply on' line (cards keep it visible while the rest of the risk box folds)
-  const r = window._tweakMeta?.[id]?.risk
-  return r && r.avoid.length ? `<div class="tc-risk-avoid"><b>${tUI('riskAvoid')}:</b> ${r.avoid.map(t => tG('riskTag', t)).join(', ')}</div>` : ''
-}
 function tRisk(id, opts) {
   const lines = tRiskLines(id), r = window._tweakMeta?.[id]?.risk, withAvoid = !(opts && opts.avoid === false)
   if (!lines.length && !r) return ''
@@ -2512,59 +2508,7 @@ async function applyTweak(id, action = 'apply') {
 function tweakState(id) { return settings[`tweak_${id}`] || 'default' }
 function badgeClass(id) { const s = tweakState(id); return s === 'applied' ? 'applied' : s === 'restored' ? 'restored' : '' }
 function badgeText(id) { const s = tweakState(id); return s === 'applied' ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : s === 'restored' ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_undo"/></svg> ${tUI('statusRestored')}` : tUI('statusDefault') }
-function badgeTip(id) {
-  const ts = settings[`tweak_${id}_ts`]; const via = settings[`tweak_${id}_via`]
-  if (!ts || tweakState(id) !== 'applied') return ''
-  const days = Math.floor((Date.now() - ts) / 86400000)
-  const when = days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`
-  return via === 'auto-optimize' ? `Applied ${when} via Auto-Optimize` : `Applied ${when} manually`
-}
-function newBadge(v) { return (window._isNewVersion && v && v === appVersion) ? '<span class="new-badge">NEW</span>' : '' }
 
-// ─── Tweak conflict definitions ───────────────────────────────────────────────
-const TWEAK_CONFLICTS = {
-  'gpu-hwsch':           { conflictsWith: [],
-                           warnIf: si => { const g = (si.gpu||'').toLowerCase(); return !(/nvidia|geforce|rtx|gtx|rx 6|rx 7|rx 9|arc/.test(g)) },
-                           warnMsg: 'conflictHwSchGpu' },
-  'sysmain':             { warnIf: si => si.ramGB > 0 && si.ramGB < 16, warnMsg: 'conflictSysMainRam' },
-  'power-throttling':    { warnIf: si => si.isLaptop, warnMsg: 'conflictLaptopPower' },
-  'usb-suspend':         { warnIf: si => si.isLaptop, warnMsg: 'conflictLaptopPower' },
-  'pcie-power':          { warnIf: si => si.isLaptop, warnMsg: 'conflictLaptopPower' },
-  'cortana':             { conflictsWith: ['cortana-blackout'] },
-  'cortana-blackout':    { conflictsWith: ['cortana'] },
-  'telemetry':           { conflictsWith: ['telemetry-zero'] },
-  'telemetry-zero':      { conflictsWith: ['telemetry'] },
-  'intel-power-plan':    { conflictsWith: ['amd-power-plan'],
-                           warnIf: si => { const c = (si.cpu||'').toLowerCase(); return !c.includes('intel') },
-                           warnMsg: 'conflictPowerPlan' },
-  'amd-power-plan':      { conflictsWith: ['intel-power-plan'],
-                           warnIf: si => { const c = (si.cpu||'').toLowerCase(); return !c.includes('amd') && !c.includes('ryzen') },
-                           warnMsg: 'conflictPowerPlan' },
-  'nic-interrupt-mod':   { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
-  'nic-flow-control':    { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
-  'nic-energy-efficient':{ warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
-  'nic-offloads':        { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
-  'nic-rss-affinity':    { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi' },
-  'nic-ndis-poll':       { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi' },
-  'dns-cloudflare':      { conflictsWith: ['dns-google','dns-quad9','dns-adguard','dns-custom'] },
-  'dns-google':          { conflictsWith: ['dns-cloudflare','dns-quad9','dns-adguard','dns-custom'] },
-  'dns-quad9':           { conflictsWith: ['dns-cloudflare','dns-google','dns-adguard','dns-custom'] },
-  'dns-adguard':         { conflictsWith: ['dns-cloudflare','dns-google','dns-quad9','dns-custom'] },
-  'dns-custom':          { conflictsWith: ['dns-cloudflare','dns-google','dns-quad9','dns-adguard'] },
-  'dns-doh':             { warnIf: () => tweakState('dns-cloudflare') !== 'applied', warnMsg: 'conflictDohNeedsCloudflare' },
-}
-
-function getConflictInfo(id) {
-  const def = TWEAK_CONFLICTS[id]
-  if (!def) return { hasConflict: false, conflictWith: null, hasWarn: false, warnMsg: null, ethernetSpike: false }
-  const conflictWith = (def.conflictsWith || []).find(other => tweakState(other) === 'applied') || null
-  const hasWarn = def.warnIf ? def.warnIf(sysInfo) : false
-  const rawMsg = hasWarn && def.warnMsg ? tUI(def.warnMsg) : null
-  const warnMsg = rawMsg !== def.warnMsg ? rawMsg : null
-  // Show Ethernet spike warning only for Ethernet users (not WiFi)
-  const ethernetSpike = !!(def.ethernetSpike && !sysInfo?.isWifi)
-  return { hasConflict: !!conflictWith, conflictWith, hasWarn, warnMsg, ethernetSpike }
-}
 
 // ─── Tweak Fingerprint — hardware mismatch scan ────────────────────────────
 function scanFingerprintMismatches() {
@@ -2577,82 +2521,11 @@ function scanFingerprintMismatches() {
   return mismatches
 }
 
-function refreshConflictBadge(id) {
-  const card = document.getElementById(`tcw-${id}`)
-  if (!card) return
-  const existing = card.querySelector('.tc-conflict-badge')
-  const { hasConflict, conflictWith } = getConflictInfo(id)
-  if (hasConflict) {
-    if (!existing) {
-      const badge = document.createElement('div')
-      badge.className = 'tc-conflict-badge'
-      badge.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${tUI('conflictBadgeLabel').replace('{id}', conflictWith)}`
-      card.insertBefore(badge, card.firstChild)
-    }
-  } else {
-    existing?.remove()
-  }
-}
 
 // ─── Empty state helper ────────────────────────────────────────────────────────
-function renderEmptyState(icon = 'inbox', titleKey = 'emptyDefault', subKey = 'emptyDefaultSub', actionHtml = '') {
-  return `<div class="empty-state">
-    <div class="empty-state-icon">${JylliIcons.svg(icon)}</div>
-    <div class="empty-state-title">${tUI(titleKey)}</div>
-    <div class="empty-state-sub">${tUI(subKey)}</div>
-    ${actionHtml ? `<div class="empty-state-action">${actionHtml}</div>` : ''}
-  </div>`;
-}
 
 // ─── Row builder ──────────────────────────────────────────────────────────────
-function makeRow({ id, name, desc, danger = false, dangerLabel = 'I understand the risk', restore = true, warning = '', reboot = false, sinceVersion = '' }) {
-  desc = tDesc(id) || desc
-  name = tName(id) || name
-  warning = tWarn(id) || warning
-  if (!danger && window._tweakMeta?.[id]?.safetyTier >= 3) danger = true   // main's tier wins: expert-tier tweaks always need the confirmation
-  const applied = tweakState(id) === 'applied'
-  const pfStates = getPreflightStates()
-  const preApplied = !applied && pfStates[id] === true
-  const bClass = applied ? 'applied' : preApplied ? 'pre-applied' : badgeClass(id)
-  const bText  = applied ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : preApplied ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-lock_closed"/></svg> ${tUI('statusPreApplied')}` : badgeText(id)
-  const div = document.createElement('div')
-  div.className = 'tweak-row' + (warning ? ' has-warning' : '') + (preApplied ? ' pf-preapplied' : '')
-  div.dataset.tweakId = id
-  div.dataset.search = `${name} ${desc} ${id}`.toLowerCase()
-  div.dataset.applied = applied ? '1' : '0'
-  div.dataset.risk = String(danger ? 3 : (window._tweakMeta?.[id]?.safetyTier || 1))
-  div.dataset.reboot = (reboot || REBOOT_TWEAK_IDS.has(id)) ? '1' : '0'
-  div.innerHTML = `
-    ${warning ? `<div class="spec-warning"><span><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg></span>${warning}</div>` : ''}
-    <div class="tweak-info">
-      <div class="tweak-name">${name}${newBadge(sinceVersion)}</div>
-      ${desc ? `<div class="tweak-desc">${desc}</div>` : ''}
-      ${reboot ? `<span class="reboot-badge"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_clockwise"/></svg> ${tUI('genRebootBadge')}</span>` : ''}
-      ${preApplied ? `<div class="pf-row-tag"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-search"/></svg> Already active on your system — detected by Pre-Flight scan</div>` : ''}
-      ${(() => { const ci = getConflictInfo(id); return [ci.warnMsg ? `<div class="tweak-conflict-hint"><svg class="j-ic u-cwarning" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${ci.warnMsg}</div>` : '', ci.ethernetSpike ? `<div class="tweak-conflict-hint"><svg class="j-ic u-cwarning" aria-hidden="true" focusable="false"><use href="#ji-pulse"/></svg> ${tUI('warnEthernetSpike')}</div>` : ''].join('') })()}
-    </div>
-    <div class="tweak-right">
-      <span class="tweak-badge ${bClass}" id="badge-${id}" title="${badgeTip(id)}">${bText}</span>
-      ${danger ? `<label class="danger-toggle"><span><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${dangerLabel}</span><label class="toggle-switch"><input type="checkbox" id="tog-${id}"><span class="toggle-slider"></span></label></label>` : ''}
-      <button class="btn btn-primary btn-sm" data-tweak-apply="${id}" onclick="${danger ? `applyDanger('${id}')` : `applyTweak('${id}')`}">${tUI('apply')}</button>
-      ${restore ? `<button class="btn btn-ghost btn-sm" data-tweak-restore="${id}" onclick="applyTweak('${id}','restore')">${tUI('restore')}</button>` : ''}
-    </div>
-    <div class="tweak-progress" id="prog-${id}"><div class="tweak-progress-bar" id="prog-bar-${id}"></div></div>
-  `
-  if (window._tweakMeta?.[id]?.retired) {
-    const ab = div.querySelector('[data-tweak-apply]')
-    if (ab) { ab.disabled = true; ab.title = window._tweakMeta[id].retired }
-    const bd = div.querySelector('.tweak-badge')
-    if (bd) { bd.textContent = tUI('tweakRetired'); bd.title = tUI('tweakRetiredTip') }
-  }
-  return div
-}
 
-function applyDanger(id) {
-  const tog = document.getElementById(`tog-${id}`)
-  if (!tog?.checked) { toast(tUI('tkSafetyReq'), tUI('tkSafetyTweak'), 'warn'); return }
-  applyTweak(id)
-}
 
 function makeSection(title, subtitle = '', secId = '') {
   const card = document.createElement('div')
@@ -2768,68 +2641,6 @@ const GEN_TIP_DATA = {
 
 let _genTipActiveId = null
 
-function genTipOpen(id, event) {
-  event.stopPropagation()
-  const pop = document.getElementById('gen-tip-pop')
-  if (!pop) return
-  if (_genTipActiveId === id) { genTipClose(); return }
-  _genTipActiveId = id
-  const tip = GEN_TIP_DATA[id]
-  if (!tip) return
-  const impact = typeof tip.impact === 'object' ? (tip.impact[currentLang] ?? tip.impact.en) : tip.impact
-
-  pop.innerHTML = ''
-
-  const regLabel = document.createElement('div')
-  regLabel.className = 'tip-section-label'
-  regLabel.textContent = tUI('genTipReg')
-
-  const regWrap = document.createElement('div')
-  regWrap.className = 'tip-reg-wrap'
-
-  const regText = document.createElement('div')
-  regText.className = 'tip-reg-text'
-  regText.textContent = tip.reg
-
-  const copyBtn = document.createElement('button')
-  copyBtn.className = 'tip-copy-btn'
-  copyBtn.title = tUI('genTipCopyPath')
-  copyBtn.innerHTML = '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg>'
-  copyBtn.addEventListener('click', () => {
-    navigator.clipboard.writeText(tip.reg).then(() => {
-      copyBtn.innerHTML = '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg>'
-      copyBtn.classList.add('copied')
-      setTimeout(() => {
-        copyBtn.innerHTML = '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg>'
-        copyBtn.classList.remove('copied')
-      }, 1200)
-    })
-  })
-
-  regWrap.append(regText, copyBtn)
-
-  const impactLabel = document.createElement('div')
-  impactLabel.className = 'tip-section-label'
-  impactLabel.style.marginTop = '10px'
-  impactLabel.textContent = tUI('genTipImpact')
-
-  const impactText = document.createElement('div')
-  impactText.className = 'tip-impact-text'
-  impactText.textContent = impact
-
-  pop.append(regLabel, regWrap, impactLabel, impactText)
-
-  const rect = event.currentTarget.getBoundingClientRect()
-  pop.style.display = 'block'
-  const popW = 300
-  let left = rect.right - popW
-  if (left < 8) left = 8
-  let top = rect.bottom + 6
-  if (top + 180 > window.innerHeight) top = rect.top - 186
-  pop.style.left = left + 'px'
-  pop.style.top = top + 'px'
-  requestAnimationFrame(() => pop.classList.add('visible'))
-}
 
 function genTipClose() {
   _genTipActiveId = null
@@ -2880,16 +2691,6 @@ function genRefreshAllCounters() {
   if (typeof hwRefreshCounters === 'function') hwRefreshCounters()
 }
 
-function makeTip(text, type = 'info') {
-  // `text` is trusted markup supplied by the caller (same contract as before). Rendered as a j-callout.
-  const tone = { info: 'info', success: 'ok', warning: 'warn', danger: 'danger' }[type] || 'info'
-  const icon = { info: 'circle-info', ok: 'check', warn: 'triangle-exclamation', danger: 'triangle-exclamation' }[tone]
-  const d = document.createElement('div')
-  d.className = `j-callout j-callout-${tone}`
-  d.innerHTML = `${JylliIcons.svg(icon)}<div>${text}</div>`
-  return d
-
-}
 
 // ─── Metrics ──────────────────────────────────────────────────────────────────
 const _tempHistory = { cpu: [], gpu: [] }
@@ -3354,81 +3155,10 @@ function updateRadar(m) {
 }
 
 
-function setSidebarBadge(page, show) {
-  const btn = document.querySelector(`[data-page="${page}"]`)
-  if (!btn) return
-  const existing = btn.querySelector('.nav-badge-dot')
-  if (show && !existing) {
-    const dot = document.createElement('span')
-    dot.className = 'nav-badge-dot'
-    // Appended inside the button after the label — sits at the far right of the flex row.
-    dot.style.cssText = 'display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warning);flex-shrink:0'
-    btn.appendChild(dot)
-  } else if (!show && existing) {
-    existing.remove()
-  }
-}
-
-function setQH(id, label, pct, color = '') {
-  const valEl = document.getElementById(`qh-val-${id}`)
-  const barEl = document.getElementById(`qh-bar-${id}`)
-  const rowEl = document.getElementById(`qh-row-${id}`)
-  if (valEl) { valEl.textContent = label; valEl.className = `qh-val${color ? ' ' + color : ''}` }
-  if (barEl) barEl.style.width = `${Math.min(pct, 100)}%`
-  if (rowEl) { rowEl.className = `qh-row${color ? ' ' + color : ''}` }
-}
-
-function setQHSkeleton(id) {
-  const valEl = document.getElementById(`qh-val-${id}`)
-  if (valEl) { valEl.innerHTML = '<span class="skeleton u-dinline-block-w52px-h11px-br3px-ve-zglzcg"></span>'; valEl.className = 'qh-val' }
-}
 
 
-async function runWindowsHealthDash(btn) {
-  const banner = document.getElementById('win-health-banner')
-  if (!banner) return
-  btn.disabled = true
-  btn.innerHTML = `<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg> ${tUI('dashHealthChecking')}`
-  banner.style.display = 'block'
-  banner.style.background = 'rgba(var(--c-info-rgb),0.07)'
-  banner.style.border = '1px solid rgba(var(--c-info-rgb),0.2)'
-  banner.style.color = 'var(--c-info)'
-  banner.innerHTML = `<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg> ${tUI('dashHealthRunning')}`
 
-  api.offWindowsHealthProgress()
-  api.onWindowsHealthProgress(({ msg, level }) => {
-    const colors = { ok:'rgba(var(--c-success-rgb),0.07)', warn:'rgba(var(--c-warning-rgb),0.07)', err:pinkA(0.07), info:'rgba(var(--c-info-rgb),0.07)' }
-    const borders = { ok:'rgba(var(--c-success-rgb),0.2)', warn:'rgba(var(--c-warning-rgb),0.2)', err:pinkA(0.2), info:'rgba(var(--c-info-rgb),0.2)' }
-    const textColors = { ok:'var(--success)', warn:'var(--c-warning)', err:'var(--c-danger)', info:'var(--c-info)' }
-    if (banner) {
-      banner.style.background = colors[level] || colors.info
-      banner.style.border = `1px solid ${borders[level] || borders.info}`
-      banner.style.color = textColors[level] || textColors.info
-      banner.innerHTML = msg
-    }
-  })
 
-  let result
-  try { result = await api.runWindowsHealth() } catch (e) {
-    banner.style.background = pinkA(0.07); banner.style.border = `1px solid ${pinkA(0.2)}`
-    banner.innerHTML = `<svg class="j-ic u-cdanger" aria-hidden="true" focusable="false"><use href="#ji-dismiss_circle"/></svg> ${tUI('dashHealthFailed')}: ${e.message}`
-    btn.disabled = false; btn.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-heart_pulse"/></svg> ${tUI('dashHealthBtn')}`; return
-  }
-
-  localStorage.setItem('health_check_ts', Date.now())
-  localStorage.setItem('health_check_ok', result.ok ? '1' : '0')
-
-  if (result.ok) {
-    banner.style.background = 'rgba(var(--c-success-rgb),0.07)'; banner.style.border = '1px solid rgba(var(--c-success-rgb),0.2)'; banner.style.color = 'var(--success)'
-    banner.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark_circle"/></svg> <strong>${tUI('dashHealthOk')}</strong>`
-    btn.innerHTML = `<svg class="j-ic u-csuccess" aria-hidden="true" focusable="false"><use href="#ji-checkmark_circle"/></svg> ${tUI('dashHealthBtnHealthy')}`
-  } else {
-    banner.style.background = pinkA(0.07); banner.style.border = `1px solid ${pinkA(0.2)}`; banner.style.color = 'var(--pink)'
-    banner.innerHTML = `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> <strong>${tUI('dashHealthIssueCount').replace('{n}', result.issues.length)}</strong><br><span class="note-sm note-85">${result.issues.join('<br>')}</span>`
-    btn.innerHTML = `<svg class="j-ic u-caccent-fg" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg> ${tUI('dashHealthBtnIssues')}`
-  }
-  btn.disabled = false
-}
 
 
 
@@ -4020,50 +3750,6 @@ async function ariaRefreshInsights() {
 
 let _activeHistoryRange = '24h'
 
-function drawHistorySparkline(canvasId, values, statId, color) {
-  const canvas = document.getElementById(canvasId)
-  if (!canvas) return
-  const rect = canvas.getBoundingClientRect()
-  const W = Math.round(rect.width) || 400
-  const H = 60
-  canvas.width = W; canvas.height = H
-  const ctx = canvas.getContext('2d')
-  ctx.clearRect(0, 0, W, H)
-  if (!values.length) return
-  const max = 100, min = 0
-  const pad = 4
-  const step = (W - pad * 2) / Math.max(values.length - 1, 1)
-  // Fill gradient
-  const grad = ctx.createLinearGradient(0, 0, 0, H)
-  grad.addColorStop(0, color.replace(')', ', 0.3)').replace('rgb', 'rgba'))
-  grad.addColorStop(1, color.replace(')', ', 0.02)').replace('rgb', 'rgba'))
-  ctx.beginPath()
-  values.forEach((v, i) => {
-    const x = pad + i * step
-    const y = H - pad - ((v - min) / (max - min)) * (H - pad * 2)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-  })
-  ctx.lineTo(pad + (values.length - 1) * step, H)
-  ctx.lineTo(pad, H)
-  ctx.closePath()
-  ctx.fillStyle = grad
-  ctx.fill()
-  // Line
-  ctx.beginPath()
-  values.forEach((v, i) => {
-    const x = pad + i * step
-    const y = H - pad - ((v - min) / (max - min)) * (H - pad * 2)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-  })
-  ctx.strokeStyle = color
-  ctx.lineWidth = 1.5
-  ctx.stroke()
-  // Stats
-  const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length)
-  const peak = Math.round(Math.max(...values))
-  const statEl = document.getElementById(statId)
-  if (statEl) statEl.innerHTML = `<span>Avg <b class="u-ctext-primary">${avg}%</b></span> <span>Peak <b style="color:${peak > 85 ? 'var(--c-danger)' : peak > 70 ? 'var(--c-warning)' : 'var(--surface-3)'}">${peak}%</b></span> <span>${values.length} samples</span>`
-}
 
 
 
@@ -4110,13 +3796,6 @@ const TWEAK_OPT_WEIGHTS = {
   'fivem-timer-resolution': 1,
 }
 
-function calcOptScore(settingsObj) {
-  const premiumPrefixes = ['fivem-']
-  return Object.entries(settingsObj)
-    .filter(([k, v]) => k.startsWith('tweak_') && v === 'applied')
-    .filter(([k]) => settings.isPremium || !premiumPrefixes.some(p => k.startsWith('tweak_' + p)))
-    .reduce((sum, [k]) => sum + (TWEAK_OPT_WEIGHTS[k.replace('tweak_', '')] || 1), 0)
-}
 
 function updateDiscordScore() {
   const applied = Object.values(settings).filter((v,_,a) => v === 'applied').length
@@ -4166,14 +3845,6 @@ const TWEAK_COMPAT = {
   'sysmain':             si => si.ramGB >= 16,
   // Bluetooth — show unless we positively know there is no BT hardware
   'bluetooth-hard-off':  si => si.hasBluetooth !== false,
-}
-function tweakCompat(id, si_override) {
-  // The shared rule table (lib/tweak-applicability.js, evaluated in main) wins once the capability scan has landed; the table above is the fallback.
-  const a = !si_override && window._applic && window._applic[id]
-  if (a) return a.show
-  const si = si_override || sysInfo
-  const fn = TWEAK_COMPAT[id]
-  return fn ? fn(si) : true  // unlisted tweaks are always compatible
 }
 
 async function refreshSpecs() {
@@ -4409,13 +4080,6 @@ function buildRestorePoints(c) {
 }
 
 // "3 days ago" for the History tab and the restore nudge (the page itself uses js/restore/pure.js).
-function _rpRelAge(ms) {
-  const m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24)
-  if (d > 0) return tG('rpx', 'daysAgo', { n: d })
-  if (h > 0) return tG('rpx', 'hoursAgo', { n: h })
-  if (m > 0) return tG('rpx', 'minsAgo', { n: m })
-  return tG('rpx', 'justNow')
-}
 
 
 // ─── Auth/Boot — see js/boot-logic.js ──────────────────────────────────────────

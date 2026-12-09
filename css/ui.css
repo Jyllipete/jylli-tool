@@ -292,7 +292,7 @@
 .j-collapsed .sidebar-footer { display: none; }
 .j-nav-item { position: relative; }
 .j-nav-item .nav-aom-badge { margin-left: auto; font: 500 var(--fs-1)/1 var(--font-mono); color: var(--c-text-tertiary); }
-.j-nav-item .health-score-badge, .j-nav-item .nav-badge-dot { margin-left: auto; }
+.j-nav-item .health-score-badge { margin-left: auto; }
 .j-collapsed .j-nav-item .nav-aom-badge { display: none; }
 
 #j-head .j-section-head { padding: 20px 32px 0; position: static; }
@@ -318,8 +318,6 @@
 
 #page-content .tc-risk-avoid { margin-top: 6px; max-width: 76ch; line-height: 1.45; font-size: var(--fs-2); }
 #page-content .tc-risk-avoid { color: var(--c-danger); }
-
-@keyframes tc-details-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 
 #page-content .tc-risk { margin-top: 8px; padding: 8px 10px; font-size: var(--fs-2); line-height: 1.45; color: var(--c-text-secondary); background: rgba(var(--c-warning-rgb), 0.06); border: 0; border-left: 2px solid var(--c-warning); border-radius: var(--r-sm); }
 #page-content .tc-risk > b { color: var(--c-text-primary); font-weight: 600; }
@@ -460,8 +458,6 @@
 /* Pulse: choose a game and activate first, rules and history after */
 
 /* Small targets and long translations */
-
-#page-content :is(.tweak-name, .tweak-desc) { overflow-wrap: anywhere; min-width: 0; }
 
 /* ── System > Diagnostics ── */
 .j-muted { color: var(--c-text-tertiary); font-size: var(--fs-2); }
