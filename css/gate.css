@@ -1,5 +1,5 @@
 /* ═══ Discord gate "Keyring" (prefix gt-): the screen Jylli Tool shows until a Discord session is verified. js/gate/view.js builds it.
-   House style: quiet and exact. Hairlines, Geist, tokens only; no glow on text, cards or badges (the one accent shadow is on the primary action).
+   House style: quiet and exact. Hairlines, Segoe UI Variable, tokens only; no glow on text, cards or badges (the one accent shadow is on the primary action).
    Only transform and opacity animate, except the one-off aperture at the end. Every duration scales with --motion-scale. ═══ */
 
 @property --gt-r { syntax: '<length>'; inherits: true; initial-value: 0px; }

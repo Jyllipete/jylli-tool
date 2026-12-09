@@ -67,7 +67,7 @@
   --transition:   var(--motion-hover);
 }
 
-html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--white); font-family: 'Geist', 'Segoe UI', system-ui, sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--white); font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; }
 .section-title, .page-title, .db-panel-title, .fhc-title { letter-spacing: -0.02em; }
 
 /* ─── Scrollbars ─────────────────────────────────────────────────────────── */
@@ -230,7 +230,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 #log-clear:hover { color: var(--gray); }
 #log-toggle-btn { background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; padding: 2px 6px; border-radius: 4px; font-family: inherit; transition: color var(--dur-micro) var(--ease-default); }
 #log-toggle-btn:hover { color: var(--gray); }
-#log-output { flex: 1; overflow-y: auto; padding: 6px 14px; font-family: 'Geist Mono', 'Consolas', 'Courier New', monospace; font-size: 11px; }
+#log-output { flex: 1; overflow-y: auto; padding: 6px 14px; font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace; font-size: 11px; }
 .log-line { padding: 1px 0; line-height: 1.6; }
 .log-line.head { color: var(--c-accent-fg); }
 .log-line.ok   { color: var(--success); }
@@ -658,7 +658,7 @@ input:disabled + .pill-slider { opacity: 0.38; pointer-events: none; }
 .db-id-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .db-id-pill  { font-size: 11px; color: var(--muted); background: var(--bg-card2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
 .db-id-uptime-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; text-align: right; }
-.db-id-uptime-val   { font-family: 'Geist Mono', monospace; font-size: 16px; font-weight: 700; color: var(--gray); line-height: 1.2; text-align: right; }
+.db-id-uptime-val   { font-family: 'Cascadia Mono', monospace; font-size: 16px; font-weight: 700; color: var(--gray); line-height: 1.2; text-align: right; }
 
 /* Utilization panel */
 
@@ -817,7 +817,7 @@ canvas.temp-canvas { width: 100%; height: 100%; display: block; }
 .temp-y-label {
   font-size: 11px; color: rgba(var(--fx),0.2);
   text-align: right; line-height: 1;
-  font-family: 'Geist Mono', 'Consolas', monospace;
+  font-family: 'Cascadia Mono', 'Consolas', monospace;
 }
 .temp-footer {
   display: flex; gap: 18px; margin-top: 8px; padding-top: 7px;
@@ -1778,7 +1778,7 @@ canvas.radar-canvas { width: 180px; height: 180px; }
   content: attr(data-tooltip);
   position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
   background: var(--c-bg-raised); border: 1px solid var(--c-border-default);
-  color: var(--c-text-primary); font-size: 11px; font-family: 'Geist', sans-serif;
+  color: var(--c-text-primary); font-size: 11px; font-family: 'Segoe UI Variable', sans-serif;
   font-weight: 500; padding: 3px 8px; border-radius: var(--r-sm);
   white-space: nowrap; pointer-events: none; opacity: 0;
   transition: opacity 0.1s ease 300ms;
@@ -1823,7 +1823,7 @@ canvas.radar-canvas { width: 180px; height: 180px; }
 #debug-console-clear:hover { color: var(--white); background: var(--bg-card); }
 #debug-console-close { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 2px 6px; }
 #debug-console-close:hover { color: var(--white); }
-#debug-console-log { flex: 1; overflow-y: auto; padding: 6px 12px; font-family: 'Geist Mono', 'Consolas', monospace; font-size: 11px; line-height: 1.7; }
+#debug-console-log { flex: 1; overflow-y: auto; padding: 6px 12px; font-family: 'Cascadia Mono', 'Consolas', monospace; font-size: 11px; line-height: 1.7; }
 #debug-console-log .dc-entry { color: var(--danger); margin-bottom: 2px; }
 #debug-console-log .dc-entry .dc-ts { color: var(--muted); margin-right: 6px; }
 #debug-console-log .dc-entry .dc-src { color: #ff8c69; margin-right: 6px; }
@@ -2635,7 +2635,7 @@ body::before {
 #lock-screen {
   display: grid !important;
   grid-template-columns: 38% 1fr;
-  font-family: "Geist", "Segoe UI", system-ui, sans-serif;
+  font-family: 'Segoe UI Variable', "Segoe UI", system-ui, sans-serif;
 }
 
 @media (max-width: 700px) {
@@ -2882,7 +2882,7 @@ body::before {
 /* ─── SESSION TIMELINE ───────────────────────────────────────────────────── */
 
 /* ─── Language picker ────────────────────────────────────────────────────── */
-#lang-picker { position:fixed; inset:0; background:#0d0d0d; flex-direction:column; align-items:center; justify-content:center; gap:24px; z-index:99998; font-family:'Geist','Segoe UI',system-ui,sans-serif; display:none; }
+#lang-picker { position:fixed; inset:0; background:#0d0d0d; flex-direction:column; align-items:center; justify-content:center; gap:24px; z-index:99998; font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif; display:none; }
 #lang-picker.visible { display:flex; }
 .lang-picker-icon { width:60px; height:60px; background:var(--c-accent-muted); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--c-accent-fg); border:1px solid var(--c-accent-ring); box-shadow: none; }
 .lang-picker-heading { text-align:center; }

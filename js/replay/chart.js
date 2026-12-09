@@ -36,7 +36,7 @@
       const ctx = base.getContext('2d')
       ctx.scale(dpr, dpr)
       const fps = session.bins.map(b => b.fps), scale = P.fpsScale(Math.max(0, ...fps.filter(v => v != null)))
-      ctx.font = '11px "Geist Mono", Consolas, monospace'; ctx.fillStyle = colors.text; ctx.strokeStyle = colors.grid; ctx.lineWidth = 1
+      ctx.font = '11px "Cascadia Mono", Consolas, monospace'; ctx.fillStyle = colors.text; ctx.strokeStyle = colors.grid; ctx.lineWidth = 1
       ctx.textBaseline = 'middle'; ctx.textAlign = 'right'
       for (const v of scale.ticks) { const y = Math.round(g.y(v, scale.top)) + .5; ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(g.w - PAD.right, y); ctx.stroke(); ctx.fillText(String(v), PAD.left - 6, y) }
       const others = P.SERIES.filter(s => shown.has(s.key) && P.recorded(session, s.key))

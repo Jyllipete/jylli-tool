@@ -2,7 +2,7 @@
 :root {
   --bg: #07070b; --ink: #f4f3fb; --ink2: rgba(244,243,251,.62); --accent: #8B7CF6; --accent2: #a99cff;
   --glass: rgba(18,18,28,.62); --line: rgba(255,255,255,.12);
-  --font: 'Geist', system-ui, 'Segoe UI', sans-serif; --mono: 'Geist Mono', ui-monospace, monospace;
+  --font: 'Segoe UI Variable', system-ui, 'Segoe UI', sans-serif; --mono: 'Cascadia Mono', ui-monospace, monospace;
 }
 * { box-sizing: border-box; margin: 0 }
 html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden }

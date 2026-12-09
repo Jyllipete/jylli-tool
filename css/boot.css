@@ -1,4 +1,4 @@
-   House style: quiet and exact. Hairlines, Geist, tokens only; no glow, no colored shadows, no left accents. Every duration scales with --motion-scale. ═══ */
+   House style: quiet and exact. Hairlines, Segoe UI Variable, tokens only; no glow, no colored shadows, no left accents. Every duration scales with --motion-scale. ═══ */
 
 #loading {
   position: fixed; inset: 0; z-index: var(--z-critical, 9999);

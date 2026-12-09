@@ -179,8 +179,8 @@
 
 /* ── v2 tokens (Quiet precision) — used by css/ui.css and js/ui.js components ── */
 :root {
-  --font:       'Geist', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-mono:  'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font:       'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:  'Cascadia Mono', Consolas, ui-monospace, monospace;
 
   --surface-0:  #09090B;   /* app background */
   --surface-1:  #111113;   /* cards, sidebar */
