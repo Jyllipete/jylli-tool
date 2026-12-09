@@ -28,6 +28,9 @@
     return s
   }
   if (mq) mq.addEventListener('change', () => { if (pref === 'system') applyScheme('system') })
+  // native caption buttons present (main.js titleBarOverlay): css/jy-chrome.css hides the page's own and keeps their area free
+  const wco = () => { const o = navigator.windowControlsOverlay; document.documentElement.toggleAttribute('data-wco', !!(o && o.visible)) }
+  if (typeof navigator !== 'undefined' && navigator.windowControlsOverlay) { navigator.windowControlsOverlay.addEventListener('geometrychange', wco); wco() }
   window.JylliTheme = { ids: D.ids, resolve, applyTheme, applyScheme, scheme: () => resolveScheme(), theme: () => resolve(document.documentElement.dataset.theme) }
 
   // Canvas/SVG code reads token values at draw time through this

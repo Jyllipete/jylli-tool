@@ -992,9 +992,7 @@ function createWindow(opts = {}) {
     height: 820,
     minWidth: 1060,
     minHeight: 660,
-    frame: false,
-    transparent: false,
-    backgroundColor: windowBg(),
+    ...chromeOpts(40),
     show: false,
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: {
@@ -1006,6 +1004,7 @@ function createWindow(opts = {}) {
     }
   })
 
+  chromeTrack(win)
   mainWindow.loadFile('index.html', opts.resume ? { query: { resume: String(opts.resume) } } : undefined)
 
   mainWindow.webContents.on('before-input-event', (e, input) => {
@@ -1703,6 +1702,7 @@ function saveSettings(data) {
     const tmp = SETTINGS_PATH + '.tmp'
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2))
     fs.renameSync(tmp, SETTINGS_PATH)
+    try { chromeRefresh() } catch {}   // redesign: caption symbols follow a scheme change (may run before the chrome block is initialised)
     return true
   } catch (e) {
     debugLog(`[Settings] Save failed: ${e.message}`)
@@ -10385,9 +10385,7 @@ ipcMain.handle('open-arma-settings', () => {
     height: 780,
     minWidth: 580,
     minHeight: 520,
-    frame: false,
-    transparent: false,
-    backgroundColor: windowBg(),
+    ...chromeOpts(44),
     show: false,
     focusable: true,
     skipTaskbar: true,
@@ -10401,6 +10399,7 @@ ipcMain.handle('open-arma-settings', () => {
       devTools: false
     }
   })
+  chromeTrack(armaSettingsWindow)
   armaSettingsWindow.loadFile('arma-settings.html', { query: { lang: windowLang(), accent: windowAccent(), theme: windowTheme(), scheme: windowScheme() } })
   armaSettingsWindow.once('ready-to-show', () => armaSettingsWindow.show())
   armaSettingsWindow.on('closed', () => { armaSettingsWindow = null })
@@ -13467,6 +13466,17 @@ const windowTheme = () => String(loadSettings().theme || '').replace(/[^a-z]/g, 
 // Colour scheme preference for windows (dark | light | system); the BrowserWindow background follows it so there is no flash
 const windowScheme = () => { const c = loadSettings().colorScheme; return c === 'light' || c === 'system' ? c : 'dark' }
 const windowBg = () => { const c = windowScheme(); return c === 'light' || (c === 'system' && !nativeTheme.shouldUseDarkColors) ? '#F1F1F3' : '#09090B' }
+// Redesign window chrome (docs/redesign/01-design-spec.md section 8): native caption buttons (Snap Layouts) drawn over the
+// page's own title bar, Mica on Windows 11 22H2+ (build 22621) and the solid background elsewhere. Overlay colour is
+// transparent so the page's title bar shows through; only the symbol colour follows the scheme. Live on settings save and
+// on a Windows theme change. Pulse keeps its own buttons: its close asks first while a boost runs.
+const chromeMica = () => process.platform === 'win32' && Number(os.release().split('.')[2] || 0) >= 22621
+const chromeColors = () => { const c = windowScheme(), light = c === 'light' || (c === 'system' && !nativeTheme.shouldUseDarkColors); return { color: '#00000000', symbolColor: light ? '#1B1B1F' : '#F3F3F7' } }
+const chromeWindows = new Set()
+const chromeOpts = (height) => ({ titleBarStyle: 'hidden', titleBarOverlay: { ...chromeColors(), height }, ...(chromeMica() ? { backgroundMaterial: 'mica', backgroundColor: '#00000000' } : { backgroundColor: windowBg() }) })
+const chromeTrack = (win) => { chromeWindows.add(win); win.once('closed', () => chromeWindows.delete(win)); return win }
+function chromeRefresh() { for (const w of chromeWindows) { if (w.isDestroyed()) continue; try { w.setTitleBarOverlay(chromeColors()); if (!chromeMica()) w.setBackgroundColor(windowBg()) } catch {} } }
+nativeTheme.on('updated', chromeRefresh)
 ipcMain.handle('bios-hyper-v', async (_, { action } = {}) => {
   if (!requiresPremium('bios-hyper-v')) return { ok: false, reason: 'premium_required' }
   const cmd = action === 'apply' ? 'bcdedit /set hypervisorlaunchtype off' : 'bcdedit /set hypervisorlaunchtype auto'
@@ -14244,10 +14254,11 @@ ipcMain.handle('open-fps-hud-settings', async () => {
   }
   try {
     _fpsHudSettingsWindow = new BrowserWindow({
-      width: 480, height: 560, frame: false, resizable: false,
+      width: 480, height: 560, ...chromeOpts(40), resizable: false,
       webPreferences: { preload: path.join(__dirname, 'preload-overlay.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: false },
       parent: mainWindow, modal: false, show: false,
     })
+    chromeTrack(_fpsHudSettingsWindow)
     _fpsHudSettingsWindow.loadFile(path.join(__dirname, 'fps-hud-settings.html'), { query: { lang: windowLang(), accent: windowAccent(), theme: windowTheme(), scheme: windowScheme() } })
     _fpsHudSettingsWindow.once('ready-to-show', () => _fpsHudSettingsWindow?.show())
     _fpsHudSettingsWindow.on('closed', () => { _fpsHudSettingsWindow = null })

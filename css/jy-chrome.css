@@ -1,0 +1,4 @@
+/* Window chrome (spec section 8): when Windows draws the caption buttons (titleBarOverlay, Snap Layouts), the page hides
+ * its own and leaves their area free. js/theme-sync.js sets <html data-wco> from navigator.windowControlsOverlay. */
+:root[data-wco] .j-winbtns, :root[data-wco] #titlebar .tb-close { display: none; }
+:root[data-wco] .j-titlebar, :root[data-wco] .gt-bar, :root[data-wco] #titlebar { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
