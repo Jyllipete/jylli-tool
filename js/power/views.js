@@ -196,7 +196,7 @@
       const devs = `<section class="nt-card">${head(ctx, T('devT'), T('devS'))}${wd == null ? unread(ctx, 'devUnread') : !wd.length ? note(ctx, 'circle-check', T('devNone'))
         : `<ul class="pw-list">${wd.map(n => {
           const hid = HID.test(n), woke = lastLines && lastLines.includes(n), busy = S.pending === 'wake:' + n
-          return `<li data-woke="${woke ? 1 : 0}"><span class="pw-li-n" title="${esc(n)}">${esc(n)}<small>${esc(woke ? T('devWoke') : hid ? T('devHid') : T('devOther'))}</small></span>${busy ? spin : ''}<button type="button" role="switch" class="nt-sw" aria-checked="true" aria-label="${esc(T('devAllow', { name: n }))}" data-act="wake" data-device="${esc(n)}"${S.busy ? ' disabled' : ''}><i></i></button></li>`
+          return `<li data-woke="${woke ? 1 : 0}"><span class="pw-li-n" title="${esc(n)}">${esc(n)}<small>${esc(woke ? T('devWoke') : hid ? T('devHid') : T('devOther'))}</small></span>${busy ? spin : ''}<button type="button" role="switch" class="nt-sw" aria-checked="true" aria-label="${esc(T('devAllow', { name: n }))}" data-act="wake" data-device="${esc(n)}"${S.busy ? ' disabled' : ''}><span class="nt-knob"></span></button></li>`
         }).join('')}</ul>`}</section>`
       const wt = f.wakeTimers
       const timers = `<section class="nt-card">${head(ctx, T('timersT'), T('timersS'))}${wt == null ? unread(ctx, 'timersUnread') : !wt.length ? note(ctx, 'circle-check', T('timersNone')) : `<ul class="pw-list">${wt.map(i => `<li><span class="nt-chip-s">${esc(i.type)}</span><span class="pw-li-n mono" title="${esc(i.name)}">${esc(tail(i.name))}</span></li>`).join('')}</ul>`}</section>`

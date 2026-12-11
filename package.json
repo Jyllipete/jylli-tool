@@ -7,7 +7,7 @@
     "start": "electron .",
     "build": "electron-builder --win --x64",
     "pack": "electron-builder --dir",
-    "check": "node tools/check.js && node tools/scan-injection.js && node tools/check-ui.js && node tools/check-css-syntax.js && node tools/check-design.js && node tools/redesign/theme-lab.js --verify && node tools/redesign/build-icons.js --verify && node tools/redesign/build-fa-bridge.js --verify && node tools/check-contrast.js && node tools/check-keys.js && node tools/journal-coverage.js --check",
+    "check": "node tools/check.js && node tools/scan-injection.js && node tools/check-ui.js && node tools/check-css-syntax.js && node --test test/switch-knobs.test.js && node tools/check-design.js && node tools/redesign/theme-lab.js --verify && node tools/redesign/build-icons.js --verify && node tools/redesign/build-fa-bridge.js --verify && node tools/check-contrast.js && node tools/check-keys.js && node tools/journal-coverage.js --check",
     "test": "node --require ./test/setup-globals.js --test \"test/**/*.test.js\"",
     "preview": "electron tools/ui-preview/preview-main.js",
     "build:uninstaller": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/installer/build.ps1 -Uninstaller",
