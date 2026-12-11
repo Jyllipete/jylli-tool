@@ -1,21 +1,22 @@
+/* ═══ Boot scan (prefix bt- / boot-): the screen Jylli Tool opens on. js/boot/sequence.js drives it.
    House style: quiet and exact. Hairlines, Segoe UI Variable, tokens only; no glow, no colored shadows, no left accents. Every duration scales with --motion-scale. ═══ */
 
 #loading {
   position: fixed; inset: 0; z-index: var(--z-critical, 9999);
   background: var(--j-layer); color: var(--j-t1);
-  display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
-  padding-left: clamp(24px, 6vw, 96px); gap: clamp(24px, 4vw, 64px);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: clamp(80px, 13vh, 128px) 24px 0; overflow-y: auto; overflow-x: hidden;
 }
 #loading [hidden] { display: none !important; }
 
 /* header */
-#loading .boot-header { position: absolute; top: 0; left: 0; padding: 28px clamp(24px, 6vw, 96px); display: flex; align-items: center; gap: 12px; animation: btFade calc(500ms * var(--motion-scale)) var(--ease-out) both; }
+#loading .boot-header { position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 0 clamp(24px, 6vw, 96px); padding-right: max(clamp(24px, 6vw, 96px), calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))); display: flex; align-items: center; gap: 12px; -webkit-app-region: drag; user-select: none; animation: btFade calc(500ms * var(--motion-scale)) var(--ease-out) both; }
 #loading .boot-logo-icon { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 17px; border-radius: var(--r-md); background: var(--j-accent-soft); border: 1px solid var(--c-accent-ring); color: var(--c-accent); }
 #loading .boot-logo-name { font: 700 var(--fs-3)/1.2 var(--font); letter-spacing: -0.01em; }
 #loading .boot-logo-ver { margin-top: 2px; font: 400 var(--fs-1)/1.2 var(--font-mono); color: var(--j-t3); font-variant-numeric: tabular-nums; }
 
 /* ledger column */
-#loading .boot-center { width: min(440px, 38vw); flex: none; position: relative; z-index: 2; display: flex; flex-direction: column; animation: btFade calc(500ms * var(--motion-scale)) var(--ease-out) calc(120ms * var(--motion-scale)) both; }
+#loading .boot-center { width: min(480px, 100%); flex: none; position: relative; z-index: 2; display: flex; flex-direction: column; animation: btFade calc(500ms * var(--motion-scale)) var(--ease-out) calc(120ms * var(--motion-scale)) both; }
 #loading .boot-tagline { font: 500 var(--fs-3)/1.3 var(--font); color: var(--j-t2); margin-bottom: 18px; transition: color calc(300ms * var(--motion-scale)) var(--ease-out); }
 #loading .boot-tagline.is-done { color: var(--j-t1); }
 #loading .boot-ellipsis::after { content: ''; animation: btDots 1.6s steps(4, end) infinite; }
@@ -73,40 +74,25 @@
 
 /* slow read / escape hatches */
 #loading .bt-slow { margin-top: 14px; font: 400 var(--fs-1)/1.4 var(--font); color: var(--j-t3); }
-#loading .boot-skip { position: absolute; right: 0; bottom: -34px; font: 500 var(--fs-1)/1 var(--font); color: var(--j-t3); text-decoration: none; background: none; border: 0; cursor: pointer; }
+#loading .boot-skip { align-self: flex-end; margin-top: 14px; padding: 4px 0; -webkit-app-region: no-drag; font: 500 var(--fs-1)/1 var(--font); color: var(--j-t3); text-decoration: none; background: none; border: 0; cursor: pointer; }
 #loading .boot-skip:hover { color: var(--j-t1); }
 #loading .bt-slow .j-link { text-decoration: underline; color: var(--c-accent); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .bt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* footer: progress line, what this scan does, percent */
-#loading .boot-footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 0 0; }
+#loading .boot-footer { align-self: stretch; margin: auto -24px 0; padding-top: 24px; flex: none; }
 #loading .boot-progress-track { height: 2px; background: var(--j-line); }
 #loading .boot-progress-fill { height: 100%; width: 0; background: var(--c-accent); transition: width calc(360ms * var(--motion-scale)) var(--ease-out); }
 #loading .bt-foot-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px clamp(24px, 6vw, 96px) 16px; font: 400 var(--fs-1)/1.2 var(--font); color: var(--j-t3); }
 #loading .boot-step-counter { font: 500 var(--fs-1)/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
 
-/* stage: the rig assembles beside the ledger */
-.boot-leaders { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
-.boot-leader { fill: none; stroke: var(--c-accent); stroke-opacity: .55; stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset calc(650ms * var(--motion-scale)) var(--ease-out), stroke-opacity var(--dur-short) var(--ease-out), opacity var(--dur-medium) var(--ease-out); }
-.boot-leader.is-drawn { stroke-dashoffset: 0; }
-.boot-leader.is-hot { stroke-opacity: 1; stroke-width: 1.5; }
-
-/* static silhouette (WebGL off): a stage's rects fade in when that stage lands */
-
-/* handoff: ledger, header, leaders and backdrop let go while the stage travels to Home */
-#loading.handoff { background: transparent; pointer-events: none; transition: background calc(260ms * var(--motion-scale)) var(--ease-out); }
-#loading.handoff .boot-center, #loading.handoff .boot-header, #loading.handoff .boot-footer, #loading.handoff .boot-leaders { opacity: 0; transition: opacity calc(240ms * var(--motion-scale)) var(--ease-out); }
-#loading.handoff-done { opacity: 0; transition: opacity calc(220ms * var(--motion-scale)) var(--ease-out); }
+/* dismissal */
 #loading.complete { opacity: 0; transition: opacity calc(500ms * var(--motion-scale)) var(--ease-out); pointer-events: none; }
 
-@media (max-height: 720px) { #loading .boot-row { padding: 7px 0; min-height: 38px; } #loading .boot-tagline { margin-bottom: 12px; } #loading .bt-card { margin-top: 14px; padding-top: 12px; } }
+@media (max-height: 720px) { #loading { padding-top: 72px; } #loading .boot-row { padding: 7px 0; min-height: 38px; } #loading .boot-tagline { margin-bottom: 12px; } #loading .bt-card { margin-top: 14px; padding-top: 12px; } }
 @media (max-width: 900px) {
-  #loading { flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 24px 64px; }
-  #loading .boot-center { width: min(440px, 100%); }
-  #loading .boot-skip { position: static; margin-top: 12px; align-self: flex-start; }
-  #loading .boot-header { padding: 24px; }
+  #loading .boot-header { padding-left: 24px; }
   #loading .bt-foot-row { padding: 12px 24px 16px; }
-  .boot-leaders { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   #loading .boot-row[data-state="reading"]::after { animation: none; }

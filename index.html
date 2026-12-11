@@ -145,7 +145,7 @@
   </div>
 </div>
 
-<!-- Loading screen: the boot scan (js/boot/sequence.js). Row ids (lstep-*) are shared with js/boot-stage.js and tools/ui-preview/boot-demo.html -->
+<!-- Loading screen: the boot scan (js/boot/sequence.js). Row ids (lstep-*) are read by js/boot/sequence.js -->
 <div id="loading" class="bt">
   <!-- Header: logo + wordmark top-left -->
   <div class="boot-header">
@@ -155,9 +155,6 @@
       <div class="boot-logo-ver" id="load-ver">v…</div>
     </div>
   </div>
-
-  <!-- Stage: the rig assembles here as each detection result arrives (js/boot-stage.js); leader lines run from the rows to the parts -->
-  <svg class="boot-leaders" id="boot-leaders" aria-hidden="true"></svg>
 
   <!-- Center column: headline, one row per read, identity card, escape hatches -->
   <div class="boot-center">
@@ -895,7 +892,7 @@ async function init(isPremium = false) {
     }
   })
 
-  // ── Loading screen: js/boot/sequence.js drives the rows, js/boot-stage.js the rig ──
+  // ── Loading screen: js/boot/sequence.js drives the rows ──
 
   // Scan complete: slide splash up, app slides in from below
   // Resolves once the splash is gone; Arrival and tours wait on it.
@@ -918,7 +915,7 @@ async function init(isPremium = false) {
     if (!el) { _bootResolve(); return }
     var hide = function() {
       el.style.display = 'none'
-      el.classList.remove('complete', 'handoff', 'handoff-done')
+      el.classList.remove('complete')
       _bootResolve()
     }
     el.classList.add('complete')
