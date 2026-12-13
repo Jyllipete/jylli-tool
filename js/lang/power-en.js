@@ -155,3 +155,9 @@ Object.assign(LANG.en.power2, { meterHeroGpu: "GPU draw", meterHeroCpu: "CPU dra
 Object.assign(LANG.en.power2, {"vCleanNotesS":"Nothing needs your attention. {n} notes below are worth a look.","vCleanNotesS_1":"Nothing needs your attention. One note below is worth a look."})
 
 Object.assign(LANG.en.power2, {"lastCount":"The PC woke {n} times. As Windows prints it:","lastCount_1":"The PC woke once. As Windows prints it:","unreadN":"{n} switches could not be read on this PC","unreadN_1":"1 switch could not be read on this PC"})
+
+// Retired switches: still listed on a PC where an older version applied them.
+Object.assign(LANG.en.tweakDescs, {
+  'directstorage-nvme': 'Raises the NVMe driver queue depth from 32 to 64 commands so the DirectStorage pipeline can run more reads in parallel. Also sets the DirectStorageEnabled and GDeflateEnabled hints on Windows 11. GDeflate hardware decompression works on NVIDIA 30 series and newer and on AMD RDNA3 and newer.',
+  'nvme-latency': 'Turns off the performance counter and BusyPauseTime in the StorPort driver. Reduces random read latency.',
+})

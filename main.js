@@ -10303,7 +10303,7 @@ ipcMain.handle('open-pulse-window', () => {
 })
 
 ipcMain.handle('close-pulse-window', () => {
-  if (pulseWindow && !pulseWindow.isDestroyed()) pulseWindow.close()
+  if (pulseWindow && !pulseWindow.isDestroyed()) { pulseWindow.__puCloseOk = true; pulseWindow.close() }   // an explicit close skips the keep-the-boost question
   pulseWindow = null
 })
 
@@ -12975,7 +12975,9 @@ function puOpenCockpit() {
   const win = pulseWindow
   chromeTrack(win)
   // native close button: ask the window first (it shows its keep-the-boost question); app quit and a dead page close at once
-  win.on('close', e => { if (win.__puCloseOk || puQuitting || win.webContents.isCrashed()) return; e.preventDefault(); win.webContents.send('pulse2-close-request') })
+  // (a page that is still loading has not registered its listener yet, so it closes at once too, as does a Windows log-off)
+  win.on('session-end', () => { win.__puCloseOk = true })
+  win.on('close', e => { if (win.__puCloseOk || puQuitting || win.webContents.isCrashed() || win.webContents.isLoading()) return; e.preventDefault(); win.webContents.send('pulse2-close-request') })
   const wcId = win.webContents.id
   win.loadFile('pulse.html', { query: puWinQuery() })
   win.once('ready-to-show', () => { win.show(); if (prefs.pin) win.setAlwaysOnTop(true, 'floating') })

@@ -208,7 +208,7 @@
     el.style.setProperty('--jy-hold-ms', ms + 'ms')
     let timer = null
     const set = s => { el.dataset.state = s }
-    const start = e => { if (el.disabled || el.dataset.state === 'done' || (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') || (e.type === 'keydown' && e.repeat)) return; e.preventDefault(); set('holding'); timer = setTimeout(() => { timer = null; set('done'); onDone && onDone() }, ms) }
+    const start = e => { if (el.disabled || el.dataset.state === 'done' || (e.type === 'pointerdown' && e.button > 0) || (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') || (e.type === 'keydown' && e.repeat)) return; e.preventDefault(); set('holding'); timer = setTimeout(() => { timer = null; set('done'); onDone && onDone() }, ms) }
     const stop = () => { if (timer) { clearTimeout(timer); timer = null; set('cancelled') } }
     el.addEventListener('pointerdown', start); el.addEventListener('keydown', start)
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) el.addEventListener(ev, stop)

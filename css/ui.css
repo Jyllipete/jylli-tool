@@ -524,7 +524,7 @@
 /* ═══ Game carousel + replay ═══ */
 .j-home-games[hidden] { display: none; }
 .j-game-row { display: flex; gap: 10px; margin: 0 0 12px; padding: 2px 0 8px; list-style: none; overflow-x: auto; }
-.j-game-card { position: relative; flex: none; width: 104px; height: 148px; padding: 0; border: 1px solid var(--j-line-strong); border-radius: var(--r-md); overflow: hidden; cursor: pointer; background: linear-gradient(160deg, hsl(var(--gh) 28% 22%), hsl(var(--gh) 24% 10%)); background-size: cover; background-position: center; color: var(--twin-text); text-align: left; transition: transform calc(160ms * var(--motion-scale)) var(--ease-out); }
+.j-game-card { position: relative; flex: none; width: 104px; height: 148px; padding: 0; border: 1px solid var(--j-line-strong); border-radius: var(--r-md); overflow: hidden; cursor: pointer; background: linear-gradient(160deg, hsl(var(--gh) 28% 22%), hsl(var(--gh) 24% 10%)); background-size: cover; background-position: center; color: var(--j-white); text-align: left; transition: transform calc(160ms * var(--motion-scale)) var(--ease-out); }
 .j-game-card:hover, .j-game-card:focus-visible { transform: translateY(-2px); }
 .j-game-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 40px/1 var(--font); opacity: .35; }
 .j-game-card.has-cover .j-game-fallback { display: none; }

@@ -2,7 +2,7 @@
    "html body" keeps them above the legacy base rules, as the inline styles they replace were. */
 html body .u-dflex-aicenter-gap12px-maxw900px-m0auto { display:flex; align-items:center; gap:12px; max-width:900px; margin:0 auto; }
 html body .u-fs18px-cwarning-shrink0 { font-size:18px; color:var(--j-warn); flex-shrink:0; }
-html body .u-flex1-fs11px-ctext { flex:1; font-size:11px; color:var(--text); }
+html body .u-flex1-fs11px-ctext { flex:1; font-size:11px; color:var(--j-t1); }
 html body .u-cwhite { color:var(--j-t1); }
 html body .u-cgray-ml6px { color:var(--j-t2); margin-left:6px; }
 html body .u-bgffffff18-p1px4px-br3px { background:var(--j-line); padding:1px 4px; border-radius:3px; }

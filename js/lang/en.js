@@ -1120,6 +1120,7 @@ LANG.en = {
       ariaSessionSummaryAnomalies:'Anomalies',
       ariaSessionSummaryPeaks:'Peak Values',
       ariaSessionSummaryInsights:'Insights captured',
+      coachGrade:'SESSION', coachBottleneck:'Bottleneck', coachGpuBound:'GPU-bound', coachCpuBound:'CPU-bound', coachRamBound:'RAM-bound', coachBalanced:'Balanced', coachThermals:'Thermals', coachPeakCpu:'Peak {t}°C CPU', coachAnomalies:'Anomalies', coachNoSpikes:'None detected', coachSpike1:'1 spike detected', coachSpikes:'{n} spikes detected', coachTrend:'Trend', coachVsEarlier:'{d} FPS vs earlier average ({fps} FPS)', coachFirst:'No earlier sessions to compare yet', coachCopy:'Copy report', coachDone:'Done', coachCopyFail:'Could not copy the report',
       ariaSessionCoachBtn:'Session Coach',
       ariaSessionDiagnose:'Diagnose Session',
       ariaInsightTitle:'Tweak Insights',

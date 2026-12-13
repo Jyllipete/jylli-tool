@@ -160,7 +160,7 @@
 
 /* ───────── sticky action bar ───────── */
 .tk-actions { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-top: 4px; padding: 14px 4px 4px;
-  background: linear-gradient(to top, var(--panel) 62%, transparent); }
+  background: linear-gradient(to top, var(--j-layer) 62%, transparent); }
 .tk-actions-sum { flex: 1; min-width: 0; font-size: var(--font-size-md); color: var(--j-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tk-actions-gh { display: flex; gap: 6px; }
 .tk-seg { align-self: flex-start; }

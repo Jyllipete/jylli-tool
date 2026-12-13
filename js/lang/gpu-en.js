@@ -90,3 +90,16 @@ LANG.en.gpu2 = {
   fT_pcie_link_low: 'The card is on a slower PCIe link', fS_pcie_link_low: 'Under load the link runs at gen {gen} x{width}, but the card can do gen {genMax} x{widthMax}. Check that it sits in the right slot and fully seated.',
   fT_fan_stopped_hot: 'The fans are not turning while hot', fS_fan_stopped_hot: 'The card is at {c} °C and reports its fans at 0%. Semi-passive mode should end long before this. Check the fan connector and the fan curve.',
 }
+
+// Retired switches: still listed on a PC where an older version applied them.
+Object.assign(LANG.en.tweakDescs, {
+  'nvidia-max-perf': 'Sets PowerMizerLevel=1 in the GPU class registry key. Keeps the GPU at maximum clocks all the time. Needs a restart.',
+  'nvidia-low-latency': 'Sets D3PCLatency=1 and F1MaxLatency=0, the driver latency values in the registry. The NVIDIA Control Panel setting is separate.',
+  'disable-hdcp': 'May break HDMI audio on some monitors. Needs a restart.',
+  'nvidia-pstate-lock': 'Forces the NVIDIA GPU to stay in the P0 (maximum performance) state through the registry. Removes the delay before the boost clock kicks in.',
+  'nvidia-profile': 'Applies low-latency, maximum-performance and pre-rendered frame settings to the NVIDIA global driver profile through the registry.',
+  'amd-chill-off': 'Turns off AMD Chill (the dynamic frame-rate limiter) in the registry. Stops it from limiting the frame rate while the mouse is still.',
+  'amd-power-hold': 'Sets the AMD GPU power state to stay at maximum clocks through the registry. Stops the clocks from dropping in light GPU scenes.',
+  'amd-service-trim': 'Stops and disables non-essential AMD background services (AMDLinkUpdate, AMD Crash Defender, AMD Ryzen Master SDK) that use idle CPU time.',
+  'amd-ulps-disable': 'Turns off AMD Ultra Low Power State in every Video registry key. Reduces stutter in multi-GPU setups. With a single GPU the benefit is small but harmless.',
+})

@@ -98,7 +98,7 @@
     const avatar = $('gt-avatar')
 
     let state = mode === 'expired' ? 'expired' : 'idle', reason = '', url = '', deadline = 0
-    let run = 0, wake = null, lastLit = -1, closed = false, copied = false, slow = false, slowTimer = null, tickTimer = null, granted = null
+    let run = 0, wake = null, lastLit = -1, closed = false, copied = false, copyFailed = false, slow = false, slowTimer = null, tickTimer = null, granted = null
 
     const sleep = ms => new Promise(r => { const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r() } })
 
@@ -137,7 +137,9 @@
       const key = state === 'denied' ? 'd_' + P.reasonKey(reason) : state === 'granted' ? 'g_welcome' : 's_' + state
       status.textContent = state === 'granted' ? P.welcomeLine(T('g_welcome'), granted && granted.profile) : T(key)
       status.classList.toggle('is-bad', state === 'denied' || state === 'offline' || state === 'timeout')
-      substatus.textContent = state === 'granted' ? T(granted && granted.isPremium ? 'g_premium' : 'g_free') : ''
+      const showLink = copyFailed && url && (state === 'waiting' || state === 'browserFailed')
+      substatus.textContent = state === 'granted' ? T(granted && granted.isPremium ? 'g_premium' : 'g_free') : showLink ? T('copyFail') + ' ' + url : ''
+      substatus.classList.toggle('is-link', !!showLink)
       const n = P.stageOf(state)
       arcEls.forEach((a, i) => { a.classList.toggle('is-on', i < n); a.classList.toggle('is-live', i === n - 1 && state !== 'granted') })
       stageEls.forEach((s, i) => { s.classList.toggle('is-on', i < n); s.classList.toggle('is-live', i === n - 1 && state !== 'granted') })
@@ -156,7 +158,7 @@
 
     async function start() {
       cancelRun(); const token = run
-      copied = false; url = ''
+      copied = false; copyFailed = false; url = ''
       setState('opening')
       let r
       try { r = await api.authStart() } catch (e) { if (token === run) setState(P.isOffline(e) ? 'offline' : 'offline'); return }
@@ -222,7 +224,14 @@
     // ── events ──
     async function copyLink() {
       if (!url) return
-      try { await navigator.clipboard.writeText(url); copied = true; render(); setTimeout(() => { copied = false; if (!closed) render() }, 1600) } catch {}
+      const refocus = () => { const b = actions.querySelector('[data-act="copy"]'); if (b) b.focus({ preventScroll: true }) }
+      try {
+        await navigator.clipboard.writeText(url)
+        copied = true; copyFailed = false; render(); refocus()
+        setTimeout(() => { copied = false; if (!closed) render() }, 1600)
+      } catch {
+        copyFailed = true; render(); refocus()   // the link is shown below so it can be selected and copied by hand
+      }
     }
 
     el.addEventListener('click', e => {

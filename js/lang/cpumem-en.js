@@ -96,3 +96,11 @@ Object.assign(LANG.en.tweakDescs, {
   'vbs-disable': 'Turns off Virtualization-Based Security as a whole, which goes further than Memory Integrity alone. The gain is measurable mainly on older CPUs (about 8% seen on a Ryzen 7 5800X3D under 24H2).',
   'full-mitigation-wipe': 'Turns off Control Flow Guard, SEHOP, forced ASLR relocation and the Spectre/Meltdown mitigations system-wide. Valorant needs Control Flow Guard.',
 })
+
+// Retired switches: still listed on a PC where an older version applied them.
+Object.assign(LANG.en.tweakDescs, {
+  'pool-usage-max': 'Raises the trim threshold of the Windows kernel non-paged pool from 60 % to 96 %. Kernel pool trimming is put off for longer, which reduces DX12/Vulkan command buffer allocation stalls. Matters most on 16 GB systems running memory-heavy games (Warzone, Hogwarts Legacy).',
+  'speed-shift': 'Autonomous frequency control for Intel processors. 6th generation and newer: reduces the delay when the clock speed changes.',
+  'memory-guard-tune': 'Sets the MoveImages and MemoryPressureResponse policies to tune how the kernel handles memory pressure and places ASLR images.',
+  'process-count-reduction': 'Disables non-essential Windows services (sysmain, diagsvc, dmwappushservice) to lower the process count and free RAM.',
+})

@@ -130,7 +130,7 @@ small.pre { white-space: pre-wrap; }
       <div class="tb-title">Arma Reforger <span>Graphics</span> Settings</div>
       <div class="tb-subtitle">ReforgerEngineSettings.conf · Documents\My Games\ArmaReforger\profile\.save\app…_user…\settings</div>
     </div>
-    <button class="tb-close" onclick="window.api.closeArmaSettings()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
+    <button class="tb-close" id="arma-close" aria-label="Close" onclick="window.api.closeArmaSettings()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
   </div>
 
   <div id="content">
@@ -178,7 +178,7 @@ small.pre { white-space: pre-wrap; }
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 const LANG_ARMA = {
   en: {
-    loadBtn: 'Load', loadingSpinner: 'Loading…',
+    loadBtn: 'Load', loadingSpinner: 'Loading…', closeBtn: 'Close',
     presetsLabel: 'Presets',
     presetQuality: 'Quality', presetPerformance: 'Performance', presetRecommended: 'Recommended',
     presetApplied: 'Applied',
@@ -198,7 +198,7 @@ const LANG_ARMA = {
     impLow: 'Low', impMed: 'Med', impHigh: 'High', impVeryHigh: 'V.High',
   },
   fi: {
-    loadBtn: 'Lataa', loadingSpinner: 'Ladataan…',
+    loadBtn: 'Lataa', loadingSpinner: 'Ladataan…', closeBtn: 'Sulje',
     presetsLabel: 'Esiasetukset',
     presetQuality: 'Laatu', presetPerformance: 'Suorituskyky', presetRecommended: 'Suositeltu',
     presetApplied: 'Käytetty',
@@ -559,6 +559,8 @@ function applyTranslationsA() {
   t('lbl-empty-small', 'emptySmall')
   t('lbl-save-btn', 'saveBtn')
   const pd = document.getElementById('path-display'); if (pd && !pd.textContent) pd.textContent = tA('noFile')
+  const x = document.getElementById('arma-close'); if (x) { x.setAttribute('aria-label', tA('closeBtn')); x.title = tA('closeBtn') }
+  document.documentElement.lang = getLangA()
   const mp = document.getElementById('manual-path'); if (mp) mp.placeholder = tA('pathPlaceholder')
 }
 

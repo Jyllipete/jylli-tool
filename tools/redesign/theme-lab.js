@@ -340,9 +340,11 @@ function main() {
   const out = build()
   const quiet = process.argv.includes('--quiet')
   const json = { generated: new Date().toISOString().slice(0, 10), hueMin: HUE_MIN, hueShiftMax: HUE_SHIFT_MAX, neutral: NEUTRAL, themes: out.results }
-  fs.mkdirSync(path.join(ROOT, 'docs', 'redesign'), { recursive: true })
-  fs.writeFileSync(path.join(ROOT, 'docs', 'redesign', 'themes.json'), JSON.stringify(json, null, 1))
-  fs.writeFileSync(path.join(ROOT, 'docs', 'redesign', 'theme-report.md'), report(out))
+  if (!process.argv.includes('--verify')) {   // a check run must not touch the tree (the reports carry today's date)
+    fs.mkdirSync(path.join(ROOT, 'docs', 'redesign'), { recursive: true })
+    fs.writeFileSync(path.join(ROOT, 'docs', 'redesign', 'themes.json'), JSON.stringify(json, null, 1))
+    fs.writeFileSync(path.join(ROOT, 'docs', 'redesign', 'theme-report.md'), report(out))
+  }
   const css = emitCss(out.results), js = emitJs(out.results)
   const cssFile = path.join(ROOT, 'css', 'theme.css'), jsFile = path.join(ROOT, 'js', 'theme-data.js')
   if (process.argv.includes('--verify')) {   // npm run check: the shipped files must equal what the lab generates now

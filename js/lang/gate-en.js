@@ -20,7 +20,7 @@ LANG.en.gate = {
   d_banned: 'This Discord account cannot use Jylli Tool. If you think this is a mistake, contact the server staff.',
   d_error: 'Discord did not answer as expected. Nothing was changed. Try again.',
   b_link: 'Link Discord', b_cancel: 'Cancel', b_again: 'Try again', b_join: 'Join the server', b_joined: 'I joined, check again',
-  b_reopen: 'Open again', b_copy: 'Copy link', b_copied: 'Copied', b_saved: 'Check saved session', b_lang: 'Language', b_min: 'Minimize', b_close: 'Close',
+  b_reopen: 'Open again', b_copy: 'Copy link', b_copied: 'Copied', copyFail: 'Could not copy. Select the link and copy it yourself:',b_saved: 'Check saved session', b_lang: 'Language', b_min: 'Minimize', b_close: 'Close',
   left: '{n} s left', hasAccess: 'Already signed in on this PC?',
   g_welcome: 'Welcome', g_premium: 'Premium is unlocked.', g_free: 'Free plan is active. Premium adds more tools whenever you want it.', g_loading: 'Starting Jylli Tool',
   aria_dial: 'Sign-in progress',

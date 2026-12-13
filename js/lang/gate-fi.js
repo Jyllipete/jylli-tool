@@ -19,7 +19,7 @@ LANG.fi.gate = {
   d_banned: 'Tällä Discord-tilillä ei voi käyttää Jylli Toolia. Jos tämä on mielestäsi virhe, ota yhteyttä palvelimen ylläpitoon.',
   d_error: 'Discord ei vastannut odotetusti. Mitään ei muutettu. Yritä uudelleen.',
   b_link: 'Yhdistä Discord', b_cancel: 'Peruuta', b_again: 'Yritä uudelleen', b_join: 'Liity palvelimelle', b_joined: 'Liityin, tarkista uudelleen',
-  b_reopen: 'Avaa uudelleen', b_copy: 'Kopioi linkki', b_copied: 'Kopioitu', b_saved: 'Tarkista tallennettu istunto', b_lang: 'Kieli', b_min: 'Pienennä', b_close: 'Sulje',
+  b_reopen: 'Avaa uudelleen', b_copy: 'Kopioi linkki', b_copied: 'Kopioitu', copyFail: 'Kopiointi ei onnistunut. Valitse linkki ja kopioi se itse:',b_saved: 'Tarkista tallennettu istunto', b_lang: 'Kieli', b_min: 'Pienennä', b_close: 'Sulje',
   left: '{n} s jäljellä', hasAccess: 'Oletko jo kirjautunut tällä koneella?',
   g_welcome: 'Tervetuloa', g_premium: 'Premium on käytössä.', g_free: 'Ilmainen taso on käytössä. Premium tuo lisää työkaluja, kun haluat.', g_loading: 'Käynnistetään Jylli Tool',
   aria_dial: 'Kirjautumisen eteneminen',

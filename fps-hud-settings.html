@@ -70,14 +70,14 @@ html, body {
       </svg>
     </div>
     <span class="tb-title">FPS Overlay Settings</span>
-    <button class="tb-close" onclick="_alive=false;api.closeFpsHudSettings()">&#x2715;</button>
+    <button class="tb-close" aria-label="Close" title="Close" onclick="_alive=false;api.closeFpsHudSettings()">&#x2715;</button>
   </div>
   <div id="content">
     <div class="scard">
       <div class="scard-header">Number Color</div>
       <div class="scard-body">
         <div class="color-row">
-          <input type="color" id="color-picker" value="#ffffff">
+          <input type="color" id="color-picker" value="#ffffff" aria-label="Custom number colour" title="Custom number colour">
           <div class="swatches" id="swatches"></div>
           <span id="hex-preview">#ffffff</span>
         </div>

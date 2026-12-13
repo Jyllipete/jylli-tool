@@ -12,7 +12,7 @@
     return n === null ? T('sbNow') : T('sbAgo').replace('{n}', n)
   }
   const real = e => e && e.via !== 'undo' && e.action === 'apply'
-  let last = null
+  let last = null, undoing = false
 
   async function paintLast() {
     const el = $('sb-last'); if (!el) return
@@ -23,7 +23,13 @@
     const active = !last.undoneBy
     el.innerHTML = `<span>${esc(T('sbLast'))} · ${esc(ago(last.ts))}</span>` + (active ? ` <button type="button" class="j-sb-undo" id="sb-undo">${esc(T('sbUndo'))}</button>` : '')
     const b = $('sb-undo')
-    if (b) b.onclick = () => { root._journalUndoTarget = { entryId: last.id }; if (typeof undoLastTweak === 'function') undoLastTweak().then(paintLast) }
+    if (b) b.onclick = () => {
+      // one undo at a time: a second click while the first is running would fall through to undoLastTweak's own-Restore fallback
+      if (undoing || typeof undoLastTweak !== 'function') return
+      undoing = true; b.disabled = true
+      root._journalUndoTarget = { entryId: last.id }
+      undoLastTweak().catch(e => { try { console.error('[status undo]', e) } catch {} if (typeof toast === 'function') toast(T('undoFailed'), '', 'err') }).then(() => { undoing = false; paintLast() })
+    }
   }
 
   async function paintRestore() {

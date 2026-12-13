@@ -1098,6 +1098,7 @@ LANG.fi = {
       ariaSessionSummaryAnomalies:'Poikkeamat',
       ariaSessionSummaryPeaks:'Huippuarvot',
       ariaSessionSummaryInsights:'Kerätyt oivallukset',
+      coachGrade:'ISTUNTO', coachBottleneck:'Pullonkaula', coachGpuBound:'GPU rajoittaa', coachCpuBound:'CPU rajoittaa', coachRamBound:'RAM rajoittaa', coachBalanced:'Tasapainossa', coachThermals:'Lämpötilat', coachPeakCpu:'CPU enimmillään {t} °C', coachAnomalies:'Poikkeamat', coachNoSpikes:'Ei havaittu', coachSpike1:'1 piikki havaittu', coachSpikes:'{n} piikkiä havaittu', coachTrend:'Suunta', coachVsEarlier:'{d} FPS aiempaan keskiarvoon ({fps} FPS)', coachFirst:'Ei vielä aiempia istuntoja vertailuun', coachCopy:'Kopioi raportti', coachDone:'Valmis', coachCopyFail:'Raportin kopiointi ei onnistunut',
       ariaSessionCoachBtn:'Istuntovalmentaja',
       ariaSessionDiagnose:'Diagnosoi istunto',
       ariaInsightTitle:'Säätöoivallukset',

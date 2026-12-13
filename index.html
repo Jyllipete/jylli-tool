@@ -259,7 +259,7 @@
         <div id="tdm-title" class="u-fs13px-fw700-cwhite"></div>
         <div id="tdm-sub" class="u-fs11px-cmuted-mt1px"></div>
       </div>
-      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('tweak-diff-modal').style.display='none'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
+      <button class="btn btn-ghost btn-sm" data-i18n-aria="close" onclick="document.getElementById('tweak-diff-modal').style.display='none'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
     </div>
     <div id="tdm-body" class="u-overflowyauto-p14px20px18px-flex1"></div>
   </div>
@@ -369,7 +369,7 @@
           <div data-i18n="brModalSubtitle" class="u-fs11px-ctext-tertiary-mt2px">Reports go directly to the Jylli development team.</div>
         </div>
       </div>
-      <button class="header-btn-icon" onclick="closeBugReport()" data-tooltip="Close"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
+      <button class="header-btn-icon" onclick="closeBugReport()" data-tooltip="Close" data-i18n-tooltip="close" data-i18n-aria="close"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
     </div>
 
     <div class="modal-sheet-body u-dflex-fdcolumn-gap16px">
@@ -753,6 +753,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.textContent = tTitle(el.dataset.i18nTitle) })
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = tUI(el.dataset.i18nPlaceholder) })
   document.querySelectorAll('[data-i18n-tooltip]').forEach(el => { el.dataset.tooltip = tUI(el.dataset.i18nTooltip) })
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tUI(el.dataset.i18nAria)) })   // icon-only buttons
   if (typeof genUpdateRebootBar === 'function') genUpdateRebootBar()
 }
 
@@ -3365,6 +3366,7 @@ function showAriaSessionSummary(data) {
 
   const mins = Math.round(data.durationMs / 60000)
   const anomalyTotal = Object.values(data.anomalyCounts || {}).reduce((a, v) => a + v, 0)
+  window._coachSession = { game: gameName, cpuTemp: data.peaks?.cpuTemp || 0, anomalies: anomalyTotal }   // for the Session Coach overlay
 
   const pill = (label, val, col) =>
     `<span class="u-bgrgba-b1pxsolidborder-br5px-p3px8-ymfja2">
@@ -3412,85 +3414,88 @@ function showAriaSessionSummary(data) {
   }
 }
 
+// Facts of the last finished game session (from the aria-session-summary event); the coach data from main has no game, peaks or anomalies.
+function ariaCoachRows(data) {
+  const s = window._coachSession || {}
+  const trend = data.trend === 'up' ? 'up' : data.trend === 'down' ? 'down' : 'right'
+  const bottleneck = { gpu: 'coachGpuBound', cpu: 'coachCpuBound', ram: 'coachRamBound', balanced: 'coachBalanced' }[data.bottleneck]
+  const hasFps = data.prevAvgFps != null && data.avgFps != null
+  const diff = hasFps ? data.avgFps - data.prevAvgFps : 0
+  return {
+    game: s.game || '',
+    mins: data.elapsedMs ? Math.round(data.elapsedMs / 60000) : 0,
+    trend,
+    bottleneck: bottleneck ? tUI(bottleneck) : '—',
+    cpuTemp: s.cpuTemp > 0 ? Math.round(s.cpuTemp) : null,
+    spikes: typeof s.anomalies === 'number' ? s.anomalies : null,
+    trendNote: hasFps ? tUIf('coachVsEarlier', { d: (diff > 0 ? '+' : '') + Math.round(diff), fps: data.prevAvgFps }) : tUI('coachFirst'),
+    spikeText: typeof s.anomalies !== 'number' ? null : s.anomalies === 0 ? tUI('coachNoSpikes') : s.anomalies === 1 ? tUI('coachSpike1') : tUIf('coachSpikes', { n: s.anomalies }),
+  }
+}
+
 async function ariaShowSessionCoach() {
   const data = await api.ariaGetSessionCoach().catch(() => null)
   if (!data) return
+  document.getElementById('session-coach-overlay')?.remove()   // the button and the automatic debrief may both ask
 
+  const r = ariaCoachRows(data)
   const gradeColor = { A: jStatus('ok'), B: jStatus('ok'), C: jStatus('warn'), D: jStatus('warn'), F: jStatus('err') }[data.grade] || jStatus('muted')
-  const trendIcon  = data.trend === 'up' ? '↑' : data.trend === 'down' ? '↓' : '→'
   const trendColor = data.trend === 'up' ? jStatus('ok') : data.trend === 'down' ? jStatus('err') : jStatus('muted')
-  const bottleneckLabel = { gpu: 'GPU-bound', cpu: 'CPU-bound', ram: 'RAM-bound', balanced: 'Balanced' }[data.bottleneck] || '—'
   const bottleneckColor = { gpu: jStatus('accent'), cpu: jStatus('info'), ram: jStatus('warn'), balanced: jStatus('ok') }[data.bottleneck] || jStatus('muted')
-
-  const mins = data.elapsedMs ? Math.round(data.elapsedMs / 60000) : 0
-
-  const prevFpsNote = data.prevAvgFps != null && data.avgFps != null
-    ? `<span style="color:${trendColor};font-weight:700">${trendIcon} ${data.avgFps > data.prevAvgFps ? '+' : ''}${Math.round(data.avgFps - data.prevAvgFps)} vs last ${Math.min(5, data.sessionCount - 1)} sessions avg (${data.prevAvgFps} FPS)</span>`
-    : `<span class="u-cmuted">First session — no comparison yet</span>`
+  const sub = [r.game, r.mins > 0 ? r.mins + ' min' : ''].filter(Boolean).map(escHtml).join(' &bull; ')
+  const hot = r.cpuTemp >= 85 ? 'var(--j-danger)' : r.cpuTemp >= 75 ? 'var(--j-warn)' : 'var(--j-ok)'
 
   const modalHtml = `
   <div id="session-coach-overlay">
-    <div class="u-bgbg-card-b1pxsolidrgba-br14px-p24-ymfja2">
-      <!-- Header -->
+    <div class="u-bgbg-card-b1pxsolidrgba-br14px-p24-ymfja2" role="dialog" aria-modal="true" aria-labelledby="coach-title">
       <div class="u-dflex-aicenter-jcspace-between-mb16px">
         <div class="u-dflex-aicenter-gap10px">
           <div class="u-w42px-h42px-br50pct-bgrgba-b2pxsol-d2lkdg">
             <svg class="j-ic u-caccent-fg-fs18px" aria-hidden="true" focusable="false"><use href="#ji-brain_circuit"/></svg>
           </div>
           <div>
-            <div class="u-fs12px-fw800-cwhite">ARIA Session Coach</div>
-            <div class="u-fs11px-cmuted">${data.game}${mins > 0 ? ` &bull; ${mins} min` : ''}</div>
+            <div class="u-fs12px-fw800-cwhite" id="coach-title">ARIA ${tUI('ariaSessionCoachBtn')}</div>
+            <div class="u-fs11px-cmuted">${sub}</div>
           </div>
         </div>
-        <button onclick="document.getElementById('session-coach-overlay').remove()" class="u-bgnone-bnone-cmuted-curpointer-fs1-ymfja2">&times;</button>
+        <button type="button" aria-label="${tUI('close')}" onclick="document.getElementById('session-coach-overlay').remove()" class="u-bgnone-bnone-cmuted-curpointer-fs1-ymfja2">&times;</button>
       </div>
 
-      <!-- Grade -->
       <div class="u-dflex-aicenter-gap16px-bgrgba-b1px-zglzcg">
         <div class="u-tacenter-minw54px">
-          <div style="font-size:44px;font-weight:900;color:${gradeColor};line-height:1">${data.grade}</div>
-          <div class="u-fs11px-cmuted-mt2px">SESSION</div>
+          <div style="font-size:44px;font-weight:900;color:${gradeColor};line-height:1">${escHtml(data.grade)}</div>
+          <div class="u-fs11px-cmuted-mt2px">${tUI('coachGrade')}</div>
         </div>
         <div class="u-flex1">
           <div class="u-dflex-gap6px-wrapwrap-mb6px">
-            ${data.avgFps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc">${data.avgFps} FPS avg</span>` : ''}
-            ${data.low1Fps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc-449">${data.low1Fps} 1% Low</span>` : ''}
-            ${data.smoothness != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc-450">${data.smoothness} smooth</span>` : ''}
-            <span style="font-size:11px;background:rgba(var(--fx),0.04);border:1px solid var(--j-line);border-radius:5px;padding:2px 7px;color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>
+            ${data.avgFps != null ? `<span class="u-fs11px-bgrgba-b1pxsolidrgba-br5px--zm9udc">${tUI('ariaAvgFps')} ${data.avgFps}</span>` : ''}
+            <span style="font-size:11px;background:rgba(var(--fx),0.04);border:1px solid var(--j-line);border-radius:5px;padding:2px 7px;color:${bottleneckColor};font-weight:700">${r.bottleneck}</span>
           </div>
-          <div class="u-fs11px">${prevFpsNote}</div>
         </div>
       </div>
 
-      <!-- 5-point debrief -->
       <div class="u-dflex-fdcolumn-gap7px-mb14px-fs11px">
         <div class="u-dflex-gap8px-aiflex-start">
           <svg class="j-ic u-cinfo-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-data_bar_vertical"/></svg>
-          <span><span class="u-cmuted">Bottleneck:</span> <span style="color:${bottleneckColor};font-weight:700">${bottleneckLabel}</span>${data.bottleneck === 'gpu' ? ` (Peak GPU ${Math.round(data.peaks?.gpu||0)}%)` : data.bottleneck === 'cpu' ? ` (Peak CPU ${Math.round(data.peaks?.cpu||0)}%)` : ''}</span>
+          <span><span class="u-cmuted">${tUI('coachBottleneck')}:</span> <span style="color:${bottleneckColor};font-weight:700">${r.bottleneck}</span></span>
         </div>
-        <div class="u-dflex-gap8px-aiflex-start">
-          <span class="dash-ic" data-tone="${(data.peaks?.cpuTemp||0)>=85?'danger':'warning'}">${JylliIcons.svg('temperature-high')}</span>
-          <span><span class="u-cmuted">Thermals:</span> <span style="font-weight:700;color:${(data.peaks?.cpuTemp||0)>=85?'var(--j-danger)':(data.peaks?.cpuTemp||0)>=75?'var(--j-warn)':'var(--j-ok)'}">${data.peaks?.cpuTemp > 0 ? `Peak ${Math.round(data.peaks.cpuTemp)}°C CPU` : 'No thermal data'}</span></span>
-        </div>
-        <div class="u-dflex-gap8px-aiflex-start">
-          <svg class="j-ic u-cdanger-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
-          <span><span class="u-cmuted">Anomalies:</span> <span style="font-weight:700;color:${data.anomalyCount>0?'var(--j-danger)':'var(--j-ok)'}">${data.anomalyCount > 0 ? `${data.anomalyCount} spike${data.anomalyCount>1?'s':''} detected` : 'None detected'}</span></span>
-        </div>
-        <div class="u-dflex-gap8px-aiflex-start">
-          <span class="dash-ic" style="color:${trendColor}">${JylliIcons.svg('arrow-trend-' + (data.trend==='up'?'up':data.trend==='down'?'down':'right'))}</span>
-          <span><span class="u-cmuted">Trend:</span> ${prevFpsNote}</span>
-        </div>
-        ${data.recommendation ? `
-        <div class="u-dflex-gap8px-aiflex-start-bgrgba-b-zglzcg">
-          <svg class="j-ic u-caccent-fg-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-lightbulb"/></svg>
-          <span class="u-ctext-primary">${data.recommendation}</span>
+        ${r.cpuTemp != null ? `<div class="u-dflex-gap8px-aiflex-start">
+          <span class="dash-ic" data-tone="${r.cpuTemp >= 85 ? 'danger' : 'warning'}">${JylliIcons.svg('temperature-high')}</span>
+          <span><span class="u-cmuted">${tUI('coachThermals')}:</span> <span style="font-weight:700;color:${hot}">${tUIf('coachPeakCpu', { t: r.cpuTemp })}</span></span>
         </div>` : ''}
+        ${r.spikeText != null ? `<div class="u-dflex-gap8px-aiflex-start">
+          <svg class="j-ic u-cdanger-mt1px-minw14px" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
+          <span><span class="u-cmuted">${tUI('coachAnomalies')}:</span> <span style="font-weight:700;color:${r.spikes > 0 ? 'var(--j-danger)' : 'var(--j-ok)'}">${r.spikeText}</span></span>
+        </div>` : ''}
+        <div class="u-dflex-gap8px-aiflex-start">
+          <span class="dash-ic" style="color:${trendColor}">${JylliIcons.svg('arrow-' + r.trend)}</span>
+          <span><span class="u-cmuted">${tUI('coachTrend')}:</span> <span style="color:${trendColor};font-weight:700">${r.trendNote}</span></span>
+        </div>
       </div>
 
-      <!-- Footer -->
       <div class="u-dflex-gap8px-jcflex-end">
-        <button onclick="ariaCoachCopyToClipboard()" class="btn btn-ghost u-fs11px-p5px12px"><svg class="j-ic u-mr5px" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg>Copy Report</button>
-        <button onclick="document.getElementById('session-coach-overlay').remove()" class="btn btn-primary u-fs11px-p5px14px">Done</button>
+        <button type="button" onclick="ariaCoachCopyToClipboard()" class="btn btn-ghost u-fs11px-p5px12px"><svg class="j-ic u-mr5px" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg>${tUI('coachCopy')}</button>
+        <button type="button" onclick="document.getElementById('session-coach-overlay').remove()" class="btn btn-primary u-fs11px-p5px14px">${tUI('coachDone')}</button>
       </div>
     </div>
   </div>`
@@ -3503,25 +3508,21 @@ async function ariaShowSessionCoach() {
 function ariaCoachCopyToClipboard() {
   const d = window._lastCoachData
   if (!d) return
-  const mins = d.elapsedMs ? Math.round(d.elapsedMs / 60000) : 0
-  const trendStr = d.trend === 'up' ? '▲' : d.trend === 'down' ? '▼' : '→'
+  const r = ariaCoachRows(d)
   const text = [
-    `ARIA Session Coach — ${d.game}`,
-    `Grade: ${d.grade}  |  Score: ${d.score}/100`,
-    `Duration: ${mins} min`,
-    d.avgFps   != null ? `Avg FPS: ${d.avgFps}` : null,
-    d.low1Fps  != null ? `1% Low: ${d.low1Fps}` : null,
-    d.smoothness != null ? `Smoothness: ${d.smoothness}` : null,
-    `Bottleneck: ${d.bottleneck}`,
-    d.peaks?.cpuTemp > 0 ? `Peak CPU Temp: ${Math.round(d.peaks.cpuTemp)}°C` : null,
-    d.peaks?.cpu > 0 ? `Peak CPU: ${Math.round(d.peaks.cpu)}%` : null,
-    d.peaks?.gpu > 0 ? `Peak GPU: ${Math.round(d.peaks.gpu)}%` : null,
-    `Anomalies: ${d.anomalyCount}`,
-    d.prevAvgFps != null ? `Trend: ${trendStr} vs prev avg ${d.prevAvgFps} FPS` : null,
-    d.recommendation ? `\nAdvice: ${d.recommendation}` : null,
-    `\nOptimized with Jylli Tool`,
+    'ARIA ' + tUI('ariaSessionCoachBtn') + (r.game ? ' — ' + r.game : ''),
+    tUI('coachGrade') + ': ' + d.grade,
+    r.mins > 0 ? r.mins + ' min' : null,
+    d.avgFps != null ? tUI('ariaAvgFps') + ': ' + d.avgFps : null,
+    tUI('coachBottleneck') + ': ' + r.bottleneck,
+    r.cpuTemp != null ? tUI('coachThermals') + ': ' + tUIf('coachPeakCpu', { t: r.cpuTemp }) : null,
+    r.spikeText != null ? tUI('coachAnomalies') + ': ' + r.spikeText : null,
+    tUI('coachTrend') + ': ' + r.trendNote,
+    '\nJylli Tool',
   ].filter(Boolean).join('\n')
-  navigator.clipboard.writeText(text).then(() => toast(tUI('tkCopied'), tUI('tkReportCopied'), 'ok', 3000))
+  navigator.clipboard.writeText(text)
+    .then(() => toast(tUI('tkCopied'), tUI('tkReportCopied'), 'ok', 3000))
+    .catch(() => toast(tUI('coachCopyFail'), '', 'err', 4000))
 }
 
 function ariaOnTick(evt) {

@@ -272,6 +272,8 @@ input:checked + .pill-slider:before { transform: translateX(18px); background: v
 .tc-info-btn { position: absolute; top: 8px; right: 8px; background: none; border: none; cursor: pointer; color: var(--j-t3); font-size: 12px; padding: 2px 4px; border-radius: 4px; line-height: 1; transition: color .15s, background .15s; z-index: 2; }
 .tc-info-btn:hover { color: var(--c-accent-fg); background: rgba(var(--pink-rgb),0.1); }
 .gs-slider {
+  --gs-color: var(--j-accent);
+  --gs-glow: rgba(var(--c-accent-rgb), 0.22);
   -webkit-appearance: none;
   appearance: none;
   flex: 1;

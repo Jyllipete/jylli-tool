@@ -129,7 +129,7 @@
       host.innerHTML = `<h3 class="pu-h">${esc(T('hudTitle'))}</h3><p class="pu-muted">${esc(T('hudWhy'))}</p><div class="pu-rules">
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudLayout'))}</h4></div>${seg('layout', ['minimal', 'standard', 'full'], p.hud.layout)}</div>
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudCorner'))}</h4></div>${seg('corner', ['tl', 'tr', 'bl', 'br'], p.hud.corner)}</div>
-        <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudOpacity'))}</h4></div><input type="range" class="gs-slider" min="30" max="100" step="5" value="${Math.round(p.hud.opacity * 100)}" data-act="opacity" aria-label="${esc(T('hudOpacity'))}"><span class="pu-mono" id="pu-op-val">${Math.round(p.hud.opacity * 100)}%</span></div>
+        <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudOpacity'))}</h4></div><input type="range" class="gs-slider" min="30" max="100" step="5" value="${Math.round(p.hud.opacity * 100)}" style="--gs-fill-pct:${Math.round((Math.round(p.hud.opacity * 100) - 30) / 70 * 100)}%" data-act="opacity" aria-label="${esc(T('hudOpacity'))}"><span class="pu-mono" id="pu-op-val">${Math.round(p.hud.opacity * 100)}%</span></div>
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('pinCockpit'))}</h4><p class="pu-muted">${esc(T('pinWhy'))}</p></div><label class="pu-check"><input type="checkbox" data-act="pin"${p.pin ? ' checked' : ''}><span>${esc(T('pinOn'))}</span></label></div>
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hotkeys'))}</h4><p class="pu-muted">${esc(T('hotkeysWhy'))}</p></div><div class="pu-keys">
           <label>${esc(T('keyHud'))}<input class="pu-in" data-act="key" data-name="hud" value="${esc(p.keys.hud)}" spellcheck="false"></label>
@@ -188,7 +188,12 @@
       else if (t.dataset && t.dataset.act === 'key') A().pulse2SetPrefs({ keys: { [t.dataset.name]: t.value.trim() } }).then(r => { if (r && r.ok) { S.prefs = r.prefs; paintPrefs() } })
       else if (t.dataset && t.dataset.act === 'opacity') A().pulse2SetPrefs({ hud: { opacity: Number(t.value) / 100 } }).then(r => { if (r && r.ok) S.prefs = r.prefs })
     })
-    el.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.act === 'opacity') q('#pu-op-val').textContent = e.target.value + '%' })
+    el.addEventListener('input', e => {
+      if (e.target.dataset && e.target.dataset.act === 'opacity') {
+        q('#pu-op-val').textContent = e.target.value + '%'
+        e.target.style.setProperty('--gs-fill-pct', Math.round((Number(e.target.value) - 30) / 70 * 100) + '%')   // the track fill follows the thumb (min 30, max 100)
+      }
+    })
 
     // ── segments ──
     const bar = JylliTab.seg([{ id: 'live', label: T('seg_live'), icon: 'wave-square' }, { id: 'sessions', label: T('seg_sessions'), icon: 'clock-rotate-left' }, { id: 'rules', label: T('seg_rules'), icon: 'sliders' }, { id: 'preflight', label: T('seg_preflight'), icon: 'list-check' }], 'live', id => show(id))
