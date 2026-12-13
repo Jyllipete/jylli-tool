@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Jylli Tool link preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #09090B }
+  body { font-family: 'Inter Tight', sans-serif; color: #EFEEF4; -webkit-font-smoothing: antialiased }
+  .stage { position: relative; width: 1200px; height: 630px; overflow: hidden; transform-origin: 0 0;
+    background: radial-gradient(760px 520px at 86% -6%, rgba(128,112,232,.30), transparent 68%), radial-gradient(520px 380px at -4% 108%, rgba(128,112,232,.09), transparent 70%), #09090B }
+  .abs { position: absolute }
+  .grid { top: 0; bottom: 0; left: 64px; right: 64px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, transparent 1px calc((100% - 1px) / 12));
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%, #000 76%, transparent) }
+  .rule { left: 0; right: 0; height: 1px; background: rgba(255,255,255,.085) }
+  .mark { width: 13px; height: 13px; background: linear-gradient(rgba(255,255,255,.42) 0 0) 50% 0/1px 100% no-repeat, linear-gradient(rgba(255,255,255,.42) 0 0) 0 50%/100% 1px no-repeat }
+  .brand { left: 64px; top: 36px; display: flex; align-items: center; gap: 14px }
+  .brand img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 0 0 1px rgba(170,158,245,.28), 0 6px 22px rgba(128,112,232,.22); background: #0F0E18 }
+  .brand b { font-size: 24px; font-weight: 600; letter-spacing: -.012em }
+  .mono { font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .14em; font-size: 11.5px; color: #8E8C9C }
+  .brand .ver { margin-left: 6px; padding: 4px 9px 4px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 5px; color: #BDB9D6; text-transform: none; font-size: 12px; letter-spacing: .06em }
+  h1 { left: 61px; top: 166px; font-size: 60px; line-height: 1.08; font-weight: 600; letter-spacing: -.036em; white-space: nowrap }
+  h1 span { display: block }
+  h1 .last { width: max-content; padding-right: .06em; background: linear-gradient(92deg, #F0EEFB 0%, #B9AEF8 42%, #8F7FF2 100%); -webkit-background-clip: text; background-clip: text; color: transparent }
+  .new { left: 64px; top: 412px; width: 480px }
+  .new .mono { display: flex; align-items: center; gap: 12px; color: #A99EF5; font-size: 12px }
+  .new .mono::after { content: ''; width: 44px; height: 1px; background: rgba(169,158,245,.45) }
+  .new ul { list-style: none; display: flex; margin-top: 15px; font-size: 22px; font-weight: 500; color: #DCDAE7; letter-spacing: -.008em }
+  .new li + li { margin-left: 17px; padding-left: 17px; border-left: 1px solid rgba(255,255,255,.16) }
+  .scene { left: 0; top: 0; width: 1200px; height: 630px; perspective: 1700px; perspective-origin: 62% 45% }
+  .pane { position: absolute; overflow: hidden; border-radius: 13px; background: #0D0D11; transform-origin: 0 50%;
+    border: 1px solid rgba(255,255,255,.14); box-shadow: 0 40px 90px rgba(0,0,0,.72), 0 12px 28px rgba(0,0,0,.5) }
+  .pane::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,.09); background: linear-gradient(118deg, rgba(255,255,255,.055), transparent 32%) }
+  .pane canvas { display: block; width: 100%; height: 100% }
+  .back { left: 708px; top: 46px; width: 610px; height: 340px; transform: rotateY(-14deg); opacity: .52 }
+  .front { left: 626px; top: 160px; width: 700px; height: 362px; transform: rotateY(-10deg) }
+  .fade { left: 1050px; right: 0; top: 0; height: 559px; background: linear-gradient(90deg, transparent, rgba(9,9,11,.7)) }
+  .foot { left: 64px; right: 64px; top: 561px; height: 69px; display: flex; align-items: center; justify-content: space-between }
+  .foot .mono { font-size: 12.5px }
+  .foot .mono i { font-style: normal; color: #E4E2EE }
+  .foot .url { color: #C9C6DA; text-transform: none; letter-spacing: .07em; font-size: 13.5px }
+  .grain { left: 0; top: 0; width: 1200px; height: 630px; opacity: .06; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+</style>
+<div class="stage">
+  <div class="abs grid"></div>
+  <div class="abs scene">
+    <div class="pane back"><canvas id="back"></canvas></div>
+    <div class="pane front"><canvas id="front"></canvas></div>
+  </div>
+  <div class="abs fade"></div>
+  <div class="abs rule" style="top:112px; right:auto; width:560px; background:linear-gradient(90deg, rgba(255,255,255,.1) 70%, transparent)"></div>
+  <div class="abs rule" style="top:560px"></div>
+  <i class="abs mark" style="left:58px; top:106px"></i>
+  <i class="abs mark" style="left:58px; top:554px"></i>
+  <i class="abs mark" style="right:58px; top:554px"></i>
+  <div class="abs brand"><img src="/assets/icon.ico" alt=""><b>Jylli Tool</b><span class="mono ver" id="ver"></span></div>
+  <h1 class="abs"><span>Ainoa</span><span>Windows-optimoija,</span><span class="last">jota tarvitset.</span></h1>
+  <div class="abs new">
+    <div class="mono" id="newlabel"></div>
+    <ul><li>Viive</li><li>Ajastin</li><li>Asetukset</li><li>FiveM</li></ul>
+  </div>
+  <div class="abs foot"><span class="mono">Ilmainen lataus &nbsp;/&nbsp; <i>Premium 10&nbsp;€</i> kertamaksu</span><span class="mono url">jyllitool.netlify.app</span></div>
+  <div class="abs grain"></div>
+</div>
+<script>
+  document.querySelector('.stage').style.transform = `scale(${innerWidth / 1200})`
+  const v = new URLSearchParams(location.search).get('v')
+  document.getElementById('ver').textContent = 'v' + v
+  document.getElementById('newlabel').textContent = 'Uutta ' + v
+  // crop = [x, y, width] in the 1600x1025 screenshot; the height follows the pane's shape
+  async function paint(id, shot, [x, y, w]) {
+    const c = document.getElementById(id), img = new Image()
+    img.src = `/preview-out/banner-${v}/fi-premium-1600x1025/${shot}.png`
+    await img.decode()
+    c.width = c.clientWidth * 2; c.height = c.clientHeight * 2
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'
+    g.drawImage(img, x, y, w, w * c.height / c.width, 0, 0, c.width, c.height)
+  }
+  Promise.all([document.fonts.load("600 60px 'Inter Tight'"), document.fonts.load("400 12px 'JetBrains Mono'")])
+    .then(f => { if (!f.every(x => x.length)) throw new Error('fonts missing'); return Promise.all([paint('back', 'scheduler', [290, 150, 1280]), paint('front', 'latency-monitor', [310, 302, 1240])]) })
+    .then(() => document.fonts.ready).then(() => { window.__ready = 'ok' }).catch(e => { window.__ready = e.message })
+</script>
