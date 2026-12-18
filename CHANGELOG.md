@@ -1,6 +1,12 @@
 # Changelog
 
-## v1.6.4 (nykyinen)
+## v1.6.5 (nykyinen)
+
+- Korjaus — Auto-optimointi: Takaisin / Optimoi nyt -palkki ei enää leiju suunnitelman päällä
+- Korjaus — Auto-optimointi: ei enää toista X:ää ikkunapainikkeiden vieressä; oma Sulje-painike on nimetty
+- Korjaus — Auto-optimointi: ruudut ja laskurit asettuvat yhteen riviin, ja palautuneet muutokset näyttävät oikean nimensä
+
+## v1.6.4
 
 - Uusi — Uusi ilme: 8 teemaa, jokaisesta tumma ja vaalea versio. Sovelluksen logo seuraa valitun teeman korostusväriä
 - Uusi — Windowsin omat ikkunapainikkeet ja Mica-tausta. Myös Pulse saa ne, ja sen sulkeminen kysyy yhä varmistuksen

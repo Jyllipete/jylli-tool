@@ -9289,6 +9289,15 @@ ipcMain.handle('settings2-update-state', () => updateSnapshot())
 
 // What's New content
 const WHATS_NEW = [
+  { version: '1.6.5', date: 'Dec 2026', items: [
+    'Fix — Auto-Optimize: the Back / Optimize now bar no longer floats over the plan',
+    'Fix — Auto-Optimize: no second X next to the window buttons; its own Close is labelled',
+    'Fix — Auto-Optimize: tiles and counters line up in one row, and changed-back items show their real name',
+  ], items_fi: [
+    'Korjaus — Auto-optimointi: Takaisin / Optimoi nyt -palkki ei enää leiju suunnitelman päällä',
+    'Korjaus — Auto-optimointi: ei enää toista X:ää ikkunapainikkeiden vieressä; oma Sulje-painike on nimetty',
+    'Korjaus — Auto-optimointi: ruudut ja laskurit asettuvat yhteen riviin, ja palautuneet muutokset näyttävät oikean nimensä',
+  ]},
   { version: '1.6.4', date: 'Dec 2026', items: [
     'New — A new look: 8 themes, each in dark and light. The app logo follows your theme\'s accent colour',
     'New — Native Windows window buttons and Mica backdrop. Pulse gets them too, and still asks before closing',
