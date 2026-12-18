@@ -3050,6 +3050,7 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       trail_run: 'Optimointi',
       trail_result: 'Tulos',
       close: 'Sulje',
+      dn_startup: 'Käynnistysohjelmat', dn_display: 'Virkistystaajuus', dn_other: 'Asetus',
       back: 'Takaisin',
       retry: 'Yritä uudelleen',
       done: 'Valmis',

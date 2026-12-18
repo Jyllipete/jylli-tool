@@ -100,7 +100,7 @@ async function handle(name, args, sender, ctx) {
     case 'aoStop': return { ok: true }
     case 'aoUndo': return { ok: true }
     case 'aoVerify': return { pending: true, rebooted: true, runAt: Date.now() - 1e6, boot: { beforeMs: 61200, afterMs: 43800, deltaMs: -17400 },
-      persisted: { total: 21, same: 20, drifted: [{ tweakId: 'startup-cleanup', items: ['Spotify'] }] },
+      persisted: { total: 21, same: 20, drifted: [{ control: 'auto-opti:startup-cleanup', label: 'Startup apps', items: ['Spotify'] }] },
       rows: [{ key: 'procs', before: 214, after: 181, unit: '', better: 'better' }, { key: 'idleCpuPct', before: 6.4, after: 2.1, unit: '%', better: 'better' }] }
     case 'aoDismissVerify': return { ok: true }
     default: return undefined

@@ -19,11 +19,16 @@
 .ao-trail li[data-state="active"] { color: var(--j-t1); border-color: var(--c-accent-ring); background: var(--j-accent-soft); }
 .ao-trail li[data-state="done"] { color: var(--j-ok); }
 .ao-x { margin-left: auto; }
+/* Native caption buttons (titleBarOverlay, css/jy-chrome.css): the header acts as the title bar, keeps their area free and
+   stays draggable; its own Close is labelled, so it never reads as a second window X. */
+:root[data-wco] .ao-head { -webkit-app-region: drag; min-height: 40px;
+  padding-right: calc(24px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+:root[data-wco] .ao-head button, :root[data-wco] .ao-trail { -webkit-app-region: no-drag; }
 
 .ao-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
 .ao-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; min-height: 0; }
-.ao-right { position: relative; min-height: 0; overflow-y: auto; padding: 28px 40px 110px 12px; scrollbar-width: thin; }
-.ao-scene { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.ao-right { position: relative; min-height: 0; overflow-y: auto; padding: 28px 40px 0 12px; scrollbar-width: thin; }
+.ao-scene { max-width: 760px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; container-type: inline-size; }
 .ao-enter > * { animation: ao-rise calc(460ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out) both; }
 .ao-enter > *:nth-child(2) { animation-delay: calc(50ms * var(--motion-scale, 1)); }
 .ao-enter > *:nth-child(3) { animation-delay: calc(100ms * var(--motion-scale, 1)); }
@@ -117,7 +122,10 @@
 .ao-shield li[data-ok="false"]::before { background: var(--j-warn); }
 
 /* ── plan ── */
-.ao-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+/* Goal tiles and counters share one row at equal width whatever their count; a narrow scene gets two columns. Never an
+   auto-fit track count, which leaves the last tile alone on a row. */
+.ao-tiles, .ao-counters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+@container (max-width: 520px) { .ao-tiles, .ao-counters { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ao-tile { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; cursor: pointer; font: inherit; color: inherit; background: var(--j-card); border: 1px solid var(--j-line-strong);
   transition: border-color calc(120ms * var(--motion-scale, 1)), background calc(120ms * var(--motion-scale, 1)), transform calc(160ms * var(--motion-scale, 1)); }
 .ao-tile:hover { background: var(--j-raised); transform: translateY(-1px); }
@@ -145,9 +153,8 @@
 .ao-note { font-size: var(--font-size-md); color: var(--j-t3); display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
 
 /* ── run ── */
-.ao-counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .ao-counter { padding: 14px 16px; border-radius: 12px; background: var(--j-card); border: 1px solid var(--j-line-strong); box-shadow: var(--hairline-top); }
-.ao-counter-n { font-family: var(--font-mono); font-size: 30px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ao-counter-n { font-family: var(--font-mono); font-size: clamp(20px, 4cqi, 30px); white-space: nowrap; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .ao-counter-l { margin-top: 4px; font-size: var(--font-size-md); color: var(--j-t3); }
 .ao-lanes { display: flex; flex-direction: column; gap: 10px; }
 .ao-lane { border-radius: 12px; background: var(--j-card); border: 1px solid var(--j-line); padding: 12px 14px; transition: border-color calc(260ms * var(--motion-scale, 1)); }
@@ -190,10 +197,12 @@
 .ao-table td.n { font-family: var(--font-mono); text-align: right; }
 .ao-table td.better { color: var(--j-ok); }
 .ao-table td.worse { color: var(--j-warn); }
-.ao-actions { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 16px 40px 18px 12px;
-  background: linear-gradient(to top, var(--j-layer) 55%, transparent); z-index: 2; }
+/* Footer of the scene column: sits after the content (pushed to the bottom when the scene is short) and sticks to the
+   bottom edge while the scene scrolls, on a solid ground, so it never lies over a card. */
+.ao-actions { position: sticky; bottom: 0; margin-top: auto; display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+  padding: 14px 0 18px; background: var(--j-layer); border-top: 1px solid var(--j-line); z-index: 2; }
 .ao-actions .ao-spacer { margin-right: auto; }
-.ao-actions.is-static { position: static; padding: 0; background: none; justify-content: center; }
+.ao-actions.is-static { position: static; margin-top: 0; padding: 0; background: none; border-top: 0; justify-content: center; }
 .ao-restart { box-shadow: 0 0 0 1px var(--c-accent-ring), 0 6px 28px rgba(var(--c-accent-rgb), .28); }
 .ao-boot { display: flex; align-items: baseline; gap: 14px; font-family: var(--font-mono); font-size: 34px; letter-spacing: -.02em; flex-wrap: wrap; }
 .ao-boot .from { color: var(--j-t3); text-decoration: line-through; }
@@ -207,9 +216,9 @@
   .ao-body { grid-template-columns: 1fr; overflow-y: auto; }
   .ao-left { padding: 12px; }
   .ao-reactor { width: min(100%, 220px); }
-  .ao-right { padding: 12px 20px 110px; overflow: visible; }
+  .ao-right { padding: 12px 20px 0; overflow: visible; }
   .ao-trail { display: none; }
-  .ao-actions { padding: 12px 20px; }
+  .ao-actions { padding: 12px 0; }
 }
 @media (max-height: 700px) { .ao-reactor { width: min(100%, 250px); } .ao-center-n { font-size: 36px; } }
 html.motion-reduced .ao-orbit, html.motion-reduced .ao-ring-dash, html.motion-reduced .ao-seg[data-state="running"], html.motion-reduced .ao-enter > *,

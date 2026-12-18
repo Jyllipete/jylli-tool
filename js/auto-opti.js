@@ -149,7 +149,7 @@
        <header class="ao-head">
          <div class="ao-brand"><span class="ao-brand-mark"><span class="j-brandmark" aria-hidden="true"></span></span><span id="ao-title">${esc(g('brand'))}</span></div>
          <ol class="ao-trail" aria-label="${esc(g('trailLabel'))}">${TRAIL.map((s, i) => `<li data-s="${s}" data-state="todo">${esc(g('trail_' + s))}</li>`).join('')}</ol>
-         <button type="button" class="j-btn j-btn-ghost ao-x" id="ao-close" aria-label="${esc(g('close'))}">${JylliIcons.svg('xmark')}</button>
+         <button type="button" class="j-btn j-btn-ghost ao-x" id="ao-close">${JylliIcons.svg('xmark')} ${esc(g('close'))}</button>
        </header>
        <div class="ao-body">
          <section class="ao-left"><div id="ao-reactor"></div><div class="ao-live" id="ao-live" aria-live="polite"></div></section>
@@ -468,6 +468,15 @@
     wireMods()
   }
 
+  // A changed-back item from the journal: a known Auto-Optimize control gets its own name, else the tweak name main.js sent,
+  // never a raw id.
+  const driftName = (d) => {
+    const key = String(d.control || d.tweakId || '')
+    if (/startup-cleanup/.test(key)) return g('dn_startup')
+    if (/display-refresh/.test(key)) return g('dn_display')
+    return d.label || g('dn_other')
+  }
+
   // ── scene 4: run ──
   const stepTitle = (stepId, plan) => {
     const s = plan.steps.find(x => x.stepId === stepId); if (!s) return stepId
@@ -681,7 +690,7 @@
       <p class="ao-lead">${esc(g('wbLead', { same: p.same, total: p.total }))}</p>
       ${bootHtml(v.boot)}
       ${(v.rows || []).length ? `<h2 class="ao-h2">${esc(g('beforeAfter'))}</h2><table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th></tr></thead><tbody>${v.rows.map(rowHtml).join('')}</tbody></table>` : ''}
-      ${p.drifted.length ? `<h2 class="ao-h2">${esc(g('drifted'))} <b>${p.drifted.length}</b></h2>${p.drifted.map(d => `<article class="ao-find"><div class="ao-find-t">${esc(d.label || d.tweakId || d.control || '')}</div><div class="ao-find-w">${esc((d.items || []).join(', '))}</div></article>`).join('')}<div class="ao-muted">${esc(g('driftHint'))}</div>` : ''}
+      ${p.drifted.length ? `<h2 class="ao-h2">${esc(g('drifted'))} <b>${p.drifted.length}</b></h2>${p.drifted.map(d => `<article class="ao-find"><div class="ao-find-t">${esc(driftName(d))}</div><div class="ao-find-w">${esc((d.items || []).join(', '))}</div></article>`).join('')}<div class="ao-muted">${esc(g('driftHint'))}</div>` : ''}
       <div class="ao-actions">${p.drifted.length ? `<button class="j-btn j-btn-ghost" id="ao-again">${esc(g('runAgain'))}</button>` : ''}<span class="ao-spacer"></span><button class="j-btn j-btn-primary" id="ao-wb-done">${esc(g('done'))}</button></div></div>`)
     r.querySelector('#ao-wb-done').onclick = async () => { await root.api.aoDismissVerify(); try { delete root.settings.aom_pending_verify } catch {} close(true) }
     const again = r.querySelector('#ao-again'); if (again) again.onclick = async () => { await root.api.aoDismissVerify(); try { delete root.settings.aom_pending_verify } catch {} close(true); setTimeout(() => open(), 300) }
