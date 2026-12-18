@@ -26,7 +26,7 @@ function settingsFor(ctx) { return stateOf(ctx) === 'first' ? {} : CHANGED }
 function service(ctx) {
   const st = stateOf(ctx)
   return Service.create({
-    facts: () => ({ appVersion: '1.6.2', electron: '45.0.0', chrome: '146.0.0.0', node: '24.20.0', os: 'Windows 11 Home (10.0.26200)', arch: 'x64', installPath: 'C:\\Users\\Preview\\AppData\\Local\\Programs\\jylli-tool', dataPath: dataDir(), packaged: st !== 'dev' }),
+    facts: () => ({ appVersion: require('../../package.json').version, electron: '45.0.0', chrome: '146.0.0.0', node: '24.20.0', os: 'Windows 11 Home (10.0.26200)', arch: 'x64', installPath: 'C:\\Users\\Preview\\AppData\\Local\\Programs\\jylli-tool', dataPath: dataDir(), packaged: st !== 'dev' }),
     isAdmin: async () => st !== 'nolink',
     startupTaskExists: async () => st !== 'broken' && st !== 'first',
     loadSettings: () => settingsFor(ctx),

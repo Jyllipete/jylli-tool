@@ -1,6 +1,26 @@
 # Changelog
 
-## v1.6.3 (nykyinen)
+## v1.6.4 (nykyinen)
+
+- Uusi — Uusi ilme: 8 teemaa, jokaisesta tumma ja vaalea versio. Sovelluksen logo seuraa valitun teeman korostusväriä
+- Uusi — Windowsin omat ikkunapainikkeet ja Mica-tausta. Myös Pulse saa ne, ja sen sulkeminen kysyy yhä varmistuksen
+- Uusi — Fluent-kuvakkeet kaikkialla, ja kirjasimina Windowsin omat Segoe UI Variable ja Cascadia Mono
+- Uusi — Kytkimet: CPU & Muisti-, GPU- ja Virta-asetuksissa on nyt oikeat kytkimet
+- Uusi — Prosessit-, Historia-, Korjaukset- ja Toisto-välilehdet uusittu: ne kertovat mitä oikeasti tapahtui
+- Uusi — Korjaustarkistukset ja tukipaketti: kerää tarvittavat tiedot Discord-tukipyyntöön yhdellä painalluksella
+- Parannus — Kevyempi ja nopeampi käyttöliittymä: 3D-näkymä, lasikerros ja visuaalitilat poistettu, painikkeet eivät enää nouse tai kimmellä
+- Parannus — Selkeämpi valikko: Korjaukset on Diagnostiikan vieressä, ja Toisto ja Viive ovat Pulsen vieressä
+- Parannus — Ei enää Lisäasetukset-lukkoa: kaikki on heti käytettävissä
+- Parannus — Kirjautuminen päättyy samalla koneella, jolla se aloitettiin, joten jollekin toiselle lähetetty kirjautumislinkki ei toimi
+- Parannus — Vanhat, käyttämättömät tyylit, kirjasimet, kuvakepaketit ja koodi poistettu, mukaan lukien vanha Älykäs profiilivelho
+- Korjaus — Käynnistysnäytön tyylit hajosivat muokkauksen jälkeen
+- Korjaus — Ajastimen värit katosivat
+- Korjaus — Pulsen pistemäärien nimet leikkautuivat pois
+- Korjaus — Pulsen sulkeminen ja Session Coachin virheet
+- Korjaus — Kuvakkeiden koot ja välit useilla sivuilla, mukaan lukien Korjaukset-haun kuvake
+- Korjaus — Tilarivin kuvakkeen koko
+
+## v1.6.3
 
 - Uusi — Viive-välilehti "Cadence" (Premium): näe mikä ajuri pysäyttää koneesi, nauhoita pelatessa ja vertaa ennen ja jälkeen muutoksen
 - Uusi — Ajastin-välilehti "Rhythm" (Premium): monivaiheiset rutiinit ehdoilla, tuleva viikko, laskuri seuraavaan ajoon, ajohistoria, korjausehdotukset, joukkotoiminnot ja esikatselu siitä, mihin kosketaan. Ajot ohitetaan pelin aikana, ja vanhat ajastetut tehtävät voi päivittää

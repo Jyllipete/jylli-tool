@@ -1,0 +1,6 @@
+{
+  "version": "1.6.4",
+  "shots": [{ "page": "dashboard" }, { "page": "process-manager" }, { "page": "changelog" }, { "page": "fixes" }],
+  "en": { "headline": "A whole new look", "chips": ["8 themes", "Processes", "History", "Fixes"] },
+  "fi": { "headline": "Täysin uusi ilme", "chips": ["8 teemaa", "Prosessit", "Historia", "Korjaukset"] }
+}
