@@ -103,7 +103,7 @@ function respond(name, args, ctx) {
       for (let i = 0; i < 700; i++) rows.push({ cls: 'HP_BIOSEnumeration', Name: 'Generated option ' + (i + 1), CurrentValue: 'Disable', PossibleValues: ['Enable', 'Disable'], Path: 'Advanced/Generated', IsReadOnly: false })
       return { ok: true, engine: 'hp-wmi', settings: model.fromHp(rows) }
     }
-    case 'getAppVersion': return '1.6.0'
+    case 'getAppVersion': return require('../../package.json').version
     case 'getBootTime': return now - 93600000
     case 'getSystemInfo': return sysInfo
     // hardware inventory and telemetry. sensors: 'full' | 'partial' (default: no CPU temperature, no fans) | 'none'
@@ -135,7 +135,7 @@ function respond(name, args, ctx) {
     case 'proc2Scan': case 'proc2Kill': case 'proc2Freeze': case 'proc2Thaw': return require('./processes-fixture').respond(name, args, ctx)
     case 'getStartupItems': return startupItems
     case 'listRestorePoints': return restorePoints
-    case 'getRestoreStatus': return { newestAt: now - 12 * 86400000, lastCreatedAt: null }
+    case 'getRestoreStatus': return { newestAt: now - (ctx && ctx.hm === 'healthy' ? 1 : 12) * 86400000, lastCreatedAt: null }
     case 'listProfiles': return premium ? { 'Gaming Mode': { name: 'Gaming Mode', tweaks: { tweak_mmcss: 'applied', 'tweak_game-dvr': 'applied' }, savedAt: now - 86400000 } } : {}
     // Cleanup: the REAL model builder on synthetic scan numbers (a realistic gaming PC: open Discord/Chrome, personal files in Temp, Recycle Bin)
     case 'cleanup2Scan': {

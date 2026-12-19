@@ -593,7 +593,8 @@ async function main() {
       logs.length = 0
       const [page, pageTab] = spec.split(':')   // page:tab opens a tab of a shared page (hardware:gpu)
       await win.webContents.executeJavaScript(`showPage(${JSON.stringify(page)}${pageTab ? ', ' + JSON.stringify(pageTab) : ''})`).catch(e => logs.push('[showPage] ' + e.message))
-      await sleep(1100)
+      if (HOME) await win.webContents.executeJavaScript("Object.defineProperty(document, 'hidden', { get: () => false, configurable: true })").catch(() => {})   // offscreen counts as hidden, which would skip Home's 1 Hz uptime / Timeline values
+      await sleep(HOME ? 2400 : 1100)
       await shot(win, path.join(OUT, name, `${page}${pageTab ? '-' + pageTab : ''}.png`))
       if (page === 'settings') { await win.webContents.executeJavaScript("document.getElementById('set-sec-discord')?.scrollIntoView({ block: 'start' })").catch(() => {}); await sleep(500); await shot(win, path.join(OUT, name, 'settings-discord.png')) }
       if (LINT) { const r = await win.webContents.executeJavaScript(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push(`LINT ${name}/${page}: ${r}`) }

@@ -63,19 +63,25 @@
 </div>
 <script>
   document.querySelector('.stage').style.transform = `scale(${innerWidth / 1200})`
-  const v = new URLSearchParams(location.search).get('v')
+  const q = new URLSearchParams(location.search)
+  const v = q.get('v'), shots = q.get('shots') || v
+  // back / front = preview page ids, chips = the four "Uutta" words; a page without a crop below shows its main area
+  const BACK = q.get('back') || 'scheduler', FRONT = q.get('front') || 'latency-monitor'
+  const CROPS = { scheduler: [290, 150, 1280], 'latency-monitor': [310, 302, 1240] }
+  const crop = page => CROPS[page] || [270, 56, 1320]
+  if (q.get('chips')) document.querySelector('.new ul').replaceChildren(...q.get('chips').split(',').map(t => Object.assign(document.createElement('li'), { textContent: t })))
   document.getElementById('ver').textContent = 'v' + v
   document.getElementById('newlabel').textContent = 'Uutta ' + v
   // crop = [x, y, width] in the 1600x1025 screenshot; the height follows the pane's shape
   async function paint(id, shot, [x, y, w]) {
     const c = document.getElementById(id), img = new Image()
-    img.src = `/preview-out/banner-${v}/fi-premium-1600x1025/${shot}.png`
+    img.src = `/preview-out/banner-${shots}/fi-premium-1600x1025/${shot}.png`
     await img.decode()
     c.width = c.clientWidth * 2; c.height = c.clientHeight * 2
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'
     g.drawImage(img, x, y, w, w * c.height / c.width, 0, 0, c.width, c.height)
   }
   Promise.all([document.fonts.load("600 60px 'Inter Tight'"), document.fonts.load("400 12px 'JetBrains Mono'")])
-    .then(f => { if (!f.every(x => x.length)) throw new Error('fonts missing'); return Promise.all([paint('back', 'scheduler', [290, 150, 1280]), paint('front', 'latency-monitor', [310, 302, 1240])]) })
+    .then(f => { if (!f.every(x => x.length)) throw new Error('fonts missing'); return Promise.all([paint('back', BACK, crop(BACK)), paint('front', FRONT, crop(FRONT))]) })
     .then(() => document.fonts.ready).then(() => { window.__ready = 'ok' }).catch(e => { window.__ready = e.message })
 </script>
