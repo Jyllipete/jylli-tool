@@ -16,7 +16,8 @@
     "promo:analyze": "node tools/promo/analyze.js",
     "promo:shoot": "node tools/promo/shoot.js",
     "promo:render": "electron tools/promo/render.js",
-    "banner": "electron tools/release-banner/render.js"
+    "banner": "electron tools/release-banner/render.js",
+    "web-demo": "node tools/web-demo/build.js"
   },
   "build": {
     "appId": "com.jylli.tool",

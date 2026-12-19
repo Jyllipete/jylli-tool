@@ -17,8 +17,8 @@ const SHIM = keys => `(() => {
   }
   window.api = api
   window.__pushEvent = (name, data) => { for (const cb of subs.get(name) || []) { try { cb(data) } catch {} } }
-  // Fixtures that emit live events (restore progress) queue them on the server; a preview page with ?rs= polls them so the page sees them as it would in the app.
-  if (/[?&](rs|sc)=/.test(location.search)) setInterval(() => fetch('/__events').then(r => r.json()).then(list => { for (const e of list) window.__pushEvent(e.name, e.data) }).catch(() => {}), 250)
+  // Fixtures that emit live events queue them on the server; the page polls them so it sees them as it would in the app.
+  setInterval(() => fetch('/__events').then(r => r.json()).then(list => { for (const e of list) window.__pushEvent(e.name, e.data) }).catch(() => {}), 250)
 })()`
 
 http.createServer((req, res) => {
@@ -34,11 +34,14 @@ http.createServer((req, res) => {
     req.on('data', c => { body += c })
     req.on('end', async () => {
       try {
-        const { respond } = require('./fixtures')
+        const dispatch = require('./dispatch')
+        const q = globalThis.__previewEvents || (globalThis.__previewEvents = [])
+        const sender = { id: 1, isDestroyed: () => false, send: (_, name, data) => { q.push({ name, data }); if (q.length > 500) q.splice(0, q.length - 500) } }
         const ctx = { lang: url.searchParams.get('lang') || 'en', premium: (url.searchParams.get('tier') || 'premium') === 'premium', ga: url.searchParams.get('ga') || 'full', ap: url.searchParams.get('ap') || 'full', su: url.searchParams.get('su') || 'full', rs: url.searchParams.get('rs') || 'full', sc: url.searchParams.get('sc') || 'full', dv: url.searchParams.get('dv') || 'full', px: url.searchParams.get('px') || 'full', hs: url.searchParams.get('hs') || 'full', fx: url.searchParams.get('fx') || 'ok', rp: url.searchParams.get('rp') || 'full', sb: url.searchParams.get('sb') || 'ok', gx: url.searchParams.get('gx') || 'playing', lock: url.searchParams.get('lock') || '', avatar: url.searchParams.get('avatar') || '', st: url.searchParams.get('st') || '' }
+        for (const k of ['hm', 'nt', 'cm', 'gp', 'pw', 'wn', 'dx', 'pu', 'fv', 'bt', 'lt']) ctx[k] = url.searchParams.get(k) || null
         const slow = Number(url.searchParams.get('slow')) || 0   // ?slow=2500 delays every answer, so the boot screen lasts like a real scan
         if (slow && !/^(loadSettings|getSettings)$/.test(url.pathname.slice(7))) await new Promise(r => setTimeout(r, slow))
-        const v = await respond(url.pathname.slice(7), JSON.parse(body || '[]'), ctx)
+        const v = await dispatch(url.pathname.slice(7), JSON.parse(body || '[]'), sender, ctx)
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ v: v === undefined ? null : v }))
       } catch (e) { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ v: null, error: String(e && e.message || e) })) }
     })

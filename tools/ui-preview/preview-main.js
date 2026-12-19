@@ -6,7 +6,7 @@
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
 const fs = require('fs')
-const { respond } = require('./fixtures')
+const dispatch = require('./dispatch')
 
 const ROOT = path.join(__dirname, '..', '..')
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i >= 0 ? (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true) : def }
@@ -64,21 +64,9 @@ ipcMain.on('mock-keys', e => { e.returnValue = apiKeys })
 
 const ctxByContents = new Map()
 const unknownCalls = new Map()
-const AO = require('./auto-opti-preview')
 ipcMain.handle('mock', async (e, name, args) => {
   const ctx = ctxByContents.get(e.sender.id) || { lang: 'en', premium: true }
-  if (/^ao[A-Z]/.test(name)) { const r = await AO.handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^(pulse2|pulseGetPresets|pulseGetCoreLoads|pulseThermalAudit)/.test(name)) { const r = await require('./pulse-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (name === 'getSystemInfo' && ctx.bt) { const r = await require('./boot-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^(home2|journalList$|getMetricsHistory$|listSessions$|aiGet|telemetrySubscribe$|telemetrySeries$)/.test(name)) { const r = await require('./home-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^(cpumem2|getProcesses$|latencyBudget(Start|Stop)$|biosRamStress$|cpuzReadTimings$)/.test(name)) { const r = await require('./cpumem-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^latency2/.test(name)) { const r = await require('./latency-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^power2/.test(name)) { const r = await require('./power-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^(gpu2|gpuPowerLimit)/.test(name)) { const r = await require('./gpu-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^win2/.test(name)) { const r = await require('./windows-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^(net2|netTopology$|getSpeedHistory$|benchmarkDns$|runSpeedTest$|runPingTestsV2$)/.test(name)) { const r = await require('./network-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  if (/^fivem2/.test(name)) { const r = await require('./fivem-fixture').handle(name, args, e.sender, ctx); if (r !== undefined) return r }
-  const r = respond(name, args, ctx)
+  const r = await dispatch(name, args, e.sender, ctx)
   if (r === undefined) { unknownCalls.set(name, (unknownCalls.get(name) || 0) + 1); return { ok: false, mock: 'no-fixture' } }
   return r
 })
