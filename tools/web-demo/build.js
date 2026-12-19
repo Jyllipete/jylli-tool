@@ -57,7 +57,12 @@ async function main_ () {
   const html = read('index.html')
   const head = '<head>\n<meta name="robots" content="noindex">\n<script src="demo-api.js"></script>'
   if (!html.includes('<head>')) throw new Error('index.html has no <head>')
-  fs.writeFileSync(path.join(OUT, 'index.html'), html.replace('<head>', head))
+  // Chrome stops fetching ahead after a <meta> CSP, so the 200+ scripts would load one by one (30+ s on a real server).
+  // The same policy goes out as a response header instead (<website>/_headers).
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">\r?\n?/.exec(html)
+  if (!csp) throw new Error('index.html has no CSP meta')
+  fs.writeFileSync(path.join(path.resolve(site), '_headers'), '# written by tools/web-demo/build.js\n/demo/*\n  Content-Security-Policy: ' + csp[1] + '\n')
+  fs.writeFileSync(path.join(OUT, 'index.html'), html.replace(csp[0], '').replace('<head>', head))
   // the page loads the pure (UMD) lib/ modules itself: copy exactly the ones it names
   for (const [, rel] of html.matchAll(/(?:src|href)="((?!https?:|data:)[^"#?]+\.(?:js|css))"/g)) {
     const to = path.join(OUT, rel)
