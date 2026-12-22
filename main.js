@@ -8803,7 +8803,7 @@ async function runPreflightBody() {
     suboptimal:   ['bluetooth-hard-off','biometrics-off'],
   }
   const conflictDetails = Object.entries(tweakStates)
-    .filter(([id, applied]) => applied && TWEAK_LABELS[id])
+    .filter(([id, applied]) => applied && TWEAK_LABELS[id] && savedSettings[`tweak_${id}`] !== 'applied')   // what this app applied is not a conflict
     .map(([id]) => ({
       id,
       label: TWEAK_LABELS[id],
