@@ -69,3 +69,9 @@ LANG.en.startup2 = {
   hT_back: 'Came back on', hS_back: 'Switched off here, then turned themselves on', hT_guard: 'Kept off', hS_guard: 'Switched off again by the guard', hT_new: 'New entries', hS_new: 'Added since the first scan',
   ago_now: 'just now', ago_min: '{n} min ago', ago_h: '{n} h ago', ago_d: '{n} d ago',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.startup2, {
+  slowRow_1: "logged in 1 boot",
+  impHint_measured_1: "Windows logged this program slowing a boot (1 time). Median slowdown shown.",
+})

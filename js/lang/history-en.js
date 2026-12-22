@@ -40,3 +40,9 @@ LANG.en.hist2 = {
   c_display: 'Display refresh rate', c_gpuLimit: 'GPU power limit', c_priority: 'CPU priority for {name}', c_kbd: 'Keyboard repeat',
   'c_diag_enable-trim': 'Repair: TRIM turned on', 'c_diag_enable-firewall': 'Repair: firewall turned on', 'c_diag_enable-wu': 'Repair: Windows Update turned on', 'c_diag_launcher-priority': 'Repair: launcher priority', 'c_diag_restore-pagefile': 'Repair: page file managed by Windows', c_diag_memdiag: 'Repair: memory test scheduled', 'c_diag_dism-sfc': 'Repair: Windows system files', c_diag_restart: 'Restart', c_diag_runtimes: 'Repair: runtimes installed',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.hist2, {
+  exportOkS_1: "1 entry written to {file}",
+  diffMore_1: "1 more value is not shown. Export the history to see it.",
+})

@@ -67,3 +67,8 @@ LANG.en.devices2 = {
   fT_section_failed: '{n} parts could not be read', fS_section_failed: 'Not read: {sections}. The devices from the other parts are still shown.',
   fT_many_unknown: 'Some details are unknown', fS_many_unknown: '{n} details are not reported by the devices themselves. Unknown is shown instead of a guess.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.devices2, {
+  ago_d_1: "1 day ago",
+})

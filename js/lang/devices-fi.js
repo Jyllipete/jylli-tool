@@ -66,3 +66,8 @@ LANG.fi.devices2 = {
   fT_section_failed: '{n} osaa ei voitu lukea', fS_section_failed: 'Ei luettu: {sections}. Muiden osien laitteet näytetään silti.',
   fT_many_unknown: 'Osa tiedoista on tuntemattomia', fS_many_unknown: 'Laitteet eivät itse kerro {n} tietoa. Arvauksen sijaan näytetään tuntematon.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.devices2, {
+  ago_d_1: "1 päivä sitten",
+})

@@ -36,3 +36,9 @@ LANG.fi.boot = {
   ariaRow: '{label}: {value}',
   ariaDone: 'Tarkistus valmis',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.boot, {
+  pApplied_1: "1 säätö käytössä",
+  pOptDays_1: "Viimeksi optimoitu 1 päivä sitten",
+})

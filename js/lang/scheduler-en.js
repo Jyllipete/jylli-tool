@@ -76,3 +76,11 @@
     r_not_admin: 'Windows refused: administrator rights are needed.', r_register_failed: 'Windows could not save the task.', r_not_confirmed: 'Windows did not confirm the change. The list shows the real state.', r_unsafe_folder: 'The record folder is a link, so nothing was saved.', r_too_long: 'This routine is too large for one task. Remove a step.', r_start_failed: 'Windows could not start the task.', r_old_remains: 'The new routine was saved, but the old task could not be removed.', r_not_upgradable: 'This task cannot be upgraded. Delete it and make a new routine.', r_unread: 'Windows did not answer.', r_failed: 'That did not work.',
   }
 })()
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.sched2, {
+  pvAge_1: "Only files older than 1 hour",
+  pvAgeDays_1: "Only files untouched for 1 day",
+  pvMore_1: "1 more place",
+  delTn_1: "Delete 1 routine?",
+})

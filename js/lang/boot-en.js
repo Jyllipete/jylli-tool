@@ -43,3 +43,9 @@ LANG.en.boot = {
   ariaRow: '{label}: {value}',
   ariaDone: 'Scan complete',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.boot, {
+  pApplied_1: "1 tweak active",
+  pOptDays_1: "Last optimised 1 day ago",
+})

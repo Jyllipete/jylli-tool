@@ -130,3 +130,10 @@ LANG.fi.latency2 = {
   dn_unknown: 'Tuntematon ajuri', dw_unknown: 'Jylli Tool ei tunne tätä tiedostoa. Nimi näytetään niin kuin Windows sen ilmoittaa, ja alla olevat tiedot kertovat tekijän.', dh_unknown: 'Päivitä tai poista sen asentanut tuote, tallenna uudelleen ja vertaa.',
   dn_unresolved: 'Nimetön koodi', dw_unresolved: 'Rutiini, jonka osoite on kaikkien Windowsin luettelemien ajurien ulkopuolella.', dh_unresolved: 'Paina Yritä uudelleen, niin ajuriluettelo luetaan uudestaan. Jos se pysyy, vertaa tallenteita ennen ja jälkeen viimeisimpien asennusten.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.latency2, {
+  timerProcs_1: "1 prosessi",
+  showAll_1: "Näytä 1 ajuri",
+  exportOkS_1: "Vietiin 1 sekunti.",
+})

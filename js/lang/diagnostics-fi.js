@@ -87,3 +87,14 @@ LANG.fi.diag2 = {
   "t_cfg-conflicts": "{n} muutosta, jotka jokin muu on jo tehnyt", "w_cfg-conflicts": "{list}. Ne voivat olla ristiriidassa Jylli Toolin virityksien kanssa.", "t_cfg-conflicts_ok": "Ei ristiriitaisia muutoksia",
   "t_launcher-idle-priority": "Pelilauncherit on asetettu Idle-prioriteetille: {list}", "w_launcher-idle-priority": "Jylli Toolin vanha versio teki tämän. Launcherista käynnistetyt pelit perivät sen prioriteetin, joten ne voivat toimia hitaammin aina kun jokin muu tarvitsee suoritinta.", "t_launcher-idle-priority_ok": "Mikään launcher ei ole Idle-prioriteetilla", "f_launcher-idle-priority": "Palauta launcherit normaaliksi", "fd_launcher-priority": "Launcherien prioriteetit on palautettu normaaleiksi."
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.diag2, {
+  lUrgent_1: "Löytyi 1 kiireellinen ongelma. Aloita listan alusta.",
+  lSome_1: "1 asia kannattaa korjata. Se ei ole kiireellinen.",
+  ago_day_1: "1 pv sitten",
+  passedN_1: "1 tarkistus läpäisty",
+  unmeasured_1: "1 tarkistusta ei voitu ajaa, ja se näytetään mittaamattomana.",
+  tlSpikeLabel_1: "1 tapaus {d} aikoihin",
+  rpSub_1: "1 tarkistus tallennettu",
+})

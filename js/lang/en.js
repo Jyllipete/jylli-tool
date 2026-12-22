@@ -3427,7 +3427,7 @@ launchRuleFailed:'Could not change this setting', tkUgOn:'Update Guard enabled',
       'n_clean-old-windows':'Previous Windows installation', 'd_clean-old-windows':'The Windows.old folder from your last upgrade. Often 10 to 30 GB.', 'i_clean-old-windows':'You can no longer roll back to the previous Windows version.',
     },
     repHero: {
-      dial:'recordings', statGames:'Games', statTime:'Recorded', statBest:'Best average', none:'No recordings yet', latest:'Latest: {game} · {when}',
+      dial:'recordings', dial_1:'recording', statGames:'Games', statTime:'Recorded', statBest:'Best average', none:'No recordings yet', latest:'Latest: {game} · {when}',
       failed:'Could not read the recordings', failedLead:'The session list could not be loaded. Try again.', openFailed:'This recording could not be opened.',
     },
     pfHero: {
@@ -3533,3 +3533,57 @@ launchRuleFailed:'Could not change this setting', tkUgOn:'Update Guard enabled',
       confirmBatch:'Apply {n} tweaks now? Each can be undone from History.',
     },
   }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.ui, {
+  stageTouches_1: "1 value",
+  stageMany_1: "1 change staged",
+  dlApplyProfB_1: "This will apply 1 tweak from the \"{name}\" profile.",
+  healthOk_1: "✓ The checked optimization is still active",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.bios, {
+  card_count_1: "1 setting found on this board",
+  instr_errBody_1: "1 mismatch. Undo the last BIOS change or lower the memory speed.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.autoOpti, {
+  vdSmall_1: "1 smaller thing could still help.",
+  resTitle_1: "1 improvement applied",
+  maxHint_1: "Maximum mode found 1 more thing for this PC, with its risks shown first.",
+  maxHintLocked_1: "Maximum mode (Premium) found 1 more thing for this PC.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.arrival, {
+  optimizedCount_1: "1 tweak already applied",
+  suggestKeep_1: "Keep this as my first move",
+  readyMoves_1: "1 first move planned",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.winHero, {
+  confirmBody_1: "Apply 1 recommended tweak? It is not flagged risky and needs no restart.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.fvHero, {
+  confirmBody_1: "Apply 1 safe default for FiveM? It is not flagged risky and needs no restart.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.cleanup2, {
+  keptPersonal_1: "1 file that looks like yours is kept",
+  alreadyClean_1: "1 more place is already clean",
+  shareLine_1: "1 place cleaned in {s} s",
+  autoDoneBody_1: "{size} freed from 1 place.",
+  mapLoose_1: "1 loose file",
+  trashConfirm_1: "Move 1 file to the Recycle Bin?",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.concierge, {
+  confirmBatch_1: "Apply 1 tweak now? It can be undone from History.",
+})

@@ -61,3 +61,16 @@ LANG.fi.apps2 = {
   runFailed: 'Muutos ei valmistunut', doneAll: '{n} muutosta otettu käyttöön ja tarkistettu.', doneSome: '{ok} otettu käyttöön, {bad} ei: {why}', undone: 'Peruttu.', undoFailed: 'Perumista ei voitu tehdä',
   r_failed: 'se epäonnistui', r_unknown: 'tuntematon muutos', 'r_not-here': 'ei tällä koneella', r_unread: 'ei voitu lukea', r_elsewhere: 'toisen työkalun asettama', 'r_not-ours': 'Jylli ei asettanut sitä', r_error: 'virhe', 'r_not-verified': 'se ei näkynyt takaisin luettaessa',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.apps2, {
+  eyeApps_1: "1 ohjelma löytyi",
+  vS_game_1: "1 taustaprosessi väistyi, jotta peli voittaa.",
+  confirmBody_1: "Otetaan käyttöön 1 dokumentoitu muutos. Se luetaan takaisin, ja sen voi perua.",
+  whatAll_1: "1 muutos",
+  segRest_1: "1 muu ohjelma",
+  procsMore_1: "+ 1 prosessi lisää",
+  bnLegacyT_1: "1 aiemman version muutos on yhä päällä",
+  migrated_1: "Palautettu 1 vanha muutos.",
+  doneAll_1: "1 muutos otettu käyttöön ja tarkistettu.",
+})

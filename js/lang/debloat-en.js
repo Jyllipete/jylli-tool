@@ -517,3 +517,26 @@ LANG.en.debloat2 = {
   "w_task:automatic-app-update": "Store apps no longer update by themselves.",
   "w_ad:taskbar-widgets": "The Widgets button disappears from the taskbar.",
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.debloat2, {
+  tFound_1: "1 extra Windows added",
+  cameBack_1: "Windows brought back 1 thing you removed",
+  nItems_1: "1 item",
+  whyRecent_1: "Opened 1 day ago",
+  agoDays_1: "1 day ago",
+  agoMonths_1: "1 month ago",
+  agoYears_1: "1 year ago",
+  confirmTitle_1: "Remove 1 item?",
+  shareLine_1: "1 thing removed in {s} s",
+  driftBody_1: "1 item you removed is back. Open Debloat to remove it again.",
+  driftQuiet_1: "Guard removed 1 item that Windows brought back.",
+  adsDone_1: "1 ad setting turned off",
+  pgConfirmTitle_1: "Uninstall 1 program?",
+  pgDone_1: "1 program uninstalled",
+  devConfirm_1: "Remove 1 device?",
+  devDone_1: "1 device removed",
+  shellConfirm_1: "Remove 1 entry?",
+  shellDone_1: "1 entry removed",
+  histItems_1: "1 item",
+})

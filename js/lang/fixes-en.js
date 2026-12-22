@@ -45,3 +45,8 @@ Object.assign(LANG.en.fixDescs, {
   'fix-print-spooler': 'Clears stuck print jobs and restarts the print service.',
   'fix-search': 'Restarts Windows Search and rebuilds its index when the Start menu finds nothing.',
 })
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.fixes2, {
+  factTotal_1: "1 fix",
+})

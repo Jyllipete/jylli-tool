@@ -75,3 +75,11 @@
     r_not_admin: 'Windows hylkäsi: tarvitaan järjestelmänvalvojan oikeudet.', r_register_failed: 'Windows ei voinut tallentaa tehtävää.', r_not_confirmed: 'Windows ei vahvistanut muutosta. Lista näyttää todellisen tilan.', r_unsafe_folder: 'Merkintäkansio on linkki, joten mitään ei tallennettu.', r_too_long: 'Rutiini on liian suuri yhdeksi tehtäväksi. Poista vaihe.', r_start_failed: 'Windows ei voinut käynnistää tehtävää.', r_old_remains: 'Uusi rutiini tallennettiin, mutta vanhaa tehtävää ei voitu poistaa.', r_not_upgradable: 'Tätä tehtävää ei voi päivittää. Poista se ja tee uusi rutiini.', r_unread: 'Windows ei vastannut.', r_failed: 'Toiminto ei onnistunut.',
   }
 })()
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.sched2, {
+  pvAge_1: "Vain yli 1 tunnin vanhat tiedostot",
+  pvAgeDays_1: "Vain tiedostot, joihin ei ole koskettu 1 päivään",
+  pvMore_1: "1 paikka lisää",
+  delTn_1: "Poistetaanko 1 rutiini?",
+})

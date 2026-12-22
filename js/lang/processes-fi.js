@@ -43,3 +43,12 @@ LANG.fi.proc2 = {
   bn_admin: 'Ei järjestelmänvalvojan oikeuksia', bnS_admin: 'Windows voi kieltäytyä lopettamasta tai jäädyttämästä joitakin ohjelmia.',
   bn_cpu: 'Suorittimen käyttöä ei voitu lukea', bnS_cpu: 'Windowsin suorituskykylaskurit eivät vastanneet. Muisti ja toiminnot toimivat silti.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.proc2, {
+  countPrograms_1: "1 ohjelma",
+  countProcesses_1: "1 prosessi",
+  factProcs_1: "1 prosessi",
+  nProcesses_1: "1 prosessi",
+  moreProcesses_1: "1 prosessia ei näytetä.",
+})

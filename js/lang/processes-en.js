@@ -43,3 +43,12 @@ LANG.en.proc2 = {
   bn_admin: 'Not running as administrator', bnS_admin: 'Windows may refuse to end or freeze some programs.',
   bn_cpu: 'CPU use could not be read', bnS_cpu: 'The Windows performance counters did not answer. Memory and actions still work.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.proc2, {
+  countPrograms_1: "1 program",
+  countProcesses_1: "1 process",
+  factProcs_1: "1 process",
+  nProcesses_1: "1 process",
+  moreProcesses_1: "1 more process is not listed.",
+})

@@ -68,3 +68,9 @@ LANG.fi.restore2 = {
   r_not_admin: 'Suorita Jylli Tool järjestelmänvalvojana.', r_not_confirmed: 'Windows ei vahvistanut muutosta.', r_failed: 'Jokin meni pieleen.', r_busy: 'Toinen palautustehtävä on käynnissä.', r_invalid: 'Virheellinen pyyntö.',
   r_not_found: 'Palautuspistettä ei enää ole.', r_delete_failed: 'Windows kieltäytyi poistamasta sitä.', r_still_there: 'Windows luettelee sen yhä.', r_error: 'Jokin meni pieleen.', r_restore_failed: 'Jokin meni pieleen.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.restore2, {
+  age_month_1: "1 kuukausi sitten",
+  exported_1: "1 palautuspiste viety",
+})

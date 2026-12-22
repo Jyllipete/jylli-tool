@@ -38,3 +38,8 @@ Object.assign(LANG.fi.fixDescs, {
   'fix-audio': 'Käynnistää Windowsin äänipalvelut uudelleen ja rekisteröi äänikirjastot, kun ääntä ei kuulu tai se rätisee.',
   'fix-windows-defender': 'Kytkee Microsoft Defenderin ja reaaliaikaisen suojauksen takaisin päälle ja aloittaa pikatarkistuksen.',
 })
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.fixes2, {
+  factTotal_1: "1 korjaus",
+})

@@ -114,3 +114,9 @@ Object.assign(LANG.fi.tweakDescs, {
   'tcp-task-offload': 'Pakotti TCP-tehtäväsiirron päälle. Windows jättää sen päälle, ellei ajuri toisin sano.',
   'nic-flow-control': 'Poisti verkkokortin vuonohjauksen käytöstä. Hyötyä ei voi mitata, ja jotkin kytkimet odottavat sitä.'
 })
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.net2, {
+  bnDriftT_1: "Windows palautti 1 asetuksesi",
+  ckFindings_1: "1 havainto",
+})

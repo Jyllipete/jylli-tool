@@ -88,3 +88,14 @@ LANG.en.diag2 = {
   "t_cfg-conflicts": "{n} changes already made by something else", "w_cfg-conflicts": "{list}. These can conflict with Jylli Tool tweaks.", "t_cfg-conflicts_ok": "No conflicting changes",
   "t_launcher-idle-priority": "Game launchers are set to Idle priority: {list}", "w_launcher-idle-priority": "An older version of Jylli Tool did this. Games started from a launcher inherit its priority, so they can run slower whenever something else needs the CPU.", "t_launcher-idle-priority_ok": "No launcher is set to Idle priority", "f_launcher-idle-priority": "Put launchers back to normal", "fd_launcher-priority": "Launcher priorities are back to normal."
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.diag2, {
+  lUrgent_1: "1 urgent problem found. Start at the top of the list.",
+  lSome_1: "1 thing worth fixing. It is not urgent.",
+  ago_day_1: "1 day ago",
+  passedN_1: "1 check passed",
+  unmeasured_1: "1 check could not run and is shown as not measured.",
+  tlSpikeLabel_1: "1 incident around {d}",
+  rpSub_1: "1 checkup on record",
+})

@@ -29,3 +29,8 @@ LANG.en.compete = {
   'r_already-set': 'Game already has a raised priority', 'r_not-on-this-pc': 'Not available on this CPU', 'r_custom-too-few': 'Pick at least 4 CPUs', 'r_custom-invalid': 'A selected CPU does not exist', 'r_custom-all': 'All CPUs selected: nothing to limit',
   r_denied: 'Windows or an anti-cheat refused it', 'r_not-changed': 'Windows did not change it', 'r_not-switched': 'Windows did not switch it', 'r_not-purged': 'Nothing was freed', 'r_not-pinned': 'Could not limit the cores', 'r_not-started': 'Game Shield could not start', 'r_none-running': 'Already stopped', r_error: 'Failed', 'r_not-applied': 'Not applied', 'r_bad-exe': 'Not a valid program name', r_unproven: 'Could not confirm it',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.compete, {
+  running_1: "{name} is running · 1 change in place · it goes back when you close the game.",
+})

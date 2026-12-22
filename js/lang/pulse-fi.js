@@ -142,3 +142,8 @@ LANG.fi.pulse2 = {
   hud_low1: '1 % alin {n}', hud_wait: 'Odotetaan peliä', hud_cpu: 'CPU', hud_gpu: 'GPU',
   hud_lim_thermal: 'Lämpö', hud_lim_vram: 'VRAM täynnä', hud_lim_ram: 'RAM täynnä', hud_lim_background: 'Taustasovellus', hud_lim_gpu: 'GPU rajoittaa', hud_lim_cpu: 'CPU rajoittaa', hud_lim_clock: 'Kellon lasku', hud_lim_capped: 'FPS-raja', hud_lim_balanced: 'Varaa on',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.pulse2, {
+  deb_hitches_1: "1 pätkäisy, sidottu siihen, mitä kone teki sillä sekunnilla.",
+})

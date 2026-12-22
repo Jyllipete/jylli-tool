@@ -217,3 +217,10 @@ LANG.en.fivem2 = {
   impNeed: 'Latest change: {what}, {ago}. A comparison needs {min} recorded FiveM sessions on each side. So far: {before} before, {after} after.',
   impNote: 'Sessions differ in server, place and player count, and other changes to this PC count too. This is a comparison, not a controlled test.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.fivem2, {
+  passedN_1: "1 other check passed.",
+  gfxSaved_1: "1 graphics setting saved",
+  fitRes_1: "1 resource",
+})

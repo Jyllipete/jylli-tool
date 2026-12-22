@@ -69,3 +69,9 @@ LANG.fi.startup2 = {
   hT_back: 'Palasi päälle', hS_back: 'Sammutettu täällä, mutta kytkeytyi itse päälle', hT_guard: 'Pidetty pois', hS_guard: 'Vartija sammutti uudelleen', hT_new: 'Uudet merkinnät', hS_new: 'Lisätty ensimmäisen skannauksen jälkeen',
   ago_now: 'juuri nyt', ago_min: '{n} min sitten', ago_h: '{n} h sitten', ago_d: '{n} pv sitten',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.startup2, {
+  slowRow_1: "kirjattu 1 käynnistyksessä",
+  impHint_measured_1: "Windows kirjasi tämän ohjelman hidastaneen käynnistystä (1 kerran). Näytetään hidastuksen mediaani.",
+})

@@ -78,3 +78,9 @@ LANG.en.restore2 = {
   r_not_admin: 'Run Jylli Tool as administrator.', r_not_confirmed: 'Windows did not confirm the change.', r_failed: 'Something went wrong.', r_busy: 'Another restore task is running.', r_invalid: 'Invalid request.',
   r_not_found: 'That restore point no longer exists.', r_delete_failed: 'Windows refused to delete it.', r_still_there: 'Windows still lists it.', r_error: 'Something went wrong.', r_restore_failed: 'Something went wrong.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.restore2, {
+  age_month_1: "1 month ago",
+  exported_1: "1 restore point exported",
+})

@@ -101,3 +101,9 @@ LANG.fi.games2 = {
   readyT: 'Windowsin perusteet', readyS: 'Järjestelmänlaajuisia asetuksia, jotka auttavat kaikkia pelejä. Ne ovat muissa välilehdissä; tässä näkyy vain niiden tila.', rdGo: 'Avaa', rd_gamemode: 'Pelitila', rdS_gamemode: 'Estää Windowsia keskeyttämästä peliä päivityksillä ja taustatyöllä.', rd_gamedvr: 'Game DVR pois', rdS_gamedvr: 'Estää taustatallennusta kuluttamasta kuvia.',
   bnLegacyT_1: 'Yhdellä pelillä on vanha profiili', fS_legacy_1: 'Yhdellä pelillä on yhä vanha profiili. Se lisäsi myös Defender-poikkeuksen ja järjestelmänlaajuisia muutoksia. Palauta se ja käytä sitten pelikohtaisia rivejä.', fS_unread_1: 'Yhtä peliä ei voitu lukea. Windows voi vaatia siihen järjestelmänvalvojan oikeudet.', runTitle_1: '1 muutos', doneAll_1: 'Otettiin käyttöön 1 muutos ja luettiin se takaisin.', migrated_1: 'Palautettiin 1 vanha profiili.', sessionsN_1: '1 istunto', ctaTuneOne_1: 'Ota 1 suositus käyttöön', ctaTune_1: 'Virittele 1 peliä', v_todo_1: '1 peliä voidaan vielä virittää', eyeLib_1: 'Kirjasto · 1 peli', v_free_1: '1 peli tässä koneessa',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.games2, {
+  confirmBody_1: "Tämä ottaa käyttöön 1 suositellun muutoksen. Se luetaan takaisin Windowsista ja sen voi kumota Historiasta.",
+  whatAll_1: "1 peli",
+})

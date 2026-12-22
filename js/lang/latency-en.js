@@ -130,3 +130,10 @@ LANG.en.latency2 = {
   dn_unknown: 'Unknown driver', dw_unknown: 'Jylli Tool does not know this file. Its name is shown as Windows reports it, and the file facts below say who made it.', dh_unknown: 'Update or remove the product that installed it, then record again and compare.',
   dn_unresolved: 'Unnamed code', dw_unresolved: 'A routine whose address is outside every driver Windows listed.', dh_unresolved: 'Press Retry to read the driver list again. If it stays, compare recordings from before and after recent installs.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.latency2, {
+  timerProcs_1: "1 process",
+  showAll_1: "Show 1 driver",
+  exportOkS_1: "1 second exported.",
+})

@@ -208,3 +208,10 @@ LANG.fi.fivem2 = {
   impNeed: 'Viimeisin muutos: {what}, {ago}. Vertailuun tarvitaan {min} tallennettua FiveM-pelikertaa kummaltakin puolelta. Tähän mennessä: {before} ennen, {after} jälkeen.',
   impNote: 'Pelikerrat eroavat palvelimen, paikan ja pelaajamäärän osalta, ja myös muut koneeseen tehdyt muutokset vaikuttavat. Tämä on vertailu, ei kontrolloitu testi.',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.fivem2, {
+  passedN_1: "1 muu tarkistus meni läpi.",
+  gfxSaved_1: "1 grafiikka-asetus tallennettu",
+  fitRes_1: "1 resurssi",
+})

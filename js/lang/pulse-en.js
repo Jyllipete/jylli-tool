@@ -143,3 +143,8 @@ LANG.en.pulse2 = {
   hud_low1: '1% low {n}', hud_wait: 'Waiting for a game', hud_cpu: 'CPU', hud_gpu: 'GPU',
   hud_lim_thermal: 'Heat', hud_lim_vram: 'VRAM full', hud_lim_ram: 'RAM full', hud_lim_background: 'Background app', hud_lim_gpu: 'GPU-bound', hud_lim_cpu: 'CPU-bound', hud_lim_clock: 'Clock drop', hud_lim_capped: 'Frame cap', hud_lim_balanced: 'Headroom',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.pulse2, {
+  deb_hitches_1: "1 hitch, tied to what the PC was doing at that second.",
+})

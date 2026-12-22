@@ -158,3 +158,9 @@ Object.assign(LANG.en.tweakDescs, {
   "menu-delay-short": "Cuts the hover delay on Start and context submenus from 400 ms to 100 ms. Sign out to apply.",
   "bsod-no-autoreboot": "Stops Windows restarting by itself after a blue screen, so you can read the stop code. You restart the PC yourself afterwards.",
 })
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.windows2, {
+  vDrift_1: "Windows put back 1 of your switches",
+  bnDriftT_1: "Windows put back 1 of your switches",
+})

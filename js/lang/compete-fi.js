@@ -28,3 +28,8 @@ LANG.fi.compete = {
   'r_already-set': 'Pelillä on jo korotettu prioriteetti', 'r_not-on-this-pc': 'Ei käytettävissä tällä suorittimella', 'r_custom-too-few': 'Valitse vähintään 4 CPU:ta', 'r_custom-invalid': 'Valittua CPU:ta ei ole', 'r_custom-all': 'Kaikki CPU:t valittu: ei mitään rajattavaa',
   r_denied: 'Windows tai huijauksenesto esti sen', 'r_not-changed': 'Windows ei muuttanut sitä', 'r_not-switched': 'Windows ei vaihtanut sitä', 'r_not-purged': 'Mitään ei vapautunut', 'r_not-pinned': 'Ytimiä ei voitu rajata', 'r_not-started': 'Game Shield ei käynnistynyt', 'r_none-running': 'Jo pysäytetty', r_error: 'Epäonnistui', 'r_not-applied': 'Ei tehty', 'r_bad-exe': 'Ei kelvollinen ohjelman nimi', r_unproven: 'Ei voitu vahvistaa',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.compete, {
+  running_1: "{name} on käynnissä · 1 muutos voimassa · kaikki palautuu, kun suljet pelin.",
+})

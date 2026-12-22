@@ -60,6 +60,7 @@
         return
       }
       const sum = P.summary(list), total = P.duration(sum.minutes)
+      const lbl = c.querySelector('#replay-hero .jh-lbl'); if (lbl) lbl.textContent = H(sum.n === 1 ? 'dial_1' : 'dial')
       hero.update({
         value: String(sum.n), tone: 'accent', lead: tUI('replaySub'), eyebrow: H('latest', { game: nameOf(list[0]), when: new Date(list[0].startedAt).toLocaleDateString() }),
         stats: { games: sum.games, time: T(total.unit === 'h' ? 'hours' : 'minutes', { n: total.n }), best: sum.bestAvg ? sum.bestAvg + ' FPS' : '–' },

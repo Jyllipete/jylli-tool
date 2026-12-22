@@ -91,3 +91,9 @@ Object.assign(LANG.fi.tweakDescs, {
   "menu-delay-short": "Lyhentää Käynnistä-valikon ja kontekstivalikoiden alivalikkojen viiveen 400 ms:stä 100 ms:iin. Ota käyttöön kirjautumalla ulos.",
   "bsod-no-autoreboot": "Estää Windowsia käynnistymästä itsestään uudelleen sinisen näytön jälkeen, jotta ehdit lukea virhekoodin. Käynnistät koneen itse.",
 })
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.windows2, {
+  vDrift_1: "Windows palautti 1 säätimistäsi",
+  bnDriftT_1: "Windows palautti 1 säätimistäsi",
+})

@@ -517,3 +517,26 @@ LANG.fi.debloat2 = {
   "w_task:automatic-app-update": "Store-sovellukset eivät enää päivity itsestään.",
   "w_ad:taskbar-widgets": "Widgetit-painike katoaa tehtäväpalkista.",
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.debloat2, {
+  tFound_1: "1 Windowsin lisäämä ylimääräinen",
+  cameBack_1: "Windows toi takaisin 1 poistamasi asian",
+  nItems_1: "1 kohde",
+  whyRecent_1: "Avattu 1 päivä sitten",
+  agoDays_1: "1 päivä sitten",
+  agoMonths_1: "1 kk sitten",
+  agoYears_1: "1 v sitten",
+  confirmTitle_1: "Poistetaanko 1 kohde?",
+  shareLine_1: "1 asia poistettu {s} s:ssa",
+  driftBody_1: "1 poistamasi kohde on palannut. Avaa Debloat poistaaksesi sen uudelleen.",
+  driftQuiet_1: "Vahti poisti 1 kohteen, jonka Windows toi takaisin.",
+  adsDone_1: "1 mainosasetus sammutettu",
+  pgConfirmTitle_1: "Poistetaanko 1 ohjelma?",
+  pgDone_1: "1 ohjelma poistettu",
+  devConfirm_1: "Poistetaanko 1 laite?",
+  devDone_1: "1 laite poistettu",
+  shellConfirm_1: "Poistetaanko 1 kohta?",
+  shellDone_1: "1 kohta poistettu",
+  histItems_1: "1 kohde",
+})

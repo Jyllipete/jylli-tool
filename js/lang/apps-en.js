@@ -61,3 +61,16 @@ LANG.en.apps2 = {
   runFailed: 'The change did not finish', doneAll: '{n} changes applied and checked.', doneSome: '{ok} applied, {bad} not: {why}', undone: 'Undone.', undoFailed: 'Could not undo that',
   r_failed: 'it failed', r_unknown: 'unknown change', 'r_not-here': 'not on this PC', r_unread: 'could not be read', r_elsewhere: 'set by another tool', 'r_not-ours': 'Jylli did not set it', r_error: 'an error', 'r_not-verified': 'it did not read back',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.apps2, {
+  eyeApps_1: "1 program found",
+  vS_game_1: "1 background process stepped back so the game wins.",
+  confirmBody_1: "Apply 1 documented change. It is read back to check it took, and it can be undone.",
+  whatAll_1: "1 change",
+  segRest_1: "1 more program",
+  procsMore_1: "+ 1 more process",
+  bnLegacyT_1: "1 change from an earlier version is still on",
+  migrated_1: "Put back 1 old change.",
+  doneAll_1: "1 change applied and checked.",
+})

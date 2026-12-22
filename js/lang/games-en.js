@@ -111,3 +111,9 @@ LANG.en.games2 = {
   readyT: 'Windows basics', readyS: 'System-wide settings that help every game. They live in other tabs; this only shows where they stand.', rdGo: 'Open', rd_gamemode: 'Game Mode', rdS_gamemode: 'Keeps Windows from interrupting a game with updates and background work.', rd_gamedvr: 'Game DVR off', rdS_gamedvr: 'Stops background recording from costing frames.',
   bnLegacyT_1: 'One game has the old profile', fS_legacy_1: 'One game still carries the old profile. It also added a Defender exclusion and system-wide changes. Put it back, then use the per-game rows.', fS_unread_1: 'One game could not be read. Windows may need administrator rights for this.', runTitle_1: '1 change', doneAll_1: 'Applied 1 change and read it back.', migrated_1: 'Put back 1 old profile.', sessionsN_1: '1 session', ctaTuneOne_1: 'Apply 1 recommended', ctaTune_1: 'Tune 1 game', v_todo_1: '1 game can still be tuned', eyeLib_1: 'Library · 1 game', v_free_1: '1 game on this PC',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.games2, {
+  confirmBody_1: "This applies 1 recommended change. It is read back from Windows and can be undone from History.",
+  whatAll_1: "1 game",
+})

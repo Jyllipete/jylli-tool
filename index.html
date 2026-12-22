@@ -728,7 +728,9 @@
 var currentLang = 'en'
 
 function tUI(key)     { return (LANG[currentLang]?.ui?.[key]        ?? LANG.en.ui[key])        ?? key }
-function tUIf(key, vars) { return String(tUI(key)).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars) ? vars[k] : m) }
+// A count of exactly 1 uses the `key_1` string when there is one ("1 change", not "1 changes").
+const isOne = v => !!v && (v.n === 1 || v.count === 1)
+function tUIf(key, vars) { if (isOne(vars) && LANG.en.ui[key + '_1']) key += '_1'; return String(tUI(key)).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars) ? vars[k] : m) }
 function tTitle(page) { return (LANG[currentLang]?.titles?.[page]    ?? LANG.en.titles[page])    ?? page }
 function tSection(title) { return title }
 function tDesc(id)    { return (LANG[currentLang]?.tweakDescs?.[id]  ?? LANG.en.tweakDescs?.[id]) ?? null }
@@ -744,6 +746,7 @@ function tRisk(id, opts) {
 }
 function tFixDesc(id) { return (LANG[currentLang]?.fixDescs?.[id]      ?? LANG.en.fixDescs?.[id])      ?? null }
 function tG(group, key, vars) {
+  if (isOne(vars) && LANG.en[group]?.[key + '_1']) key += '_1'
   const s = String((LANG[currentLang]?.[group]?.[key] ?? LANG.en[group]?.[key]) ?? key)
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars) ? vars[k] : m) : s
 }

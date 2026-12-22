@@ -40,3 +40,9 @@ LANG.fi.hist2 = {
   c_display: 'Näytön virkistystaajuus', c_gpuLimit: 'GPU:n tehoraja', c_priority: 'Prosessin {name} CPU-prioriteetti', c_kbd: 'Näppäimistön toistonopeus',
   'c_diag_enable-trim': 'Korjaus: TRIM päälle', 'c_diag_enable-firewall': 'Korjaus: palomuuri päälle', 'c_diag_enable-wu': 'Korjaus: Windows Update päälle', 'c_diag_launcher-priority': 'Korjaus: käynnistimen prioriteetti', 'c_diag_restore-pagefile': 'Korjaus: Windows hallitsee sivutustiedostoa', c_diag_memdiag: 'Korjaus: muistitesti ajastettu', 'c_diag_dism-sfc': 'Korjaus: Windowsin järjestelmätiedostot', c_diag_restart: 'Uudelleenkäynnistys', c_diag_runtimes: 'Korjaus: ajonaikaiset kirjastot asennettu',
 }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.hist2, {
+  exportOkS_1: "1 merkintä tiedostoon {file}",
+  diffMore_1: "1 arvo ei näy. Vie historia nähdäksesi sen.",
+})

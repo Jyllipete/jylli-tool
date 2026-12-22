@@ -123,3 +123,9 @@ Object.assign(LANG.en.tweakDescs, {
   'tcp-task-offload': 'Forced TCP task offload on. Windows already leaves it on unless a driver says otherwise.',
   'nic-flow-control': 'Turned off NIC flow control. The gain is not measurable and some switches expect it.'
 })
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.en.net2, {
+  bnDriftT_1: "Windows put back 1 of your settings",
+  ckFindings_1: "1 finding",
+})

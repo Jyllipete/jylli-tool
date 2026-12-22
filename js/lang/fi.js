@@ -3610,7 +3610,7 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       'n_clean-old-windows':'Edellinen Windows-asennus', 'd_clean-old-windows':'Windows.old-kansio edellisestä päivityksestä. Usein 10–30 GB.', 'i_clean-old-windows':'Aiempaan Windows-versioon ei voi enää palata.',
     },
     repHero: {
-      dial:'tallennetta', statGames:'Pelejä', statTime:'Tallennettu', statBest:'Paras keskiarvo', none:'Ei vielä tallenteita', latest:'Viimeisin: {game} · {when}',
+      dial:'tallennetta', dial_1:'tallenne', statGames:'Pelejä', statTime:'Tallennettu', statBest:'Paras keskiarvo', none:'Ei vielä tallenteita', latest:'Viimeisin: {game} · {when}',
       failed:'Tallenteita ei voitu lukea', failedLead:'Istuntolistaa ei voitu ladata. Yritä uudelleen.', openFailed:'Tallennetta ei voitu avata.',
     },
     pfHero: {
@@ -3716,3 +3716,57 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       confirmBatch:'Otetaanko {n} säätöä käyttöön nyt? Jokaisen voi perua Historiasta.',
     },
   }
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.ui, {
+  stageTouches_1: "1 arvo",
+  stageMany_1: "1 muutos valmiina",
+  dlApplyProfB_1: "Tämä ottaa käyttöön 1 säädön profiilista \"{name}\".",
+  healthOk_1: "✓ Tarkistettu optimointi on yhä voimassa",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.bios, {
+  card_count_1: "1 asetus löytyi tältä emolevyltä",
+  instr_errBody_1: "1 eroavuus. Kumoa viimeisin BIOS-muutos tai laske muistin nopeutta.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.autoOpti, {
+  vdSmall_1: "1 pienempi asia voi silti auttaa.",
+  resTitle_1: "1 parannus otettu käyttöön",
+  maxHint_1: "Maksimitila löysi tähän koneeseen 1 lisäasian, ja sen riskit näytetään ensin.",
+  maxHintLocked_1: "Maksimitila (Premium) löysi tähän koneeseen 1 lisäasian.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.arrival, {
+  optimizedCount_1: "1 säätö on jo käytössä",
+  suggestKeep_1: "Pidä tämä ensimmäisenä askeleenani",
+  readyMoves_1: "1 ensimmäinen askel suunniteltu",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.winHero, {
+  confirmBody_1: "Otetaanko käyttöön 1 suositeltu säätö? Se ei ole riskialtis eikä vaadi uudelleenkäynnistystä.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.fvHero, {
+  confirmBody_1: "Otetaanko käyttöön 1 turvallinen FiveM-oletus? Se ei ole riskialtis eikä vaadi uudelleenkäynnistystä.",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.cleanup2, {
+  keptPersonal_1: "1 omalta näyttävä tiedosto säilytetään",
+  alreadyClean_1: "1 muu paikka on jo siisti",
+  shareLine_1: "1 paikka siivottu {s} s:ssa",
+  autoDoneBody_1: "{size} vapautettu 1 paikasta.",
+  mapLoose_1: "1 irrallinen tiedosto",
+  trashConfirm_1: "Siirretäänkö 1 tiedosto roskakoriin?",
+})
+
+// Singular forms (used when the count is 1).
+Object.assign(LANG.fi.concierge, {
+  confirmBatch_1: "Otetaanko 1 säätö käyttöön nyt? Sen voi perua Historiasta.",
+})
