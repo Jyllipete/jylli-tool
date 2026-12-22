@@ -59,3 +59,12 @@ test('both languages match and every new text exists', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'pages', 'gaming-replay.js'), 'utf8')
   for (const m of src.matchAll(/\bT\('([A-Za-z0-9_]+)'(?=[,)])/g)) assert.ok(m[1] in en, 'missing ' + m[1])
 })
+
+test('the comparison says what changed between the two sessions', () => {
+  const P = require('../js/replay/pure')
+  const s = (id, at, env) => ({ id, startedAt: at, game: { id: 'fivem' }, summary: { avgFps: 100, low1Fps: 60 }, env })
+  const prev = s('a', 1, { driver: '1', hz: 165, res: null })
+  assert.deepStrictEqual(P.compare(s('b', 2, { driver: '2', hz: 165, res: '1920x1080' }), [prev]).changes, [{ key: 'driver', from: '1', to: '2' }])
+  assert.deepStrictEqual(P.compare(s('b', 2, prev.env), [prev]).changes, [])
+  assert.strictEqual(P.compare(s('b', 2, undefined), [prev]).changes, null)
+})

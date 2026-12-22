@@ -15,3 +15,4 @@ LANG.en.replay2 = {
   slowSince: '{b} sessions before and {a} since {date}.', slowOne: 'Only one thing changed: {what}.', slowMany: 'Several things changed, so the cause is not known: {what}.', slowUnknown: 'What changed could not be read.', slowAdvise: 'Jylli changes nothing by itself.',
   k_driver: 'graphics driver', k_build: 'Windows build', k_gameVersion: 'game version', k_res: 'screen resolution', k_hz: 'refresh rate', k_tweaks: 'applied tweaks',
 }
+Object.assign(LANG.en.replay2, { cmpChanged: 'Changed in between: {what}.', cmpUnchanged: 'Driver, Windows, game version, screen and tweaks were the same.' })

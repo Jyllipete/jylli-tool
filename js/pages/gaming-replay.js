@@ -104,9 +104,14 @@
         const text = dir === 'same' ? T('delaySame', { before: Math.round(d.before * 10) / 10 }) : T(dir === 'up' ? 'delayUp' : 'delayDown', { diff: Math.abs(d.diff), pct: Math.abs(d.pct), before: Math.round(d.before * 10) / 10 })
         return html`<div class="rp-cmp-i" data-dir="${dir === 'up' ? 'down' : dir === 'down' ? 'up' : 'same'}"><span>${T('delayLabel')}</span><b>${raw(JylliIcons.svg(dir === 'up' ? 'arrow-up' : dir === 'down' ? 'arrow-down' : 'equals'))} ${text}</b></div>`
       }
+      // the tweaks value is a fingerprint, so only that it changed is worth saying
+      const changes = !cmp.changes ? '' : cmp.changes.length
+        ? T('cmpChanged', { what: cmp.changes.map(c => T('k_' + c.key) + (c.key === 'tweaks' ? '' : ` (${c.from} → ${c.to})`)).join(', ') })
+        : T('cmpUnchanged')
       return html`<section class="rp-cmp" aria-label="${T('cmpTitle', { game: nameOf(s) })}">
         <h4>${T('cmpTitle', { game: nameOf(s) })}</h4><p class="rp-note">${T('cmpWhen', { when: when(cmp.prev.startedAt) })}</p>
         <div class="rp-cmp-row">${chip(tUI('replayAvg'), cmp.avg)}${chip(tUI('replayLow1'), cmp.low1)}${delayChip(cmp.delay)}</div>
+        ${changes ? html`<p class="rp-note">${changes}</p>` : ''}
         <p class="rp-note">${T('cmpCaveat')}</p></section>`
     }
 

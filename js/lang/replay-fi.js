@@ -15,3 +15,4 @@ LANG.fi.replay2 = {
   slowSince: '{b} pelikertaa ennen ja {a} päivästä {date} alkaen.', slowOne: 'Vain yksi asia muuttui: {what}.', slowMany: 'Useampi asia muuttui, joten syytä ei tiedetä: {what}.', slowUnknown: 'Muutosta ei pystytty lukemaan.', slowAdvise: 'Jylli ei muuta mitään itsestään.',
   k_driver: 'näytönohjaimen ajuri', k_build: 'Windowsin koontiversio', k_gameVersion: 'pelin versio', k_res: 'näytön tarkkuus', k_hz: 'virkistystaajuus', k_tweaks: 'käytössä olevat säädöt',
 }
+Object.assign(LANG.fi.replay2, { cmpChanged: 'Välissä muuttui: {what}.', cmpUnchanged: 'Ajuri, Windows, pelin versio, näyttö ja säädöt olivat samat.' })

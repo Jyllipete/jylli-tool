@@ -25,6 +25,14 @@
   /** { now, before } -> { diff, pct } or null when either was not measured. */
   const delta = (now, before) => (num(now) == null || num(before) == null || before <= 0 ? null : { now, before, diff: Math.round((now - before) * 10) / 10, pct: Math.round((now - before) / before * 100) })
 
+  // the same things lib/games/regress.js watches; a value one side could not read proves no change
+  const ENV_KEYS = ['driver', 'build', 'gameVersion', 'res', 'hz', 'tweaks']
+  /** What differs between two sessions' surroundings, or null when either did not record them. */
+  function envChanges(a, b) {
+    if (!a || !b) return null
+    return ENV_KEYS.filter(k => a[k] != null && b[k] != null && a[k] !== b[k]).map(key => ({ key, from: b[key], to: a[key] }))
+  }
+
   /** This session against the newest earlier recording of the same game. -> { prev, avg, low1, delay } or null. delay is in ms, lower is better. */
   function compare(current, list) {
     if (!current) return null
@@ -32,7 +40,7 @@
     if (!prev) return null
     const a = current.summary || {}, b = prev.summary || {}
     const avg = delta(a.avgFps, b.avgFps), low1 = delta(a.low1Fps, b.low1Fps), delay = delta(a.displayMs, b.displayMs)
-    return avg || low1 || delay ? { prev, avg, low1, delay } : null
+    return avg || low1 || delay ? { prev, avg, low1, delay, changes: envChanges(current.env, prev.env) } : null
   }
   /** A change within this many percent is read as "about the same": two runs of one game differ this much on their own. */
   const NOISE_PCT = 3
@@ -64,7 +72,7 @@
   /** Minutes below 90, then hours with one decimal. -> { n, unit: 'min' | 'h' } */
   const duration = minutes => (minutes >= 90 ? { n: (minutes / 60).toFixed(1), unit: 'h' } : { n: Math.round(minutes), unit: 'min' })
 
-  const api = { SERIES, NOISE_PCT, gameOf, summary, compare, direction, delta, fpsScale, timeTicks, clock, recorded, valueAt, topOf, duration }
+  const api = { SERIES, NOISE_PCT, gameOf, summary, compare, envChanges, direction, delta, fpsScale, timeTicks, clock, recorded, valueAt, topOf, duration }
   root.JylliReplayPure = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)
