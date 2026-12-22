@@ -74,12 +74,12 @@
     // ── frame ──
     const bar = el('div', 'db-bar')
     const sw = root.JylliTab.seg([
-      { id: 'lean', label: T('segLean'), icon: 'leaf' }, { id: 'admap', label: T('segAds'), icon: 'rectangle-ad' }, { id: 'programs', label: T('segPrograms'), icon: 'box-archive' },
+      { id: 'lean', label: T('segLean'), icon: 'leaf' }, { id: 'admap', label: T('segAds'), icon: 'rectangle-ad' }, { id: 'services', label: T('segServices'), icon: 'gear' }, { id: 'programs', label: T('segPrograms'), icon: 'box-archive' },
       { id: 'extras', label: T('segExtras'), icon: 'puzzle-piece' }, { id: 'history', label: T('segHistory'), icon: 'clock-rotate-left' },
     ], view, id => show(id))
     bar.appendChild(sw.el)
     host.appendChild(bar)
-    for (const k of ['lean', 'admap', 'programs', 'extras', 'history']) { views[k] = el('div', 'db-view'); views[k].dataset.view = k; host.appendChild(views[k]) }
+    for (const k of ['lean', 'admap', 'services', 'programs', 'extras', 'history']) { views[k] = el('div', 'db-view'); views[k].dataset.view = k; host.appendChild(views[k]) }
     const built = {}
     const ctx = {
       T, esc, el, fmt, parts, nameOf, S, still,
@@ -89,6 +89,14 @@
       async runQuick(ids) {
         if (S.phase === 'running' || !ids.length) return null
         const res = await root.api.debloat2Run({ ids, deprovision: S.deprovision })
+        await doScan({ quiet: true })
+        return res
+      },
+      reasonText: r => reasonText(r),
+      /** Turn one service back on from the Services view. */
+      async serviceSet(id, mode) {
+        if (S.phase === 'running') return null
+        const res = await root.api.debloat2ServiceSet({ id, mode })
         await doScan({ quiet: true })
         return res
       },
@@ -294,9 +302,11 @@
         const bulk = l !== 'kept' ? `<span class="db-bulk"><button type="button" data-act="lane-all" data-lane="${l}">${esc(T('all'))}</button><button type="button" data-act="lane-none" data-lane="${l}">${esc(T('none'))}</button></span>` : `<button type="button" class="db-toggle" data-act="kept-toggle" aria-expanded="${!collapsed}">${esc(collapsed ? T('show') : T('hide'))}</button>`
         html += `<section class="db-lane" data-lane="${l}"><header class="db-lane-h"><div><h3>${esc(T('lane_' + l))}</h3><p>${esc(T('laneSub_' + l))}</p></div><div class="db-lane-r"><span class="db-lane-n">${esc(T('nItems', { n: list.length }))}</span>${bulk}</div></header>${collapsed ? '' : `<div class="db-cards">${list.map(it => card(it, S.verdicts[it.id])).join('')}</div>`}</section>`
       }
-      const done = items().filter(i => i.state === 'off').length
+      const done = items().filter(i => i.state === 'off' && !i.viewOnly).length
+      const offSvc = items().filter(i => i.kind === 'service' && i.state === 'off').length
       if (!shownAny) html += `<p class="db-empty">${esc(S.q || S.layer !== 'all' ? T('noMatch') : T('nothingHere'))}</p>`
       if (done) html += `<p class="db-clean-n">${JylliIcons.svg('circle-check')}${esc(T('alreadyOff', { n: done }))}</p>`
+      if (offSvc && !S.q && !layerCounts(items(), S.verdicts).services) html += `<p class="db-clean-n">${JylliIcons.svg('gear')}${esc(T('svOffLine', { n: offSvc }))} <button type="button" class="db-mini" data-act="open-services">${esc(T('svOpen'))}</button></p>`
       lanesEl.innerHTML = html
     }
     function refreshSelectionUi() {
@@ -314,6 +324,7 @@
       const x = e.target.closest('[data-act]'); if (!x) return
       const card = x.closest('.db-card'), act = x.dataset.act
       if (act === 'expand' && card) { const id = card.dataset.id; if (S.open.has(id)) S.open.delete(id); else S.open.add(id); card.classList.toggle('open', S.open.has(id)); x.setAttribute('aria-expanded', String(S.open.has(id))) }
+      if (act === 'open-services') show('services')
       if (act === 'unlock' && card) { S.unlocked.add(card.dataset.id); reclassify() }
       if (act === 'kept-toggle') { S.keptOpen = !S.keptOpen; paintLanes() }
       if (act === 'lane-all' || act === 'lane-none') {
@@ -424,7 +435,7 @@
       const meta = d ? `<div><span>${esc(T('stRam'))}</span><b>${esc(delta(d.ram, fmt))}</b></div><div><span>${esc(T('stDisk'))}</span><b>${esc(delta(d.disk, fmt))}</b></div><div><span>${esc(T('stWakes'))}</span><b>${esc(delta(d.wakes, String))}</b></div>` : ''
       receiptSlot.innerHTML = `<section class="db-receipt"><header><div><span class="db-r-k">${esc(T('rTitle'))}</span><div class="db-r-big"><b>${okN}</b><small>${esc(layerLine)}</small></div></div>
           <div class="db-r-meta">${meta}<div><span>${esc(T('rTime'))}</span><b>${esc((r.ms / 1000).toFixed(1))} s</b></div>${r.aborted ? `<div><span></span><b>${esc(T('rStopped'))}</b></div>` : ''}</div></header>
-        <ul class="db-r-rows">${r.rows.map(x => `<li class="${x.ok ? '' : 'bad'}"><span>${esc(nameOf(x.id))}${x.error ? `<em>${esc(x.error)}</em>` : ''}${x.restart ? `<em>${esc(T('restartNeeded'))}</em>` : ''}</span><b>${esc(x.ok ? T('itemDone') : T('itemFailed'))}</b></li>`).join('')}</ul>
+        <ul class="db-r-rows">${r.rows.map(x => `<li class="${x.ok ? '' : 'bad'}"><span>${esc(nameOf(x.id))}${x.error ? `<em>${esc(x.error)}</em>` : ''}${x.restart ? `<em>${esc(T('restartNeeded'))}</em>` : ''}${x.signOut ? `<em>${esc(T('svSignOut'))}</em>` : ''}</span><b>${esc(x.ok ? T('itemDone') : T('itemFailed'))}</b></li>`).join('')}</ul>
         ${r.restorePoint && r.restorePoint.ok ? `<p class="db-r-note">${JylliIcons.svg('shield-halved')}${esc(T('rRp'))}</p>` : ''}
         <p class="db-r-note">${esc(T('rUndoNote'))}</p>
         <footer><button type="button" class="db-sec" data-r="undo">${JylliIcons.svg('rotate-left')}<span>${esc(T('rUndo'))}</span></button>

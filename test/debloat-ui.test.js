@@ -42,7 +42,7 @@ test('LANG: every literal key the page and views use exists', () => {
   for (const k of [...keys].filter(x => !x.endsWith('_'))) { assert.ok(en[k] !== undefined, 'en ' + k); assert.ok(fi[k] !== undefined, 'fi ' + k) }
   // key families built at run time
   const fam = { lane_: ['safe', 'review', 'kept'], laneSub_: ['safe', 'review', 'kept'], layer_: ['all', ...P.LAYERS], int_: C.INTENTS, guard_: ['off', 'update', 'quiet'], why_: ['protected', 'unlocked'],
-    use_: ['printers', 'btPaired', 'xboxController'], wb_: ['offline', 'store'], wbTip_: ['offline', 'store'], wbDone_: ['present', 'offline', 'store'], pgF_: ['all', 'oem', 'unused', 'large'], pgS_: ['name', 'size', 'date', 'last'],
+    use_: ['printers', 'btPaired', 'xboxController', 'smartCardReader'], svCat_: V.SVC_CATS, svF_: V.SVC_FILTERS, svSt_: ['auto', 'delayed', 'manual', 'disabled'], wb_: ['offline', 'store'], wbTip_: ['offline', 'store'], wbDone_: ['present', 'offline', 'store'], pgF_: ['all', 'oem', 'unused', 'large'], pgS_: ['name', 'size', 'date', 'last'],
     surface_: ['lock', 'start', 'search', 'taskbar', 'explorer', 'settings', 'notify'] }
   for (const [p, list] of Object.entries(fam)) for (const x of list) assert.ok(en[p + x] && fi[p + x], p + x)
 })
@@ -127,4 +127,23 @@ test('views: programRows filter, sort and search', () => {
 test('views: journal entries group into runs, newest first', () => {
   const b = V.groupBatches([{ entryId: '1', batchId: 'x', ts: 10, undone: true }, { entryId: '2', batchId: 'x', ts: 12, undone: true }, { entryId: '3', batchId: 'y', ts: 20, undone: false }])
   assert.deepStrictEqual(b.map(x => [x.batchId, x.rows.length, x.undone]), [['y', 1, false], ['x', 2, true]])
+})
+
+test('views: serviceRows filters by state, default and search; a view-only service never offers Disabled while on', () => {
+  const rows = [
+    { id: 'x', kind: 'service', ref: 'X', cat: 'system', state: 'on', start: 'delayed', def: 'auto' },
+    { id: 'y', kind: 'service', ref: 'Y', cat: 'telemetry', state: 'off', start: 'disabled', def: 'manual' },
+    { id: 'z', kind: 'service', ref: 'Z', cat: 'edge', state: 'missing', start: null, def: null },
+    { id: 'w', kind: 'appx', ref: 'W', state: 'on' },
+  ]
+  assert.deepStrictEqual(V.serviceRows(rows).map(r => r.id), ['y', 'x'])
+  assert.deepStrictEqual(V.serviceRows(rows, { filter: 'off' }).map(r => r.id), ['y'])
+  assert.deepStrictEqual(V.serviceRows(rows, { filter: 'changed' }).map(r => r.id), ['y'])
+  assert.deepStrictEqual(V.serviceRows(rows, { q: 'x' }).map(r => r.id), ['x'])
+  assert.deepStrictEqual(V.startOptions({ viewOnly: true, start: 'manual' }), ['auto', 'manual'])
+  assert.deepStrictEqual(V.startOptions({ viewOnly: true, start: 'disabled' }), ['auto', 'manual', 'disabled'])
+})
+
+test('catalog: every service has a Services view group', () => {
+  for (const s of catalog.ofKind('service')) assert.ok(V.SVC_CATS.includes(s.cat), s.id)
 })

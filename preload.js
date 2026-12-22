@@ -472,6 +472,7 @@ contextBridge.exposeInMainWorld('api', {
   debloat2Scan:         ()           => ipcRenderer.invoke('debloat2-scan'),
   debloat2Run:          (req)        => ipcRenderer.invoke('debloat2-run', req),
   debloat2Abort:        ()           => ipcRenderer.invoke('debloat2-abort'),
+  debloat2ServiceSet:   (req)        => ipcRenderer.invoke('debloat2-service-set', req),
   debloat2PrefsSet:     (p)          => ipcRenderer.invoke('debloat2-prefs-set', p),
   debloat2GuardSet:     (mode)       => ipcRenderer.invoke('debloat2-guard-set', mode),
   debloat2History:      ()           => ipcRenderer.invoke('debloat2-history'),

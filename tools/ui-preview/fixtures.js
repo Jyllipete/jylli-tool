@@ -224,6 +224,8 @@ function respond(name, args, ctx) {
         prov: ['Microsoft.BingNews', 'Microsoft.BingWeather', 'Microsoft.GetHelp', 'Microsoft.YourPhone', 'Clipchamp.Clipchamp', 'king.com.CandyCrushSaga'],
         svc: { DiagTrack: { st: 'Running', sm: 'Auto', sh: 1, ws: 38 * 1048576 }, SysMain: { st: 'Running', sm: 'Auto', sh: 1, ws: 96 * 1048576 }, WSearch: { st: 'Running', sm: 'Auto', sh: 1, ws: 142 * 1048576 }, WerSvc: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 },
           Spooler: { st: 'Running', sm: 'Auto', sh: 1, ws: 14 * 1048576 }, bthserv: { st: 'Running', sm: 'Manual', sh: 5, ws: 0 }, XblAuthManager: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, XboxGipSvc: { st: 'Running', sm: 'Manual', sh: 3, ws: 0 }, RemoteRegistry: { st: 'Stopped', sm: 'Disabled', sh: 0, ws: 0 },
+          diagsvc: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, edgeupdate: { st: 'Stopped', sm: 'Auto', sh: 0, ws: 0, dl: true }, EFS: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, MessagingService: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 },
+          TroubleshootingSvc: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, SCardSvr: { st: 'Stopped', sm: 'Disabled', sh: 0, ws: 0 }, WpnService: { st: 'Running', sm: 'Auto', sh: 1, ws: 9000000 },
           MapsBroker: { st: 'Stopped', sm: 'Auto', sh: 0, ws: 0 }, lfsvc: { st: 'Running', sm: 'Manual', sh: 4, ws: 0 }, Fax: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, PcaSvc: { st: 'Running', sm: 'Auto', sh: 6, ws: 0 } },
         tasks: [task('Application Experience', 'Microsoft Compatibility Appraiser', 3.4), task('Application Experience', 'ProgramDataUpdater', 5.1), task('Application Experience', 'StartupAppTask', 9.2), task('Customer Experience Improvement Program', 'Consolidator', 0.9, 'PT6H'), task('Customer Experience Improvement Program', 'UsbCeip', 1.6),
           task('Maintenance', 'WinSAT', 14), task('Windows Error Reporting', 'QueueReporting', 7.3), task('Feedback\\Siuf', 'DmClient', 4.2, 'PT4H'), task('Maps', 'MapsUpdateTask', 2.2, 'PT8H'), task('Autochk', 'Proxy', 0, '', 'Disabled'), task('Shell', 'FamilySafetyMonitor', 6.4, 'PT1H')],
@@ -233,6 +235,8 @@ function respond(name, args, ctx) {
         procs: { yourphone: 61 * 1048576, phoneexperiencehost: 40 * 1048576, searchindexer: 142 * 1048576 }, lastRun: { yourphone: now - 4 * DAY, spotify: now - 1 * DAY },
         facts: { printers: 1, btPaired: 2, xboxController: 1, gamePass: 3, obs: true, dev: false, laptop: false, build: 26200, ubr: 1742, mfr: 'HP' },
       }))
+      // 'fsos': a custom Windows with every known service already disabled
+      if (ctx.debloat === 'fsos') for (const i of D.catalog.ofKind('service')) snap.svc[i.svc.toLowerCase()] = { state: 'Stopped', start: 'Disabled', shared: 0, ram: 0 }
       const model = D.model.buildModel(snap, { now })
       return { ok: true, model, drift: ctx.debloat === 'drift' ? [{ id: 'app:Microsoft.BingNews', since: now - 20 * DAY }, { id: 'svc:DiagTrack', since: now - 20 * DAY }] : [], prefs: { intents: null, shield: true, deprovision: true, guard: { mode: premium ? 'update' : 'off' } } }
     }
@@ -245,6 +249,7 @@ function respond(name, args, ctx) {
         counts: { apps: n('app:'), services: n('svc:'), tasks: n('task:'), ads: n('ad:'), features: n('feat:') },
         delta: { ram: [310 * 1048576, 24 * 1048576], disk: [1.4 * 1073741824, 0], wakes: [31, 9] } } }
     }
+    case 'debloat2ServiceSet': return { ok: true, start: args[0] && args[0].mode, startFailed: false, signOut: false }
     case 'debloat2Abort': return { ok: true }
     case 'debloat2Summary': return { ok: true, summary: { ts: Date.now(), count: 23, safe: 17, ram: 310 * 1048576, disk: 1.4 * 1073741824, wakes: 31, layers: { apps: 11, services: 4, tasks: 5, ads: 3, features: 0 } } }
     case 'debloat2PrefsSet': return { ok: true, prefs: { intents: null, shield: true, deprovision: true, guard: { mode: 'off' } } }

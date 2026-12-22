@@ -29,7 +29,7 @@ const LINT = !!arg('lint', false)                 // run tools/ui-preview/lint-p
 const NOSHOT = !!arg('noshot', false)             // skip PNGs (use with --lint)
 const AUTO_OPTI = !!arg('auto-opti', false)   // --auto-opti: shoot every Auto-Optimize scene (--ao-profile <fixture>)
 const DIAG = !!arg('diagnostics', false)   // --diagnostics: shoot every Diagnostics scene (--dx-state clean|first|fail)
-const DEBLOAT = !!arg('debloat', false)   // --debloat: shoot every Debloat scene (--db-state drift|empty|fail for the other states)
+const DEBLOAT = !!arg('debloat', false)   // --debloat: shoot every Debloat scene (--db-state fsos|drift|empty|fail for the other states)
 const PULSE = !!arg('pulse', false)   // --pulse: shoot every Pulse scene: the tab, the Cockpit and the HUD (--pu-state live|idle|hitchy|debrief|fail)
 const FIVEM = !!arg('fivem', false)   // --fivem: shoot every FiveM scene (--fv-state clean|lossy|home|partial|noinstall|first|fail)
 const HOME = !!arg('home', false)   // --home: shoot Home on the real lib/home service (--hm-state attention|healthy|first|fail)
@@ -326,7 +326,7 @@ async function debloatShots(win, dir, logs, report) {
   await js("document.querySelector('[data-intent=\"laptop\"]')?.click()"); await sleep(700)
   await shot(win, path.join(dir, 'debloat-4-laptop-intent.png'))
   await js("document.querySelector('[data-intent=\"laptop\"]')?.click()"); await sleep(400)
-  for (const v of ['admap', 'programs', 'extras', 'history']) {
+  for (const v of ['admap', 'services', 'programs', 'extras', 'history']) {
     await js("document.querySelector('.db-bar [data-id=\"" + v + "\"]')?.click()"); await sleep(1400)
     await shot(win, path.join(dir, 'debloat-5-' + v + '.png'))
   }

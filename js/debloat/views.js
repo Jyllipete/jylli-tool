@@ -1,5 +1,5 @@
 'use strict'
-// Debloat secondary views: Ad map, Programs, Extras (devices, context menu), History. Built lazily by js/debloat/page.js with a ctx
+// Debloat secondary views: Ad map, Services, Programs, Extras (devices, context menu), History. Built lazily by js/debloat/page.js with a ctx
 // { T, esc, el, fmt, nameOf, items(), model(), rescan(), runQuick(ids), toast(), S }. Pure helpers are exported for node tests.
 ;(function (root) {
   // ── pure ──
@@ -68,7 +68,23 @@
     return [...map.values()].map(b => ({ ...b, undone: b.rows.every(r => r.undone) })).sort((a, b) => b.ts - a.ts)
   }
 
-  const V = { SYSTEM_APP, assistMap, prefetchMap, lastOpened, isOem, isSystem, programRows, installDate, groupBatches, refresh: {} }
+  const SVC_CATS = ['telemetry', 'xbox', 'connect', 'smartcard', 'system', 'edge']
+  const SVC_FILTERS = ['all', 'off', 'changed']
+  /** Automatic and Automatic (delayed) count as the same choice. */
+  const startMode = s => (s === 'delayed' ? 'auto' : s)
+  const changedFromDefault = i => !!i.def && startMode(i.start) !== startMode(i.def)
+  /** Rows of the Services view: services on this PC after filter and search, by group then name. */
+  function serviceRows(items, o = {}) {
+    const q = String(o.q || '').trim().toLowerCase(), name = o.nameOf || (id => id)
+    return (items || []).filter(i => i.kind === 'service' && i.state !== 'missing' &&
+      (o.filter !== 'off' || i.start === 'disabled') && (o.filter !== 'changed' || changedFromDefault(i)) &&
+      (!q || String(name(i.id)).toLowerCase().includes(q) || String(i.ref).toLowerCase().includes(q)))
+      .sort((a, b) => (SVC_CATS.indexOf(a.cat) - SVC_CATS.indexOf(b.cat)) || String(name(a.id)).localeCompare(String(name(b.id))))
+  }
+  /** Start types a row offers. A view-only service never offers Disabled unless it already is. */
+  const startOptions = i => (i.viewOnly && i.start !== 'disabled' ? ['auto', 'manual'] : ['auto', 'manual', 'disabled'])
+
+  const V = { SVC_CATS, SVC_FILTERS, startMode, changedFromDefault, serviceRows, startOptions, SYSTEM_APP, assistMap, prefetchMap, lastOpened, isOem, isSystem, programRows, installDate, groupBatches, refresh: {} }
   root.JylliDebloatViews = V
   if (typeof module !== 'undefined' && module.exports) module.exports = V
   if (typeof document === 'undefined') return
@@ -126,6 +142,66 @@
     else paint()
     // the first scan may still be running when this view opens
     const t = setInterval(() => { if (!host.isConnected) return clearInterval(t); if (ctx.model() && !local.init) paint() }, 600)
+  }
+
+  // ───────────────────────── Services ─────────────────────────
+  V.services = function (host, ctx) {
+    const { T, esc } = ctx
+    const L = { q: '', filter: 'all', busy: '' }
+    host.innerHTML = `<section class="db-svc"><header class="db-sec-h"><div><h3>${esc(T('svTitle'))}</h3><p>${esc(T('svSub'))}</p></div><span class="db-lane-n" data-n></span></header>
+      <div class="db-tools"><label class="db-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="db-chips" role="group" data-fx></div></div><div data-body></div></section>`
+    const body = host.querySelector('[data-body]'), chips = host.querySelector('[data-fx]'), count = host.querySelector('[data-n]')
+    const startText = s => T('svSt_' + s)
+    function row(i) {
+      const v = ctx.S.verdicts[i.id], name = ctx.nameOf(i.id)
+      const opts = startOptions(i).map(m => `<option value="${m}"${startMode(i.start) === m ? ' selected' : ''}>${esc(startText(m))}</option>`).join('')
+      const notes = []
+      notes.push(`<span class="db-chip-i${i.start === 'disabled' ? '' : ' keep'}">${esc(i.start === 'disabled' ? startText('disabled') : T(i.running ? 'svRunning' : 'svStopped'))}</span>`)
+      if (i.start === 'delayed') notes.push(`<span class="db-chip-i">${esc(startText('delayed'))}</span>`)
+      if (i.def) notes.push(`<span class="db-chip-i${changedFromDefault(i) ? ' warn' : ''}">${esc(T('svDefault', { x: startText(i.def) }))}</span>`)
+      if (v && v.lane === 'kept' && v.reason) notes.push(`<span class="db-chip-i keep">${JylliIcons.svg('shield-halved')}${esc(ctx.reasonText(v.reason))}</span>`)
+      if (i.viewOnly) notes.push(`<span class="db-chip-i">${esc(T('svOnlyOn'))}</span>`)
+      return `<article class="db-srow${L.busy === i.id ? ' busy' : ''}"><div class="db-main"><div class="db-name">${esc(name)}<small>${esc(i.ref)}</small></div><div class="db-desc">${esc(T('d_' + i.id))}</div><div class="db-chips-i">${notes.join('')}</div></div>
+        <select class="db-sel" data-svc="${esc(i.id)}" aria-label="${esc(T('svStart', { name }))}"${L.busy ? ' disabled' : ''}>${opts}</select></article>`
+    }
+    function paint() {
+      if (!ctx.model()) { body.innerHTML = loadingHtml(ctx, 'scanning'); return }
+      chips.innerHTML = SVC_FILTERS.map(f => `<button type="button" class="db-chip${L.filter === f ? ' on' : ''}" data-f="${f}">${esc(T('svF_' + f))}<b>${serviceRows(ctx.items(), { filter: f }).length}</b></button>`).join('')
+      const list = serviceRows(ctx.items(), { q: L.q, filter: L.filter, nameOf: ctx.nameOf })
+      count.textContent = T('svCount', { n: list.length })
+      body.innerHTML = list.length ? SVC_CATS.map(c => { const rows = list.filter(i => i.cat === c); return rows.length ? `<div class="db-sgroup"><h4>${esc(T('svCat_' + c))}</h4>${rows.map(row).join('')}</div>` : '' }).join('') : `<p class="db-empty">${esc(T('noMatch'))}</p>`
+    }
+    async function change(id, mode) {
+      const i = ctx.items().find(x => x.id === id); if (!i || L.busy) return
+      const name = ctx.nameOf(id), v = ctx.S.verdicts[id]
+      if (mode === 'disabled' && !(v && v.lane === 'safe')) {
+        const why = [i.breaks ? ctx.T('w_' + id) : '', v && v.lane === 'kept' && v.reason ? ctx.reasonText(v.reason) : ''].filter(Boolean)
+        try { await root.showConfirm({ title: T('svConfirmTitle', { name }), body: `${why.map(x => `<p>${esc(x)}</p>`).join('')}<p>${esc(T('svConfirmBody'))}</p>`, okText: T('svConfirmOk'), okStyle: 'danger', icon: 'gear' }) } catch (e) { paint(); return }
+      }
+      L.busy = id; paint()
+      let res = null, ok = false, signOut = false, startFailed = false
+      try {
+        if (mode === 'disabled') {
+          res = await ctx.runQuick([id])
+          const r = res && res.ok ? res.receipt.rows.find(x => x.id === id) : null
+          ok = !!(r && r.ok); signOut = !!(r && r.signOut)
+        } else {
+          res = await ctx.serviceSet(id, mode)
+          ok = !!(res && res.ok); signOut = !!(res && res.signOut); startFailed = !!(res && res.startFailed)
+        }
+      } catch (e) { ok = false }
+      L.busy = ''
+      const msg = !ok ? T('svFail', { name }) : startFailed ? T('svStartFail', { name }) : T('svDone', { name, x: startText(mode) })
+      ctx.toast('', signOut && ok ? msg + ' ' + T('svSignOut') : msg, ok && !startFailed ? 'ok' : 'warn', 5000)
+      paint()
+    }
+    chips.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { L.filter = b.dataset.f; paint() } })
+    host.querySelector('[data-q]').addEventListener('input', e => { L.q = e.target.value; paint() })
+    body.addEventListener('change', e => { const s = e.target.closest('select[data-svc]'); if (s) change(s.dataset.svc, s.value) })
+    V.refresh.services = () => paint()
+    paint()
+    // the first scan may still be running when this view opens
+    if (!ctx.model()) { const t = setInterval(() => { if (!host.isConnected) return clearInterval(t); if (ctx.model()) { clearInterval(t); paint() } }, 600) }
   }
 
   // ───────────────────────── Programs ─────────────────────────

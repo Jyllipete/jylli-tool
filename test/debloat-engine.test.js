@@ -170,3 +170,23 @@ test('footprint: arcs sum to the ring, a tiny layer is still visible', () => {
   assert.ok(a.reduce((s, x) => s + x.len, 0) <= 100)
   assert.ok(F.arcs({}).every(x => x.len === 0))
 })
+
+test('services: per-user templates, delayed start, view-only items and the smart card fact', () => {
+  const w = probe.wanted()
+  assert.deepStrictEqual(w.userSvc.sort(), ['BcastDVRUserService', 'MessagingService', 'PimIndexMaintenanceSvc'])
+  const script = probe.buildScript()
+  assert.ok(script.includes("$c.userSvc -contains $n") && script.includes('SmartCardReader'))
+  const sn = probe.parse(probe.MARK + JSON.stringify({
+    svc: { edgeupdate: { st: 'Stopped', sm: 'Auto', sh: 0, ws: 0, dl: true }, SCardSvr: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, EFS: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, BcastDVRUserService: { st: 'Stopped', sm: 'Disabled', sh: 0, ws: 0 } },
+    facts: { smartCardReader: 1 },
+  }))
+  const m = buildModel(sn, { now: 1 })
+  const item = id => m.items.find(i => i.id === id)
+  assert.strictEqual(item('svc:edgeupdate').start, 'delayed')
+  assert.strictEqual(item('svc:BcastDVRUserService').start, 'disabled')
+  assert.strictEqual(item('svc:BcastDVRUserService').state, 'off')
+  const v = C.classify(m.items, m.facts, {}, { now: 1 })
+  assert.strictEqual(v['svc:SCardSvr'].lane, 'kept')
+  assert.strictEqual(v['svc:EFS'].lane, null)
+  assert.ok(!C.defaultSelection(v).has('svc:EFS') && !C.defaultSelection(v).has('svc:edgeupdate'))
+})

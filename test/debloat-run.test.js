@@ -182,3 +182,49 @@ test('wayback: present, offline register, store deep link, none', async () => {
 test('catalog ids used by run exist for every kind', () => {
   for (const k of catalog.KINDS) assert.ok(catalog.ofKind(k).length > 0, k)
 })
+
+const svcSnap = (sm, extra = {}) => snapJson({ svc: { MapsBroker: { st: 'Stopped', sm, sh: 0, ws: 0 }, EFS: { st: 'Stopped', sm: 'Manual', sh: 0, ws: 0 }, MessagingService: { st: 'Stopped', sm, sh: 0, ws: 0 } }, ...extra })
+
+test('plan: a view-only service is never disabled', () => {
+  const p = D.run.plan(['svc:EFS'], {})
+  assert.deepStrictEqual(p.items, [])
+  assert.deepStrictEqual(p.skipped, [{ id: 'svc:EFS', reason: 'view-only' }])
+})
+
+test('serviceSet: refuses bad input, journals the change, reads it back and clears Guard', async () => {
+  const h = harness({ probe: svcSnap('Disabled') })
+  assert.strictEqual((await h.svc.serviceSet({ id: 'svc:MapsBroker', mode: 'auto' })).error, 'scan-first')
+  await h.svc.scan()
+  h.store.v.removed = { 'svc:MapsBroker': 1 }
+  assert.strictEqual((await h.svc.serviceSet({ id: 'svc:MapsBroker', mode: 'disabled' })).error, 'bad-mode')
+  assert.strictEqual((await h.svc.serviceSet({ id: 'svc:nope', mode: 'auto' })).error, 'unknown')
+  assert.strictEqual((await h.svc.serviceSet({ id: 'svc:Spooler', mode: 'auto' })).error, 'not-present')
+  h.setProbe(svcSnap('Manual'))
+  const r = await h.svc.serviceSet({ id: 'svc:MapsBroker', mode: 'manual' })
+  assert.deepStrictEqual([r.ok, r.start], [true, 'manual'])
+  assert.ok(h.calls.some(c => c[0] === 'rec' && c[1] === 'debloat:svc:MapsBroker'))
+  assert.ok(h.calls.some(c => c[0] === 'recps' && c[1].includes("Set-Service -Name 'MapsBroker' -StartupType Manual")))
+  assert.deepStrictEqual(h.store.v.removed, {})
+})
+
+test('serviceSet: an unchanged read-back is a failure; a failed start is reported', async () => {
+  const h = harness({ probe: svcSnap('Disabled') })
+  await h.svc.scan()
+  const same = await h.svc.serviceSet({ id: 'svc:MapsBroker', mode: 'manual' })
+  assert.deepStrictEqual([same.ok, same.error], [false, 'not-changed'])
+  h.setProbe(svcSnap('Auto'))
+  const r = await h.svc.serviceSet({ id: 'svc:MapsBroker', mode: 'auto' })
+  assert.deepStrictEqual([r.ok, r.startFailed], [true, true])
+})
+
+test('per-user service: written to the template in the Registry, both ways, and asks for sign-out', async () => {
+  const h = harness({ probe: svcSnap('Manual') })
+  await h.svc.scan()
+  const off = await h.svc.run({ ids: ['svc:MessagingService'] })
+  assert.strictEqual(off.receipt.rows[0].signOut, true)
+  assert.ok(h.calls.some(c => c[0] === 'recps' && c[1].includes("Services\\MessagingService' -Name 'Start' -Value 4")))
+  assert.ok(h.calls.some(c => c[0] === 'ps' && c[1].includes("'MessagingService_*'")))
+  const on = await h.svc.serviceSet({ id: 'svc:MessagingService', mode: 'manual' })
+  assert.deepStrictEqual([on.ok, on.signOut], [true, true])
+  assert.ok(h.calls.some(c => c[0] === 'recps' && c[1].includes("-Name 'Start' -Value 3")))
+})

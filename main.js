@@ -12124,6 +12124,12 @@ ipcMain.handle('debloat2-run', async (_, req) => {
       restorePoint: req && req.restorePoint === 'skip' ? 'skip' : 'auto', onProgress: p => cuSend('debloat2-progress', p) })
   } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) } }
 })
+ipcMain.handle('debloat2-service-set', async (_, req) => {
+  const id = req && typeof req.id === 'string' && req.id.startsWith('svc:') && req.id.length < 100 ? req.id : ''
+  const mode = req && (req.mode === 'auto' || req.mode === 'manual') ? req.mode : ''
+  if (!id || !mode) return { ok: false, error: 'bad_request' }
+  try { return await debloatSvc().serviceSet({ id, mode }) } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) } }
+})
 ipcMain.handle('debloat2-abort', () => ({ ok: debloatSvc().abort() }))
 ipcMain.handle('debloat2-prefs-set', (_, p) => ({ ok: true, prefs: debloatSvc().setPrefs(p || {}) }))
 ipcMain.handle('debloat2-guard-set', (_, mode) => {

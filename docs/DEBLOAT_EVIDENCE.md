@@ -41,6 +41,22 @@ A restore point is created first when a run includes apps or features, or more t
 ## Guard
 The scan result is compared with what earlier runs switched off (`jt_debloat.json`, `removed`). Items that are on again are "came back". Free: shown when the tab opens. Premium: a background check at start-up when the Windows build or update revision changed (or after a week), with a notification or a quiet re-apply.
 
+## Services added 2026-12-22 (from the FSOS-X services screen)
+Most of them are start-on-demand, so switching them off cuts background activity and telemetry; no FPS or latency gain is claimed.
+
+| Lane | Services | Why |
+|---|---|---|
+| Safe | Recommended Troubleshooting, Problem Reports support, Inventory and Compatibility Appraisal, Routing and Remote Access, Shared PC Account Manager, Text Messaging, Event Collector (kept: Work), Payments and NFC (kept: Laptop) | Telemetry, business-only or dead features |
+| Review | Diagnostic Execution, Game DVR, NetBIOS Helper, Smart Card (+ Device Enumeration; kept when a reader is connected), Push Notifications, Link Tracking, Contact Data, Edge Update (both) | Each takes a visible feature away (`w_<id>`). Edge Update also updates WebView2, so switching it off stops security updates for both |
+| Turn on only (`viewOnly`) | EFS, Spot Verifier, Device Discovery Broker | They protect files or devices. Listed on the Services view so a custom Windows that disabled them can be repaired; the tab never offers to disable them |
+
+**Per-user services** (Game DVR, Contact Data, Text Messaging) are templates: Windows copies each as `<name>_<id>` at sign-in. CIM lists only the copies, so the probe reads the template's start type from the Registry. `Set-Service` rejects templates, so the start type is written to the template's `Start` value (journaled); running copies are stopped and a sign-out finishes the change.
+
+**Windows default (`def`)** comes from Microsoft's "Guidance on disabling system services in Windows IoT Enterprise" (https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services); Geolocation from the Windows Server services guidance. Where the page does not list a service or contradicts what a client Windows does (WSearch, Remote Registry, Shared PC, Retail Demo, Inventory), no default is shown.
+
+## Services view
+Disabling there is an ordinary run (same journal, receipt, Guard). Turning on writes Automatic or Manual through the journal, reads it back with a fresh scan and drops the service from the Guard list. A start that fails after Automatic is reported.
+
 ## Why some items are Review, not Safe
 - Services: Search indexer, Program Compatibility Assistant, Mobile Hotspot, Print Spooler, Geolocation, Bluetooth, Xbox Accessory Management, Diagnostics Hub (each takes a visible feature away, text in `w_<id>`).
 - Apps: Phone Link, Cross Device, Mail and Calendar, new Outlook, Teams, To Do, Power Automate, Dev Home, Copilot, Spotify, Widgets, and everything the shield protects.

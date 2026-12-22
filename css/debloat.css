@@ -73,7 +73,7 @@
 .db-banner-slot:empty { display: none; }
 
 /* ───────── generic cards (chatter, intents, guard share the look) ───────── */
-.db-chatter, .db-intents, .db-guard, .db-adsec, .db-prog, .db-ex, .db-hist { padding: 18px 22px; border-radius: var(--r-xl); background: var(--j-card); border: 1px solid var(--j-line); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.db-chatter, .db-intents, .db-guard, .db-adsec, .db-prog, .db-ex, .db-hist, .db-svc { padding: 18px 22px; border-radius: var(--r-xl); background: var(--j-card); border: 1px solid var(--j-line); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .db-chatter:empty, .db-intents:empty, .db-lanes:empty, .db-receipt-slot:empty { display: none; }
 .db-chatter h3, .db-intents h3, .db-sec-h h3, .db-guard h3 { margin: 0; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--j-t1); display: flex; align-items: center; gap: 10px; }
 .db-chatter p, .db-intents p, .db-sec-h p { margin: 2px 0 0; font-size: var(--font-size-sm, 12px); color: var(--j-t3); max-width: 70ch; }
@@ -322,3 +322,14 @@
 html.motion-reduced .db-beam, html.motion-reduced .db-ripple.go, html.motion-reduced .db-receipt.enter, html.motion-reduced .db-skel i, html.motion-reduced .db-dot, html.motion-reduced .db-pin.on, body.game-live .db-beam, body.game-live .db-ripple.go, body.game-live .db-skel i, body.game-live .db-pin.on, html.motion-reduced .db-skel svg.j-ic, body.game-live .db-skel svg.j-ic { animation: none !important; }
 html.motion-reduced .db-skel svg.j-ic, body.game-live .db-skel svg.j-ic { width: 1.2em; height: 1.2em; }
 html.motion-reduced .db-arc, html.motion-reduced .db-card, html.motion-reduced .db-tick-m { transition: none !important; }
+
+/* Services view */
+.db-sgroup { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.db-sgroup h4 { margin: 0 0 2px; font-size: var(--font-size-sm, 12px); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--j-t3); }
+.db-srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 14px; border-radius: var(--r-md); background: var(--j-raised); border: 1px solid var(--j-line); }
+.db-srow.busy { border-color: var(--c-accent-ring); opacity: .7; }
+.db-srow .db-chip-i { background: var(--j-card); }
+.db-srow .db-chip-i.warn { background: var(--j-warn-soft); }
+.db-srow .db-chip-i.keep { background: var(--j-ok-soft); }
+.db select.db-sel { width: 150px; height: 34px; padding: 0 10px; border-radius: var(--r-md); font: inherit; font-size: var(--font-size-sm, 12px); }
+@media (max-width: 720px) { .db-srow { grid-template-columns: minmax(0, 1fr); } .db select.db-sel { width: 100%; } }
