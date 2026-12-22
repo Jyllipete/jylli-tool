@@ -66,7 +66,6 @@
 #bpm-close { display:none;background:rgba(var(--fx),0.05);border:1px solid var(--j-line-strong);border-radius:6px;padding:4px 10px;color:var(--j-t3);font-size:11px;cursor:pointer;transition:background .15s;flex-shrink:0; }
 #bpm-bar { height:100%;background:var(--pink);width:0%;transition:width .3s; }
 #br-overlay { display:none;z-index:7000; }
-#session-coach-overlay { position: fixed; inset: 0; background: var(--jy-scrim); z-index: 9999; display: flex; align-items: center; justify-content: center; animation: fadeIn .25s ease; }
 .br-optional { font-size: 11px; color: var(--j-t3); font-weight: 400; text-transform: none; letter-spacing: 0; }
 .j-statusbar .j-ic { width: 14px; height: 14px; vertical-align: -2px; }
 .j-menu-item .j-ic { width: 16px; height: 16px; }

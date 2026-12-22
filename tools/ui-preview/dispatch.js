@@ -8,7 +8,7 @@ module.exports = async function dispatch(name, args, sender, ctx) {
   if (/^ao[A-Z]/.test(name)) { r = await require('./auto-opti-preview').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^(pulse2|pulseGetPresets|pulseGetCoreLoads|pulseThermalAudit)/.test(name)) { r = await require('./pulse-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (name === 'getSystemInfo' && ctx.bt) { r = await require('./boot-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
-  if (/^(home2|journalList$|getMetricsHistory$|listSessions$|aiGet|telemetrySubscribe$|telemetrySeries$)/.test(name)) { r = await require('./home-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
+  if (/^(home2|journalList$|getMetricsHistory$|listSessions$|telemetrySubscribe$|telemetrySeries$)/.test(name)) { r = await require('./home-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^(cpumem2|getProcesses$|latencyBudget(Start|Stop)$|biosRamStress$|cpuzReadTimings$)/.test(name)) { r = await require('./cpumem-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^latency2/.test(name)) { r = await require('./latency-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^power2/.test(name)) { r = await require('./power-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }

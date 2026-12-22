@@ -29,7 +29,6 @@ LANG.en.home2 = {
   "btn_checkup": "Run a checkup", "btn_checkupAgain": "Check again", "btn_checkDrift": "Check settings now", "confirmApply": "Apply {n} settings now? Each one can be undone from the Rewind strip.", "confirmApply_1": "Apply 1 setting now? It can be undone from the Rewind strip.",
   "moveDoneEyebrow": "Done", "moveDoneTitle": "Finished. Home is re-reading your PC.",
   "clearEyebrow": "All clear", "clearTitle": "Nothing needs you right now", "clearWhy": "Jylli found no move worth your time. It keeps watching and will say so when that changes.", "clearLast": "Last optimized {ago}.",
-  "aiWhy": "Suggested for this PC ({pct}% match)",
 
   "m_protectTitle": "Create a restore point first", "m_protectWhy": "This PC has none. A restore point lets you roll Windows settings back if a change causes trouble.",
   "m_protectStaleTitle": "Refresh your restore point", "m_protectStaleWhy": "Your newest restore point is more than a week old. A fresh one takes about a minute.",

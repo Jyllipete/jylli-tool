@@ -526,11 +526,6 @@ canvas.radar-canvas { width: 180px; height: 180px; }
 @keyframes ariaPulse { 0%{box-shadow:0 0 0 0 rgba(var(--c-accent-rgb),0.5)} 70%{box-shadow:0 0 0 6px rgba(var(--c-accent-rgb),0)} 100%{box-shadow:0 0 0 0 rgba(var(--c-accent-rgb),0)} }
 .aria-anomaly-card { background:rgba(var(--c-danger-rgb),0.06); border:1px solid rgba(var(--c-danger-rgb),0.2); border-radius:8px; padding:8px 12px; margin-bottom:5px; font-size:11px; animation:slideIn .25s ease; }
 .aria-insight-card { background:rgba(var(--c-accent-rgb),0.05); border:1px solid rgba(var(--c-accent-rgb),0.18); border-radius:8px; padding:8px 12px; margin-bottom:5px; font-size:11px; }
-.aria-idle-insight { display:flex; align-items:flex-start; background:rgba(var(--c-info-rgb),0.05); border:1px solid rgba(var(--c-info-rgb),0.18); border-radius:7px; padding:7px 10px; margin-bottom:5px; font-size:11px; color:var(--gray); line-height:1.5; }
-.aria-delta-pill { display:inline-block; font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; }
-.aria-delta-good { background:rgba(var(--c-success-rgb),0.12); color:var(--c-success); }
-.aria-delta-bad  { background:rgba(var(--c-danger-rgb),0.12);  color:var(--c-danger); }
-.aria-delta-neu  { background:rgba(var(--fx),0.05); color:var(--c-text-tertiary); }
 @keyframes slideIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
 #mtile-cpu  { border-top: 2px solid var(--c-accent-ring); }
 #mtile-gpu  { border-top: 2px solid var(--c-accent-ring); }

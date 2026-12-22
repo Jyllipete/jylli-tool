@@ -42,7 +42,6 @@
   /** Which LANG group and keys a move's text comes from. Concierge moves keep their own group; AI moves carry their text. */
   function moveCopy(m) {
     if (!m) return null
-    if (m.kind === 'ai') return { group: null, title: m.text || m.id, why: m.why || '' }
     if (m.kind === 'concierge') return { group: 'concierge', titleKey: m.titleKey, whyKey: m.whyKey }
     return { group: 'home2', titleKey: 'm_' + m.titleKey, whyKey: 'm_' + m.whyKey }
   }

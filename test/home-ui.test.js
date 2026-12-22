@@ -38,10 +38,9 @@ test('seconds and ago', () => {
   assert.deepStrictEqual(P.ago(NOW + 5000, NOW), { key: 'agoNow', n: 0 })
 })
 
-test('move copy: home moves live in home2, concierge moves keep their group, AI moves carry text', () => {
+test('move copy: home moves live in home2, concierge moves keep their group', () => {
   assert.deepStrictEqual(P.moveCopy({ kind: 'home', titleKey: 'protectTitle', whyKey: 'protectWhy' }), { group: 'home2', titleKey: 'm_protectTitle', whyKey: 'm_protectWhy' })
   assert.strictEqual(P.moveCopy({ kind: 'concierge', titleKey: 'essentialsTitle', whyKey: 'essentialsWhy' }).group, 'concierge')
-  assert.deepStrictEqual(P.moveCopy({ kind: 'ai', id: 'ai-x', text: 'Disable X', why: 'y' }), { group: null, title: 'Disable X', why: 'y' })
   assert.strictEqual(P.moveCopy(null), null)
 })
 

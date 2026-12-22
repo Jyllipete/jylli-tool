@@ -84,9 +84,9 @@
           </div>
           <div id="aria-anomaly-feed" class="j-home-feed-scroll"></div>
           <div id="aria-session-summary" class="j-callout j-callout-info"><div class="j-grow">
-            <div class="j-hstack"><b>${tUI('ariaSessionSummaryTitle')}</b>${settings.isPremium ? `<button class="j-btn j-btn-sm" type="button" onclick="ariaShowSessionCoach()">${ic('brain')}${tUI('ariaSessionCoachBtn')}</button>` : ''}</div>
+            <div class="j-hstack"><b>${tUI('ariaSessionSummaryTitle')}</b></div>
             <div id="aria-session-summary-body" class="j-home-chips"></div></div></div>
-          <div class="j-stat-label">${tUI('ariaInsightTitle')}</div><div id="aria-insight-feed" class="j-home-feed-scroll"></div>
+          
           <div id="aria-journal-panel"><div class="j-stat-label">${ic('book-open')} ${tUI('ariaJournalTitle')}</div><div id="aria-journal-entries" class="j-stack"></div></div>
         </div>
       </section>
@@ -172,7 +172,7 @@
       const conc = cg.hidden ? [] : (cg.moves || []).filter(m => !JylliConcierge.isDone(m, settings)).map(m => ({ ...m, kind: 'concierge' }))
       const snooze = settings.homeSnooze || {}, now = Date.now()
       const dismissed = [...(cg.dismissed || []), ...Object.keys(snooze).filter(id => snooze[id] > now)]
-      return JylliHomeMoves.rank({ ...f, now, ai: S.ai, concierge: conc, dismissed, done: cg.done || [] })
+      return JylliHomeMoves.rank({ ...f, now, concierge: conc, dismissed, done: cg.done || [] })
     }
     const copyOf = m => {
       const c0 = P.moveCopy(m), vars = P.moveVars(m)
@@ -305,18 +305,6 @@
       }
     }
     const refreshSoon = (() => { let t = null; return () => { clearTimeout(t); t = setTimeout(() => { if (!S.disposed) refresh() }, 1200); S.timers.push(t) } })()
-
-    async function loadAi() {
-      try {
-        const st = await A().aiGetStatus()
-        if (!st || !st.loaded || S.disposed) return
-        const r = await A().aiGetRecommendations()
-        if (S.disposed || !r || !r.ok || !Array.isArray(r.recommendations)) return
-        S.ai = r.recommendations.filter(x => x.score >= 0.7 && settings['tweak_' + x.id] !== 'applied').slice(0, 3)
-          .map(x => ({ id: x.id, title: x.name || x.id, why: T('aiWhy', { pct: Math.round(x.score * 100) }) }))
-        paintMoves()
-      } catch { /* the model is optional */ }
-    }
 
     // ═══ Timeline ═══════════════════════════════════════════════════════════════════
     const tab = () => TR.TABS[S.tab]
@@ -552,10 +540,10 @@
         else if (a.type === 'batch') {
           const ok = await confirmIt({ title: copyOf(m).title, body: tG('concierge', 'confirmBatch', { n: a.ids.length }), okText: T('btn_batch'), okStyle: 'primary', icon: 'circle-check' })
           if (ok) { await applyTweakBatch(a.ids, 'apply'); if (m.kind === 'concierge') conciergeMark(m.id, 'done'); done = true }
-        } else if (a.type === 'drift' || a.type === 'ai') {
-          const ids = a.type === 'drift' ? a.ids : [a.id]
-          const ok = await confirmIt({ title: copyOf(m).title, body: T('confirmApply', { n: ids.length }), okText: T(a.type === 'drift' ? 'btn_drift' : 'btn_ai'), okStyle: 'primary', icon: 'circle-check' })
-          if (ok) { await applyTweakBatch(ids, 'apply'); if (a.type === 'drift') await A().home2Drift(); else S.ai = S.ai.filter(x => x.id !== a.id); done = true }
+        } else if (a.type === 'drift') {
+          const ids = a.ids
+          const ok = await confirmIt({ title: copyOf(m).title, body: T('confirmApply', { n: ids.length }), okText: T('btn_drift'), okStyle: 'primary', icon: 'circle-check' })
+          if (ok) { await applyTweakBatch(ids, 'apply'); await A().home2Drift(); done = true }
         }
       } catch { /* the flow reports its own errors */ }
       S.busy = null
@@ -675,7 +663,7 @@
       if (S.disposed || !S.snap) return
       if (!S.snap.facts.diag && !S.snap.facts.legacy) A().home2Legacy().then(() => { if (!S.disposed) refresh() }).catch(() => {})
     })
-    loadHistory(); loadAi()
+    loadHistory()
     A().listSessions().then(list => {
       const s = Array.isArray(list) && list.length ? list.slice().sort((a, b) => b.startedAt - a.startedAt)[0] : null
       const host = q('#hm-last'); if (!s || !host || S.disposed || !s.summary) return

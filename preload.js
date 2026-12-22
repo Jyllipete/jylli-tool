@@ -232,7 +232,6 @@ contextBridge.exposeInMainWorld('api', {
   getMetricsHistory:  (opts)        => ipcRenderer.invoke('get-metrics-history', opts),
   ariaStart:          ()            => ipcRenderer.invoke('aria-start'),
   ariaStop:           ()            => ipcRenderer.invoke('aria-stop'),
-  getAriaInsights:    ()            => ipcRenderer.invoke('get-aria-insights'),
   onAriaTick:         (cb)          => on('aria-tick', cb),
   startupTrace:       (msg)         => ipcRenderer.invoke('startup-trace', msg),
   adminDebugAppend:   (data)        => ipcRenderer.invoke('admin-debug-append', data),
@@ -264,8 +263,6 @@ contextBridge.exposeInMainWorld('api', {
   // Pulse session end (fired when ARIA game session ends)
 
   // AI Advisor (ONNX local inference)
-  aiGetRecommendations: ()     => ipcRenderer.invoke('ai-get-recommendations'),
-  aiGetStatus:          ()     => ipcRenderer.invoke('ai-get-status'),
 
   // Tray mode: the page tells main when it is up (logs and live state that arrived while it was unloaded are replayed) and which page it shows
   uiReady:              ()     => ipcRenderer.send('ui-ready'),
@@ -553,7 +550,6 @@ contextBridge.exposeInMainWorld('api', {
   biosStabilityCheck:   ()           => ipcRenderer.invoke('bios-stability-check'),
 
   // ARIA Session Coach
-  ariaGetSessionCoach:  ()           => ipcRenderer.invoke('aria-get-session-coach'),
 
   // Focus / Priority / Suppression Toggles
   setLowResourceMode:   (on)         => ipcRenderer.invoke('set-low-resource-mode', on),

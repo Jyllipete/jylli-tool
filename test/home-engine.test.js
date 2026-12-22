@@ -131,12 +131,6 @@ test('moves: small reclaimable space and few bloat items are not worth a card; d
   assert.deepStrictEqual(r2.primary.action.ids, ['a', 'b'])
 })
 
-test('moves: AI suggestions are extra candidates and never replace a Home move', () => {
-  const r = V.rank({ ...calm(), restore: { level: 'stale' }, ai: [{ id: 'r1', title: 'Disable X', why: 'because' }, { id: 'r2', title: 'Disable Y' }] })
-  assert.strictEqual(r.primary.id, 'protectStale')
-  assert.strictEqual(r.all.filter(m => m.kind === 'ai').length, 2)
-})
-
 // ── proof ───────────────────────────────────────────────────────────────────────────
 test('proof: no evidence means no tiles, and not "zero"', () => {
   const l = P.ledger({ now: NOW })

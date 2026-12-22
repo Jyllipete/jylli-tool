@@ -770,10 +770,6 @@ let _sensorProcess   = null
 let _sensorSocket    = null
 let _sensorSchema    = null   // [{id,name,type,unit}] from JSON handshake
 let _sensorValues    = {}     // id → latest float32 value
-let _sensorHz        = 0      // measured Hz for UI badge
-let _sensorHzCounter = 0
-let _sensorHzTimer   = null
-let _sensorDecimate  = 0      // decimation: emit pulse-tick at ~250Hz (every 4th frame)
 const SENSOR_EXE     = assetPath('assets', 'sensor', 'JylliSensor.exe')
 
 function _processSensorFrame(chunk) {
@@ -784,12 +780,8 @@ function _processSensorFrame(chunk) {
   while (_sensorFrame.length >= frameSize) {
     const frame = _sensorFrame.slice(0, frameSize)
     _sensorFrame = _sensorFrame.slice(frameSize)
-    _sensorHzCounter++
     for (let i = 0; i < _sensorSchema.length; i++) {
       _sensorValues[_sensorSchema[i].id] = frame.readFloatLE(i * 4)
-    }
-    if (++_sensorDecimate % 4 === 0 && windowShown()) {
-      mainWindow.webContents.send('sensor-tick', { ..._sensorValues, hz: _sensorHz })
     }
   }
 }
@@ -805,7 +797,7 @@ function connectSensorPipe(attempt) {
   const retry = () => { if (!hsDone) setTimeout(() => connectSensorPipe(attempt + 1), 1500) }
   sock.on('connect', () => startupTrace('SensorBridge: pipe connected'))
   sock.on('error',   (e) => { startupTrace(`SensorBridge: pipe error ${e.code}`); if (_sensorSocket === sock) _sensorSocket = null; retry() })
-  sock.on('close',   ()  => { if (_sensorSocket === sock) { _sensorSocket = null; _sensorHz = 0 } })
+  sock.on('close',   ()  => { if (_sensorSocket === sock) { _sensorSocket = null } })
   sock.on('data',    (chunk) => {
     if (!hsDone) {
       hs = Buffer.concat([hs, chunk])
@@ -833,23 +825,15 @@ function startSensorBridge() {
   proc.on('exit', () => { if (_sensorProcess === proc) _sensorProcess = null })
   proc.unref()
   setTimeout(() => connectSensorPipe(0), 800)
-  if (_sensorHzTimer) clearInterval(_sensorHzTimer)
-  _sensorHzTimer = setInterval(() => {
-    _sensorHz = _sensorHzCounter
-    _sensorHzCounter = 0
-    if (windowShown()) mainWindow.webContents.send('sensor-rate', { hz: _sensorHz, active: !!_sensorSocket })
-  }, 1000)
 }
 /** Sensors off (tray, nothing needs them): the helper process is stopped, the last readings are dropped so nothing reads them as live. */
 function pauseSensorBridge() {
-  if (_sensorHzTimer) { clearInterval(_sensorHzTimer); _sensorHzTimer = null }
   if (_sensorSocket)  { try { _sensorSocket.destroy() } catch {} ; _sensorSocket = null }
   if (_sensorProcess) { try { _sensorProcess.kill()   } catch {} ; _sensorProcess = null }
-  _sensorValues = {}; _sensorHz = 0; _sensorFrame = null
+  _sensorValues = {}; _sensorFrame = null
 }
 
 function stopSensorBridge() {
-  if (_sensorHzTimer) { clearInterval(_sensorHzTimer); _sensorHzTimer = null }
   if (_sensorSocket)  { try { _sensorSocket.destroy() } catch {} ; _sensorSocket = null }
   if (_sensorProcess) { try { _sensorProcess.kill()   } catch {} ; _sensorProcess = null }
   try { require('child_process').execSync('taskkill /f /im JylliSensor.exe', { stdio: 'ignore' }) } catch {}
@@ -859,121 +843,6 @@ ipcMain.handle('telemetry-subscribe', () => { telemetrySvc().start(); telemetryS
 ipcMain.handle('telemetry-unsubscribe', () => { telemetrySvc().unsubscribe(); return { ok: true } })
 ipcMain.handle('telemetry-capabilities', () => ({ capabilities: _hub.capabilities(TELEMETRY_EXPECTED_KEYS), context: _hub.getContext() }))
 const TELEMETRY_EXPECTED_KEYS = ['cpu.load', 'cpu.temp.package', 'cpu.power', 'ram.used', 'gpu0.load', 'gpu0.temp.core', 'gpu0.temp.hotspot', 'gpu0.power', 'gpu0.clock.core', 'gpu0.vram.used', 'gpu0.fan.rpm', 'gpu0.fan.pct', 'net.rx', 'net.tx', 'disk.load', 'disk.read', 'disk.write']
-// ─── ONNX Local AI Advisor ────────────────────────────────────────────────────
-let _ort        = null
-let _ortSession = null
-let _ortProvider = 'none'  // 'npu' | 'gpu' | 'cpu' | 'none'
-let _ortTried = false, _ortLoading = null
-/** The advisor model is only read into memory when something asks for it (Home moves, recommendations), not at start-up. */
-function ensureOrt() {
-  if (_ortSession || _ortTried) return Promise.resolve()
-  if (!_ortLoading) _ortLoading = loadOrtModel().catch(() => {}).finally(() => { _ortTried = true; _ortLoading = null })
-  return _ortLoading
-}
-
-// Canonical tweak IDs used for feature vector construction (must match model training order)
-const TWEAK_CANONICAL = [
-  'game-dvr', 'power-throttling', 'hpet', 'gpu-hwsch',
-  'telemetry', 'sysmain', 'msi-mode', 'spectre-meltdown',
-  'ntfs', 'visual-effects', 'hibernate', 'cortana',
-  'net-throttling', 'tcp-stack', 'search-box-local', 'disable-auto-maintenance',
-  'wasapi-min-period', 'mmcss-proaudio', 'memory-compression', 'global-timer-resolution',
-  'gpu-preemption', 'vrr-borderless', 'directstorage-nvme',
-]
-
-async function loadOrtModel() {
-  const modelPath = assetPath('assets', 'ai', 'jylli-advisor.onnx')
-  if (!fs.existsSync(modelPath)) { startupTrace('ORT: model not found, AI Advisor unavailable'); return }
-  try {
-    _ort = require('onnxruntime-node')
-    const providers = [['dml', 'cpu'], ['cpu']]
-    for (const ep of providers) {
-      try {
-        _ortSession = await _ort.InferenceSession.create(modelPath, {
-          executionProviders: ep,
-          graphOptimizationLevel: 'all',
-          enableCpuMemArena: false,
-        })
-        _ortProvider = ep[0] === 'dml' ? 'gpu' : 'cpu'
-        if (_ortProvider === 'gpu' && cachedSysInfo) {
-          const cpuName = (cachedSysInfo.cpuName || '').toLowerCase()
-          if (cpuName.includes('ultra') || cpuName.includes('ryzen ai')) _ortProvider = 'npu'
-        }
-        startupTrace(`ORT: loaded provider=${_ortProvider}`)
-        break
-      } catch (e) {
-        if (ep.length === 1) startupTrace(`ORT: all providers failed — ${e.message}`)
-      }
-    }
-  } catch (e) {
-    startupTrace(`ORT: require failed — ${e.message}`)
-  }
-}
-
-function buildAdvisorFeatures(sysInfo, ariaInsights, settings) {
-  const f = new Float32Array(64).fill(0)
-  f[0] = Math.min((sysInfo?.cpuCores || 4) / 32, 1)
-  f[1] = Math.min((sysInfo?.cpuSpeed || 3) / 6, 1)
-  f[2] = Math.min((sysInfo?.ramGB || 8) / 128, 1)
-  f[3] = Math.min((sysInfo?.vramMB || 4096) / (24 * 1024), 1)
-  f[4] = Math.min((sysInfo?.displayRefresh || 60) / 360, 1)
-  f[5] = sysInfo?.isLaptop ? 1 : 0
-  f[6] = sysInfo?.isWifi ? 1 : 0
-  f[7] = sysInfo?.nvme ? 1 : 0
-  f[8] = (sysInfo?.cpu || '').toLowerCase().includes('amd') ? 1 : 0
-  f[9] = (sysInfo?.gpu || '').toLowerCase().includes('nvidia') ? 1 : 0
-  // ARIA anomaly counts per metric, last 1/5/10/20 sessions
-  const recent = Array.isArray(ariaInsights) ? ariaInsights.slice(-20) : []
-  const ariaMetrics = [['cpu', 10], ['gpu', 14], ['ram', 18], ['cpuTemp', 22]]
-  for (const [metric, base] of ariaMetrics) {
-    ;[1, 5, 10, 20].forEach((n, j) => {
-      f[base + j] = Math.min(recent.slice(-n).filter(x => x.metric === metric).length / Math.max(n, 1), 1)
-    })
-  }
-  // Frame stats from PresentMon buffer
-  if (_pmFrames.size > 2) {
-    const parsed = _pmFrames.stats()
-    if (parsed) {
-      f[26] = Math.min(parsed.mean > 0 ? (1000 / parsed.mean) / 400 : 0, 1)
-      f[27] = Math.min(parsed.p1Low > 0 ? (1000 / parsed.p1Low) / 400 : 0, 1)
-      f[28] = Math.min(parsed.p01Low > 0 ? (1000 / parsed.p01Low) / 400 : 0, 1)
-    }
-  }
-  f[29] = Math.min((_lastMetrics?.cpuTemp || 0) / 100, 1)
-  f[30] = Math.min((_lastMetrics?.gpuTemp || 0) / 100, 1)
-  const sensorKeys = ['cpu_package_temp', 'cpu_power', 'gpu_core_temp', 'gpu_power', 'gpu_usage',
-                      'cpu_usage', 'ram_usage', 'gpu_mem_usage', 'cpu_core_max', 'gpu_hotspot_temp']
-  sensorKeys.forEach((k, i) => { f[31 + i] = Math.min((_sensorValues[k] || 0) / 100, 1) })
-  TWEAK_CANONICAL.forEach((id, i) => { if (i < 23) f[41 + i] = settings[`tweak_${id}`] ? 1 : 0 })
-  return f
-}
-
-ipcMain.handle('ai-get-recommendations', async () => {
-  if (!requiresPremium('ai-get-recommendations')) return { ok: false, reason: 'premium_required' }
-  await ensureOrt()
-  if (!_ortSession) return { ok: false, reason: 'model_not_loaded' }
-  try {
-    const settings = loadSettings()
-    const feats = buildAdvisorFeatures(cachedSysInfo, _ariaInsights, settings)
-    const inputTensor = new _ort.Tensor('float32', feats, [1, 64])
-    const results = await _ortSession.run({ input: inputTensor })
-    const scores = Array.from(results.output.data)
-    const recommendations = TWEAK_CANONICAL
-      .map((id, i) => ({ id, score: scores[i] || 0, name: TWEAKS[id]?.label || id }))
-      .filter(r => r.score > 0.55 && !settings[`tweak_${r.id}`])
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
-    return { ok: true, provider: _ortProvider, recommendations, ts: Date.now() }
-  } catch (e) {
-    return { ok: false, error: e.message }
-  }
-})
-
-ipcMain.handle('ai-get-status', async () => {
-  if (uiWanted()) await ensureOrt()
-  return { loaded: !!_ortSession, provider: _ortProvider }
-})
-
 // ─── Window ───────────────────────────────────────────────────────────────────
 function createWindow(opts = {}) {
   const win = mainWindow = new BrowserWindow({
@@ -1418,7 +1287,7 @@ powerMonitor.on('resume', async () => {
 // Every background timer / child process Jylli Tool starts. Windows does not kill children when the parent exits.
 function shutdownBackground() {
   activityLog.flush()
-  for (const t of [...(presence ? presence.timers() : []), _contextDetectorTimer, _sensorHzTimer, _metricsInterval, _tierRefreshInterval, _hudPingInterval,
+  for (const t of [...(presence ? presence.timers() : []), _contextDetectorTimer, _metricsInterval, _tierRefreshInterval, _hudPingInterval,
                    _thermalTimer, _latTimer, _historySamplerTimer, _ariaTimer, _ariaFpsTimer]) {
     try { if (t) { clearInterval(t); clearTimeout(t) } } catch {}
   }
@@ -11735,7 +11604,7 @@ async function gameSessionEnd(game, reason) {
     for (const a of _ariaSessionAnomalies) anomalyCounts[a.metric] = (anomalyCounts[a.metric] || 0) + 1
     mainWindow?.webContents.send('aria-session-summary', {
       game: prev, durationMs, anomalyCounts, peaks: { ..._ariaSessionPeaks },
-      insightsApplied: _ariaInsights.filter(i => i.game === prev).length, fps: _sessionFps,
+      fps: _sessionFps,
     })
     gwLog(`◆ ARIA session summary: ${Object.keys(anomalyCounts).length} metrics anomalous over ${Math.round(durationMs / 60000)} min`, 'info')
     _ariaSessionAnomalies = []
@@ -12858,7 +12727,6 @@ const pu2Handle = (name, fn) => ipcMain.handle(name, async (e, a) => {
   if (!requiresPremium(name)) return { ok: false, reason: 'premium_required' }
   try { return await fn(a && typeof a === 'object' ? a : {}, pulseSvc(), e) } catch (err) { return { ok: false, error: String((err && err.message) || err).slice(0, 160) } }
 })
-pu2Handle('pulse2-status', (a, s) => s.status())
 pu2Handle('pulse2-subscribe', (a, s, e) => { puBgEnsure(); return s.subscribe(e.sender.id) })
 pu2Handle('pulse2-unsubscribe', (a, s, e) => s.unsubscribe(e.sender.id))
 pu2Handle('pulse2-boost', async (a, s) => { const r = await s.startBoost({ presetId: typeof a.presetId === 'string' ? a.presetId.slice(0, 40) : '', name: typeof a.name === 'string' ? a.name.slice(0, 60) : '', killBg: !!a.killBg }); puKeysSync(); return r })
@@ -12922,7 +12790,6 @@ function fvHandle(name, fn) {
   })
 }
 fvHandle('fivem2-scan', async (a, s) => { _fvAdmin = await checkAdmin(); return s.scan() })
-fvHandle('fivem2-cached', (a, s) => s.cached())
 fvHandle('fivem2-servers', (a, s) => s.servers())
 fvHandle('fivem2-server-add', (a, s) => s.serverAdd(fvStr(a.input, 300)))
 fvHandle('fivem2-server-remove', (a, s) => s.serverRemove(fvStr(a.id, 16)))
@@ -12946,7 +12813,6 @@ fvHandle('fivem2-gfx-preset', (a, s) => s.gfxPreset(fvStr(a.name, 16)))
 fvHandle('fivem2-cache-clear', (a, s) => s.cacheClear())
 fvHandle('fivem2-mods', (a, s) => s.mods())
 fvHandle('fivem2-logs', (a, s) => s.logs(fvStr(a.file, 80)))
-fvHandle('fivem2-legacy', (a, s) => s.legacy())
 fvHandle('fivem2-legacy-restore', (a, s) => s.legacyRestore(fvStr(a.id, 40)))
 fvHandle('fivem2-sessions', (a, s) => s.sessionList())
 fvHandle('fivem2-session', (a, s) => s.session(fvStr(a.id, 16)))
@@ -12991,7 +12857,6 @@ function gcHandle(name, fn) {
   })
 }
 const gcId = v => (typeof v === 'string' ? v.slice(0, 24) : '')
-gcHandle('gamecfg-list', (a, s) => s.list())
 gcHandle('gamecfg-read', (a, s) => s.read(gcId(a.id)))
 gcHandle('gamecfg-preview', async (a, s) => { const r = await s.preview(gcId(a.id), gcMap(a.changes)); return r.ok ? { ok: true, changed: r.changed, missing: r.missing } : r })
 gcHandle('gamecfg-apply', (a, s) => s.apply(gcId(a.id), gcMap(a.changes)))
@@ -13628,7 +13493,6 @@ let _ariaEnabled        = false
 let _ariaTimer          = null
 let _ariaBaseline       = []   // rolling array of { cpu, gpu, ram, cpuTemp }
 let _ariaLastAlert      = {}   // metric → last alert timestamp
-let _ariaInsights       = []   // stored causal insight records
 let _ariaTweakSnapshot  = null // before-fingerprint during active tweak measurement
 let _ariaSessionAnomalies = [] // anomalies accumulated during the current game session
 let _ariaSessionStart     = null // timestamp when current game session began
@@ -13703,12 +13567,6 @@ function stopPresentMon(proc) {
 }
 
 // Load persisted insights from settings
-function ariaLoadInsights() {
-  try {
-    const s = loadSettings()
-    if (Array.isArray(s.aria_insights)) _ariaInsights = s.aria_insights
-  } catch {}
-}
 
 // Compute mean and standard deviation over an array of numbers
 function ariaStat(arr) {
@@ -13780,7 +13638,6 @@ function ariaTick() {
 
 function ariaStart() {
   if (_ariaTimer) return
-  ariaLoadInsights()
   _ariaTimer = setInterval(ariaTick, ARIA_SAMPLE_MS)
   if (activeGameProfile) {
     createFpsHud()
@@ -13872,10 +13729,6 @@ ipcMain.handle('aria-stop',  () => {
 // Called from renderer before a tweak is applied to capture the before-fingerprint
 // Called from renderer after a 5-second settle to capture the after-fingerprint and store the insight
 // Returns the stored insights for the dashboard feed
-ipcMain.handle('get-aria-insights', () => {
-  if (!requiresPremium('get-aria-insights')) return []
-  return _ariaInsights.slice(-20).reverse()  // newest first, max 20
-})
 
 // (The old CPU affinity pin and regex topology handlers were replaced by the CPU & Memory tab: lib/cpumem/affinity.js + `// ─── CPU & Memory`.)
 
@@ -14335,45 +14188,6 @@ $score = [math]::Round(($signals | Where-Object { $_.ok }).Count / $signals.Coun
   } catch { return { ok: true, score: 100, signals: [] } }
 })
 
-// ─── ARIA Session Coach ───────────────────────────────────────────────────────
-ipcMain.handle('aria-get-session-coach', () => {
-  if (!requiresPremium('aria-get-session-coach')) return null
-  if (!_ariaInsights || _ariaInsights.length === 0) return null
-  const all = _ariaInsights.slice()
-  const sessionCount = all.length
-  // Collect fps deltas from fpsDelta field (present when PresentMon was active)
-  const fpsDeltas = all.filter(i => i.fpsDelta).map(i => i.fpsDelta.avgAfter)
-  const avgFps = fpsDeltas.length
-    ? Math.round(fpsDeltas.reduce((a, b) => a + b, 0) / fpsDeltas.length)
-    : null
-  // Compare latest 5 vs previous 5 for trend
-  const half = Math.ceil(all.length / 2)
-  const recent = all.slice(-half).filter(i => i.fpsDelta)
-  const older  = all.slice(0, half).filter(i => i.fpsDelta)
-  const recentAvg = recent.length ? recent.reduce((s, i) => s + i.fpsDelta.avgAfter, 0) / recent.length : null
-  const olderAvg  = older.length  ? older.reduce((s, i)  => s + i.fpsDelta.avgAfter, 0)  / older.length  : null
-  const trend = (recentAvg !== null && olderAvg !== null)
-    ? (recentAvg > olderAvg + 1 ? 'up' : recentAvg < olderAvg - 1 ? 'down' : '→')
-    : '→'
-  const prevAvgFps = olderAvg !== null ? Math.round(olderAvg) : null
-  // Bottleneck: use delta fields from last insight
-  const last = all[all.length - 1]
-  let bottleneck = 'balanced'
-  if (last?.delta) {
-    const { cpu, gpu, ram } = last.delta
-    const absGpu = Math.abs(gpu || 0), absCpu = Math.abs(cpu || 0), absRam = Math.abs(ram || 0)
-    if (absGpu > absCpu && absGpu > absRam) bottleneck = 'gpu'
-    else if (absCpu > absGpu && absCpu > absRam) bottleneck = 'cpu'
-    else if (absRam > absGpu + 2) bottleneck = 'ram'
-  }
-  // Grade: based on trend + applied tweak count
-  const positiveCount = all.filter(i => i.fpsDelta && i.fpsDelta.avgAfter > i.fpsDelta.avgBefore).length
-  const ratio = sessionCount > 0 ? positiveCount / sessionCount : 0.5
-  const grade = ratio >= 0.8 ? 'A' : ratio >= 0.6 ? 'B' : ratio >= 0.4 ? 'C' : ratio >= 0.2 ? 'D' : 'F'
-  // Elapsed time since first insight
-  const elapsedMs = all.length >= 2 ? (all[all.length - 1].ts - all[0].ts) : 0
-  return { grade, trend, bottleneck, avgFps, prevAvgFps, elapsedMs, sessionCount }
-})
 
 // ─── Silent Mode ──────────────────────────────────────────────────────────────
 // Settings > Silent mode: while a game session runs, Windows app toasts are off, the Discord status is cleared and Jylli Tool runs at Above Normal.

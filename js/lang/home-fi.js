@@ -28,7 +28,6 @@ LANG.fi.home2 = {
   "btn_checkup": "Tee tarkistus", "btn_checkupAgain": "Tarkista uudelleen", "btn_checkDrift": "Tarkista säädöt nyt", "confirmApply": "Käytetäänkö {n} säätöä nyt? Jokaisen voi kumota Rewind-palkista.", "confirmApply_1": "Käytetäänkö 1 säätö nyt? Sen voi kumota Rewind-palkista.",
   "moveDoneEyebrow": "Valmis", "moveDoneTitle": "Valmis. Home lukee konettasi uudelleen.",
   "clearEyebrow": "Kaikki kunnossa", "clearTitle": "Mikään ei tarvitse sinua juuri nyt", "clearWhy": "Jylli ei löytänyt siirtoa, joka olisi aikasi arvoinen. Se seuraa edelleen ja kertoo, kun tilanne muuttuu.", "clearLast": "Viimeksi optimoitu {ago}.",
-  "aiWhy": "Ehdotettu tälle koneelle ({pct} % vastaavuus)",
 
   "m_protectTitle": "Luo ensin palautuspiste", "m_protectWhy": "Koneella ei ole yhtään. Palautuspisteen avulla voit palauttaa Windowsin asetukset, jos jokin muutos aiheuttaa ongelmia.",
   "m_protectStaleTitle": "Päivitä palautuspiste", "m_protectStaleWhy": "Uusin palautuspisteesi on yli viikon vanha. Tuoreen luominen vie noin minuutin.",
