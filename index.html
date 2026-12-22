@@ -761,7 +761,6 @@ async function init(isPremium = false) {
   // listener and timer, so later calls only refresh the plan state.
   if (window._inited) {
     settings.isPremium = isPremium === true
-    try { applyTierToNav() } catch {}
     if (currentPage) showPage(currentPage)
     return
   }
@@ -986,13 +985,11 @@ async function init(isPremium = false) {
     window._ariaListenerAttached = true
   }
 
-  // Apply premium tier to sidebar nav (padlocks) and listen for live role changes
-  applyTierToNav()
+  // Live role changes
   api.offTierUpdate?.()
   api.onTierUpdate(({ isPremium }) => {
     settings.isPremium = isPremium
     if (!isPremium) { settings.autoPulseEnabled = false; settings.ariaEnabled = false }
-    applyTierToNav()
     if (currentPage) showPage(currentPage)
   })
 
@@ -1307,24 +1304,6 @@ document.addEventListener('keydown', e => {
 })
 
 // ─── Premium tier helpers ──────────────────────────────────────────────────────
-const PREMIUM_PAGES = ['hardware','fivem','pulse','latency-monitor','scheduler','bios-tuner']
-
-function applyTierToNav() {
-  PREMIUM_PAGES.forEach(page => {
-    const btn = document.querySelector(`[data-page="${page}"]`)
-    if (!btn) return
-    const existing = btn.querySelector('.nav-premium-lock')
-    if (!settings.isPremium && !existing) {
-      const lock = document.createElement('span')
-      lock.className = 'nav-premium-lock'
-      lock.innerHTML = '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-lock_closed"/></svg>'
-      btn.appendChild(lock)
-    } else if (settings.isPremium && existing) {
-      existing.remove()
-    }
-  })
-}
-
 // The pitch for locked tabs lives in js/premium.js (JylliPremium.build(c, tabId)); this opens the store from toasts.
 function premiumStoreAction() { return { label: tUI('premiumLockCta'), run: () => JylliPremium.open() } }
 

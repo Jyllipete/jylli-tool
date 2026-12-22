@@ -390,7 +390,6 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 #page-content { position:relative; }
-.nav-premium-lock { font-size:11px; color:var(--c-accent-fg); margin-left:auto; opacity:.8; }
 @keyframes modalIn {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to   { opacity: 1; transform: scale(1) translateY(0); }
@@ -623,7 +622,6 @@ body::before, body::after { display: none !important; }
   border-right: 1px solid var(--c-border-subtle);
 }
 #sidebar.collapsed { width: 60px; }
-.nav-premium-lock { color: var(--c-text-tertiary); font-size: 11px; }
 .sidebar-footer { color: var(--c-text-tertiary); font-size: 11px; padding: 10px 12px; }
 #page-content { padding: 8px 32px 36px; }
 .section-card, .db-panel, .panel, .card {

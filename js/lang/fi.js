@@ -1425,7 +1425,7 @@ riskWhat:'Mitä voi tapahtua', riskAvoid:'Älä käytä näissä', riskCaution:'
       "easy_memory-profile_title": "Ota muistisi mitoitusnopeus käyttöön",
       "easy_memory-profile_why": "{type}-muistisi toimii nopeudella {cur} MT/s, mutta sen mitoitus on {rated} MT/s. Profiiliasetus (XMP, DOCP tai EXPO) on pois päältä.",
       "easy_memory-profile_gain": "Yleensä suurin ilmainen nopeutus: tasaisemmat ruudunpäivitysajat, etenkin peleissä, jotka rasittavat suoritinta.",
-      "easy_memory-profile_trade": "Harvoin muistipaketti tarvitsee löysemmän profiilin tai BIOS-päivityksen toimiakseen vakaasti. Koekäynnistys perii muutoksen, jos Windows ei käynnisty kunnolla.",
+      "easy_memory-profile_trade": "Harvoin muistipaketti tarvitsee löysemmän profiilin tai BIOS-päivityksen toimiakseen vakaasti. Koekäynnistys peruu muutoksen, jos Windows ei käynnisty kunnolla.",
       "easy_memory-profile_steps": "Käynnistä BIOSin asetuksiin (yleensä Del tai F2)|Etsi muistiprofiilin asetus (XMP, DOCP tai EXPO)|Valitse Profile 1|Tallenna ja poistu",
       "easy_memory-profile_why_early-am5": "Muistisi toimii nopeudella {cur} MT/s, mutta sen mitoitus on {rated} MT/s. Ryzen 7000:n varhaiset BIOS-versiot antoivat EXPO:n nostaa piirin jännitteen liian korkeaksi. Päivitä ensin BIOS (kesä 2023 tai uudempi) ja palaa sitten.",
       "easy_memory-profile_why_set-not-effective": "Profiili on BIOSissa päällä, mutta Windows näkee yhä {cur} MT/s eikä {rated} MT/s. Tarkista, että muistit ovat oikeissa paikoissa ja että BIOS tallensi asetuksen.",
