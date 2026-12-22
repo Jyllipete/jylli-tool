@@ -14,7 +14,8 @@
   const VS = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }'
   const FS = 'precision highp float; uniform float n; uniform float t; void main() { vec2 z = gl_FragCoord.xy * 0.001; float a = t; for (int i = 0; i < 8192; i++) { if (float(i) >= n) break; a = sin(a * 1.0001 + z.x) * cos(a + z.y) + a * 0.9999; z = z.yx * 0.999 + vec2(a * 0.001); } gl_FragColor = vec4(fract(a), fract(z.x * 7.0), fract(z.y * 5.0), 1.0); }'
 
-  /** Starts drawing on `canvas`. Returns { stop(), done: Promise<{ work, frames, renderer, ms } | { error }> }. */
+  /** Starts drawing on `canvas`. Returns { stop(), done: Promise<{ work, slices, frames, renderer, ms } | { error }> }.
+   *  slices: [iterations, busy ms] for each second after calibration (lib/gpu/speedtest.js reads them). */
   function runLoad(canvas, { durationMs = 30000, onTick } = {}) {
     const gl = canvas.getContext('webgl', { powerPreference: 'high-performance', antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, failIfMajorPerformanceCaveat: true })
     if (!gl) return { stop() {}, done: Promise.resolve({ error: 'webgl' }) }
@@ -34,6 +35,7 @@
     gl.viewport(0, 0, canvas.width, canvas.height)
 
     let n = 128, stopped = false, frames = 0, workIt = 0, workMs = 0, raf = 0
+    const slices = []
     const t0 = performance.now()
     let resolve
     const done = new Promise(r => { resolve = r })
@@ -41,7 +43,7 @@
       stopped = true; cancelAnimationFrame(raf)
       try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext() } catch (e) { /* context already gone */ }
       const ms = performance.now() - t0
-      resolve(extra || { work: workMs > 0 ? workIt / (workMs / 1000) / 1e9 : null, frames, renderer, ms })
+      resolve(extra || { work: workMs > 0 ? workIt / (workMs / 1000) / 1e9 : null, slices: Array.from(slices, x => x || [0, 0]), frames, renderer, ms })
     }
     function step() {
       if (stopped) return
@@ -53,7 +55,11 @@
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)   // waits for the card: this is the timing
       const ms = performance.now() - a
       frames++
-      if (el >= CALIBRATE_MS) { workIt += pixels * n; workMs += ms }
+      if (el >= CALIBRATE_MS) {
+        workIt += pixels * n; workMs += ms
+        const k = Math.floor((el - CALIBRATE_MS) / 1000), s = slices[k] || (slices[k] = [0, 0])
+        s[0] += pixels * n; s[1] += ms
+      }
       // aim for TARGET_MS per call while calibrating; afterwards only back off if a call gets long (the card slowed down)
       if (el < CALIBRATE_MS || ms > MAX_MS) n = Math.max(N_MIN, Math.min(N_MAX, Math.round(n * Math.max(0.5, Math.min(2, TARGET_MS / Math.max(1, ms))))))
       if (onTick) onTick({ el, n, ms })

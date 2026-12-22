@@ -89,4 +89,8 @@ LANG.fi.gpu2 = {
   fT_vram_full: 'Näytönohjaimen muisti on lähes täynnä', fS_vram_full: '{pct} % kortin muistista on käytössä. Kun se loppuu, peli vuotaa järjestelmämuistiin ja nykii. Laske tekstuurien laatua tai sulje korttia käyttäviä ohjelmia.',
   fT_pcie_link_low: 'Kortti on hitaammalla PCIe-yhteydellä', fS_pcie_link_low: 'Kuormituksessa yhteys toimii gen {gen} x{width}, mutta kortti osaa gen {genMax} x{widthMax}. Tarkista, että se on oikeassa paikassa ja kunnolla kiinni.',
   fT_fan_stopped_hot: 'Tuulettimet eivät pyöri kuumana', fS_fan_stopped_hot: 'Kortti on {c} °C:ssa ja ilmoittaa tuulettimiensa olevan 0 %:ssa. Puolipassiivisen tilan pitäisi päättyä paljon aiemmin. Tarkista tuulettimen liitin ja käyrä.',
+  fT_driver_resets: 'Näytönohjaimen ajuri on nollautunut {n}× 30 päivässä', fS_driver_resets: 'Windows joutui käynnistämään ajurin uudelleen, koska kortti lakkasi vastaamasta (viimeksi: {last}). Tavallisia syitä: epävakaa ylikellotus, ajurivika tai lämpö. Päivitä tai asenna ajuri puhtaasti ja poista ylikellotus.',
+  fT_record_background: 'Game Bar tallentaa taustalla', fS_record_background: 'Windows tallentaa koko ajan pelatessasi, jotta voit säästää viime hetket. Se maksaa hieman FPS:ää. Kytke pois Windows-välilehdellä, jos et käytä sitä.',
+  fT_recording_now: 'Jokin tallentaa videota juuri nyt', fS_recording_now: 'Kortin videoenkooderi on ollut koko ajan käytössä ({name}). Päälle jäänyt instant replay tai tallennin maksaa hieman FPS:ää ja muistia.',
+  fT_idle_clocks: 'Kortti pysyy korkeilla kelloilla levossa', fS_idle_clocks: 'Se pitää noin {mhz} MHz tekemättä mitään, mikä kuluttaa virtaa ja pitää tuulettimet äänessä. Tavallisia syitä ovat "suosi enimmäistehoa" -virtatila tai taustalla piirtävä ohjelma.',
 }

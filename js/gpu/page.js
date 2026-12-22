@@ -236,7 +236,7 @@
         if (e.tweakId) return nameOf(e.tweakId)
         const d = e.detail
         if (e.control === 'gpu-power-limit') return T('histPower', { from: d && d.from != null ? d.from : '?', to: d && d.to != null ? d.to : '?' })
-        return T('histDisplay', { monitor: T('dispMonitor', { n: (/DISPLAY(d+)/.exec(String(e.control || '')) || [])[1] || 1 }), from: d && d.from != null ? d.from : '?', to: d && d.to != null ? d.to : '?' })
+        return T('histDisplay', { monitor: T('dispMonitor', { n: (/DISPLAY(\d+)/.exec(String(e.control || '')) || [])[1] || 1 }), from: d && d.from != null ? d.from : '?', to: d && d.to != null ? d.to : '?' })
       }
       slot.innerHTML = `<div class="nt-hist-h"><div><b>${esc(T('histTitle'))}</b><span>${esc(T('histSub'))}</span></div>${restorable.length ? `<button type="button" class="nt-sec sm" data-h="all">${JylliIcons.svg('rotate-left')}${esc(T('histRestoreAll', { n: restorable.length }))}</button>` : ''}</div>`
         + h.batches.map(b => {

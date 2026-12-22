@@ -389,6 +389,8 @@ contextBridge.exposeInMainWorld('api', {
   gpu2TestStop:         ()           => ipcRenderer.invoke('gpu2-test-stop'),
   gpu2TestFinish:       (req)        => ipcRenderer.invoke('gpu2-test-finish', req),
   gpu2Tests:            ()           => ipcRenderer.invoke('gpu2-tests'),
+  gpu2TestCompare:      (req)        => ipcRenderer.invoke('gpu2-test-compare', req),
+  gpu2HagsDefault:      ()           => ipcRenderer.invoke('gpu2-hags-default'),
   onGpu2Live:           (cb)         => on('gpu2-live', cb),
   onGpu2Display:        (cb)         => on('gpu2-display', cb),
   onGpu2Test:           (cb)         => on('gpu2-test', cb),

@@ -2,6 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert')
 const detect = require('../lib/gpu/detect')
 const Gpu = require('../lib/gpu')
+const speedtest = require('../lib/gpu/speedtest')
 
 const DISP = 'REMOTE=0\nDISP=\\\\.\\DISPLAY1|Dell|1|2560|1440|60|32|2560x1440@60,2560x1440@165\nEDIDMAX=165\n'
 const FACTS = { gpus: [{ name: 'NVIDIA GeForce RTX 4070', driver: '31.0.15.5222', date: '2026-01-10', pnp: 'PCI\\X', status: 'OK' }, { name: 'Intel(R) UHD Graphics', driver: '1', date: '2026-01-10', pnp: 'PCI\\Y' }],
@@ -21,7 +22,7 @@ function harness(o = {}) {
   const deps = {
     runPS: async script => {
       calls.ps.push(script)
-      if (script.includes('JJGP:')) return o.psFail ? { ok: false, out: '' } : { ok: true, out: 'JJGP:' + JSON.stringify({ r: reg, f: FACTS }) + '\n' + DISP.replace('@60,', '@' + mode + ',').replace(/\|60\|32/, '|' + mode + '|32') }
+      if (script.includes('JJGP:')) return o.psFail ? { ok: false, out: '' } : { ok: true, out: 'JJGP:' + JSON.stringify({ r: reg, f: o.oneGpu ? { ...FACTS, gpus: [FACTS.gpus[0]] } : FACTS }) + '\n' + DISP.replace('@60,', '@' + mode + ',').replace(/\|60\|32/, '|' + mode + '|32') }
       if (script.includes('JD]::Set')) { if (/, 0\)\s*\nWrite|JDRESULT/.test(script)) { const m = /\[JD\]::Set\('[^']+', \d+, \d+, (\d+), (\d)\)/.exec(script); if (m && m[2] !== '2') mode = Number(m[1]); return { ok: true, out: o.refuse && m && m[2] === '2' ? 'JDRESULT=-2' : 'JDRESULT=0' } } }
       return { ok: true, out: '' }
     },
@@ -56,7 +57,7 @@ function harness(o = {}) {
   const svc = Gpu.create(deps)
   return { svc, calls, reg, settings, store, setPremium: v => { premium = v }, setGame: v => { game = v }, tick: ms => { now += ms }, fireTimers: () => { const t = timers; timers = []; t.forEach(x => x.fn()) } }
 }
-const frame = (h, o = {}) => 'JJGPLIVE:' + JSON.stringify({ t: 1, luid: 'a', mem: { dedicated: 900, shared: 0 }, eng: { gfx: o.gfx == null ? 90 : o.gfx, compute: 0, copy: 0, decode: 0, encode: 0, vproc: 0 }, procs: [] }) + '\n'
+const frame = (h, o = {}) => 'JJGPLIVE:' + JSON.stringify({ t: 1, luid: 'a', adapter: o.adapter, mem: { dedicated: 900, shared: 0 }, eng: { gfx: o.gfx == null ? 90 : o.gfx, compute: 0, copy: 0, decode: 0, encode: 0, vproc: 0 }, procs: [] }) + '\n'
 const smiLine = (o = {}) => `0, 95, 2500, 10000, 2850, 10501, ${o.power || 190}, 200, ${o.temp || 70}, 40, 6000, 12282, P2, 4, 16, ${o.reasons || '0x4'}\n`
 
 test('scan: one read-only probe; model, GPU facts, display list and findings come back; the read is remembered', async () => {
@@ -112,9 +113,20 @@ test('live: poller + nvidia-smi start together, frames merge the smi sample and 
   assert.deepStrictEqual(h.svc.liveStart(), { ok: true, paused: null }); assert.strictEqual(h.calls.spawned.length, 1); assert.strictEqual(h.calls.smi.length, 1)
   assert.ok(h.calls.smi[0].args[0].includes('clocks_event_reasons.active'))
   h.calls.smi[0].onLine(smiLine()); h.calls.spawned[0].onLine(frame(h))
-  const f = h.svc.lastFrame(); assert.strictEqual(f.smi.clock, 2500); assert.strictEqual(f.sensor.tempCore, 60); assert.strictEqual(f.load, 95)
+  const f = h.svc.lastFrame(); assert.strictEqual(f.smi.clock, 2500); assert.strictEqual(f.load, 95)
   assert.ok(h.calls.emitted.some(([c, p]) => c === 'gpu2-live' && p.frame))
   h.svc.liveStop(); assert.ok(h.calls.killed >= 2); assert.strictEqual(h.svc.running(), false)
+})
+test('live: with two chips nothing from the other one is mixed in', async () => {
+  const one = harness({ oneGpu: true }); await one.svc.scan(); one.svc.liveStart()
+  one.calls.smi[0].onLine(smiLine()); one.calls.spawned[0].onLine(frame(one))
+  assert.strictEqual(one.svc.lastFrame().sensor.tempCore, 60)
+  const two = harness(); await two.svc.scan(); two.svc.liveStart()
+  assert.ok(two.calls.spawned[0].script.includes("$want = 'NVIDIA GeForce RTX 4070'"))
+  two.calls.smi[0].onLine(smiLine()); two.calls.spawned[0].onLine(frame(two, { adapter: 'Intel(R) UHD Graphics' }))
+  assert.strictEqual(two.svc.lastFrame().smi, null); assert.strictEqual(two.svc.lastFrame().sensor, null)
+  two.calls.spawned[0].onLine(frame(two, { adapter: 'NVIDIA GeForce RTX 4070' })); assert.strictEqual(two.svc.lastFrame().smi.clock, 2500)
+  one.svc.liveStop(); two.svc.liveStop()
 })
 test('live: a driver that rejects the reason field gets the older name, then none; a card that gives no frames stops asking', async () => {
   const h = harness(); h.svc.liveStart()
@@ -143,23 +155,26 @@ test('display: test, apply, ask; keep persists and journals the change; no answe
   const r2 = await p2; assert.ok(r2.ok && r2.reverted && !r2.kept); assert.strictEqual(h2.calls.rec.length, 0); assert.strictEqual(r2.facts.displays[0].cur.hz, 60)
   const h3 = harness({ refuse: true }); await h3.svc.scan(); assert.strictEqual((await h3.svc.displaySet({ device: '\\\\.\\DISPLAY1', w: 2560, h: 1440, hz: 165 })).error, 'driver-refused')
 })
-test('test: refused while a game runs; hot card stops it; finishing returns a report and the change since the last run; only ten are kept', async () => {
+test('test: refused while a game runs; hot card stops it; finishing returns a report and the change since the last comparable run; only ten are kept', async () => {
   const hg = harness({ game: true }); assert.strictEqual(hg.svc.testStart().error, 'game')
   const h = harness(); await h.svc.scan()
+  const slices = v => Array.from({ length: 37 }, (_, i) => [(i < 5 ? 50 : v) * 1e6, 1])
+  const card = 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)'
   const feed = (n, o) => { for (let i = 0; i < n; i++) { h.calls.smi[0].onLine(smiLine(o)); h.calls.spawned[0].onLine(frame(h)) } }
-  const s = h.svc.testStart(); assert.ok(s.ok); assert.strictEqual(h.svc.testStart().error, 'busy'); assert.ok(h.calls.scheduled.includes(45000))
+  const s = h.svc.testStart(); assert.ok(s.ok); assert.strictEqual(h.svc.testStart().error, 'busy'); assert.strictEqual(s.durationMs, speedtest.T.DURATION_MS); assert.ok(h.calls.scheduled.includes(speedtest.T.MAX_MS))
   feed(12, { power: 190, temp: 80 }); h.tick(1)
-  const r = h.svc.testFinish({ work: 40, renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)' })
+  const r = h.svc.testFinish({ slices: slices(40), renderer: card })
   assert.ok(r.ok); assert.strictEqual(r.report.limiter.id, 'power'); assert.strictEqual(r.report.wrongGpu, false); assert.strictEqual(r.report.gpu, 'NVIDIA GeForce RTX 4070'); assert.strictEqual(r.delta, null)
-  h.svc.testStart(); feed(12, { power: 140, temp: 78 })
-  const r2 = h.svc.testFinish({ work: 38 }); assert.strictEqual(r2.delta.power, -50); assert.strictEqual(r2.delta.work, -5)
+  h.tick(1); h.svc.testStart(); feed(12, { power: 140, temp: 78 })
+  const r2 = h.svc.testFinish({ slices: slices(38), renderer: card }); assert.strictEqual(r2.delta.power, -50); assert.strictEqual(r2.delta.rows[0].change, -5); assert.strictEqual(r2.delta.rows[0].verdict, 'worse')
+  assert.strictEqual(h.svc.testCompare({ at: r2.report.at, with: r.report.at }).delta.rows[0].change, -5)
   h.svc.testStart(); feed(2, { temp: 88 })
   assert.ok(h.calls.emitted.some(([c, p]) => c === 'gpu2-test' && p.phase === 'abort' && p.reason === 'hot-core')); assert.strictEqual(h.svc.testing(), false)
   assert.strictEqual(h.svc.testFinish({}).error, 'not-running')
-  for (let i = 0; i < 12; i++) { h.svc.testStart(); feed(10, {}); h.svc.testFinish({ work: 1 }) }
+  for (let i = 0; i < 12; i++) { h.svc.testStart(); feed(10, {}); h.svc.testFinish({ slices: slices(1) }) }
   assert.strictEqual(h.svc.tests().tests.length, 10)
 })
-test('test: a game starting stops it, the 45 s cap stops it, hiding the tab (live stop) stops it', async () => {
+test('test: a game starting stops it, the time cap stops it, hiding the tab (live stop) stops it', async () => {
   const h = harness(); await h.svc.scan()
   h.svc.testStart(); h.svc.gameStarted(); assert.ok(h.calls.emitted.some(([c, p]) => p.reason === 'game')); assert.strictEqual(h.svc.testing(), false)
   h.svc.gameEnded(); h.svc.testStart(); h.fireTimers(); assert.ok(h.calls.emitted.some(([c, p]) => p.reason === 'timeout')); assert.strictEqual(h.svc.testing(), false)

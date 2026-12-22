@@ -10,7 +10,7 @@ const model = require('../lib/gpu/model')
 const findings = require('../lib/gpu/findings')
 const limiter = require('../lib/gpu/limiter')
 const live = require('../lib/gpu/live')
-const loadtest = require('../lib/gpu/loadtest')
+const speedtest = require('../lib/gpu/speedtest')
 const { entries } = require('../tools/list-tweaks')
 
 const root = path.join(__dirname, '..')
@@ -163,19 +163,60 @@ test('live.parseLine / parseSmi: clean frames, "[N/A]" is null, GPU 0 only', () 
 })
 test('live script only reads counters', () => { assert.ok(!/Set-|Remove-|New-Item/.test(live.buildScript().replace(/New-Object/g, ''))) })
 
-// ── load test ──
-test('loadtest.guard: stops at the named ceilings only', () => {
-  assert.strictEqual(loadtest.guard(F({ smi: { temp: 86 } })), null); assert.strictEqual(loadtest.guard(F({ smi: { temp: 87 } })), 'hot-core')
-  assert.strictEqual(loadtest.guard(F({ sensor: { tempHot: 99 } })), null); assert.strictEqual(loadtest.guard(F({ sensor: { tempHot: 100 } })), 'hot-spot')
+// ── speed check ──
+const slicesAt = (burst, settled, jitter = 0) => Array.from({ length: 37 }, (_, i) => [(i < 5 ? burst : settled + (i % 2 ? jitter : -jitter)) * 1e6, 1])
+const RENDERER = 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)'
+test('speedtest.guard: stops at the named ceilings only', () => {
+  assert.strictEqual(speedtest.guard(F({ smi: { temp: 86 } })), null); assert.strictEqual(speedtest.guard(F({ smi: { temp: 87 } })), 'hot-core')
+  assert.strictEqual(speedtest.guard(F({ sensor: { tempHot: 99 } })), null); assert.strictEqual(speedtest.guard(F({ sensor: { tempHot: 100 } })), 'hot-spot')
 })
-test('loadtest.summarize / compare: honest numbers, null where nothing was measured, the change since the last run', () => {
-  assert.strictEqual(loadtest.summarize(many(3), {}).ok, false)
-  const r = loadtest.summarize(many(20), { work: 41.23, renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)' }, { clockMaxMHz: 2850 })
-  assert.strictEqual(r.ok, true); assert.strictEqual(r.clockAvg, 2500); assert.strictEqual(r.clockPct, 87.7); assert.strictEqual(r.limiter.id, 'power'); assert.strictEqual(r.limiter.pct, 100); assert.strictEqual(r.tempPeak, 70); assert.strictEqual(r.hotspotPeak, null); assert.strictEqual(r.work, 41.2)
-  const r2 = loadtest.summarize(many(20, { smi: { power: 150, clock: 2400 } }), { work: 39.9 }, {})
-  const d = loadtest.compare(r2, r)
-  assert.strictEqual(d.power, -49); assert.strictEqual(d.clock, -100); assert.strictEqual(d.work, -3.2); assert.strictEqual(d.limiterChanged, false); assert.strictEqual(loadtest.compare(r2, null), null)
-  assert.strictEqual(loadtest.wrongRenderer('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics)', 'NVIDIA GeForce RTX 4070'), true)
-  assert.strictEqual(loadtest.wrongRenderer('ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)', 'NVIDIA GeForce RTX 4070'), false)
-  assert.strictEqual(loadtest.wrongRenderer('Google SwiftShader', 'x'), true); assert.strictEqual(loadtest.wrongRenderer('', 'x'), null)
+test('speedtest: three repeats from the end of the run, sustained share against the first seconds', () => {
+  assert.strictEqual(speedtest.score(slicesAt(50, 45).slice(0, 20)), null)
+  const s = speedtest.score(slicesAt(50, 45))
+  assert.strictEqual(s.reps.length, 3); assert.strictEqual(s.speed, 45); assert.strictEqual(s.burst, 50); assert.strictEqual(s.hold, 90); assert.strictEqual(s.noise, 0)
+  assert.deepStrictEqual(speedtest.rates([[2e6, 1], [0, 0], null, ['x', 1]]), [2, null, null, null])
+})
+test('speedtest.summarize: honest numbers, null where nothing was measured, an error when the run was too short', () => {
+  assert.strictEqual(speedtest.summarize(many(3), { slices: slicesAt(50, 45) }).error, 'too-few-frames')
+  assert.strictEqual(speedtest.summarize(many(20), { slices: [] }).error, 'too-short')
+  const r = speedtest.summarize(many(20), { slices: slicesAt(50, 45), renderer: RENDERER }, { clockMaxMHz: 2850 })
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.v, speedtest.VERSION); assert.strictEqual(r.clockAvg, 2500); assert.strictEqual(r.limiter.id, 'power'); assert.strictEqual(r.limiter.pct, 100)
+  assert.strictEqual(r.tempPeak, 70); assert.strictEqual(r.speed, 45); assert.strictEqual(r.hotspotPeak, null)
+})
+test('speedtest.compare: inside the noise is "same", other cards, old tests and a wrong chip are never compared', () => {
+  const run = (settled, extra) => ({ ...speedtest.summarize(many(20), { slices: slicesAt(50, settled) }, {}), gpu: 'RTX 4070', at: 1, ...extra })
+  const base = run(45)
+  const verdict = d => d.rows.find(x => x.key === 'speed').verdict
+  assert.strictEqual(verdict(speedtest.compare(run(45.5), base)), 'same')       // +1.1 % under the 2 % floor
+  assert.strictEqual(verdict(speedtest.compare(run(48), base)), 'better')
+  assert.strictEqual(verdict(speedtest.compare(run(42), base)), 'worse')
+  const noisy = { ...speedtest.summarize(many(20), { slices: slicesAt(50, 45).map((p, i) => (i >= 31 ? [p[0] * 1.08, p[1]] : p)) }, {}), gpu: 'RTX 4070' }
+  assert.strictEqual(verdict(speedtest.compare(run(46.5), noisy)), 'same')      // this PC varies 8 % by itself, so 3 % says nothing
+  assert.strictEqual(speedtest.compare(base, null), null)
+  assert.strictEqual(speedtest.compare(base, run(45, { gpu: 'RTX 5070' })), null)
+  assert.strictEqual(speedtest.compare(base, { ok: true, work: 41, gpu: 'RTX 4070' }), null)
+  assert.strictEqual(speedtest.compare(base, run(45, { wrongGpu: true })), null)
+})
+test('speedtest.wrongRenderer: the other chip and software rendering are caught', () => {
+  assert.strictEqual(speedtest.wrongRenderer('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics)', 'NVIDIA GeForce RTX 4070'), true)
+  assert.strictEqual(speedtest.wrongRenderer(RENDERER, 'NVIDIA GeForce RTX 4070'), false)
+  assert.strictEqual(speedtest.wrongRenderer('Google SwiftShader', 'x'), true); assert.strictEqual(speedtest.wrongRenderer('', 'x'), null)
+})
+test('live script follows the named card, and the name cannot break out of its quotes', () => {
+  assert.ok(live.buildScript("NVIDIA GeForce RTX 5070").includes("$want = 'NVIDIA GeForce RTX 5070'"))
+  assert.ok(live.buildScript("x'; Remove-Item c:\\ -Recurse; '").includes("$want = 'x''; Remove-Item c:\\ -Recurse; '''"))
+  assert.ok(live.buildScript().includes("$want = ''"))
+  const f = live.parseLine('JJGPLIVE:' + JSON.stringify({ t: 1, adapter: 'NVIDIA GeForce RTX 5070', enc: 'obs64', mem: {}, eng: {} }))
+  assert.strictEqual(f.adapter, 'NVIDIA GeForce RTX 5070'); assert.strictEqual(f.enc, 'obs64')
+})
+
+test('hardware scheduling: the running state decides both rows, and a change waiting for a restart says so', () => {
+  const m = (set, running, remembered = {}) => Object.fromEntries(model.buildModel({ live: {}, remembered, hags: { supported: true, running, byDefault: false, set } }).items.map(i => [i.id, i.status]))
+  assert.strictEqual(m('default', true)['gpu-hwsch'], 'native')          // on without any registry value: not "off"
+  assert.strictEqual(m('default', true)['gpu-hags-off'], 'off')
+  assert.strictEqual(m('on', true, { 'gpu-hwsch': 'applied' })['gpu-hwsch'], 'on')
+  assert.strictEqual(m('on', false, { 'gpu-hwsch': 'applied' })['gpu-hwsch'], 'restart')
+  assert.strictEqual(m('off', false, { 'gpu-hags-off': 'applied' })['gpu-hags-off'], 'on')
+  assert.strictEqual(model.hagsPending({ supported: true, running: true, byDefault: false, set: 'default' }), true)
+  assert.strictEqual(model.hagsPending({ supported: true, running: false, byDefault: false, set: 'default' }), false)
 })

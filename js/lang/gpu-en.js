@@ -89,6 +89,10 @@ LANG.en.gpu2 = {
   fT_vram_full: 'Video memory is nearly full', fS_vram_full: '{pct}% of the card\'s memory is in use. When it runs out, the game spills into system memory and stutters. Lower texture quality or close programs that use the card.',
   fT_pcie_link_low: 'The card is on a slower PCIe link', fS_pcie_link_low: 'Under load the link runs at gen {gen} x{width}, but the card can do gen {genMax} x{widthMax}. Check that it sits in the right slot and fully seated.',
   fT_fan_stopped_hot: 'The fans are not turning while hot', fS_fan_stopped_hot: 'The card is at {c} °C and reports its fans at 0%. Semi-passive mode should end long before this. Check the fan connector and the fan curve.',
+  fT_driver_resets: 'The display driver has reset {n}× in 30 days', fS_driver_resets: 'Windows had to restart the driver because the card stopped answering (last: {last}). Common causes: an unstable overclock, a driver fault or heat. Update or clean-install the driver and remove any overclock.',
+  fT_record_background: 'Game Bar records in the background', fS_record_background: 'Windows keeps recording while you play so you can save the last moments. It costs some frame rate. Turn it off in the Windows tab if you do not use it.',
+  fT_recording_now: 'Something is recording video right now', fS_recording_now: 'The card\'s video encoder has been busy the whole time ({name}). An instant replay or a recorder left on costs some frame rate and memory.',
+  fT_idle_clocks: 'The card stays at high clocks while idle', fS_idle_clocks: 'It holds about {mhz} MHz while doing nothing, which costs power and fan noise. A "prefer maximum performance" power mode or a program drawing in the background are the usual causes.',
 }
 
 // Retired switches: still listed on a PC where an older version applied them.

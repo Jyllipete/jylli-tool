@@ -12087,8 +12087,8 @@ latHandle('latency2-driver', req => latencySvc().driverInfo(typeof req.file === 
 ipcMain.handle('latency2-live-stop', () => { try { return latencySvc().liveStop() } catch (e) { return cmFail(e) } })
 app.on('will-quit', () => { try { _latency && _latency.shutdown() } catch {} })
 
-// ─── GPU (lib/gpu): one catalog, one read-only probe, journaled run + read-back, live sampling, monitor refresh, Headroom test ────────────────
-// docs/GPU_EVIDENCE.md. State lives in jt_gpu.json; every switch change goes through journalSvc().applyBatch (label 'gpu'). The NVIDIA power limit stays in lib/gpu-power-limit.js.
+// ─── GPU (lib/gpu): one catalog, one read-only probe, journaled run + read-back, live sampling, monitor refresh, speed check ────────────────
+// docs/GPU_EVIDENCE.md. State lives in jt_gpu.json; every switch change goes through journalSvc().applyBatch (label 'gpu'). The NVIDIA power limit stays in lib/gpu-power-limit.js. (lib/gpu/speedtest.js is the speed check.)
 const Gpu = require('./lib/gpu')
 const GpCatalog = require('./lib/gpu/catalog')
 let _gpu = null, _gpApplic = {}, _gpCaps = null
@@ -12112,6 +12112,7 @@ function gpuSvc() {
       caps: () => _gpCaps,
       isPremium: () => !!auth && auth.isPremium(),
       settings: () => loadSettings(),
+      setSettings: patch => { saveSettings({ ...loadSettings(), ...patch }); for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v); cuSend('settings-patch', patch) },
       state: { read: () => cuRead('jt_gpu.json', null), write: v => cuWrite('jt_gpu.json', v) },
       bootMs: () => Date.now() - os.uptime() * 1000,
       gameRunning: () => !!_systemContext.gameRunning,
@@ -12125,13 +12126,18 @@ function gpuSvc() {
   return _gpu
 }
 // Same rule as the CPU & Memory tab: wait a few seconds for the capability scan, never longer.
+function gpApplicSet(profile) {
+  const caps = Caps.deriveCaps(profile), map = {}
+  for (const id of GpCatalog.ids()) if (Applic.RULES[id]) { const r = Applic.evaluate(id, caps); map[id] = { show: r.show, state: r.state, why: r.why } }
+  _gpCaps = caps; _gpApplic = map
+}
 async function gpApplicRefresh() {
   try {
-    const profile = await Promise.race([ensureCapsProfile(false), new Promise(r => setTimeout(() => r(null), 6000))])
-    if (!profile) return
-    const caps = Caps.deriveCaps(profile), map = {}
-    for (const id of GpCatalog.ids()) if (Applic.RULES[id]) { const r = Applic.evaluate(id, caps); map[id] = { show: r.show, state: r.state, why: r.why } }
-    _gpCaps = caps; _gpApplic = map
+    const job = ensureCapsProfile(false)
+    const profile = await Promise.race([job, new Promise(r => setTimeout(() => r(null), 6000))])
+    if (profile) return gpApplicSet(profile)
+    // Too slow for this read: the page reads again once the rules are known, so switches for other hardware do not stay listed.
+    job.then(p => { if (p && !_gpCaps) { gpApplicSet(p); cuSend('gpu2-live', { rules: true }) } }).catch(() => {})
   } catch { /* keep the last map */ }
 }
 const gpIds = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && GpCatalog.isKnown(x)).slice(0, 60) : [])
@@ -12158,8 +12164,11 @@ ipcMain.handle('gpu2-test-start', () => { try { return gpuSvc().testStart() } ca
 ipcMain.handle('gpu2-test-stop', () => { try { return gpuSvc().testStop('stopped') } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-test-finish', (_, req) => {
   const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : null)
-  try { return gpuSvc().testFinish({ work: n(req && req.work), frames: n(req && req.frames), renderer: typeof (req && req.renderer) === 'string' ? req.renderer.slice(0, 160) : null }) } catch (e) { return gpFail(e) }
+  const slices = Array.isArray(req && req.slices) ? req.slices.slice(0, 600).map(p => (Array.isArray(p) ? [n(p[0]), n(p[1])] : [0, 0])) : []
+  try { return gpuSvc().testFinish({ slices, renderer: typeof (req && req.renderer) === 'string' ? req.renderer.slice(0, 160) : null }) } catch (e) { return gpFail(e) }
 })
+ipcMain.handle('gpu2-test-compare', (_, req) => { try { return gpuSvc().testCompare({ at: gpInt(req && req.at), with: gpInt(req && req.with) }) } catch (e) { return gpFail(e) } })
+ipcMain.handle('gpu2-hags-default', async () => { try { return await gpuSvc().hagsDefault() } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-tests', () => { try { return gpuSvc().tests() } catch (e) { return gpFail(e) } })
 app.on('will-quit', () => { try { _gpu && _gpu.shutdown() } catch {} })
 
