@@ -38,7 +38,7 @@
 #toast-container .toast .toast-title { color: var(--j-t1); } #toast-container .toast .toast-msg { color: var(--j-t2); }
 #toast-container .toast .toast-action { background: var(--j-accent-soft); color: var(--j-accent-text); border: 1px solid var(--j-line); border-radius: var(--jy-r1); }
 #toast-container .toast .toast-action:hover { background: var(--j-hover); }
-#toast-container .toast .toast-close { color: var(--j-t3); } #toast-container .toast .toast-close:hover, #toast-container .toast .toast-part:hover { background: var(--j-hover); color: var(--j-t1); }
+#toast-container .toast .toast-close { color: var(--j-t3); } #toast-container .toast .toast-close:hover { background: var(--j-hover); color: var(--j-t1); }
 #toast-container .toast .toast-bar { background: var(--j-line-strong); }
 #cmd-palette-overlay, .modal-overlay { background: var(--jy-scrim); backdrop-filter: none; }
 #cmd-palette, .modal, .modal-sheet { background: var(--j-raised); color: var(--j-t1); border: 1px solid var(--j-line-strong); border-radius: var(--jy-r2); box-shadow: var(--jy-shadow-dialog); backdrop-filter: none; }
@@ -74,7 +74,6 @@
 .btn-danger-text { color: var(--j-danger); }
 .note-sm { font-size: 11px; }
 .note-soft { font-weight: 400; opacity: .65; margin-left: 8px; }
-.note-85 { opacity: .85; }
 .note-inline { display: inline-flex; align-items: center; gap: 5px; opacity: .7; }
 .j-callout > svg.j-ic { margin-top: 2px; flex: none; }
 .j-callout-info > svg.j-ic { color: var(--j-info); }

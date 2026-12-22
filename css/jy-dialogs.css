@@ -34,12 +34,6 @@
 .db-panel:hover {
   box-shadow: var(--shadow-3);
 }
-.db-ambient-banner {
-  align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-md);
-  margin-bottom: 10px; border: 1px solid rgba(var(--c-success-rgb),0.2);
-  background: linear-gradient(270deg, rgba(var(--c-success-rgb),0.04), rgba(var(--c-success-rgb),0.08), rgba(var(--c-success-rgb),0.04));
-  background-size: 300% 300%; animation: ambientShimmer 4s ease infinite;
-}
 .tip-icon { flex-shrink: 0; margin-top: 1px; }
 .db-panel {
   animation: cardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;

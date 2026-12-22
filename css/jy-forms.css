@@ -58,30 +58,7 @@
 .btn-primary:disabled { background: var(--j-accent-soft); color: var(--j-t3); cursor: not-allowed; }
 .btn-ghost { background: transparent; color: var(--j-t2); border: 1px solid var(--j-line); }
 .btn-ghost:hover { background: var(--j-raised); color: var(--j-t1); border-color: var(--j-line-strong); }
-.btn-danger { background: var(--j-danger-soft); color: var(--j-danger); border: 1px solid var(--j-danger-soft); }
-.btn-danger:hover { background: var(--j-danger-fill); color: var(--j-on-danger); }
-.btn-success { background: var(--j-ok-soft); color: var(--j-ok); border: 1px solid var(--j-ok-soft); }
-.btn-success:hover { background: var(--j-ok); color: var(--j-on-ok); }
-.btn-info { background: var(--j-info-soft); color: var(--j-info); border: 1px solid var(--j-info-soft); }
-.btn-info:hover { background: var(--j-info-fill); color: var(--j-on-info); }
 .btn-sm { padding: 4px 10px; font-size: 11px; }
-.btn-secondary {
-  background: transparent; color: var(--j-t2); border: 1px solid var(--j-line);
-}
-.btn-secondary:hover { background: var(--j-raised); color: var(--j-t1); border-color: var(--j-line-strong); }
-.btn-icon {
-  width: 32px; height: 32px; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.btn.btn-loading { pointer-events: none; position: relative; color: transparent !important; }
-.btn.btn-loading::after {
-  content: ''; position: absolute; inset: 0; margin: auto;
-  width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid rgba(var(--fx),0.25);
-  border-top-color: rgba(var(--fx),0.85);
-  animation: btnSpinner var(--dur-long) linear infinite;
-}
 .btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--j-layer), 0 0 0 4px var(--c-accent);
@@ -104,27 +81,10 @@
 .toggle-switch { position: relative; width: 32px; height: 17px; cursor: pointer; }
 .toggle-switch input { opacity: 0; width: 0; height: 0; }
 .toggle-switch:has(input:disabled) { cursor: not-allowed; }
-input:disabled + .pill-slider { opacity: 0.38; pointer-events: none; }
 .toggle { position:relative; display:inline-block; flex-shrink:0; cursor:pointer; width:38px; height:20px; transition:transform 60ms linear; }
 .toggle input { opacity:0; width:0; height:0; position:absolute; }
-.toggle input:checked + .t-track {
-  background:rgba(var(--pink-rgb),0.22); border-color:rgba(var(--pink-rgb),0.50);
-  box-shadow:0 0 0 2px var(--c-accent-ring);
-}
-.toggle input:checked + .t-track::before {
-  background:var(--c-accent);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-.toggle     input:checked + .t-track::before { transform:translateX(18px); }
 .toggle:has(input:disabled) { cursor:not-allowed; }
-.toggle input:disabled + .t-track { opacity:0.38; pointer-events:none; }
 .toggle:active { transform:scale(0.93); }
-.search-input {
-  flex:1; background:none; border:none; outline:none;
-  color:var(--j-t1); font-size:12px; padding:9px 0;
-  font-family:inherit; caret-color:var(--c-accent);
-}
-.search-input::placeholder { color:var(--j-t3); }
 .btn-urgent-admin { order: -1; animation: adminGlow 2s ease-in-out infinite; }
 .btn-urgent-warn  { animation: warnGlow 2.5s ease-in-out infinite; }
 .btn-primary {
@@ -152,10 +112,6 @@ input:disabled + .pill-slider { opacity: 0.38; pointer-events: none; }
 }
 .btn-ghost:hover::before { transform: translateX(0); }
 .btn-ghost:active { transform: scale(0.97); transition: transform var(--motion-press); }
-.btn-danger:hover  { box-shadow: 0 0 0 1px rgba(var(--c-danger-rgb),0.4); }
-.btn-success:hover { box-shadow: 0 0 0 1px rgba(var(--c-success-rgb),0.4); }
-.btn-info:hover    { box-shadow: 0 0 0 1px rgba(var(--c-info-rgb),0.4); }
-.btn-danger:active, .btn-success:active, .btn-info:active { transform: scale(0.97); transition: transform var(--motion-press); }
 #adv-toggle-btn.adv-on { background: rgba(var(--pink-rgb),0.12); border-color: rgba(var(--pink-rgb),0.4); color: var(--c-accent-fg); }
 .btn { position: relative; overflow: hidden; }
 .tweak-row.toggle-bounce {
@@ -183,18 +139,6 @@ input:disabled + .pill-slider { opacity: 0.38; pointer-events: none; }
 }
 #debug-toggle-btn { position: fixed; bottom: 8px; left: calc(var(--sidebar-w) + 8px); z-index: 8001; background: var(--j-danger-soft); border: 1px solid var(--j-line); color: var(--j-danger); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; cursor: pointer; display: none; }
 #debug-toggle-btn.has-errors { display: block; }
-.pill-slider {
-  position: absolute; inset: 0; background: var(--muted2); border-radius: var(--r-pill);
-  transition: background var(--dur-short) var(--ease-default);
-}
-.pill-slider:before {
-  content: ''; position: absolute; height: 16px; width: 16px;
-  left: 2px; bottom: 2px; background: rgba(var(--fx),0.3); border-radius: 50%;
-  transition: transform var(--dur-short) var(--ease-spring),
-              background var(--dur-short) var(--ease-default);
-}
-input:checked + .pill-slider { background: var(--c-accent); }
-input:checked + .pill-slider:before { transform: translateX(18px); background: var(--j-layer); }
 .tweak-diff-table { width: 100%; border-collapse: collapse; font-size: 11px; }
 .tweak-diff-table th { padding: 6px 10px; text-align: left; font-size: 11px; font-weight: 700; color: var(--j-t3); letter-spacing: 0.05em; border-bottom: 1px solid var(--j-line); white-space: nowrap; }
 .tweak-diff-table td { padding: 6px 10px; vertical-align: top; border-bottom: 1px solid var(--j-line); }
@@ -397,32 +341,13 @@ input:checked + .pill-slider:before { transform: translateX(18px); background: v
 .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(var(--fx),0.34), 0 1px 2px rgba(0,0,0,0.4), 0 8px 26px rgba(var(--pink-rgb),0.32); }
 .btn-primary::after { display: none; }
 .btn-primary:disabled { background: rgba(var(--fx),0.06); color: var(--j-t3); border-color: var(--j-line); box-shadow: none; }
-.btn-ghost, .btn-outline, .btn-secondary {
+.btn-ghost {
   background: rgba(var(--fx),0.04); color: var(--j-t1); border: 1px solid var(--j-line); box-shadow: var(--pro-hairline-top);
 }
-.btn-ghost:hover:not(:disabled), .btn-outline:hover:not(:disabled), .btn-secondary:hover:not(:disabled) { background: rgba(var(--fx),0.08); border-color: var(--j-line-strong); color: var(--j-t1); }
-.btn-danger { background: var(--j-danger-soft); color: var(--j-danger); border: 1px solid var(--c-danger-ring); }
-.btn-danger:hover:not(:disabled) { background: var(--j-danger); color: var(--j-on-danger); border-color: transparent; }
-.btn-success { background: var(--j-ok-soft); color: var(--j-ok); border: 1px solid var(--c-success-ring); }
-.btn-success:hover:not(:disabled) { background: var(--j-ok); color: var(--j-on-ok); }
-.btn-info { background: var(--j-info-soft); color: var(--j-info); border: 1px solid var(--c-info-ring); }
+.btn-ghost:hover:not(:disabled) { background: rgba(var(--fx),0.08); border-color: var(--j-line-strong); color: var(--j-t1); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .toggle-switch, .toggle { position: relative; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; display: inline-block; }
 .toggle-switch input, .toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
-.pill-slider, .t-track {
-  position: absolute; inset: 0; border-radius: 999px; background: rgba(var(--fx),0.12); border: 1px solid var(--j-line);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.4); transition: background .2s var(--ease-pro), border-color .2s, box-shadow .2s;
-}
-.pill-slider:before, .t-track:before {
-  content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; bottom: auto; border-radius: 50%;
-  background: var(--j-white); box-shadow: 0 1px 3px rgba(0,0,0,0.5); transition: transform .22s var(--ease-pro), background .2s;
-}
-.pill-slider:after { display: none; }
-input:checked + .pill-slider, input:checked + .t-track {
-  background: var(--c-accent); border-color: rgba(var(--fx),0.18); box-shadow: inset 0 1px 0 rgba(var(--fx),0.25), 0 0 0 3px rgba(var(--pink-rgb),0.14);
-}
-input:checked + .pill-slider:before, input:checked + .t-track:before { transform: translateX(16px); background: var(--j-white); box-shadow: 0 1px 3px rgba(0,0,0,0.45); }
-input:disabled + .pill-slider { opacity: 0.4; }
 input[type="text"], input[type="search"], input[type="number"], input[type="password"], select, textarea, .input {
   height: 34px; padding: 0 12px; border-radius: 9px; font-family: inherit; font-size: 12.5px; color: var(--j-t1);
   background: rgba(var(--fx),0.035); border: 1px solid var(--j-line); box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);

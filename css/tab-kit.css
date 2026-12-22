@@ -186,8 +186,5 @@ html.motion-reduced .jh-enter > *, html.motion-reduced .jh-beam, html.motion-red
 
 .tk-seg .j-seg-item { display: inline-flex; align-items: center; gap: 6px; }
 
-/* FiveM workspace */
-
-.tk-body > .fivem-panel { margin: 0; }
 
 .tk-seg { margin: 10px 0; }

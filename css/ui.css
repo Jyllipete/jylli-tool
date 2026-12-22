@@ -430,9 +430,7 @@
 #page-content :where(*):not(.j-badge-pro, .jk, .jk *) { text-transform: none; }
 #page-content :where([class*="label"], [class*="badge"], [class*="title"], th, [class*="stat"], [class*="pill"]):not(.jk, .jk *) { letter-spacing: 0; }
 
-#page-content .qh-row { position: relative; padding-left: 28px; }
-#page-content .qh-row::before { content: ''; position: absolute; left: 12px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--j-t3); }
-#page-content .qh-row.good::before { background: var(--j-ok); } #page-content .qh-row.warn::before { background: var(--j-warn); } #page-content .qh-row.bad::before { background: var(--j-danger); }
+  
 
 #page-content input[type="range"] { min-height: 20px; }
 
@@ -449,8 +447,6 @@
 .fix-cat-section[hidden], .fix-card[hidden] { display: none; }
 .fix-card { gap: 14px; }
 
-/* ── Pulse: rules are readable when off; the switch carries the state ── */
-#page-content .lr-card { padding: 10px 14px; border-radius: var(--r-md); background: var(--j-card); }
 
 #page-content #pulse-hero { border-radius: var(--r-lg); background: var(--j-card); }
 #page-content input[type="range"].gs-slider { accent-color: var(--c-accent); }
@@ -480,17 +476,6 @@
 #page-content .u-cap { font-size: 11px; color: var(--j-t3); }
 #page-content .u-ellip { font-size: 11px; color: var(--j-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── System > Restore points ── */
-
-  
-
-/* Cleanup side cards */
-
-/* FiveM tool cards: one neutral look; colour only on the action link */
-
-/* Info-coloured buttons follow the one-accent rule */
-#page-content .btn-info { background: var(--j-raised); color: var(--j-t1); border: 1px solid var(--j-line-strong); }
-#page-content .btn-info:hover:not(:disabled) { background: var(--j-hover); border-color: var(--j-line-strong); }
 
 .j-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 12px; font-size: var(--fs-2); color: var(--j-t3); }
 
@@ -548,7 +533,4 @@
 .j-nav-dot.rp-pulse::after, .rp-tab-dot.rp-pulse::after { border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { .rp-pulse::after { animation: none; opacity: 1; } }
 
-.dash-ic { display: inline-flex; margin-top: 1px; min-width: 14px; }
-.dash-ic[data-tone="danger"] { color: var(--j-danger); }
-.dash-ic[data-tone="warning"] { color: var(--j-warn); }
 .dash-ic-in { display: inline-flex; margin-right: 5px; vertical-align: -3px; }

@@ -27,6 +27,12 @@ http.createServer((req, res) => {
     const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('<head>', '<head><script src="/__shim.js"></script>')
     res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' }).end(h); return
   }
+  // The secondary windows (Cockpit, HUDs, FPS/Arma settings) with the same mock api: /win/pulse.html
+  if (url.pathname.startsWith('/win/') && /^[\w-]+\.html$/.test(url.pathname.slice(5))) {
+    let h
+    try { h = fs.readFileSync(path.join(root, url.pathname.slice(5)), 'utf8') } catch { res.writeHead(404).end('not found'); return }
+    res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' }).end(h.replace('<head>', '<head><base href="/"><script src="/__shim.js"></script>')); return
+  }
   if (url.pathname === '/__events') { const q = globalThis.__previewEvents || (globalThis.__previewEvents = []); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(q.splice(0))); return }
   if (url.pathname === '/__shim.js') { res.writeHead(200, { 'Content-Type': types['.js'], 'Cache-Control': 'no-store' }).end(SHIM(apiKeys())); return }
   if (url.pathname.startsWith('/__api/') && req.method === 'POST') {
