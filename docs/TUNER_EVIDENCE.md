@@ -56,7 +56,7 @@ Results from the older tuner: "kept" and "no effect" stay, the rest are tested a
 
 ## "A game got slower" (`lib/games/regress.js`)
 - Each session saves the graphics driver, Windows build, game file version, desktop resolution (not the in-game one), refresh rate and a hash of the applied tweaks. The last 600 sessions are indexed in `jt_session_index.json`.
-- At least 3 sessions on each side of the change, a drop of 5 % or more in 1 % lows, average FPS or delay, and a one-sided permutation test at 5 %. With 3 against 3 every session has to agree.
+- At least 4 sessions on each side of the change, a drop of 5 % or more in 1 % lows, average FPS or delay, and a one-sided permutation test at 5 % divided by the three measures. Simulated with 10 % noise between sessions, a false "slower" happens in about 5 % of changes (13 % with the earlier 3-session rule) and a real 15 % drop is found in at least 94 %.
 - One cause is named only when exactly one of those values changed. Otherwise the app says the cause is not known.
 - It only tells. Nothing is rolled back.
 - Maps and servers also change frame rate, so a warning is a reason to look, not proof.

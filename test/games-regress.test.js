@@ -13,7 +13,7 @@ const rows = list => list.map(([low1, over], i) => ({ id: 's' + i, gameId: 'cs2'
 const NEW = { driver: '32.0.15.2' }
 
 test('a clear drop after a driver update names the driver', () => {
-  const [f] = R.check(rows([[120], [122], [119], [100, NEW], [103, NEW], [101, NEW]]), NOW)
+  const [f] = R.check(rows([[120], [122], [119], [121], [100, NEW], [103, NEW], [101, NEW], [99, NEW]]), NOW)
   assert.strictEqual(f.gameId, 'cs2')
   assert.deepStrictEqual(f.changed, ['driver'])
   assert.deepStrictEqual([f.from.driver, f.to.driver], ['32.0.15.1', '32.0.15.2'])
@@ -23,26 +23,26 @@ test('a clear drop after a driver update names the driver', () => {
 
 test('two changes at once are both listed, so neither is singled out', () => {
   const two = { ...NEW, build: '10.0.26200.2' }
-  assert.deepStrictEqual(R.check(rows([[120], [122], [119], [100, two], [103, two], [101, two]]), NOW)[0].changed, ['driver', 'build'])
+  assert.deepStrictEqual(R.check(rows([[120], [122], [119], [121], [100, two], [103, two], [101, two], [99, two]]), NOW)[0].changed, ['driver', 'build'])
 })
 
 test('it stays silent without a change, with too few sessions, with or a small or noisy difference', () => {
   const quiet = list => assert.deepStrictEqual(R.check(rows(list), NOW), [])
-  quiet([[120], [122], [119], [100], [103], [101]])                               // nothing changed
-  quiet([[120], [122], [119], [100, NEW], [103, NEW]])                           // two sessions after
-  quiet([[120], [122], [119], [118, NEW], [119, NEW], [117, NEW]])               // 2 %
-  quiet([[120], [90], [125], [95, NEW], [121, NEW], [96, NEW]])                  // overlaps the old range
-  assert.deepStrictEqual(R.check(rows([[120], [122], [119], [100, NEW], [103, NEW], [101, NEW]]), NOW + 60 * DAY), [])   // old news
+  quiet([[120], [122], [119], [121], [100], [103], [101], [99]])                               // nothing changed
+  quiet([[120], [122], [119], [121], [100, NEW], [103, NEW], [101, NEW]])          // three sessions after
+  quiet([[120], [122], [119], [121], [118, NEW], [119, NEW], [117, NEW], [118, NEW]])               // 2 %
+  quiet([[120], [90], [125], [118], [95, NEW], [121, NEW], [96, NEW], [117, NEW]])                  // overlaps the old range
+  assert.deepStrictEqual(R.check(rows([[120], [122], [119], [121], [100, NEW], [103, NEW], [101, NEW], [99, NEW]]), NOW + 60 * DAY), [])   // old news
 })
 
 test('a value that could not be read is not a change', () => {
   const blank = { driver: null }
-  assert.deepStrictEqual(R.check(rows([[120], [122], [119], [100, blank], [103, blank], [101, blank]]), NOW), [])
+  assert.deepStrictEqual(R.check(rows([[120], [122], [119], [121], [100, blank], [103, blank], [101, blank], [99, blank]]), NOW), [])
 })
 
 test('more delay after an update is a finding too', () => {
-  const list = rows([[120], [120], [120], [120, NEW], [120, NEW], [120, NEW]])
-  list.forEach((r, i) => { r.display = i < 3 ? 20 + i * 0.1 : 24 + i * 0.1 })
+  const list = rows([[120], [120], [120], [120], [120, NEW], [120, NEW], [120, NEW], [120, NEW]])
+  list.forEach((r, i) => { r.display = i < 4 ? 20 + i * 0.1 : 24 + i * 0.1 })
   assert.strictEqual(R.check(list, NOW)[0].drops[0].metric, 'display')
 })
 
@@ -77,14 +77,14 @@ test('the surroundings query is read back', () => {
 })
 
 test('a clear gain after a change is reported as one', () => {
-  const [f] = R.check(rows([[100], [101], [102], [120, NEW], [121, NEW], [122, NEW]]), NOW)
+  const [f] = R.check(rows([[100], [101], [102], [101], [120, NEW], [121, NEW], [122, NEW], [121, NEW]]), NOW)
   assert.deepStrictEqual([f.kind, f.drops, f.gains[0].metric, f.changed], ['faster', [], 'low1', ['driver']])
 })
 
 test('changes made anywhere in the app are named, and a journal entry ageing out is not an undo', () => {
   const at = NOW - 40 * DAY
   const before = { changes: { 'win2:gamemode': at }, tweaks: 'a' }, after = { changes: { 'win2:gamemode': at, 'gpu2:mpo': NOW - 4 * DAY }, tweaks: 'b' }
-  const [f] = R.check(rows([[120, before], [122, before], [119, before], [100, after], [103, after], [101, after]]), NOW)
+  const [f] = R.check(rows([[120, before], [122, before], [119, before], [121, before], [100, after], [103, after], [101, after], [99, after]]), NOW)
   assert.deepStrictEqual([f.changed, f.added, f.removed], [['changes'], ['gpu2:mpo'], []])
   assert.deepStrictEqual(R.changeDiff({ changes: { a: NOW - 95 * DAY } }, { changes: {} }, NOW), { added: [], removed: [] })
   assert.deepStrictEqual(R.changeDiff({ changes: { a: NOW - DAY } }, { changes: {} }, NOW), { added: [], removed: ['a'] })
