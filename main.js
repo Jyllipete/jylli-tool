@@ -76,8 +76,6 @@ function sendLog(p) {
 
 // ─── Discord Rich Presence ────────────────────────────────────────────────────
 const DISCORD_CLIENT_ID  = '1504472893818667152'
-const DISCORD_INVITE     = 'https://discord.gg/jylligraffat'
-const DISCORD_DOWNLOAD   = 'https://jyllitool.netlify.app/'
 
 // The whole feature lives in lib/discord/ (presence.js = what is published, controller.js = connection + throttle); this file only feeds it.
 const DiscordController = require('./lib/discord/controller')
@@ -1324,7 +1322,6 @@ function uiReadyFlush() {
 ipcMain.on('ui-ready', e => { if (mainWindow && !mainWindow.isDestroyed() && e.sender === mainWindow.webContents) { if (!_perfMarks.uiReady) _perfMarks.uiReady = Date.now() - _perfMarks.start; uiReadyFlush() } })
 ipcMain.on('ui-page-changed', (e, page) => { if (typeof page === 'string' && /^[a-z0-9-]{1,40}$/i.test(page)) _trayResumePage = page })
 
-
 // Session-level tracking (populated by renderer via IPC)
 let sessionPageVisits  = {}
 let sessionTweaksCount = 0
@@ -1559,9 +1556,6 @@ function runCmd(cmd, timeoutMs = 30000) {
 function regAdd(hive, path_, name, type, value) {
   return runCmd(`reg add "${hive}\\${path_}" /v "${name}" /t ${type} /d "${value}" /f`)
 }
-function regDelete(hive, path_, name) {
-  return runCmd(`reg delete "${hive}\\${path_}" /v "${name}" /f`)
-}
 
 const STARTUP_TASK_NAME = 'Jylli Tool Startup'
 async function setStartupTask(enabled) {
@@ -1582,12 +1576,6 @@ async function setStartupTask(enabled) {
 }
 
 // ─── IPC input sanitization helpers ─────────────────────────────────────────
-// Escape a value for safe embedding inside a PowerShell single-quoted string.
-// In PS single-quoted strings, ' is the only special character — it becomes ''.
-function escapePSSingleQuote(s) {
-  if (typeof s !== 'string') throw new TypeError('Expected string')
-  return V.psQuote(s).slice(1, -1)   // also doubles the Unicode quote look-alikes PowerShell treats as quotes
-}
 
 // Coerce val to a positive integer; throw if it is not a valid one.
 // Prevents numeric injection in handlers like restore-to-point or kill-process.
@@ -2160,8 +2148,6 @@ async function runSystemInfo() {
 
 // RigSpec: the parts list the hardware pages and the 3D rig are built from. Cached on disk for a day; detection gaps stay unknown.
 let _rigCache = null
-const DECLARED_COOLERS = ['aio', 'air']
-const DECLARED_FORMS = ['tower', 'laptop']
 async function getRigSpec(refresh) {
   const file = path.join(app.getPath('userData'), 'jt_inventory.json')
   const declared = loadSettings().declaredRig || {}
@@ -2177,13 +2163,6 @@ async function getRigSpec(refresh) {
   return { ok: true, rig: Inventory.buildRigSpec(_rigCache.raw, declared), detectedAt: _rigCache.t }
 }
 ipcMain.handle('get-hardware-inventory', (_, opts) => getRigSpec(!!opts?.refresh))
-ipcMain.handle('set-declared-rig', (_, d) => {
-  const clean = {}
-  if (DECLARED_COOLERS.includes(d?.cooler)) clean.cooler = d.cooler
-  if (DECLARED_FORMS.includes(d?.formFactor)) clean.formFactor = d.formFactor
-  const s = loadSettings(); s.declaredRig = clean; saveSettings(s)
-  return getRigSpec(false)
-})
 
 ipcMain.handle('is-admin', () => checkAdmin())  // async — returns Promise<boolean>
 
@@ -2344,13 +2323,6 @@ function saveProfiles(data) {
 ipcMain.handle('list-profiles', () => {
   if (!requiresPremium('list-profiles')) return {}
   return loadProfiles()
-})
-ipcMain.handle('save-profile', (_, { name, tweaks } = {}) => {
-  if (!requiresPremium('save-profile')) return { ok: false, reason: 'premium_required' }
-  const profiles = loadProfiles()
-  profiles[name] = { version: 1, name, tweaks, rollbackData: {}, savedAt: Date.now() }
-  if (!saveProfiles(profiles)) return { ok: false, error: 'profiles_write_failed' }
-  return { ok: true }
 })
 ipcMain.handle('load-profile', (_, name) => {
   if (!requiresPremium('load-profile')) return null
@@ -2522,15 +2494,6 @@ ipcMain.handle('open-external', (_, url) => {
     }
   } catch {}
   debugLog(`[open-external] blocked URL with disallowed protocol: ${url}`)
-})
-ipcMain.handle('open-path', async (_, p) => {
-  try {
-    if (typeof p !== 'string' || p.length > 520 || !path.win32.isAbsolute(p) || /[*?<>|"\0]/.test(p)) return ''
-    const st = fs.statSync(p)
-    if (st.isDirectory()) return await shell.openPath(p)
-    shell.showItemInFolder(p)   // never shell.openPath() on a file: that would execute it
-    return ''
-  } catch { return '' }
 })
 
 // ─── Discord RPC update handlers ──────────────────────────────────────────────
@@ -3236,7 +3199,6 @@ function applyIniChanges(content, changes) {
   return Ini.applyIniChanges(content, changes, undefined).content
 }
 
-
 // ─── Auto-Optimization ────────────────────────────────────────────────────────
 // ─── Run Planner ─────────────────────────────────────────────────────────────
 /**
@@ -3520,12 +3482,6 @@ ipcMain.handle('replay-export', async (_, id) => {
 })
 ipcMain.handle('replay-open-folder', async () => {
   try { fs.mkdirSync(SESSIONS_DIR(), { recursive: true }); const err = await shell.openPath(SESSIONS_DIR()); return { ok: !err } } catch { return { ok: false } }
-})
-
-ipcMain.handle('get-power-plan', async () => {
-  const r = await runCmd('powercfg /getactivescheme')
-  const m = String(r.out).match(/GUID:\s*([0-9a-f-]{36})\s*\((.*?)\)/i)
-  return m ? { guid: m[1], name: m[2] } : { name: null }
 })
 
 ipcMain.handle('get-tweak-meta', (_, ids) => { retireTweaks(); return journalSvc().tweakMeta(Array.isArray(ids) ? ids.slice(0, 400) : null) })
@@ -10197,12 +10153,10 @@ ipcMain.handle('apps2-run', async (_, req) => {
   const items = Array.isArray(req && req.items) ? req.items.slice(0, 60).map(i => ({ row: gmStr(i && i.row, 40), action: i && i.action === 'restore' ? 'restore' : 'apply' })) : []
   try { return await appsSvc().run({ items }) } catch (e) { return gmFail(e) }
 })
-ipcMain.handle('apps2-tune', async () => { try { return await appsSvc().tuneRecommended() } catch (e) { return gmFail(e) } })
 ipcMain.handle('apps2-undo-run', async (_, req) => { try { return await appsSvc().undoRun({ runId: gmStr(req && req.runId, 40) }) } catch (e) { return gmFail(e) } })
 ipcMain.handle('apps2-history', () => { try { return appsSvc().history() } catch (e) { return gmFail(e) } })
 ipcMain.handle('apps2-game-end', async () => { try { return await appsSvc().gameEnd() } catch (e) { return gmFail(e) } })
 ipcMain.handle('apps2-migrate', async () => { try { return await appsSvc().migrate() } catch (e) { return gmFail(e) } })
-ipcMain.handle('apps2-rules-get', () => { try { return appsSvc().rulesGet() } catch (e) { return gmFail(e) } })
 ipcMain.handle('apps2-rules-set', (_, req) => {
   const picks = {}
   if (req && req.picks && typeof req.picks === 'object') for (const [k, v] of Object.entries(req.picks).slice(0, 80)) picks[gmStr(k, 24)] = v === null ? null : gmStr(v, 12)
@@ -10268,7 +10222,6 @@ async function applyGameTweakImpl({ gameId, action, installPath }) {
 
   return { ok: true }
 }
-ipcMain.handle('apply-game-tweak', (_, req) => applyGameTweakImpl(req || {}))
 
 // ─── Processes ───────────────────────────────────────────────────────────────
 // lib/processes: one read-only probe, verified end / freeze / resume, and the frozen programs remembered in jt_processes.json so none is left
@@ -10303,11 +10256,6 @@ ipcMain.handle('kill-process', async (_, pid, who) => {
 
 let _boostDeprioritised = []
 // ─── Pulse Window ─────────────────────────────────────────────────────────────
-// The Cockpit window lives in the Pulse block (puOpenCockpit); these keep the old channel names working.
-ipcMain.handle('open-pulse-window', () => {
-  if (!requiresPremium('open-pulse-window')) return { ok: false, reason: 'premium_required' }
-  return puOpenCockpit()
-})
 
 ipcMain.handle('close-pulse-window', () => {
   if (pulseWindow && !pulseWindow.isDestroyed()) { pulseWindow.__puCloseOk = true; pulseWindow.close() }   // an explicit close skips the keep-the-boost question
@@ -10881,12 +10829,6 @@ ipcMain.handle('pulse-start', async (_, { presetId, killBg } = {}) => {
   return activatePulse(presetId, killBg, send)
 })
 
-ipcMain.handle('pulse-stop', async () => {
-  if (!requiresPremium('pulse-stop')) return { ok: false, reason: 'premium_required' }
-  const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
-  return deactivatePulse(send)
-})
-
 ipcMain.handle('pulse-fix-mouse', async () => {
   if (!requiresPremium('pulse-fix-mouse')) return { ok: false, reason: 'premium_required' }
   // Clear interrupt affinity overrides (journaled: the removed values can be put back from the History tab)
@@ -10913,23 +10855,6 @@ ipcMain.handle('pulse-fix-mouse', async () => {
 ipcMain.handle('pulse-get-presets', () => {
   if (!requiresPremium('pulse-get-presets')) return []
   return Object.entries(PULSE_PRESETS).map(([id, p]) => ({ id, name: p.name, exe: p.exe }))
-})
-
-ipcMain.handle('pulse-detect-game', async () => {
-  if (!requiresPremium('pulse-detect-game')) return { ok: false, reason: 'premium_required' }
-  const r = await runPS(`Get-Process | Select-Object -ExpandProperty Name`)
-  const running = r.out.toLowerCase()
-  for (const [id, p] of Object.entries(PULSE_PRESETS)) {
-    const pattern = p.exe.toLowerCase()
-    const lines = running.split('\n').map(l => l.trim())
-    const match = pattern.includes('_gtaprocess')
-      ? lines.some(l => l.endsWith('_gtaprocess'))
-      : pattern.endsWith('*')
-        ? lines.some(l => l.startsWith(pattern.slice(0, -1)))
-        : lines.some(l => l === pattern)
-    if (match) return { found: true, id, name: p.name }
-  }
-  return { found: false }
 })
 
 async function pulseThermalAuditCore() {
@@ -11070,12 +10995,10 @@ const SU_DELAYS = [30, 60, 120]
 ipcMain.handle('startup2-scan', async (_, req) => { try { return await startupSvc().scan({ forceBoot: !!(req && req.forceBoot) }) } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-live', async () => { try { return await startupSvc().live() } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-icons', async () => { try { return await startupSvc().icons() } catch (e) { return {} } })
-ipcMain.handle('startup2-state', () => { try { return startupSvc().state() } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-run', async (_, req) => {
   const items = Array.isArray(req && req.items) ? req.items.slice(0, 60).map(i => ({ id: gmStr(i && i.id, 400), action: gmStr(i && i.action, 10), sec: SU_DELAYS.includes(Number(i && i.sec)) ? Number(i.sec) : undefined })) : []
   try { return await startupSvc().run({ items }) } catch (e) { return gmFail(e) }
 })
-ipcMain.handle('startup2-tune', async () => { try { return await startupSvc().tuneRecommended() } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-undo-run', async (_, req) => { try { return await startupSvc().undoRun({ runId: gmStr(req && req.runId, 40) }) } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-history', () => { try { return startupSvc().history() } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-ack', (_, req) => { try { return startupSvc().ack({ id: gmStr(req && req.id, 400) }) } catch (e) { return gmFail(e) } })
@@ -11109,7 +11032,6 @@ const DevAppsKnown = require('./lib/apps/known')
 let _devices = null
 const devExpand = p => String(p).replace(/%([^%]+)%/g, (m, n) => { const k = Object.keys(process.env).find(x => x.toLowerCase() === n.toLowerCase()); return k ? process.env[k] : m })
 const devIsFile = p => { try { return fs.statSync(p).isFile() } catch { return false } }
-const devExists = p => { try { fs.accessSync(p); return true } catch { return false } }
 function devicesSvc() {
   if (_devices) return _devices
   _devices = Devices.create({
@@ -11140,7 +11062,6 @@ ipcMain.handle('devices2-kbd-set', async (_, req) => { try { return await device
 ipcMain.handle('devices2-kbd-undo', async () => { try { return await devicesSvc().kbdUndo() } catch (e) { return gmFail(e) } })
 ipcMain.handle('devices2-forget', (_, req) => { try { return devicesSvc().forget({ id: gmStr(req && req.id, 80) }) } catch (e) { return gmFail(e) } })
 ipcMain.handle('devices2-open-app', async (_, req) => { try { return await devicesSvc().openApp({ id: gmStr(req && req.id, 40) }) } catch (e) { return gmFail(e) } })
-
 
 // ─── Network Ping Test ────────────────────────────────────────────────────────
 // ─── Ping Tests v2 ────────────────────────────────────────────────────────────
@@ -11231,7 +11152,6 @@ ipcMain.handle('run-ping-tests-v2', async (_, opts = {}) => {
 
   return { ok: true, results, mode }
 })
-
 
 // ─── DNS Benchmarker ──────────────────────────────────────────────────────────
 const DNS_BENCH_PROVIDERS = [
@@ -11656,7 +11576,6 @@ ipcMain.handle('games2-run', async (_, req) => {
   const items = Array.isArray(req && req.items) ? req.items.slice(0, 200).map(i => ({ gameId: gmStr(i && i.gameId, 120), row: gmStr(i && i.row, 24), action: i && i.action === 'restore' ? 'restore' : 'apply' })) : []
   try { return await gamesSvc().run({ items }) } catch (e) { return gmFail(e) }
 })
-ipcMain.handle('games2-tune-all', async () => { try { return await gamesSvc().tuneAll() } catch (e) { return gmFail(e) } })
 ipcMain.handle('games2-undo-run', async (_, req) => { try { return await gamesSvc().undoRun({ runId: gmStr(req && req.runId, 40) }) } catch (e) { return gmFail(e) } })
 ipcMain.handle('games2-history', () => { try { return gamesSvc().history() } catch (e) { return gmFail(e) } })
 ipcMain.handle('games2-launch', async (_, req) => { try { return await gamesSvc().launch({ gameId: gmStr(req && req.gameId, 120) }) } catch (e) { return gmFail(e) } })
@@ -11894,22 +11813,6 @@ ipcMain.handle('gameauto-exclusion', async (_, req) => {
 })
 ipcMain.handle('gameauto-retry', async (_, what) => { try { return await gameAutoSvc().retry(what === 'shield' ? 'shield' : 'updateGuard') } catch (e) { return gmFail(e) } })
 
-// Older channel names keep working and answer through the service.
-ipcMain.handle('start-game-watcher', async () => { const r = await gameAutoSvc().set({ watcher: true }); return r.ok ? { ok: true, status: 'started' } : r })
-ipcMain.handle('stop-game-watcher', async () => { const r = await gameAutoSvc().set({ watcher: false }); return r.ok ? { ok: true } : r })
-ipcMain.handle('toggle-update-guard', async (_, on) => { const r = await gameAutoSvc().set({ updateGuard: !!on }); return r.ok ? { ok: true, active: !!on } : r })
-ipcMain.handle('toggle-game-shield', async (_, on) => {
-  const r = await gameAutoSvc().set({ shield: !!on })
-  if (r.ok) gsUpdaterTasks(!!on).catch(() => {})
-  return r.ok ? { ok: true, active: !!on } : r
-})
-ipcMain.handle('get-game-shield-exclusions', async () => ({ ok: true, exclusions: gsSettings().exclusions }))
-ipcMain.handle('set-game-shield-exclusions', async (_, list) => {
-  const exclusions = GameShield.normalizeExclusions(list)
-  return saveSettings({ ...loadSettings(), gameShieldExclusions: exclusions }) ? { ok: true, exclusions } : { ok: false, error: 'settings_write_failed' }
-})
-
-
 // ─── Tweak Changelog ──────────────────────────────────────────────────────────
 let CHANGELOG_PATH = null
 let CLEANUP_HISTORY_PATH = null
@@ -12028,96 +11931,6 @@ ipcMain.handle('get-temp-size', async () => {
   else if (mb < 1024) { label = `${Math.round(mb)} MB`;  pct = Math.round((mb / 2048) * 100) }
   else                { label = `${(mb / 1024).toFixed(1)} GB`; pct = Math.min(100, Math.round((mb / 4096) * 100)) }
   return { bytes, mb: Math.round(mb), label, pct }
-})
-
-ipcMain.handle('get-disk-usage', async () => {
-  // Scan user folders for a quick size overview.
-  // AppData Local/Roaming are huge — use robocopy /L trick for instant size without recursing.
-  const userProfile = process.env.USERPROFILE || 'C:\\Users\\Default'
-  const safeProfile = escapePSSingleQuote(userProfile)
-  const r = await runPS(`
-    function Get-FolderSize($p) {
-      if (-not (Test-Path $p)) { return 0 }
-      $sum = (Get-ChildItem -Path $p -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
-      if ($sum) { return [long]$sum } else { return [long]0 }
-    }
-    $up = '${safeProfile}'
-    $results = @(
-      [PSCustomObject]@{ label='Downloads';       p=([IO.Path]::Combine($up,'Downloads'));       bytes=(Get-FolderSize ([IO.Path]::Combine($up,'Downloads'))) },
-      [PSCustomObject]@{ label='Desktop';         p=([IO.Path]::Combine($up,'Desktop'));         bytes=(Get-FolderSize ([IO.Path]::Combine($up,'Desktop'))) },
-      [PSCustomObject]@{ label='Documents';       p=([IO.Path]::Combine($up,'Documents'));       bytes=(Get-FolderSize ([IO.Path]::Combine($up,'Documents'))) },
-      [PSCustomObject]@{ label='Pictures';        p=([IO.Path]::Combine($up,'Pictures'));        bytes=(Get-FolderSize ([IO.Path]::Combine($up,'Pictures'))) },
-      [PSCustomObject]@{ label='Videos';          p=([IO.Path]::Combine($up,'Videos'));          bytes=(Get-FolderSize ([IO.Path]::Combine($up,'Videos'))) },
-      [PSCustomObject]@{ label='C:\\Windows\\Temp';  p='C:\\Windows\\Temp';  bytes=(Get-FolderSize 'C:\\Windows\\Temp') },
-      [PSCustomObject]@{ label='C:\\Windows\\SoftwareDistribution'; p='C:\\Windows\\SoftwareDistribution'; bytes=(Get-FolderSize 'C:\\Windows\\SoftwareDistribution') }
-    )
-    $filtered = @($results | Where-Object { $_.bytes -gt 0 })
-    if ($filtered.Count -eq 0) { Write-Output '[]' } else { $filtered | ConvertTo-Json -Compress }
-  `, 45000)
-  try {
-    const raw = JSON.parse(r.out?.trim() || '[]')
-    const arr = Array.isArray(raw) ? raw : [raw]
-    return arr
-      .map(e => ({ label: e.label, bytes: Number(e.bytes) || 0, path: e.p || '' }))
-      .sort((a, b) => b.bytes - a.bytes)
-  } catch { return [] }
-})
-
-ipcMain.handle('get-cleanup-history', () => {
-  try {
-    if (!CLEANUP_HISTORY_PATH || !fs.existsSync(CLEANUP_HISTORY_PATH)) return []
-    const entries = JSON.parse(fs.readFileSync(CLEANUP_HISTORY_PATH, 'utf8'))
-    return Array.isArray(entries) ? entries.slice(0, 30) : []
-  } catch { return [] }
-})
-
-ipcMain.handle('add-cleanup-history-entry', (_, { ts, freedBytes, itemCount, failedCount, diskFreeBytes } = {}) => {
-  try {
-    let entries = []
-    if (CLEANUP_HISTORY_PATH && fs.existsSync(CLEANUP_HISTORY_PATH)) {
-      try { entries = JSON.parse(fs.readFileSync(CLEANUP_HISTORY_PATH, 'utf8')) } catch {}
-    }
-    if (!Array.isArray(entries)) entries = []
-    entries.unshift({ ts: ts || Date.now(), freedBytes: freedBytes || 0, itemCount: itemCount || 0, failedCount: failedCount || 0, diskFreeBytes: diskFreeBytes || 0 })
-    if (entries.length > 30) entries = entries.slice(0, 30)
-    if (CLEANUP_HISTORY_PATH) writeFileAtomic(CLEANUP_HISTORY_PATH, JSON.stringify(entries), 'utf8')
-  } catch {}
-  return { ok: true }
-})
-
-ipcMain.handle('get-disk-projection', async () => {
-  try {
-    const r = await runPS(`Get-PSDrive C | Select-Object @{N='used';E={$_.Used}},@{N='free';E={$_.Free}} | ConvertTo-Json -Compress`, 10000)
-    const raw = JSON.parse(r.out?.trim() || 'null')
-    if (!raw) return null
-    const freeBytes  = Number(raw.free)  || 0
-    const usedBytes  = Number(raw.used)  || 0
-    const totalBytes = freeBytes + usedBytes
-    if (totalBytes === 0) return null
-    let projectedFullDate = null
-    try {
-      if (CLEANUP_HISTORY_PATH && fs.existsSync(CLEANUP_HISTORY_PATH)) {
-        const entries = JSON.parse(fs.readFileSync(CLEANUP_HISTORY_PATH, 'utf8'))
-        if (Array.isArray(entries) && entries.length >= 2) {
-          const oldest = entries[entries.length - 1]
-          const newest = entries[0]
-          const spanDays = (newest.ts - oldest.ts) / 86400000
-          // Only project when we have real disk snapshots from both ends and span > 7 days
-          if (spanDays >= 7 && oldest.diskFreeBytes > 0 && newest.diskFreeBytes > 0) {
-            const growthPerDay = (oldest.diskFreeBytes - newest.diskFreeBytes) / spanDays
-            if (growthPerDay > 0) {
-              const daysLeft = freeBytes / growthPerDay
-              if (daysLeft > 0 && daysLeft < 730) {
-                projectedFullDate = new Date(Date.now() + daysLeft * 86400000)
-                  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-              }
-            }
-          }
-        }
-      }
-    } catch {}
-    return { totalBytes, freeBytes, projectedFullDate }
-  } catch { return null }
 })
 
 // ─── Cleanup ─────────────────────────────────────────────────────────────
@@ -12600,7 +12413,6 @@ ipcMain.handle('power2-price-set', (_, req) => { try { return powerSvc().priceSe
 ipcMain.handle('power2-sessions-clear', () => { try { return powerSvc().sessionsClear() } catch (e) { return pwFail(e) } })
 app.on('will-quit', () => { try { _power && _power.shutdown() } catch {} })
 
-
 // ─── Network (lib/network): one catalog, one read-only probe, journaled run + read-back, checkup, live route trace ─────────────────
 // docs/NETWORK_EVIDENCE.md. State lives in jt_network.json; every change goes through journalSvc().applyBatch (label 'network').
 const Network2 = require('./lib/network')
@@ -12653,7 +12465,6 @@ ipcMain.handle('net2-dns-set', async (_, req) => {
 ipcMain.handle('net2-checkup', async () => { try { await netApplicRefresh(); return await networkSvc().checkup() } catch (e) { return netFail(e) } })
 ipcMain.handle('net2-route-start', async (_, req) => { try { return await networkSvc().routeStart(req && typeof req.host === 'string' ? req.host.slice(0, 253) : '') } catch (e) { return netFail(e) } })
 ipcMain.handle('net2-route-stop', () => { try { return networkSvc().routeStop() } catch (e) { return netFail(e) } })
-ipcMain.handle('net2-route-snapshot', () => { try { return networkSvc().routeSnapshot() } catch (e) { return netFail(e) } })
 ipcMain.handle('net2-history', () => { try { return networkSvc().history() } catch { return { ok: false, error: 'history-failed' } } })
 ipcMain.handle('net2-undo', async (_, req) => {
   const t = (req && req.target) || {}, target = {}
@@ -12688,7 +12499,6 @@ ipcMain.handle('debloat2-run', async (_, req) => {
   } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) } }
 })
 ipcMain.handle('debloat2-abort', () => ({ ok: debloatSvc().abort() }))
-ipcMain.handle('debloat2-summary', () => ({ ok: true, summary: debloatSvc().summary() }))
 ipcMain.handle('debloat2-prefs-set', (_, p) => ({ ok: true, prefs: debloatSvc().setPrefs(p || {}) }))
 ipcMain.handle('debloat2-guard-set', (_, mode) => {
   if (mode !== 'off' && !requiresPremium('debloat2-guard-set')) return { ok: false, reason: 'premium_required' }
@@ -12817,7 +12627,6 @@ ipcMain.handle('diag2-export-save', async (_, req) => {
   if (r.canceled || !r.filePath) return { ok: false, canceled: true }
   try { fs.writeFileSync(r.filePath, html, 'utf8'); return { ok: true, path: r.filePath } } catch (e) { return { ok: false, error: 'write-failed' } }
 })
-
 
 // ─── Pulse (lib/pulse): Flow. One engine behind the tab, the Cockpit window and the in-game HUD ─────────────
 // docs/PULSE_EVIDENCE.md. Frames come from the PresentMon tap in spawnPresentMon; window prefs live in jt_pulse.json;
@@ -13511,84 +13320,6 @@ ipcMain.handle('bios-cstates', async (_, { action } = {}) => {
   return bad ? { ok: false, error: String(bad.err || bad.out || 'powercfg_failed').slice(0, 200) } : { ok: true }
 })
 
-ipcMain.handle('get-ram-info', async () => {
-  const r = await runPS(`
-    $sticks = Get-CimInstance Win32_PhysicalMemory -EA SilentlyContinue
-    foreach ($s in $sticks) {
-      $cap = [math]::Round($s.Capacity / 1GB, 0)
-      Write-Output "SLOT=$($s.DeviceLocator)|$cap|$($s.Speed)|$($s.ConfiguredClockSpeed)|$($s.Manufacturer)|$($s.PartNumber)|$($s.ConfiguredVoltage)|$($s.MinVoltage)|$($s.MaxVoltage)|$($s.SMBIOSMemoryType)"
-    }
-  `, 10000)
-  const sticks = r.out.split('\n').filter(l => l.startsWith('SLOT=')).map(l => {
-    const [slot, cap, rated, actual, mfr, part, volt, minV, maxV, memType] = l.replace('SLOT=', '').split('|')
-    return {
-      slot: slot?.trim() || '', cap: parseInt(cap) || 0, rated: parseInt(rated) || 0,
-      actual: parseInt(actual) || 0, mfr: mfr?.trim() || '', part: part?.trim() || '',
-      volt: parseInt(volt) || 0, minV: parseInt(minV) || 0, maxV: parseInt(maxV) || 0,
-      ddr5: parseInt(memType) === 34
-    }
-  })
-  return { ok: r.ok, sticks }
-})
-
-ipcMain.handle('ryzenadj-read', async () => {
-  const ryzenadj = assetPath('assets', 'ryzenadj', 'ryzenadj.exe')
-  if (!fs.existsSync(ryzenadj)) return { ok: false, error: 'not_found' }
-  const r = await runCmd(`"${ryzenadj}" --info`)
-  const parse = (key) => parseFloat(r.out.match(new RegExp(key + '\\s*\\[\\S+\\]\\s+([\\d.]+)'))?.[1] || '0')
-  return {
-    ok: r.ok || r.out.length > 0,
-    ppt: parse('PPT LIMIT FAST'),
-    tdc: parse('TDC LIMIT SLOW'),
-    edc: parse('EDC LIMIT SLOW'),
-  }
-})
-
-ipcMain.handle('ryzenadj-apply', async (_, p) => {
-  if (!requiresPremium('ryzenadj-apply')) return { ok: false, error: 'premium_required' }
-  const ryzenadj = assetPath('assets', 'ryzenadj', 'ryzenadj.exe')
-  if (!fs.existsSync(ryzenadj)) return { ok: false, error: 'not_found' }
-  const { ppt, tdc, edc, stapm, tctl, fclk, curve } = p || {}
-  const args = []
-  // Hard bounds: values outside them are rejected, never clamped silently, so a bad value can't reach the SoC.
-  const num = (v, min, max) => (v === undefined || v === null || v === 0) ? undefined : V.inRange(v, min, max)
-  const lim = { ppt: num(ppt, 1, 250), tdc: num(tdc, 1, 250), edc: num(edc, 1, 300), stapm: num(stapm, 1, 250), tctl: num(tctl, 40, 105), fclk: num(fclk, 400, 3000), curve: num(curve, -50, 30) }
-  for (const [k, v] of Object.entries(lim)) if (v === null) return { ok: false, error: `${k}_out_of_range` }
-  if (lim.ppt)   args.push(`--ppt-limit-fast=${Math.round(lim.ppt * 1000)}`)
-  if (lim.tdc)   args.push(`--tdc-limit-slow=${Math.round(lim.tdc * 1000)}`)
-  if (lim.edc)   args.push(`--edc-limit-slow=${Math.round(lim.edc * 1000)}`)
-  if (lim.stapm) args.push(`--stapm-limit=${Math.round(lim.stapm * 1000)}`)
-  if (lim.tctl)  args.push(`--tctl-temp=${Math.round(lim.tctl)}`)
-  if (lim.fclk)  args.push(`--min-fclk-frequency=${Math.round(lim.fclk)}`)
-  if (lim.curve) args.push(`--set-coall=${Math.round(lim.curve)}`)
-  if (!args.length) return { ok: false, error: 'No values provided' }
-  const r = await runFile(ryzenadj, args)
-  return { ok: r.ok, error: r.ok ? null : (r.err || r.out || 'RyzenAdj failed') }
-})
-
-ipcMain.handle('fancontrol-start', async (_, minimized) => {
-  const exe = assetPath('assets', 'fancontrol', 'FanControl.exe')
-  if (!fs.existsSync(exe)) return { ok: false, error: 'not_found' }
-  try {
-    const args = minimized ? ['-m'] : []
-    const proc = spawn(exe, args, { cwd: assetPath('assets', 'fancontrol'), detached: true, windowsHide: false, stdio: 'ignore' })
-    proc.unref()
-    return { ok: true }
-  } catch (e) { return { ok: false, error: e.message } }
-})
-
-ipcMain.handle('fancontrol-stop', async () => {
-  try { require('child_process').execSync('taskkill /f /im FanControl.exe', { stdio: 'ignore' }); return { ok: true } }
-  catch { return { ok: false } }
-})
-
-ipcMain.handle('fancontrol-status', async () => {
-  try {
-    const out = require('child_process').execSync('tasklist /fi "imagename eq FanControl.exe" /fo csv /nh', { encoding: 'utf8' })
-    return { running: out.includes('FanControl.exe') }
-  } catch { return { running: false } }
-})
-
 ipcMain.handle('cpuz-read-timings', async () => {
   const exe = assetPath('assets', 'cpuz', 'cpuz_x64.exe')
   if (!fs.existsSync(exe)) return { ok: false, error: 'not_found' }
@@ -13686,69 +13417,6 @@ try {
     }
     return { ok: true, fans: toArr(d.fans), powers: toArr(d.powers), volts: toArr(d.volts) }
   } catch { return { ok: false, fans: [], powers: [], volts: [] } }
-})
-
-ipcMain.handle('get-driver-info', async () => {
-  const r = await runPS(`
-$drivers = Get-CimInstance Win32_PnPSignedDriver |
-  Where-Object { $_.DeviceClass -in @('DISPLAY','NET','MEDIA','SYSTEM') -and
-    $_.Manufacturer -and $_.Manufacturer -ne 'Microsoft' -and
-    $_.Manufacturer -ne '(Standard system devices)' -and $_.DeviceName } |
-  Select-Object DeviceName, Manufacturer, DriverVersion, DriverDate, DeviceClass |
-  Sort-Object DeviceClass
-$drivers | ConvertTo-Json -Depth 2 -Compress
-  `, 15000)
-  let drivers = []
-  try { drivers = JSON.parse(r.out.trim() || '[]') } catch {}
-  if (!Array.isArray(drivers)) drivers = [drivers]
-  return { ok: true, drivers }
-})
-
-ipcMain.handle('run-benchmark', async () => {
-  const r = await runPS(`
-$count = 0
-$limit = [DateTime]::Now.AddSeconds(10)
-while ([DateTime]::Now -lt $limit) {
-  for ($n = 2; $n -lt 3000; $n++) {
-    $isPrime = $true
-    for ($i = 2; $i -le [Math]::Sqrt($n); $i++) { if ($n % $i -eq 0) { $isPrime = $false; break } }
-    if ($isPrime) { $count++ }
-  }
-}
-Write-Output "SCORE=$count"
-  `, 25000)
-  const score = parseInt(r.out.match(/SCORE=(\d+)/)?.[1] || '0')
-  if (!score) return { ok: false, error: r.err || 'No score returned' }
-  return { ok: true, score }
-})
-
-ipcMain.handle('get-temps', async () => {
-  await ensureLhm()
-  const r = await runPS(`
-$ns = 'root\\LibreHardwareMonitor'
-$sensors = try { Get-WmiObject -Namespace $ns -Class Sensor -EA Stop } catch { $null }
-if (-not $sensors) { Write-Output "LHM_UNAVAILABLE=1"; exit }
-$cpuTemp  = ($sensors | Where-Object { $_.SensorType -eq 'Temperature' -and $_.Name -match 'CPU Package|Core Average|CPU' } | Sort-Object Value -Desc | Select-Object -First 1).Value
-$gpuTemp  = ($sensors | Where-Object { $_.SensorType -eq 'Temperature' -and ($_.Identifier -match '/gpu' -or $_.Name -match 'GPU Core|GPU') } | Sort-Object Value -Desc | Select-Object -First 1).Value
-$cpuLoad  = ($sensors | Where-Object { $_.SensorType -eq 'Load' -and $_.Name -match 'CPU Total' } | Select-Object -First 1).Value
-$gpuLoad  = ($sensors | Where-Object { $_.SensorType -eq 'Load' -and ($_.Identifier -match '/gpu' -or $_.Name -match 'GPU Core') } | Select-Object -First 1).Value
-$gpuVram  = ($sensors | Where-Object { $_.SensorType -eq 'SmallData' -and $_.Name -match 'GPU Memory Used' } | Select-Object -First 1).Value
-Write-Output "CPU_TEMP=$cpuTemp"
-Write-Output "GPU_TEMP=$gpuTemp"
-Write-Output "CPU_LOAD=$cpuLoad"
-Write-Output "GPU_LOAD=$gpuLoad"
-Write-Output "GPU_VRAM_USED=$gpuVram"
-  `, 8000)
-  if (r.out.includes('LHM_UNAVAILABLE')) return { ok: false, reason: 'lhm_not_running' }
-  const get = (k) => parseFloat(r.out.match(new RegExp(k + '=([\\d.]+)'))?.[1] || '0')
-  return {
-    ok: true,
-    cpuTemp:     get('CPU_TEMP'),
-    gpuTemp:     get('GPU_TEMP'),
-    cpuLoad:     get('CPU_LOAD'),
-    gpuLoad:     get('GPU_LOAD'),
-    gpuVramUsed: get('GPU_VRAM_USED'),
-  }
 })
 
 // ─── Thermal Throttle Detective ──────────────────────────────────────────────
@@ -13955,7 +13623,6 @@ app.whenReady().then(() => { startHistorySampler() }).catch(() => {})
 const ARIA_WINDOW      = 30   // samples for baseline (30 × 2s = 60s rolling)
 const ARIA_SAMPLE_MS   = 2000
 const ARIA_COOLDOWN_MS = 30000 // minimum ms between anomaly notifications
-const ARIA_MAX_INSIGHTS = 50   // max stored causal insights
 
 let _ariaEnabled        = false
 let _ariaTimer          = null
@@ -13981,48 +13648,6 @@ const PRESENTMON_EXE = assetPath('assets', 'presentmon', 'PresentMon.exe')
 
 function presentMonAvailable() {
   try { return fs.existsSync(PRESENTMON_EXE) } catch { return false }
-}
-
-function parsePresentMonCsv(csvPath) {
-  try {
-    if (!fs.existsSync(csvPath)) return null
-    const lines = fs.readFileSync(csvPath, 'utf8').trim().split('\n')
-    if (lines.length < 3) return null
-    const header = lines[0].split(',').map(h => h.trim())
-    const msIdx = header.findIndex(h => /MsBetweenPresents|msFrameTime|msBetweenPresents/i.test(h))
-    if (msIdx === -1) return null
-    const frameTimes = lines.slice(1)
-      .map(l => parseFloat(l.split(',')[msIdx]))
-      .filter(v => !isNaN(v) && v > 0 && v < 1000)
-    if (frameTimes.length < 10) return null
-    frameTimes.sort((a, b) => a - b)
-    const n = frameTimes.length
-    const mean = frameTimes.reduce((s, v) => s + v, 0) / n
-    const p1Low  = frameTimes[Math.floor(n * 0.99)]  // 1% low (99th percentile frame time)
-    const p01Low = frameTimes[Math.floor(n * 0.999)] // 0.1% low (99.9th percentile)
-    return { mean: Math.round(mean * 100) / 100, p1Low: Math.round(p1Low * 100) / 100, p01Low: Math.round(p01Low * 100) / 100, samples: n }
-  } catch { return null }
-}
-
-function parsePresentMonCsvFromBuffer(buf) {
-  try {
-    if (!buf || buf.length < 3) return null
-    const header = buf[0].split(',').map(h => h.trim())
-    const msIdx = header.findIndex(h => /MsBetweenPresents|msFrameTime|msBetweenPresents/i.test(h))
-    if (msIdx === -1) return null
-    const frameTimes = buf.slice(1)
-      .map(l => parseFloat(l.split(',')[msIdx]))
-      .filter(v => !isNaN(v) && v > 0 && v < 1000)
-    if (frameTimes.length < 10) return null
-    frameTimes.sort((a, b) => a - b)
-    const n = frameTimes.length
-    const mean = frameTimes.reduce((s, v) => s + v, 0) / n
-    const p1Slice  = frameTimes.slice(Math.floor(n * 0.99))
-    const p1Low    = p1Slice.reduce((s, v) => s + v, 0) / p1Slice.length
-    const p01Slice = frameTimes.slice(Math.floor(n * 0.999))
-    const p01Low   = p01Slice.reduce((s, v) => s + v, 0) / p01Slice.length
-    return { mean: Math.round(mean * 100) / 100, p1Low: Math.round(p1Low * 100) / 100, p01Low: Math.round(p01Low * 100) / 100, samples: n }
-  } catch { return null }
 }
 
 function parsePresentMonBuffer(buf, maxLines) {
@@ -14082,13 +13707,6 @@ function ariaLoadInsights() {
   try {
     const s = loadSettings()
     if (Array.isArray(s.aria_insights)) _ariaInsights = s.aria_insights
-  } catch {}
-}
-function ariaSaveInsights() {
-  try {
-    const s = loadSettings()
-    s.aria_insights = _ariaInsights.slice(-ARIA_MAX_INSIGHTS)
-    saveSettings(s)
   } catch {}
 }
 
@@ -14327,7 +13945,6 @@ ipcMain.handle('close-fps-hud-settings', () => {
   return { ok: true }
 })
 
-
 // ─── Update Guard / Game Shield ───────────────────────────────────────────────
 // Both are driven by the game session service (lib/gameauto): armed by their switch, applied when a game starts, put back when it ends.
 // Update Guard policy lives in lib/updateguard.js, Game Shield lists in lib/gameshield.js. docs/GAMEAUTO_EVIDENCE.md.
@@ -14565,14 +14182,6 @@ ipcMain.handle('blacklist-unknown-game', async (_, exe) => {
   return { ok: true }
 })
 
-ipcMain.handle('get-game-history', async () => {
-  const historyPath = path.join(app.getPath('userData'), 'game-history.json')
-  try {
-    const history = JSON.parse(fs.readFileSync(historyPath, 'utf8'))
-    return { ok: true, history }
-  } catch { return { ok: true, history: [] } }
-})
-
 ipcMain.handle('pulse-save-session', async (_, record) => {
   if (!requiresPremium('pulse-save-session')) return { ok: false }
   if (!record || typeof record !== 'object') return { ok: false }
@@ -14586,23 +14195,6 @@ ipcMain.handle('pulse-save-session', async (_, record) => {
 })
 
 // ─── Thermal Status ───────────────────────────────────────────────────────────
-ipcMain.handle('thermal-get-status', async () => {
-  // Caller accesses: tempR?.lastTick?.cpuTemp
-  // Use _lastMetrics if available (populated by the metrics polling loop)
-  if (_lastMetrics?.cpuTemp) {
-    return { ok: true, lastTick: { cpuTemp: _lastMetrics.cpuTemp } }
-  }
-  // Fallback: query LHM directly
-  const r = await runPS(`
-$ns = 'root\\LibreHardwareMonitor'
-$s = try { Get-WmiObject -Namespace $ns -Class Sensor -EA Stop } catch { $null }
-if (-not $s) { Write-Output "UNAVAILABLE=1"; exit }
-$cpuTemp = ($s | Where-Object { $_.SensorType -eq 'Temperature' -and $_.Name -match 'CPU Package|Core Average|CPU' } | Sort-Object Value -Desc | Select-Object -First 1).Value
-Write-Output "CPU_TEMP=$cpuTemp"
-  `, 6000)
-  const cpuTemp = parseFloat(r.out.match(/CPU_TEMP=([\d.]+)/)?.[1] || '0')
-  return { ok: true, lastTick: cpuTemp > 0 ? { cpuTemp: Math.round(cpuTemp) } : null }
-})
 
 // ─── Cleanup Extended ────────────────────────────────────────────────────────
 ipcMain.handle('scan-phantom-apps', async () => {
@@ -14836,7 +14428,6 @@ async function detectMissingRuntimesCore() {
   // Caller reads: runtimeData.missing.map(k => featureLabels[k] || k) — needs array of id strings
   return { ok: true, runtimes: checks, missing: checks.filter(c => !c.installed).map(c => c.id) }
 }
-ipcMain.handle('detect-missing-runtimes', (_, ...a) => detectMissingRuntimesCore(...a))
 
 ipcMain.handle('prepare-ddu-reinstall', async () => {
   if (!requiresPremium('prepare-ddu-reinstall')) return { ok: false, reason: 'premium_required' }
@@ -14893,7 +14484,6 @@ async function installRuntimesCore(rawItems = []) {
   }
   return { ok: results.some(r => r.ok) || results.length === 0 }
 }
-ipcMain.handle('install-runtimes', (_, ...a) => installRuntimesCore(...a))
 
 // ─── Tweak Diff Snapshot ──────────────────────────────────────────────────────
 ipcMain.handle('tweak-diff-snapshot', async (_, id) => {
@@ -14913,36 +14503,3 @@ ipcMain.handle('tweak-diff-snapshot', async (_, id) => {
 })
 
 // ─── Ryzen AutoTune ───────────────────────────────────────────────────────────
-ipcMain.handle('ryzen-auto-tune', async () => {
-  if (!requiresPremium('ryzen-auto-tune')) return { ok: false, reason: 'premium_required' }
-  // Verify CPU is AMD before running ryzenadj — it will fail on Intel/ARM
-  const vendorR = await runPS(`(Get-WmiObject Win32_Processor | Select-Object -First 1).Manufacturer`, 4000)
-  if (!vendorR.ok || !vendorR.out.toLowerCase().includes('amd')) return { ok: false, error: 'not_amd' }
-  const ryzenadj = assetPath('assets', 'ryzenadj', 'ryzenadj.exe')
-  if (!fs.existsSync(ryzenadj)) return { ok: false, error: 'ryzenadj_not_found' }
-  // Read current limits
-  const r = await runCmd(`"${ryzenadj}" --info`)
-  // Use null fallback so a legitimate 0W reading doesn't trigger read_failed
-  const parse = (key) => { const m = r.out.match(new RegExp(key + '\\s*\\[\\S+\\]\\s+([\\d.]+)')); return m ? parseFloat(m[1]) : null }
-  const currentPpt   = parse('PPT LIMIT FAST')
-  const currentTdc   = parse('TDC LIMIT SLOW')
-  const currentEdc   = parse('EDC LIMIT SLOW')
-  const currentStapm = parse('STAPM LIMIT')
-  const currentTctl  = parse('THM LIMIT CORE')
-  if (currentPpt === null || r.out.length < 50) return { ok: false, error: 'read_failed' }
-  // Recommend safe +10% headroom on power limits; keep thermal limit at its current safe value
-  const recPpt   = Math.round(Math.min(currentPpt   * 1.1, 200) * 10) / 10
-  const recTdc   = Math.round(Math.min(currentTdc   * 1.1, 120) * 10) / 10
-  const recEdc   = Math.round(Math.min(currentEdc   * 1.1, 140) * 10) / 10
-  const recStapm = Math.round(Math.min(currentStapm * 1.1, 180) * 10) / 10
-  const recTctl  = currentTctl > 0 ? currentTctl : 95  // don't raise thermal limit
-  const delta = recPpt - currentPpt
-  const reason = delta > 0
-    ? `Power budget increased by ${Math.round(delta)}W — expect improved sustained performance`
-    : 'Already at recommended limits — no change needed'
-  return {
-    ok: true,
-    recommended: { ppt: recPpt, tdc: recTdc, edc: recEdc, stapm: recStapm, tctl: recTctl, reason },
-    current: { ppt: currentPpt, tdc: currentTdc, edc: currentEdc, stapm: currentStapm, tctl: currentTctl },
-  }
-})
