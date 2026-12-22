@@ -1,0 +1,40 @@
+'use strict'
+// Windows PowerShell and console tools write in the OEM code page. A garbled "ä" breaks paths, and the journal would write the
+// garbled value back on Undo, so both runners ask for UTF-8.
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('fs')
+const path = require('path')
+const { exec } = require('child_process')
+const { runFile, psEncoded, utf8Args, PS_UTF8, CMD_UTF8 } = require('../lib/shell')
+const ledger = require('../lib/perf/spawn-ledger')
+
+const NAME = 'Järvi Åke Öhman'
+const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8')
+const win = { skip: process.platform !== 'win32' }
+
+test('PowerShell output keeps Finnish letters', win, async () => {
+  const r = await runFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `'${NAME}'`])
+  assert.strictEqual(r.out, NAME)
+})
+
+test('console tool output keeps Finnish letters', win, async () => {
+  const out = await new Promise(res => exec(CMD_UTF8 + `powershell -NoProfile -Command "[Console]::Out.Write([string][char]0xE4 + [char]0xF6)"`, { windowsHide: true }, (e, o) => res(o)))
+  assert.strictEqual(out, 'äö')
+})
+
+test('only PowerShell commands are changed, and encoded scripts carry the line too', () => {
+  assert.deepStrictEqual(utf8Args('netsh.exe', ['-Command', 'x']), ['-Command', 'x'])
+  assert.deepStrictEqual(utf8Args('C:\\a\\powershell.exe', ['-NoProfile', '-Command', 'x']), ['-NoProfile', '-Command', PS_UTF8 + 'x'])
+  assert.strictEqual(Buffer.from(psEncoded('x'), 'base64').toString('utf16le'), PS_UTF8 + 'x')
+})
+
+test('main.js uses them in both runners', () => {
+  assert.match(main, /'-Command', PS_UTF8 \+ command/)
+  assert.match(main, /exec\(CMD_UTF8 \+ cmd,/)
+})
+
+test('the spawn counter still names the real program', () => {
+  assert.strictEqual(ledger.exeName(CMD_UTF8 + 'reg query HKCU\\X'), 'reg')
+  assert.strictEqual(ledger.cmdLabel(CMD_UTF8 + 'reg query HKCU\\X'), 'reg: query HKCU\\X')
+})

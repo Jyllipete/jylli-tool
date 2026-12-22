@@ -217,7 +217,7 @@ let _pathScanBusy = false, _pathScanAt = 0
 function _pathScanMaybe() {
   if (_pathScanBusy || Date.now() - _pathScanAt < 60000) return
   _pathScanBusy = true; _pathScanAt = Date.now()
-  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS_UTF8 +
     `Get-Process | ForEach-Object { $n = $_.Name.ToLower() + ".exe"; $n; if ($_.Path -match 'steamapps.common|Epic Games|GOG Galaxy.Games|GOG Games|XboxGames|Riot Games') { '@@' + $n + '|' + $_.Path } }`
   ], { windowsHide: true, timeout: 8000 }, (err, stdout) => {
     _pathScanBusy = false
@@ -461,7 +461,7 @@ const { isStrictSubpath, topFolderUnder } = require('./lib/paths')
 const dnsSetDhcp   = a => runFile('netsh.exe', ['interface', 'ip', 'set', 'dns', `name=${a}`, 'dhcp'])
 const dnsSetStatic = (a, ip) => V.isIp(ip) ? runFile('netsh.exe', ['interface', 'ip', 'set', 'dns', `name=${a}`, 'static', ip, 'primary']) : Promise.resolve({ ok: false })
 const dnsAddServer = (a, ip) => V.isIp(ip) ? runFile('netsh.exe', ['interface', 'ip', 'add', 'dns', `name=${a}`, ip, 'index=2']) : Promise.resolve({ ok: false })
-const { runFile } = require('./lib/shell')
+const { runFile, psEncoded, PS_UTF8, CMD_UTF8 } = require('./lib/shell')
 const { writeFileAtomic } = require('./lib/atomic-write')
 // Current DNS servers of one adapter as a journal state: 'dhcp' (nothing set by hand) or the static list, read from the
 // adapter's Tcpip interface key so it does not depend on the Windows display language.
@@ -1357,7 +1357,7 @@ function _runPSRaw(command, timeoutMs = 30000) {
   return new Promise((resolve) => {
     const args = [
       '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden',
-      '-ExecutionPolicy', 'Bypass', '-Command', command
+      '-ExecutionPolicy', 'Bypass', '-Command', PS_UTF8 + command
     ]
     const t0 = Date.now()
     execFile('powershell.exe', args, {
@@ -1410,7 +1410,7 @@ function runPS(command, timeoutMs = 30000) {
 // Run a simple cmd/system binary (sc, bcdedit, netsh, etc.) fully hidden
 function runCmd(cmd, timeoutMs = 30000) {
   return new Promise((resolve) => {
-    exec(cmd, {
+    exec(CMD_UTF8 + cmd, {
       windowsHide: true,
       timeout: timeoutMs
     }, (err, stdout, stderr) => {
@@ -11800,7 +11800,7 @@ function cpumemSvc() {
       gameNames: () => GAME_DATABASE.map(g => g.exe),
       emit: cuSend,
       spawnLive: ({ script, onLine, onExit }) => {
-        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
         ps.stdout.setEncoding('utf8')
         ps.stdout.on('data', onLine)
         ps.on('exit', onExit); ps.on('error', onExit)
@@ -11880,7 +11880,7 @@ function latencySvc() {
       },
       emit: cuSend,
       spawnLive: ({ script, env, session, onData, onExit }) => {
-        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...env } })
+        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...env } })
         const removeSession = () => { runFile('logman.exe', ['stop', session, '-ets'], { timeout: 8000 }).catch(() => {}) }
         let ended = false
         const finish = () => { if (ended) return; ended = true; onExit() }
@@ -11956,7 +11956,7 @@ function gpuSvc() {
       hub: keys => Object.fromEntries(keys.map(k => [k, _hub.value(k)])),
       power: () => powerLimitSvc().get(),
       emit: cuSend,
-      spawnLive: ({ script, onLine, onExit }) => spawnTool('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { onLine, onExit }),
+      spawnLive: ({ script, onLine, onExit }) => spawnTool('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { onLine, onExit }),
       spawnSmi: ({ args, onLine, onExit }) => (fs.existsSync(Smi.exePath()) ? spawnTool(Smi.exePath(), args, { onLine, onExit }) : { kill() {} }),
     })
   }
@@ -12036,7 +12036,7 @@ function powerSvc() {
       gameName: () => _systemContext.gameName || null,
       hub: keys => Object.fromEntries(keys.map(k => [k, _hub.value(k)])),
       emit: cuSend,
-      spawnLive: ({ script, onLine, onExit }) => spawnTool('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { onLine, onExit }),
+      spawnLive: ({ script, onLine, onExit }) => spawnTool('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { onLine, onExit }),
       spawnSmi: ({ args, onLine, onExit }) => (fs.existsSync(Smi.exePath()) ? spawnTool(Smi.exePath(), args, { onLine, onExit }) : { kill() {} }),
     })
   }
