@@ -46,3 +46,12 @@ test('the system file check reads sfc, which writes UTF-16', () => {
 test('the 32-bit Program Files folder is written so PowerShell expands it with its space', () => {
   assert.doesNotMatch(main, /\$env:ProgramFiles\(x86\)/)
 })
+
+test('Steam\'s library files are read as UTF-8, so a library folder with "ä" in its name is found', () => {
+  const root = path.join(__dirname, '..')
+  for (const f of ['lib/auto-opti/probes2.js', 'lib/fivem/locate.js', 'main.js']) {
+    for (const line of fs.readFileSync(path.join(root, f), 'utf8').split('\n')) {
+      if (/Get-Content \$(vdf|manifest)\b|Get-Content \$m[ |]/.test(line)) assert.match(line, /Get-Content \$\w+[^|)]*-Encoding UTF8/, f)
+    }
+  }
+})

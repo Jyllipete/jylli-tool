@@ -5992,7 +5992,7 @@ const TWEAKS = {
             $steamBase = (Get-ItemProperty 'HKLM:\\SOFTWARE\\WOW6432Node\\Valve\\Steam' -EA Stop).InstallPath
             $manifest = Join-Path $steamBase 'steamapps\\appmanifest_271590.acf'
             if (Test-Path $manifest) {
-              $line = Get-Content $manifest | Where-Object { $_ -match '"installdir"' } | Select-Object -First 1
+              $line = Get-Content $manifest -Encoding UTF8 | Where-Object { $_ -match '"installdir"' } | Select-Object -First 1
               if ($line -match '"installdir"\\s+"([^"]+)"') {
                 $p = Join-Path (Join-Path $steamBase 'steamapps\\common') $matches[1]
               }
