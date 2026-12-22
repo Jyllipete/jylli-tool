@@ -59,7 +59,7 @@
 .hm-pillar-i { grid-row: 1; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--hm-fg); background: rgba(var(--hm-rgb), .12); font-size: 13px; }
 .hm-pillar-t { display: flex; flex-direction: column; min-width: 0; }
 .hm-pillar-n { font-size: var(--fs-3); font-weight: 600; color: var(--j-t1); }
-.hm-pillar-d { font-size: var(--fs-1); color: var(--j-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-pillar-d { font-size: var(--fs-1); color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .hm-pillar-v { display: flex; align-items: baseline; gap: 2px; font-size: var(--fs-5); color: var(--j-t1); }
 .hm-pillar-v small { font-size: var(--fs-1); color: var(--j-t3); }
 .hm-na { font-size: var(--fs-1); color: var(--j-t3); font-style: italic; }
@@ -96,7 +96,7 @@
 .hm-next-r:hover { background: var(--j-hover); color: var(--j-t1); }
 .hm-next-r:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 .hm-next-i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--j-hover); font-size: 11px; color: var(--j-t2); }
-.hm-next-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-next-t { white-space: normal; overflow-wrap: break-word; }
 
 .hm-next-c { font-size: 10px; color: var(--j-t3); }
 

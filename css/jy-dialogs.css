@@ -267,7 +267,7 @@
   opacity: 0; transition: opacity var(--dur-short) var(--ease-default);
 }
 .wn-sidebar-item.active .wn-sidebar-dot { opacity: 1; }
-.wn-sidebar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wn-sidebar-label { white-space: normal; overflow-wrap: break-word; }
 .wn-content { flex: 1; overflow-y: auto; padding: 18px 22px; }
 .wn-content::-webkit-scrollbar { width: 4px; }
 .wn-content::-webkit-scrollbar-track { background: transparent; }

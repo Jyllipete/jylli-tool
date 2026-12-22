@@ -10,7 +10,7 @@ LANG.en.fivem2 = {
   ago_now: 'just now', ago_min: '{n} min ago', ago_hour: '{n} h ago', ago_day: '{n} d ago',
 
   // servers
-  servers: 'Servers', noServers: 'No server yet. Add the one you play on.', addLabel: 'cfx.re/join link or IP:port', addPlaceholder: 'cfx.re/join/abc123 or 1.2.3.4:30120', add: 'Add', adding: 'Adding…',
+  servers: 'Servers', noServers: 'No server yet. Add the one you play on.', addLabel: 'cfx.re/join link or IP:port', addPlaceholder: 'Join link or IP:port', add: 'Add', adding: 'Adding…',
   'addErr_bad-input': 'That is not a join link or an address.', 'addErr_bad-code': 'That join code does not look right.',
   addErr_unresolved: 'The join link did not resolve to a server.', 'addErr_too-many': 'You can save up to 12 servers. Remove one first.', addErr_network: 'Could not reach the server list. Check your connection and try again.',
   removeServer: 'Remove {name}', rm_title: 'Remove this server?', rm_body: '{name} is removed from your list. Your session recordings are kept.', rm_ok: 'Remove',

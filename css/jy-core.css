@@ -357,7 +357,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .ping-val.ok      { color: var(--warning); }
 .ping-val.bad     { color: var(--danger); }
 .ping-val.pending { color: var(--muted); }
-.diff-key { color: var(--gray); font-family: monospace; font-size: 11px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diff-key { color: var(--gray); font-family: monospace; font-size: 11px; max-width: 220px; white-space: normal; overflow-wrap: break-word; }
 .diff-key-path { color: var(--muted); font-size: 11px; }
 .diff-val { font-family: monospace; color: var(--white); font-size: 11px; }
 .diff-before { color: var(--muted); }

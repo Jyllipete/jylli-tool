@@ -66,7 +66,7 @@
   transition: border-color calc(160ms * var(--motion-scale, 1)), background calc(160ms * var(--motion-scale, 1)); }
 .jh-row:hover { border-color: rgba(var(--c-accent-rgb), .4); background: rgba(var(--c-accent-rgb), .06); }
 .jh-row:focus-visible, .jh-cta:focus-visible, .jh-sec:focus-visible { outline: 2px solid var(--c-accent-ring); outline-offset: 2px; }
-.jh-row-name { font-size: var(--font-size-md); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jh-row-name { font-size: var(--font-size-md); font-weight: 500; white-space: normal; overflow-wrap: break-word; }
 .jh-bar { height: 4px; border-radius: 2px; background: var(--j-line-strong); overflow: hidden; }
 .jh-bar i, .jh-bar svg.j-ic { display: block; height: 100%; border-radius: inherit; background: var(--c-accent-fg); transition: width calc(500ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out); }
 .jh-bar svg.j-ic { width: 1.2em; height: 1.2em; }
@@ -161,7 +161,7 @@
 /* ───────── sticky action bar ───────── */
 .tk-actions { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-top: 4px; padding: 14px 4px 4px;
   background: linear-gradient(to top, var(--j-layer) 62%, transparent); }
-.tk-actions-sum { flex: 1; min-width: 0; font-size: var(--font-size-md); color: var(--j-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-actions-sum { flex: 1; min-width: 0; font-size: var(--font-size-md); color: var(--j-t2); white-space: normal; overflow-wrap: break-word; }
 .tk-actions-gh { display: flex; gap: 6px; }
 .tk-seg { align-self: flex-start; }
 

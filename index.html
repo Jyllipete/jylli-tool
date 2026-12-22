@@ -2409,7 +2409,7 @@ function genUpdateRebootBar() {
     })
     const namesStr = names.join(', ')
     const truncated = namesStr.length > 60 ? namesStr.slice(0, 57) + '…' : namesStr
-    label.innerHTML = `${tUI('genRebootBarLabel').replace('{n}', pending.length)}<span class="note-sm note-soft">${truncated}</span>`
+    label.innerHTML = `${tUI('genRebootBarLabel').replace('{n}', pending.length)}<span class="note-sm note-soft" title="${escHtml(namesStr)}">${truncated}</span>`
   }
   if (btn) btn.textContent = tUI('genRebootBarBtn')
   bar.classList.add('visible')

@@ -473,7 +473,7 @@
 #page-content .u-row10 { display: flex; align-items: center; gap: 10px; }
 #page-content .u-row7 { display: flex; align-items: center; gap: 7px; }
 #page-content .u-cap { font-size: 11px; color: var(--j-t3); }
-#page-content .u-ellip { font-size: 11px; color: var(--j-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-content .u-ellip { font-size: 11px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 
 
 .j-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 12px; font-size: var(--fs-2); color: var(--j-t3); }

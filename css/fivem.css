@@ -44,8 +44,8 @@
 .fv-srv { display: flex; align-items: stretch; gap: 4px; border-radius: var(--r-md, 10px); background: var(--j-card); border: 1px solid var(--j-line-strong); }
 .fv-srv[data-active="true"] { border-color: var(--c-accent); background: var(--j-accent-soft); }
 .fv-srv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: var(--r-md, 10px); }
-.fv-srv-name { font-size: var(--font-size-base, 13px); font-weight: 500; color: var(--j-t1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fv-srv-sub { font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--j-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fv-srv-name { font-size: var(--font-size-base, 13px); font-weight: 500; color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
+.fv-srv-sub { font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .fv-x { width: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--j-t3); background: none; border: 0; cursor: pointer; border-radius: var(--r-md, 10px); }
 .fv-x:hover { color: var(--j-danger); }
 .fv-add-row { display: flex; gap: 6px; }
@@ -55,7 +55,7 @@
 .fv-verdict { min-width: 0; display: flex; flex-direction: column; gap: 8px; --tone: var(--c-accent-rgb); }
 .fv-verdict[data-tone="ok"] { --tone: var(--c-success-rgb); } .fv-verdict[data-tone="warn"] { --tone: var(--c-warning-rgb); } .fv-verdict[data-tone="danger"] { --tone: var(--c-danger-rgb); }
 .fv-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--j-t3); min-width: 0; }
-.fv-eyebrow span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fv-eyebrow span:last-child { white-space: normal; overflow-wrap: break-word; }
 .fv-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--tone)); box-shadow: 0 0 0 3px rgba(var(--tone), .18); }
 .fv-verdict[data-tone="idle"] .fv-dot { background: var(--c-accent); }
 /* The dot breathes only while a trace is measuring; a page at rest animates nothing. */
@@ -116,7 +116,7 @@
 .fv-srow { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; text-align: left; font: inherit; color: inherit; border-radius: var(--r-md, 10px); background: var(--j-card); border: 1px solid var(--j-line-strong); cursor: pointer; }
 .fv-srow[aria-pressed="true"] { border-color: var(--c-accent); background: var(--j-accent-soft); }
 .fv-srow-t { font-size: var(--font-size-base, 13px); color: var(--j-t1); }
-.fv-srow-s { font-size: var(--font-size-sm, 12px); color: var(--j-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fv-srow-s { font-size: var(--font-size-sm, 12px); color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .fv-sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 /* charts */
@@ -160,7 +160,7 @@
 .fv-imp { display: inline-flex; gap: 2px; }
 .fv-imp i, .fv-imp svg.j-ic { width: 4px; height: 10px; border-radius: 1px; background: var(--j-t3); opacity: .6; }
 .fv-grow select.fv-in { min-width: 140px; }
-.fv-path { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-md, 12px); color: var(--j-t2); }
+.fv-path { max-width: 340px; font-size: var(--font-size-md, 12px); color: var(--j-t2); white-space: normal; overflow-wrap: break-word; }
 .fv-sw2 { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 12px); color: var(--j-t2); cursor: pointer; }
 .fv-sw2 input { width: 16px; height: 16px; accent-color: var(--c-accent); }
 .fv-bar2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; bottom: 0; z-index: 2; padding: 12px 14px; border-radius: var(--r-lg); background: var(--j-raised); border: 1px solid var(--j-line-strong); }

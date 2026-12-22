@@ -18,7 +18,7 @@
 .px-hog-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .px-quiet { grid-column: 1 / -1; margin: 0; padding: 12px 0; font-size: var(--font-size-sm, 12px); color: var(--j-t3); }
 
-.px .px-title { display: block; max-width: 100%; min-height: 24px; padding: 0; border: 0; background: transparent; text-align: left; font-size: var(--font-size-base, 14px); font-weight: 600; color: var(--j-t1); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px .px-title { display: block; max-width: 100%; min-height: 24px; padding: 0; border: 0; background: transparent; text-align: left; font-size: var(--font-size-base, 14px); font-weight: 600; color: var(--j-t1); cursor: pointer; white-space: normal; overflow-wrap: break-word; }
 .px .px-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .px-tools .nt-search { flex: 1 1 180px; max-width: 260px; }
@@ -43,7 +43,7 @@
 .px-table tbody tr[data-frozen="1"] { background: var(--j-info-soft); }
 .px-table tbody th { font-weight: 400; min-width: 0; }
 .px-name { display: flex; flex-direction: column; min-width: 0; }
-.px-sub { font-family: var(--font-mono); font-size: 11px; color: var(--j-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-sub { font-family: var(--font-mono); font-size: 11px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .px-sub:empty { display: none; }
 .px-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .px-tags:empty { display: none; }

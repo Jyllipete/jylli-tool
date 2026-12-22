@@ -47,7 +47,7 @@
 .cp-sel:focus-visible, .cp-check:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .cp-tag { padding: 1px 8px; border-radius: var(--r-pill, 999px); font-size: 11px; line-height: 18px; white-space: nowrap; border: 1px solid var(--j-line); color: var(--j-t2); }
 .cp-tag-ok { color: var(--j-ok); border-color: var(--c-success-ring, var(--j-line)); }
-.cp-tag-skip { color: var(--j-warn); border-color: var(--c-warning-ring); max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.cp-tag-skip { color: var(--j-warn); border-color: var(--c-warning-ring); max-width: 260px; white-space: normal; overflow-wrap: break-word; }
 .cp-tag-lock { color: var(--j-t3); }
 .cp-locked { cursor: pointer; }
 .cp-locked .cp-name, .cp-locked .cp-help { opacity: .75; }

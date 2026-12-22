@@ -101,7 +101,7 @@
 .cu-more p { margin: 0 0 6px; font-size: var(--font-size-sm, 12px); line-height: 1.5; color: var(--j-info); }
 .cu-roots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .cu-roots li { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--j-t3); }
-.cu-roots span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.cu-roots span { min-width: 0; direction: rtl; text-align: left; white-space: normal; overflow-wrap: break-word; }
 .cu-roots b { font-weight: 500; color: var(--j-t2); white-space: nowrap; }
 .cu-size { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .cu-size .cu-num { font-size: 20px; }
@@ -221,7 +221,7 @@
   transition: background calc(150ms * var(--motion-scale, 1)), transform calc(150ms * var(--motion-scale, 1)); }
 .cu-tile:hover:not(:disabled) { background: rgba(var(--k), .36); z-index: 1; }
 .cu-tile:disabled { cursor: default; opacity: .8; }
-.cu-tile b { font-size: var(--font-size-sm, 12px); font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-tile b { font-size: var(--font-size-sm, 12px); font-weight: 600; max-width: 100%; white-space: normal; overflow-wrap: break-word; }
 .cu-tile span { font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
 .cu-k-games { --k: var(--c-warning-rgb); } .cu-k-media { --k: 192,132,252; } .cu-k-apps { --k: var(--c-info-rgb); } .cu-k-system { --k: var(--c-danger-rgb); } .cu-k-files { --k: var(--c-success-rgb); }
 .cu-tm-note { min-height: 16px; font-size: var(--font-size-sm, 12px); color: var(--j-t3); }
@@ -232,7 +232,7 @@
 .cu-files li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--j-line); }
 .cu-files li.gone { opacity: .35; text-decoration: line-through; }
 .cu-files label { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
-.cu-fn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-sm, 12px); color: var(--j-t1); }
+.cu-fn { min-width: 0; font-size: var(--font-size-sm, 12px); color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
 .cu-files em { grid-column: 1; font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--j-t3); }
 .cu-files b { grid-row: 1; grid-column: 2; font-family: var(--font-mono); font-weight: 500; font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
 .cu-mini { grid-column: 2; grid-row: 2; height: 24px; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--c-danger-ring); background: var(--j-danger-soft); color: var(--j-danger); font: inherit; font-size: var(--font-size-sm, 12px); cursor: pointer; }

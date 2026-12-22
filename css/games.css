@@ -47,8 +47,8 @@
 .ga-cover { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; background: linear-gradient(160deg, hsl(var(--h) 36% 28%), hsl(calc(var(--h) + 40) 38% 15%)); background-size: cover; background-position: center; overflow: hidden; }
 .ga-cover.has-cover img:not(.ga-ico), .ga-cover.has-cover .ga-init, .ga-cover.has-cover .ga-ico { opacity: 0; }
 .ga-card-b { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px 11px; min-width: 0; }
-.ga-card-b b { font-size: var(--font-size-base, 13px); font-weight: 600; color: var(--j-t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ga-card-b i, .ga-card-b svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ga-card-b b { font-size: var(--font-size-base, 13px); font-weight: 600; color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
+.ga-card-b i, .ga-card-b svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .ga-card-b svg.j-ic { width: 1.2em; height: 1.2em; }
 .ga-dot { position: absolute; top: 10px; left: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--j-t3); box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); }
 .ga-dot[data-k="tuned"] { background: var(--j-ok); } .ga-dot[data-k="partial"] { background: var(--j-info); } .ga-dot[data-k="open"] { background: var(--c-accent); } .ga-dot[data-k="drift"] { background: var(--j-warn); }
@@ -99,7 +99,7 @@
 .ga-exe[data-state="guess"], .ga-exe[data-state="none"] { border-color: var(--c-warning-ring); }
 .ga-exe-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ga-exe-h b { font-size: var(--font-size-base, 13px); font-weight: 600; }
 .ga-exe ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.ga-exe li { display: flex; align-items: center; gap: 8px; min-width: 0; } .ga-exe code { font-family: var(--font-mono); font-size: 12px; color: var(--j-t1); overflow: hidden; text-overflow: ellipsis; }
+.ga-exe li { display: flex; align-items: center; gap: 8px; min-width: 0; } .ga-exe code { font-family: var(--font-mono); font-size: 12px; color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
 .ga-exe em { font-style: normal; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--j-hover); color: var(--j-t2); }
 .ga-exe p { margin: 0; font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
 .ga-rows-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ga-rows-h b { font-size: var(--font-size-base, 13px); font-weight: 600; }
@@ -144,7 +144,7 @@
 .ga-th, .ga-tr { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 70px 70px 110px; gap: 12px; align-items: center; padding: 10px 12px; }
 .ga-th { font-size: 11px; color: var(--j-t3); } .ga-th span:not(:first-child) { text-align: right; }
 .ga-tr { width: 100%; border: 0; border-top: 1px solid var(--j-line); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 0; } .ga-tr:hover { background: var(--j-raised); }
-.ga-td-name { display: flex; flex-direction: column; min-width: 0; } .ga-td-name b { font-size: var(--font-size-base, 13px); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ga-td-name i, .ga-td-name svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); }
+.ga-td-name { display: flex; flex-direction: column; min-width: 0; } .ga-td-name b { font-size: var(--font-size-base, 13px); font-weight: 600; white-space: normal; overflow-wrap: break-word; } .ga-td-name i, .ga-td-name svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); }
  .ga-td-name svg.j-ic { width: 1.2em; height: 1.2em; }
 .ga-num { text-align: right; font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; } .ga-num i { font-style: normal; font-family: inherit; font-size: 11px; color: var(--j-t3); }
 .ga-td-spark { display: flex; justify-content: flex-end; color: var(--c-accent); }

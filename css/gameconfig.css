@@ -4,7 +4,7 @@
 .gc-tools { display: flex; gap: 8px; }
 .gc-muted { margin: 0; color: var(--j-t2); font-size: var(--font-size-md, 12px); line-height: 1.5; }
 .gc-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.gc-file { margin: 0; font-size: 11px; color: var(--j-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-file { margin: 0; font-size: 11px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .gc-warn { padding: 8px 10px; border-radius: var(--r-md, 10px); font-size: var(--font-size-md, 12px); color: var(--j-warn); border: 1px solid var(--c-warning-ring); background: var(--j-warn-soft); }
 .gc-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .gc-tab { height: 26px; padding: 0 10px; border-radius: var(--r-pill, 999px); font: inherit; font-size: var(--font-size-sm, 12px); color: var(--j-t2); background: transparent; border: 1px solid var(--j-line-strong); cursor: pointer; }

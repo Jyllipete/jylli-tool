@@ -7,7 +7,7 @@ LANG.fi.fivem2 = {
   loading: 'Ladataan…', you: 'Sinä', server: 'Palvelin', hiddenHop: 'ei vastaa', radarAria: 'Reitti tästä tietokoneesta FiveM-palvelimelle, yksi piste jokaista reititintä kohden.',
   ago_now: 'juuri nyt', ago_min: '{n} min sitten', ago_hour: '{n} h sitten', ago_day: '{n} pv sitten',
 
-  servers: 'Palvelimet', noServers: 'Ei vielä palvelinta. Lisää se, jolla pelaat.', addLabel: 'cfx.re/join-linkki tai IP:portti', addPlaceholder: 'cfx.re/join/abc123 tai 1.2.3.4:30120', add: 'Lisää', adding: 'Lisätään…',
+  servers: 'Palvelimet', noServers: 'Ei vielä palvelinta. Lisää se, jolla pelaat.', addLabel: 'cfx.re/join-linkki tai IP:portti', addPlaceholder: 'Join-linkki tai IP:portti', add: 'Lisää', adding: 'Lisätään…',
   'addErr_bad-input': 'Tämä ei ole liittymislinkki eikä osoite.', 'addErr_bad-code': 'Liittymiskoodi ei näytä oikealta.',
   addErr_unresolved: 'Liittymislinkistä ei löytynyt palvelinta.', 'addErr_too-many': 'Voit tallentaa enintään 12 palvelinta. Poista ensin yksi.', addErr_network: 'Palvelinlistaan ei saatu yhteyttä. Tarkista verkkoyhteytesi ja yritä uudelleen.',
   removeServer: 'Poista {name}', rm_title: 'Poistetaanko tämä palvelin?', rm_body: '{name} poistetaan listaltasi. Istuntotallenteesi säilyvät.', rm_ok: 'Poista',

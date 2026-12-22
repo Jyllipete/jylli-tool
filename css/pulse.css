@@ -31,7 +31,7 @@
 .pu-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--tone)); box-shadow: 0 0 0 3px rgba(var(--tone), .18); }
 .pu-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill, 999px); font-size: var(--font-size-sm, 12px); color: rgb(var(--tone)); background: rgba(var(--tone), .12); border: 1px solid rgba(var(--tone), .28); white-space: nowrap; }
 .pu-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--j-t3); min-width: 0; }
-.pu-eyebrow span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pu-eyebrow span:last-child { white-space: normal; overflow-wrap: break-word; }
 
 /* ───────── live: the river stage ───────── */
 .pu-live { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
@@ -63,17 +63,17 @@
 .pu-hitlog .pu-h { margin: 0 0 8px; font-size: var(--font-size-base, 13px); }
 .pu-hitlog ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pu-hitlog li { display: grid; grid-template-columns: 50px 56px minmax(0, 1fr); align-items: center; gap: 6px; font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
-.pu-hitlog .pu-chip { justify-self: start; max-width: 100%; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+.pu-hitlog .pu-chip { justify-self: start; max-width: 100%; padding: 0 8px; white-space: normal; overflow-wrap: break-word; }
 
 /* vitals */
 .pu-vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .pu-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: var(--r-lg, 14px); background: var(--j-card); border: 1px solid var(--j-line-strong); }
 .pu-tile-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
-.pu-src { font-style: normal; font-size: 11px; color: var(--j-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pu-src { font-style: normal; font-size: 11px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .pu-tile-v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pu-tile-v b { font-size: 24px; font-weight: 600; color: var(--j-t1); }
 .pu-tile-v small { margin-left: 4px; font-size: 11px; color: var(--j-t3); }
-.pu-tile-s { min-height: 16px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--font-size-sm, 12px); color: var(--j-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pu-tile-s { min-height: 16px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--font-size-sm, 12px); color: var(--j-t2); white-space: normal; overflow-wrap: break-word; }
 .pu-tile[data-state="na"] .pu-tile-v b, .pu-tile[data-state="stale"] .pu-tile-v b { color: var(--j-t3); }
 .pu-tile[data-state="stale"] { opacity: .75; }
 
@@ -82,7 +82,7 @@
 .pu-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .pu-game { display: flex; align-items: center; gap: 10px; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r-md, 10px); font: inherit; font-size: var(--font-size-base, 13px); text-align: left; color: var(--j-t1); background: var(--j-raised); border: 1px solid var(--j-line-strong); cursor: pointer; transition: border-color calc(150ms * var(--motion-scale, 1)), background calc(150ms * var(--motion-scale, 1)); }
 .pu-game i, .pu-game svg.j-ic { flex: none; width: 16px; text-align: center; color: var(--j-t3); }
-.pu-game span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pu-game span { min-width: 0; white-space: normal; overflow-wrap: break-word; }
 .pu-game:hover { border-color: var(--c-accent); }
 .pu-game[aria-pressed="true"] { border-color: var(--c-accent); background: var(--j-accent-soft); }
 .pu-game[aria-pressed="true"] i, .pu-game[aria-pressed="true"] svg.j-ic { color: var(--c-accent-fg, var(--c-accent)); }
@@ -110,7 +110,7 @@
 .pu-sess-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 84px auto 56px; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 16px; border-radius: var(--r-lg, 14px); font: inherit; text-align: left; color: var(--j-t1); background: var(--j-card); border: 1px solid var(--j-line-strong); cursor: pointer; transition: border-color calc(150ms * var(--motion-scale, 1)), background calc(150ms * var(--motion-scale, 1)); }
 .pu-sess-row:hover { border-color: var(--c-accent); background: var(--j-raised); }
 .pu-sess-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pu-sess-main b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pu-sess-main b { font-weight: 600; white-space: normal; overflow-wrap: break-word; }
 .pu-spark { width: 120px; height: 28px; fill: none; stroke: var(--c-accent); stroke-width: 1.5; stroke-linejoin: round; }
 .pu-sess-fps { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; text-align: right; white-space: nowrap; }
 .pu-sess-fps small { display: block; font-size: 11px; font-weight: 400; color: var(--j-t3); }
@@ -224,7 +224,7 @@ body.game-live .pu-flash { animation: none; }
 .pu-prog { height: 6px; border-radius: 3px; background: var(--j-hover); overflow: hidden; }
 .pu-prog i, .pu-prog svg.j-ic { display: block; height: 100%; width: var(--w, 0%); background: var(--c-accent); border-radius: 3px; transition: width calc(280ms * var(--motion-scale, 1)) var(--ease-out, ease-out); }
 .pu-procs th, .pu-procs td { padding: 4px 6px; }
-.pu-procs th[scope="row"] { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: var(--j-t1); }
+.pu-procs th[scope="row"] { max-width: 150px; font-weight: 400; color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
 .pu-procs .pu-ghost { height: 28px; padding: 0 8px; font-size: var(--font-size-sm, 12px); }
 .pu-procs .pu-ghost[aria-pressed="true"] { color: var(--j-t1); }
 @media (max-width: 899px) { .pu-ck-grid { grid-template-columns: minmax(0, 1fr); } .pu-ck-fps b { font-size: 48px; } }

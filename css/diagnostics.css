@@ -161,7 +161,7 @@
 .dx-dlist { display: flex; flex-direction: column; }
 .dx-drow { display: grid; grid-template-columns: minmax(0, 2.4fr) 110px 100px 90px auto; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--j-line); }
 .dx-drow:first-child { border-top: 0; }
-.dx-dname { display: flex; flex-direction: column; min-width: 0; } .dx-dname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dx-dname span { font-size: var(--font-size-sm, 12px); color: var(--j-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-dname { display: flex; flex-direction: column; min-width: 0; } .dx-dname b { white-space: normal; overflow-wrap: break-word; } .dx-dname span { font-size: var(--font-size-sm, 12px); color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .dx-dage { height: 6px; border-radius: 3px; background: var(--j-line); overflow: hidden; } .dx-dage i { display: block; height: 100%; background: var(--j-ok); transition: width calc(600ms * var(--motion-scale, 1)); }
 .dx-drow[data-st="aging"] .dx-dage i, .dx-drow[data-st="aging"] .dx-dage svg.j-ic { background: var(--j-warn); }
 .dx-drow[data-st="aging"] .dx-dage svg.j-ic { width: 1.2em; height: 1.2em; } .dx-drow[data-st="old"] .dx-dage i, .dx-drow[data-st="old"] .dx-dage svg.j-ic { background: var(--j-danger); }
