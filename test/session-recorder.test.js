@@ -94,6 +94,6 @@ test('advice: per-frame busy times decide what limits the frame rate, and a capp
 test('advice: a frame rate held far under the screen while the PC idles is pointed out', () => {
   const s = { env: { hz: 200 }, summary: { avgFps: 60, low1Fps: 57, cpuBusyMs: 4, gpuBusyMs: 3 } }
   assert.deepStrictEqual(R.advice(s), [{ id: 'fps-held', severity: 'info', evidence: { fps: 60, hz: 200 } }])
-  assert.deepStrictEqual(R.advice({ ...s, summary: { ...s.summary, avgFps: 190, low1Fps: 180 } }), [])   // at the screen's rate
+  assert.deepStrictEqual(R.advice({ ...s, summary: { ...s.summary, avgFps: 190, low1Fps: 180, cpuBusyMs: 1, gpuBusyMs: 1 } }), [])   // at the screen's rate
   assert.deepStrictEqual(R.advice({ ...s, summary: { ...s.summary, low1Fps: 30 } }).map(a => a.id), ['stutter'])   // uneven, not held
 })
