@@ -710,6 +710,17 @@ process.on('unhandledRejection', (err) => { try { activityLog.add({ level: 'erro
 let _lhmProcess = null
 let _lhmPermFixed = false
 let _lhmStartedAt = 0, _lhmWerSet = false, _lhmUseUntil = 0
+// Present while our copy runs. Found at start-up it means the last run did not stop it, so the orphan is ended by its own path.
+const lhmMarker = () => path.join(app.getPath('userData'), 'lhm-running')
+let _lhmOrphanChecked = false
+function endLhmOrphan(exe) {
+  if (_lhmOrphanChecked) return
+  _lhmOrphanChecked = true
+  if (!fs.existsSync(lhmMarker())) return
+  const quoted = "'" + exe.replace(/'/g, "''") + "'"
+  const script = `Get-Process LibreHardwareMonitor -EA SilentlyContinue | Where-Object { $_.Path -eq ${quoted} -and $_.StartTime -lt (Get-Date).AddSeconds(-5) } | Stop-Process -Force -EA SilentlyContinue`
+  require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true }, () => {})
+}
 function startLhm() {
   if (_lhmProcess) return
   const lhmExe = assetPath('assets', 'lhm', 'LibreHardwareMonitor.exe')
@@ -717,6 +728,7 @@ function startLhm() {
     setTimeout(() => mainWindow?.webContents.send('lhm-status', { ok: false, reason: 'not_found' }), 3000)
     return
   }
+  endLhmOrphan(lhmExe)
   // Suppress WER crash dialogs for LHM — its TreeViewAdv has a known race
   // condition on startup that triggers an unhandled .NET exception dialog
   // even when the window is hidden. DontShowUI silences it system-wide for
@@ -745,6 +757,7 @@ function startLhm() {
       }
     })
     _lhmProcess.unref()
+    try { fs.writeFileSync(lhmMarker(), '') } catch {}
     { const p = _lhmProcess; p.once('exit', () => { if (_lhmProcess === p) _lhmProcess = null }) }   // a crash or our own stop clears the handle (it used to stay set)
   } catch (e) {
     mainWindow?.webContents.send('lhm-status', { ok: false, reason: e?.code || 'spawn_error' })
@@ -759,9 +772,11 @@ async function ensureLhm() {
   const wait = _lhmStartedAt + 2500 - Date.now()
   if (_lhmProcess && wait > 0) await new Promise(r => setTimeout(r, wait))
 }
+// Ends only the copy this app started: a LibreHardwareMonitor the user runs themselves is left alone, and nothing blocks the main process.
 function stopLhm() {
-  if (_lhmProcess) { try { _lhmProcess.kill() } catch {} ; _lhmProcess = null }
-  try { require('child_process').execSync('taskkill /f /im LibreHardwareMonitor.exe', { stdio: 'ignore' }) } catch {}
+  if (!_lhmProcess) return
+  try { _lhmProcess.kill(); fs.unlinkSync(lhmMarker()) } catch {}
+  _lhmProcess = null
 }
 
 // ─── JylliSensor named-pipe bridge (1000Hz hardware telemetry) ───────────────
