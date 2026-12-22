@@ -23,3 +23,8 @@ test('the old launch file is removed, a file with the user\'s own lines is kept'
   assert.deepStrictEqual(run(['-dx11', '-fullscreen', '-notexturebudget', '-high', '-width 2560']), ['JJKEPT', true])
   assert.deepStrictEqual(run(['-windowed']), ['JJKEPT', true])
 })
+
+test('undoing the old Firefox change removes only the user.js that carries our header', () => {
+  const block = main.slice(main.indexOf('const APP_OPTIMIZER_TWEAKS'), main.indexOf('const APP_OPTIMIZER_TWEAKS') + 1800)
+  assert.match(block, /startsWith\('\/\/ PTU Firefox Performance'\)\) continue; fs\.unlinkSync\(f\)/)
+})

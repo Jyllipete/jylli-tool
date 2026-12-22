@@ -9833,7 +9833,8 @@ const APP_OPTIMIZER_TWEAKS = {
         let removed = 0
         for (const p of fs.readdirSync(ffProfiles)) {
           const f = path.join(ffProfiles, p, 'user.js')
-          if (fs.existsSync(f)) { try { fs.unlinkSync(f); removed++; s(`  Removed user.js from profile: ${p}`, 'ok') } catch { s(`  Could not remove user.js from ${p}`, 'warn') } }
+          // only the file the old version wrote (it starts with that header); a user.js of the user's own stays
+          if (fs.existsSync(f)) { try { if (!fs.readFileSync(f, 'utf8').startsWith('// PTU Firefox Performance')) continue; fs.unlinkSync(f); removed++; s(`  Removed user.js from profile: ${p}`, 'ok') } catch { s(`  Could not remove user.js from ${p}`, 'warn') } }
         }
         if (removed === 0) s('Firefox: no user.js files found to remove.', 'info')
         else s(`Firefox: removed user.js from ${removed} profile(s). Restart Firefox.`, 'ok')
