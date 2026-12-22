@@ -6508,8 +6508,8 @@ const TWEAKS = {
     gamerImpact: 'medium',
     apply: async (s, ps, cmd) => {
       // ── 1. Get active scheme GUID upfront (needed for /setactive at the end) ──
-      const activeScheme = await runPS(`(powercfg /getactivescheme) -replace '.*GUID:\\s+(\\S+).*','$1'`).then(r => r.out.trim()).catch(() => '')
-      const allSchemes   = await runPS(`powercfg /list | Select-String 'Power Scheme GUID' | ForEach-Object { ($_ -split ':\\s+')[1].Split(' ')[0] }`).then(r => r.out.trim().split(/\r?\n/).filter(Boolean)).catch(() => [])
+      const activeScheme = await runPS(`[regex]::Match([string](powercfg /getactivescheme), '[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}').Value`).then(r => r.out.trim()).catch(() => '')
+      const allSchemes   = await runPS(`powercfg /list | ForEach-Object { if ($_ -match ':\\s*([0-9a-fA-F]{8}-[0-9a-fA-F-]{27})') { $matches[1] } }`).then(r => r.out.trim().split(/\r?\n/).filter(Boolean)).catch(() => [])
 
       // ── 2. USB selective suspend — restore across all schemes ─────────────────
       s('Restoring USB selective suspend…', 'info')
@@ -6645,7 +6645,7 @@ const TWEAKS = {
         $parkGuid  = '0cc5b647-c1df-4637-891a-dec35c318583'
         $perfBoost = 'be337238-0d82-4146-a960-4f3749d470c7'
         $subPower  = '54533251-82be-4824-96c1-47b60b740d00'
-        $schemes   = powercfg /list | Select-String 'Power Scheme GUID' | ForEach-Object { ($_ -split ':\\s+')[1].Split(' ')[0] }
+        $schemes   = powercfg /list | ForEach-Object { if ($_ -match ':\\s*([0-9a-fA-F]{8}-[0-9a-fA-F-]{27})') { $matches[1] } }
         foreach ($s in $schemes) {
           powercfg /setacvalueindex  $s $subPower $parkGuid  1   2>$null
           powercfg /setdcvalueindex  $s $subPower $parkGuid  1   2>$null
@@ -8526,23 +8526,20 @@ async function runPreflightBody() {
     $r['tsc-sync']               = $bcd -match 'tscsyncpolicy.*enhanced'
     $r['bcd-tweaks']             = $bcd -match 'bootmenupolicy.*Standard'
     $r['gpu-hwsch']              = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 2
-    $r['ntfs']                   = (& fsutil behavior query disable8dot3 C: 2>$null) -match 'disabled'
+    $r['ntfs']                   = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' 'NtfsDisable8dot3NameCreation') -eq 1
     $mc = Get-MMAgent -EA SilentlyContinue
     $r['memory-compression']     = $mc -and -not $mc.MemoryCompression
-    $r['tcp-stack'] = do {
-      $tcpGlobal = (netsh int tcp show global 2>$null) -join ' '
-      ($tcpGlobal -imatch 'autotuninglevel\s*[=:]\s*normal') -and
-      ($tcpGlobal -imatch 'timestamps\s*[=:]\s*disabled') -and
-      ($tcpGlobal -imatch 'initial\s*rto\s*[=:]\s*2000')
-    }
+    # netsh prints translated labels; the cmdlet's values are the same in every language
+    $tcpInet = Get-NetTCPSetting -SettingName Internet -EA SilentlyContinue
+    $r['tcp-stack']              = [string]$tcpInet.AutoTuningLevelLocal -eq 'Normal' -and [string]$tcpInet.Timestamps -eq 'Disabled' -and $tcpInet.InitialRto -eq 2000
     $r['tcp-buffers']            = ((@(Get-ChildItem (Join-Path $tcpP 'Interfaces') -EA SilentlyContinue | ForEach-Object { gp $_.PSPath 'TcpAckFrequency' }) | Where-Object { $_ -eq 1 }).Count -gt 0)
     $r['tcp-keepalive']          = (gp $tcpP 'KeepAliveTime') -eq 30000
     $r['tcp-retransmit']         = (gp $tcpP 'TcpMaxDataRetransmissions') -eq 3
-    $r['tcp-ctcp']               = (netsh int tcp show supplemental template=internet 2>$null) -imatch 'congestionprovider.*ctcp'
+    $r['tcp-ctcp']               = [string]$tcpInet.CongestionProvider -eq 'CTCP'
     $r['tcp-task-offload']       = (gp $tcpP 'DisableTaskOffload') -eq 0
     $r['tcp-timedwait']          = (gp $tcpP 'TcpTimedWaitDelay') -eq 30
     $r['net-del-ack']            = (gp $tcpP 'TcpDelAckTicks') -eq 0
-    $r['net-max-ports']          = ((netsh int ipv4 show dynamicport tcp) -join ' ') -imatch 'start\s*(port)?\s*:\s*10000'
+    $r['net-max-ports']          = $tcpInet.DynamicPortRangeStartPort -eq 10000
     $r['usb-suspend']            = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USB' 'DisableSelectiveSuspend') -eq 1
     $r['disable-background-apps']    = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy' 'LetAppsRunInBackground') -eq 2
     $r['disable-auto-maintenance']   = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance' 'MaintenanceDisabled') -eq 1
