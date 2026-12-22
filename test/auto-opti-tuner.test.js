@@ -44,7 +44,8 @@ test('only the PC around a protected or unchecked game is touched', () => {
   assert.deepStrictEqual(T.leversFor('fivem'), ['powerplan', 'background'])
   assert.deepStrictEqual(T.leversFor('cs2'), ['powerplan', 'background'])
   assert.deepStrictEqual(T.leversFor('something-new'), ['powerplan', 'background'])
-  assert.deepStrictEqual(T.leversFor('minecraft'), ['powerplan', 'background', 'priority', 'cores'])
+  assert.deepStrictEqual(T.leversFor('minecraft'), ['powerplan', 'background'])
+  assert.deepStrictEqual(T.leversFor('cyberpunk'), ['powerplan', 'background', 'priority', 'cores'])
 })
 
 test('capped, menu and overheated blocks say nothing', () => {
