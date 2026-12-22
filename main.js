@@ -2292,7 +2292,7 @@ ipcMain.handle('get-tweak-states', async () => {
 // read tokens nor write a premium flag.
 const PROTECTED_SETTINGS = ['authToken', 'hmacSecret', 'discordUserId', 'authExpiry', 'isPremium', 'settingsHmac']
 // Written by the main process itself; a stale copy held by the renderer must never overwrite them.
-const MAIN_OWNED_SETTINGS = ['discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
+const MAIN_OWNED_SETTINGS = ['aom_bench', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
 ipcMain.handle('load-settings', () => {
   startupTrace('IPC load-settings handler called')
   const s = { ...loadSettings() }
@@ -3780,6 +3780,7 @@ const AoRunLib = require('./lib/auto-opti/run')
 const AoMetrics = require('./lib/auto-opti/metrics')
 const AoVerify = require('./lib/auto-opti/verify')
 const AoNic = require('./lib/auto-opti/nic')
+const AoBench = require('./lib/auto-opti/bench')
 const AoUndo = require('./lib/auto-opti/undo-handlers')
 const AO_SCAN_TTL_MS = 10 * 60 * 1000
 let _aoScan = null          // { scanId, profile, at }
@@ -3915,6 +3916,59 @@ ipcMain.handle('auto-opti-plan', (_, req) => {
   const fc = aoFindingCtx(req)
   const findings = AutoOpti.findings.findings(sc.profile, fc)
   return { ok: true, findings, plan: AutoOpti.plan.plan(findings, aoPlanCtx(req)), useCase: fc.useCase, intensity: fc.intensity }
+})
+
+// ── the proof test (js/auto-opti/bench.js runs it, lib/auto-opti/bench.js reads it) ──
+let _aoBench = { samples: [], cpu: null }
+function aoCpuBusyPct() {
+  const now = require('os').cpus().reduce((a, c) => { const t = c.times; a.idle += t.idle; a.all += t.user + t.nice + t.sys + t.idle + t.irq; return a }, { idle: 0, all: 0 })
+  const prev = _aoBench.cpu
+  _aoBench.cpu = now
+  return prev && now.all > prev.all ? Math.round((1 - (now.idle - prev.idle) / (now.all - prev.all)) * 100) : null
+}
+ipcMain.handle('auto-opti-bench-guard', async (_, req) => {
+  if (req && req.reset) _aoBench = { samples: [], cpu: null }
+  if (_liveGameReasons.size) return { stop: 'game' }
+  const busy = aoCpuBusyPct()
+  const smi = AoBench.parseSmi((await runCmd(`nvidia-smi ${AoBench.SMI_ARGS}`, 4000)).out)
+  const sample = { temp: smi ? smi.temp : (_sensorValues.gpu_core_temp > 0 ? _sensorValues.gpu_core_temp : null), hot: _sensorValues.gpu_hotspot_temp > 0 ? _sensorValues.gpu_hotspot_temp : null,
+    cpuTemp: _sensorValues.cpu_package_temp > 0 ? _sensorValues.cpu_package_temp : null, width: smi ? smi.width : null, thermal: !!(smi && smi.thermal) }
+  if (!(req && req.reset) && _aoBench.samples.length < 200) _aoBench.samples.push(sample)
+  const hogs = req && req.hogs ? AoBench.parseHogs((await runPS(AoBench.HOG_SCRIPT, 15000)).out) : undefined
+  if (hogs) _aoBench.hogs = hogs
+  return { stop: AoBench.hotReason(sample), busy: busy != null && busy > AoBench.QUIET_CPU_PCT, busyPct: busy, hogs }
+})
+
+/** What is known so far: both sides of the test, the rows that compare them, hardware readings, and real game FPS since the boost. */
+function aoBenchView() {
+  const s = loadSettings(), b = s.aom_bench || null
+  let games = []
+  const boostAt = s.aom_last_run && s.aom_last_run.ts
+  if (boostAt) {
+    const stats = require('./lib/games/stats')
+    const list = SessionRec.list(SESSIONS_DIR(), fs, path) || []
+    const names = new Map(list.filter(x => x && x.game && x.game.id).map(x => [x.game.id, String(x.game.name || x.game.id)]))
+    const by = stats.byGame([...names.keys()].map(id => ({ id })), list)
+    games = Object.entries(by).map(([id, st]) => ({ name: names.get(id), impact: stats.impact(st, boostAt) })).filter(g => g.impact.state !== 'none').slice(0, 4)
+  }
+  if (!b) return { ok: true, before: null, after: null, rows: [], health: [], hogs: [], games }
+  return { ok: true, before: b.before || null, after: b.after || null, rows: AoBench.compare(b.before, b.after), health: b.health || [], hogs: b.hogs || [], games }
+}
+ipcMain.handle('auto-opti-bench-get', () => aoBenchView())
+ipcMain.handle('auto-opti-bench-save', async (_, req) => {
+  const num = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null)
+  const reps = (Array.isArray(req && req.reps) ? req.reps.slice(0, AoBench.REPEATS) : []).map(r => ({ gpu: num(r && r.gpu), cpu: num(r && r.cpu),
+    late: AoBench.latePct(Array.isArray(r && r.intervals) ? r.intervals.slice(0, 2000).map(Number) : []) }))
+  const summary = AoBench.summarize(reps)
+  if (!summary.ok) return { ok: false, error: 'no-measurement' }
+  const s = loadSettings()
+  const laptop = !!(_capsProfile && _capsProfile.formFactor === 'laptop')
+  const health = AoBench.health(_aoBench.samples, { desktop: !laptop })
+  const at = Date.now()
+  if (req && req.phase === 'after' && s.aom_bench && s.aom_bench.before) s.aom_bench = { ...s.aom_bench, after: { ...summary, at }, health }
+  else s.aom_bench = { before: { ...summary, at }, health, hogs: _aoBench.hogs || [] }
+  saveSettings(s)
+  return aoBenchView()
 })
 
 ipcMain.handle('auto-opti-run', async (_, req) => {

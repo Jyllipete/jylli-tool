@@ -3385,6 +3385,8 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       'fW_trim-off': 'Ilman TRIMiä SSD hidastuu sitä enemmän, mitä täydempi se on. Otamme sen takaisin käyttöön.',
       'fT_disk-low': 'Järjestelmäasemasi on lähes täynnä',
       'fW_disk-low': 'C:-asemalla on vapaata vain {free} Gt ({pct} %). Windows hidastuu ja päivitykset voivat epäonnistua. Vapauta tilaa tai siirrä tiedostoja toiselle asemalle.',
+      'fT_display-wrong-gpu': 'Näyttö ei ole kiinni näytönohjaimessa',
+      'fW_display-wrong-gpu': 'Kaikki näytöt ovat kiinni suorittimen sisäisessä näytönohjaimessa, vaikka koneessa on {gpu}. Sammuta kone ja siirrä kaapeli näytönohjaimen liittimeen.',
       fT_junk: '{gb} Gt väliaikaistiedostoja',
       fT_junk_min: 'Vähintään {gb} Gt väliaikaistiedostoja',
       fW_junk: 'Vanhoja väliaikaistiedostoja ja valmiiksi ladattuja päivityksiä. Varjostinvälimuisteihin, roskakoriin ja selaintietoihin ei koskaan kosketa.',
