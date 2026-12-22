@@ -295,8 +295,9 @@
       const chosen = devices.filter((d, i) => dev.querySelector(`[data-dev="${i}"]`)?.checked); if (!chosen.length) return
       try { await root.showConfirm({ title: T('devConfirm', { n: chosen.length }), body: esc(T('devConfirmBody')), okText: T('devRemove'), okStyle: 'warning', icon: 'microchip' }) } catch (e) { return }
       dev.querySelector('[data-act="dev-go"]').disabled = true
-      try { await root.api.removeDevices(chosen.map(d => d.id)) } catch (e) { /* the rescan shows the truth */ }
-      ctx.toast('', T('devDone', { n: chosen.length }), 'ok', 3500)
+      let res = null; try { res = await root.api.removeDevices(chosen.map(d => d.id)) } catch (e) { /* counted as none removed */ }
+      const done = (res && res.removed) || 0
+      ctx.toast('', T('devDone', { n: done }), done === chosen.length ? 'ok' : 'warn', 3500)
       loadDevices()
     }
     async function loadShell() {

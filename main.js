@@ -2790,8 +2790,8 @@ ipcMain.handle('get-unused-devices', async () => {
 ipcMain.handle('remove-devices', async (_, ids) => {
   const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
   if (!Array.isArray(ids) || ids.length > 500) return { ok: false }
-  let _done = 0
-  const progress = ok => { _done++; mainWindow?.webContents.send('device-remove-progress', { current: _done, total: ids.length, ok }) }
+  let _done = 0, removed = 0
+  const progress = ok => { _done++; if (ok) removed++; mainWindow?.webContents.send('device-remove-progress', { current: _done, total: ids.length, ok }) }
   for (const id of ids) {
     if (!V.isDeviceInstanceId(id)) { send('  Skipped invalid device id', 'warn'); progress(false); continue }
     // pnputil permanently removes the device node (works on ghost/non-present devices). Argument array → no shell.
@@ -2809,7 +2809,7 @@ ipcMain.handle('remove-devices', async (_, ids) => {
     send(`  ${ok ? 'Removed' : 'Could not remove'}: ${id.split('\\').pop()}`, ok ? 'ok' : 'warn')
     progress(ok)
   }
-  return { ok: true }
+  return { ok: true, removed, total: ids.length }
 })
 
 // ─── Debloat: provisioned UWP packages ───────────────────────────────────────
