@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Continue"
 function global:__JJ_J($x){ if($null -eq $x){return 'null'}; if($x -is [bool]){return $x.ToString().ToLower()}; if($x -is [string]){return '"'+($x.Replace('\','\\').Replace('"','\"'))+'"'}; if($x -is [array]){return '['+(($x|%{__JJ_J $_}) -join ',')+']'}; return [string]$x }
-function global:__JJ_Read($path,$name){ try{ $k=Get-Item -LiteralPath $path -ErrorAction Stop; $kind=$k.GetValueKind($name).ToString(); $v=$k.GetValue($name,$null,'DoNotExpandEnvironmentNames'); return '{"e":true,"t":"'+$kind+'","v":'+(__JJ_J $v)+'}' }catch{ return '{"e":false}' } }
+function global:__JJ_Read($path,$name){ if($name -eq '(default)'){ $name='' }; try{ $k=Get-Item -LiteralPath $path -ErrorAction Stop; $kind=$k.GetValueKind($name).ToString(); $v=$k.GetValue($name,$null,'DoNotExpandEnvironmentNames'); return '{"e":true,"t":"'+$kind+'","v":'+(__JJ_J $v)+'}' }catch{ return '{"e":false}' } }
 function global:__JJ_Emit($kind,$path,$name,$before,$after){ [Console]::Out.WriteLine('##JJ{"k":"'+$kind+'","p":'+(__JJ_J ([string]$path))+',"n":'+(__JJ_J ([string]$name))+',"b":'+$before+',"a":'+$after+'}') }
 $global:__JJ_RealSet = $ExecutionContext.InvokeCommand.GetCommand('Set-ItemProperty', [System.Management.Automation.CommandTypes]::Cmdlet)
 $global:__JJ_RealNew = $ExecutionContext.InvokeCommand.GetCommand('New-ItemProperty', [System.Management.Automation.CommandTypes]::Cmdlet)

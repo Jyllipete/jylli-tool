@@ -29,3 +29,9 @@ test('an unset (Default) value is read as absent in any language, and an old rec
   assert.strictEqual(P.parseReadBack(d, '    (Oletus)    REG_SZ    x\r\n', 0).value, 'x')
   assert.strictEqual(P.parseReadBack({ ...d, name: 'N' }, '    N    REG_SZ    (kept)\r\n', 0).value, '(kept)')
 })
+
+test('a PowerShell write to "(default)" is read as the unnamed value, so History can record and undo it', () => {
+  const read = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8')
+  assert.match(read('lib/journal-prelude.ps1'), /if\(\$name -eq '\(default\)'\)\{ \$name='' \}/)
+  assert.match(read('lib/journal.js'), /toLowerCase\(\) === '\(default\)' \? '' : c\.name/)
+})
