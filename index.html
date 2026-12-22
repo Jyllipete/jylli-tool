@@ -68,9 +68,9 @@
     </div>
     <div id="cmd-results"></div>
     <div id="cmd-footer">
-      <span><kbd>↑↓</kbd> Navigate</span>
-      <span><kbd>↵</kbd> Open</span>
-      <span><kbd>Ctrl+K</kbd> Toggle</span>
+      <span><kbd>↑↓</kbd> <span data-i18n="cmdHintMove">Move</span></span>
+      <span><kbd>↵</kbd> <span data-i18n="cmdHintOpen">Open</span></span>
+      <span><kbd>Ctrl+K</kbd> <span data-i18n="cmdHintClose">Close</span></span>
     </div>
   </div>
 </div>
@@ -1181,25 +1181,22 @@ function toggleSidebar() {
 }
 
 // ─── Command Palette ──────────────────────────────────────────────────────────
-const CMD_PAGE_DEFS = [
-  { page: 'dashboard', icon: 'house' },
-  { page: 'preflight', icon: 'stethoscope' },
-  { page: 'performance', icon: 'gauge-high' },
-  { page: 'gaming', icon: 'gamepad' },
-  { page: 'network', icon: 'globe' },
-  { page: 'privacy-cleanup', icon: 'broom' },
-  { page: 'startup-manager', icon: 'rocket' },
-  { page: 'process-manager', icon: 'diagram-project' },
-  { page: 'latency-monitor', icon: 'wave-square' },
-  { page: 'bios-tuner', icon: 'server' },
-  { page: 'pulse', icon: 'bolt' },
-  { page: 'scheduler', icon: 'clock' },
-  { page: 'changelog', icon: 'clipboard-list' },
-  { page: 'settings', icon: 'gear' },
-  { page: 'restore-points', icon: 'shield-halved' },
-  { page: 'fixes', icon: 'wrench' },
-]
-const cmdPages = () => CMD_PAGE_DEFS.map(d => ({ ...d, name: tUI('cmdPg_' + d.page.replace(/-/g, '_')), sub: tUI('cmdPgSub_' + d.page.replace(/-/g, '_')) }))
+// One entry per tab, from the same route table and labels as the sidebar, so the palette cannot list old names or miss a page.
+// `words` are extra search terms (both languages); they are never shown.
+const CMD_PAGES = {
+  home: ['house', 'dashboard health'], windows: ['window', 'tweaks säädöt optimize'], qol: ['star', 'quality of life'], cpumem: ['microchip', 'cpu ram memory muisti'],
+  gpu: ['display', 'graphics näytönohjain nvidia amd'], power: ['bolt', 'power plan virta'], network: ['globe', 'ping dns internet verkko'],
+  pulse: ['bolt', 'boost fps'], replay: ['clock', 'sessions'], latency: ['wave-square', 'dpc isr driver stutter'], games: ['gamepad', 'peli competitive'],
+  apps: ['layer', 'discord browser obs'], fivem: ['car', 'gta server cache'], cleanup: ['broom', 'temp disk space tila'], debloat: ['trash', 'bloatware uninstall poista'],
+  startup: ['rocket', 'boot autostart'], diagnostics: ['stethoscope', 'bsod crash health kaatuminen'], fixes: ['wrench', 'repair sfc dism korjaa'],
+  processes: ['diagram-project', 'task manager prosessit'], devices: ['keyboard', 'mouse monitor controller hiiri näyttö'], bios: ['server', 'uefi xmp expo'],
+  scheduler: ['clock', 'schedule ajastus'], restore: ['shield-halved', 'restore point palautus undo'], history: ['clipboard-list', 'changelog undo historia'], settings: ['gear', 'language theme asetukset'],
+}
+const cmdPages = () => JylliRoutes.SECTIONS.flatMap(sec => sec.tabs.map(t => {
+  const single = sec.tabs.length === 1
+  const [icon, words] = CMD_PAGES[t.id] || [sec.icon, '']
+  return { page: t.page, tab: t.id, icon, words, name: single ? Shell.sectionLabel(sec.id) : Shell.tabLabel(t.id), sub: single ? tUI('nav' + sec.id[0].toUpperCase() + sec.id.slice(1) + 'Sub') : Shell.sectionLabel(sec.id) }
+}))
 const cmdActions = () => [
   { name: tUI('cmdAct_rp'),    sub: tUI('cmdActSub_rp'),    icon: 'shield-halved', action: () => quickCreateRP() },
   { name: tUI('shortcutsTitle'), sub: tUI('cmdActSub_shortcuts'), icon: 'keyboard', action: () => openShortcutSheet() },
@@ -1232,7 +1229,7 @@ function cmdFilter(q) { cmdRender(q) }
 function cmdRender(q) {
   const container = document.getElementById('cmd-results')
   q = (q || '').toLowerCase().trim()
-  const pages = cmdPages().filter(p => !q || p.name.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q))
+  const pages = cmdPages().filter(p => !q || `${p.name} ${p.sub} ${p.words}`.toLowerCase().includes(q))
   const actions = cmdActions().filter(a => !q || a.name.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q)).concat(q.length > 1 ? cmdSettings(q) : [])
   const symptoms = window.JylliSymptoms ? JylliSymptoms.match(q).map(s => ({ ...s, name: tUI('symp_' + s.id), sub: tUI('sympSub_' + s.id) })) : []
   cmdFilteredItems = []
@@ -1294,7 +1291,7 @@ function cmdSelectIdx(idx) {
   if (!item) return
   closeCmdPalette()
   if (item.type === 'symptom') showPage(item.data.page, item.data.tab)
-  else if (item.type === 'page') showPage(item.data.page)
+  else if (item.type === 'page') showPage(item.data.page, item.data.tab)
   else if (item.type === 'action') item.data.action()
 }
 

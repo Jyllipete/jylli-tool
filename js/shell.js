@@ -15,7 +15,6 @@
     cleanup: 'tabCleanup', debloat: 'tabDebloater', startup: 'tabStartup',
     diagnostics: 'tabDiagnostics', processes: 'tabProcesses', devices: 'tabDevices', bios: 'tabBios', scheduler: 'tabScheduler', restore: 'tabRestore', history: 'tabHistory',
   }
-  // Tabs that were behind the "Advanced mode" switch in the old sidebar
 
   // tab id -> async (container) builder. Each runs exactly what the matching legacy page ran, so behaviour is unchanged.
   const TAB_BUILDERS = {
@@ -100,6 +99,8 @@
 
   const Shell = {
     TAB_BUILDERS,
+    sectionLabel,
+    tabLabel,
     render,
     renderHead,
     // Sidebar click: open the section on the tab last used there.
