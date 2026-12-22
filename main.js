@@ -5774,12 +5774,12 @@ const TWEAKS = {
     gamerImpact: 'high',
     apply: async (s, ps) => {
       const fivemPath = path.join(process.env.LOCALAPPDATA||'', 'FiveM')
-      const r = await ps(`Add-MpPreference -ExclusionPath '${fivemPath}' -ErrorAction SilentlyContinue`)
+      const r = await ps(`Add-MpPreference -ExclusionPath ${V.psQuote(fivemPath)} -ErrorAction SilentlyContinue`)
       s(r.ok ? `Defender exclusion added: ${fivemPath}` : `Could not add exclusion (may need Admin)`, r.ok ? 'ok' : 'warn')
     },
     restore: async (s, ps) => {
-      await ps(`Remove-MpPreference -ExclusionPath '${path.join(process.env.LOCALAPPDATA||'','FiveM')}' -EA SilentlyContinue`)
-      s('FiveM Defender exclusion removed.', 'ok')
+      const r = await ps(`Remove-MpPreference -ExclusionPath ${V.psQuote(path.join(process.env.LOCALAPPDATA||'','FiveM'))} -ErrorAction Stop`)
+      s(r.ok ? 'FiveM Defender exclusion removed.' : 'Could not remove the Defender exclusion (may need Admin)', r.ok ? 'ok' : 'warn')
     }
   },
   'fivem-hang-fix': {
