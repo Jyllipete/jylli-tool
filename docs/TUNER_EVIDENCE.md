@@ -64,5 +64,5 @@ Saved on the PC with the CPU, GPU, driver and Windows build, without names, path
 - [ ] FPS matches the old `--v1_metrics` reading of the same game, with and without frame generation (desktop programs matched).
 - [ ] Levers are restored when a game closes and after Jylli itself is force-closed (the lever code's crash recovery passed on 2026-12-22 for three levers).
 - [ ] Windows Search and GPU power levers, on and off, more than once in one session; GPU power from the default limit.
-- [ ] The app starts with these changes.
+- [x] The app starts with these changes (2026-12-22, from source, 40 s, nothing in its output; no tabs were opened).
 - [ ] `bgcores` on a hybrid Intel or two-die X3D PC before it is turned on.
