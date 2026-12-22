@@ -669,7 +669,7 @@
       const m = Math.round((s.durationSec || 0) / 60)
       host.hidden = false
       host.innerHTML = `<button type="button" class="hm-last-b" data-act="open-last"><span class="hm-k">${esc(T('lastSession'))}</span><b>${esc((s.game && (s.game.name || s.game.id)) || '')}</b>
-        <span class="hm-last-s">${esc(T('lastSessionLine', { m, fps: Math.round(s.summary.avgFps || 0), low: Math.round(s.summary.low1Fps || 0) }))}</span></button>`
+        <span class="hm-last-s">${esc(T('lastSessionLine', { m, fps: Math.round(s.summary.avgFps || 0), low: Math.round(s.summary.low1Fps || 0) }))}${s.summary.displayMs != null ? ' · ' + esc(T('lastSessionDelay', { ms: Math.round(s.summary.displayMs * 10) / 10 })) : ''}</span></button>`
     }).catch(() => {})
 
     const api = A()

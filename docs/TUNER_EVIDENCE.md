@@ -71,3 +71,13 @@ Saved on the PC with the CPU, GPU, driver and Windows build, without names, path
 - [ ] Windows Search and GPU power levers, on and off, more than once in one session; GPU power from the default limit.
 - [x] The app starts with these changes (2026-12-22, from source, 40 s, nothing in its output; no tabs were opened).
 - [ ] `bgcores` on a hybrid Intel or two-die X3D PC before it is turned on.
+
+## What Replay says from a recording (`advice` in `lib/session-recorder.js`)
+| Finding | Rule | What it cannot tell |
+|---|---|---|
+| Limited by the graphics card | GPU busy at least 85 % of the mean frame time | Means over the whole session, loading included |
+| Limited by the processor | CPU busy at least 65 % of the frame time and 1.2 times the GPU's | Same |
+| FPS held under the screen rate | Both under 60 % busy, screen 100 Hz or more, FPS under 85 % of it, 1 % low within 20 % of average | Which cap is doing it |
+| Windowed path | 25 % or more of at least 1,000 frames composed | Whether those frames were play or menus |
+
+Frames are counted for one swap chain only: the busiest, so an overlay or second window does not inflate FPS. Thresholds are judgement calls, not measured. None of these four has been seen on a real recording except the FiveM one above, which the processor and windowed-path rules would both fire on.

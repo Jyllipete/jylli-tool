@@ -75,3 +75,4 @@ Object.assign(LANG.fi.home2, {
 
 // Proof ledger: live tuning results
 Object.assign(LANG.fi.home2, {"tileTuner": "Pelatessa todistettuja asetuksia", "tileTuner_fps": "{game}: {pct} % enemmän FPS:ää", "tileTuner_delay": "{game}: {pct} % vähemmän viivettä", "tileTuner_low": "{game}: hitaimmat ruudut {pct} % paremmat"})
+Object.assign(LANG.fi.home2, { lastSessionDelay: 'viive {ms} ms' })

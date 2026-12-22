@@ -76,3 +76,4 @@ Object.assign(LANG.en.home2, {
 
 // Proof ledger: live tuning results
 Object.assign(LANG.en.home2, {"tileTuner": "Settings proven while you played", "tileTuner_fps": "{game}: {pct} % more FPS", "tileTuner_delay": "{game}: {pct} % less delay", "tileTuner_low": "{game}: slowest frames {pct} % better"})
+Object.assign(LANG.en.home2, { lastSessionDelay: '{ms} ms delay' })
