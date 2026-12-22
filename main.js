@@ -3974,7 +3974,7 @@ ipcMain.handle('auto-opti-verify', async () => {
       }
     } catch {}
   }
-  const metricsAfter = await AoMetrics.snapshot({ runPS }, { sampleCpu: true })
+  const metricsAfter = await AoMetrics.snapshot({ runPS })
   const st = AoVerify.verifyState(pv, { lastBootAt, events, drift })
   try { homeSvc().noteVerify(st) } catch {}    // Home's Proof Ledger keeps the boot before/after after this result is dismissed
   return { ...st, rows: AoMetrics.diff(pv.metricsBefore, metricsAfter) }

@@ -11,12 +11,12 @@ const finds = (name, ctx = {}) => ao.findings.findings(P[name](), { useCase: 'fp
 
 test('headline counts fixes and manual cards, not info', () => {
   const h = ui.headline(finds('cluttered'))
-  assert.ok(h.n >= 10)
+  assert.ok(h.n >= 6)
   assert.strictEqual(h.fix + h.manual, h.n)
   assert.strictEqual(h.healthy, false)
   const p = P.healthy(); p.security.firewallOn = false
   const hh = ui.headline(ao.findings.findings(p, { useCase: 'fps' }))
-  assert.strictEqual(hh.n, 2)            // usb-suspend + ui-snappy; the firewall card is info
+  assert.strictEqual(hh.n, 0)            // tidy-ups and the firewall card never count as holding the PC back
   assert.strictEqual(hh.healthy, true)
 })
 

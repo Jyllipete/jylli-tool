@@ -12,13 +12,13 @@
   // ── pure ──
   function groupFindings(list) {
     const l = list || []
-    return { weFix: l.filter(f => f.kind === 'fix'), needsYou: l.filter(f => f.kind === 'manual'), info: l.filter(f => f.kind === 'info') }
+    return { weFix: l.filter(f => f.kind === 'fix' && f.evidence !== 'tidy'), tidy: l.filter(f => f.kind === 'fix' && f.evidence === 'tidy'), needsYou: l.filter(f => f.kind === 'manual'), info: l.filter(f => f.kind === 'info') }
   }
 
   /** Counts for the diagnosis headline. "holding back" = things we can fix or that need the user, never info cards. */
   function headline(list) {
     const g = groupFindings(list)
-    const real = [...g.weFix, ...g.needsYou]
+    const real = [...g.weFix, ...g.needsYou.filter(f => f.evidence !== 'tidy')]
     const by = k => real.filter(f => f.impact === k).length
     return { n: real.length, high: by('high'), medium: by('medium'), low: by('low'), fix: g.weFix.length, manual: g.needsYou.length, healthy: real.filter(f => f.impact !== 'low').length === 0 }
   }
@@ -275,7 +275,7 @@
     const v = { ...(f.vars || {}) }
     if (v.gb != null) v.gb = String(v.gb)
     const conf = f.confidence === 'likely' ? `<span class="ao-badge" data-k="warn">${esc(g('likely'))}</span>` : ''
-    return `<article class="ao-find" data-impact="${f.impact}"><div class="ao-find-t">${esc(g(f.titleKey, v))}</div><div>${conf} ${f.kind === 'info' ? '' : impactBadge(f)}</div>
+    return `<article class="ao-find" data-impact="${f.impact}"><div class="ao-find-t">${esc(g(f.titleKey, v))}</div><div>${f.kind === 'info' ? '' : `<span class="ao-badge" data-k="ev-${f.evidence}">${esc(g('ev_' + f.evidence))}</span> `}${conf} ${f.kind === 'info' || f.evidence === 'tidy' ? '' : impactBadge(f)}</div>
       <div class="ao-find-w">${esc(g(f.whyKey, v))}</div>${baStrip(f)}
       ${f.link ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-link="${esc(f.link)}">${JylliIcons.svg('arrow-up-right-from-square')} ${esc(g('openLink'))}</button>` : ''}
       ${f.optIn === 'hvci' ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-hvci="1">${JylliIcons.svg('shield-halved')} ${esc(g('hvciBtn'))}</button>` : ''}
@@ -302,12 +302,13 @@
       <p class="ao-lead">${esc(h.n === 0 ? g('diagNoneLead') : g('diagLead', { fix: h.fix, manual: h.manual }))}</p>
       ${gr.weFix.length ? `<h2 class="ao-h2">${esc(g('weFix'))} <b>${gr.weFix.length}</b></h2><div class="ao-cols">${gr.weFix.map(findCard).join('')}</div>` : ''}
       ${gr.needsYou.length ? `<h2 class="ao-h2">${esc(g('needsYou'))} <b>${gr.needsYou.length}</b></h2><div class="ao-cols">${gr.needsYou.map(findCard).join('')}</div>` : ''}
+      ${gr.tidy.length ? `<h2 class="ao-h2">${esc(g('tidyTitle'))} <b>${gr.tidy.length}</b></h2><div class="ao-cols">${gr.tidy.map(findCard).join('')}</div>` : ''}
       ${gr.info.length ? `<h2 class="ao-h2">${esc(g('goodToKnow'))}</h2><div class="ao-cols">${gr.info.map(findCard).join('')}</div>` : ''}
       ${shieldHtml(A.profile)}
       ${maxHintHtml()}
       <div class="ao-actions"><span class="ao-spacer ao-muted">${esc(g('scanTook', { ms: A.profile.scanMs || 0 }))}</span>
         <button class="j-btn j-btn-ghost" id="ao-rescan">${esc(g('rescan'))}</button>
-        <button class="j-btn j-btn-primary" id="ao-next" ${gr.weFix.length ? '' : 'disabled'}>${esc(g('toPlan'))} ${JylliIcons.svg('arrow-right')}</button></div></div>`)
+        <button class="j-btn j-btn-primary" id="ao-next" ${gr.weFix.length + gr.tidy.length ? '' : 'disabled'}>${esc(g('toPlan'))} ${JylliIcons.svg('arrow-right')}</button></div></div>`)
     r.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => root.api.openExternal(b.dataset.link) })
     r.querySelectorAll('[data-hvci]').forEach(b => { b.onclick = () => hvciOptIn(b) })
     r.querySelector('#ao-rescan').onclick = () => startScan(true)

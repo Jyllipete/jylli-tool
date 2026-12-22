@@ -148,7 +148,8 @@ test('detect: a probe thrown error is contained', async () => {
 // ── findings ──
 test('healthy desktop: no performance findings beyond the always-available tidy-ups', () => {
   const f = F('healthy')
-  assert.deepStrictEqual(ids(f).sort(), ['ui-snappy', 'usb-suspend'])
+  assert.deepStrictEqual(ids(f), ['usb-suspend'])
+  assert.ok(f.every(x => x.evidence === 'tidy' && !x.defaultOn))
 })
 
 test('no probes at all: no findings (unknown is never a finding)', () => {
@@ -230,7 +231,7 @@ test('stream use case turns Power Throttling off; other use cases do not', () =>
   assert.ok(ids(F('stream-obs', { useCase: 'stream' })).includes('power-throttling-stream'))
   assert.ok(!ids(F('stream-obs', { useCase: 'fps' })).includes('power-throttling-stream'))
   assert.strictEqual(F('stream-obs', { useCase: 'stream' }).find(x => x.id === 'power-throttling-stream').defaultOn, true)
-  assert.strictEqual(F('stream-obs', { useCase: 'fps' }).find(x => x.id === 'usb-suspend').defaultOn, true)
+  assert.strictEqual(F('stream-obs', { useCase: 'fps' }).find(x => x.id === 'usb-suspend').defaultOn, false)
   assert.strictEqual(F('stream-obs', { useCase: 'stream' }).find(x => x.id === 'usb-suspend').defaultOn, false)
 })
 
@@ -274,7 +275,7 @@ test('findings are sorted by impact first', () => {
 
 // ── plan ──
 test('plan: display first, plan-switch before powercfg tweaks, cleanup last', () => {
-  const pl = plan('cluttered', {}, { include: ['power-desktop'] })
+  const pl = plan('cluttered', {}, { include: ['power-desktop', 'usb-suspend'] })
   const order = pl.steps.map(s => s.module)
   assert.strictEqual(order[0], 'display')
   assert.strictEqual(order[order.length - 1], 'cleanup')
