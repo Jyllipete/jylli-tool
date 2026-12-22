@@ -191,7 +191,8 @@ article.fv-twk:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .fv-bar2-b { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 
 /* ───────── connection ───────── */
-.fv-stage { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
+/* css/jy-pages.css draws every *-stage as a card, so it needs its own inner padding. */
+.fv-stage { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; padding: 20px; }
 .fv-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .fv-radar { position: relative; height: 250px; min-width: 0; border-radius: var(--r-lg); background: var(--j-sunken); border: 1px solid var(--j-line); overflow: hidden; }
 .fv-radar-cv { display: block; }
