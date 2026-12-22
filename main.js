@@ -450,6 +450,7 @@ const Ssdp = require('./lib/ssdp')
 const GamesRegistry = require('./lib/games-registry')
 const GamesKnown = require('./lib/games/known')
 const SessionRec = require('./lib/session-recorder')
+const Regress = require('./lib/games/regress')
 const FrameStats = require('./lib/frame-stats')
 const { createWriteLog, mergeIncoming } = require('./lib/settings-merge')
 let snapshots = null   // per-tweak 'before' values (created at startup, once userData is known)
@@ -3247,11 +3248,16 @@ function sessionRecFinish() {
   clearInterval(_sessionTimer); _sessionTimer = null
   try {
     const s = _sessionRec && _sessionRec.finish(); _sessionRec = null
-    if (s) { SessionRec.save(SESSIONS_DIR(), s, fs, path); mainWindow?.webContents.send('session-saved', { id: s.id, game: s.game, summary: s.summary }) }
+    if (s) { SessionRec.save(SESSIONS_DIR(), s, fs, path); regressUpdate(rows => Regress.addRow(rows, Regress.indexRow(s))); mainWindow?.webContents.send('session-saved', { id: s.id, game: s.game, summary: s.summary }) }
     if (_pulse2) _pulse2.gameEnded(s || null)
   } catch {}
   _puGameExe = null
 }
+// "Did an update make this game slower?" (lib/games/regress.js). The index outlives the recordings, which are pruned after 50.
+const REGRESS_FILE = 'jt_session_index.json'
+function regressUpdate(change) { try { cuWrite(REGRESS_FILE, change(cuRead(REGRESS_FILE, []))) } catch (e) { debugLog('[regress] index failed: ' + e.message) } }
+function regressFindings() { try { return Regress.check(cuRead(REGRESS_FILE, [])) } catch (e) { debugLog('[regress] check failed: ' + e.message); return [] } }
+ipcMain.handle('game-regressions', () => ({ ok: true, findings: regressFindings() }))
 ipcMain.handle('list-sessions', () => SessionRec.list(SESSIONS_DIR(), fs, path))
 ipcMain.handle('get-session', (_, id) => {
   const s = SessionRec.load(SESSIONS_DIR(), id, fs, path)
@@ -3261,7 +3267,11 @@ ipcMain.handle('get-session', (_, id) => {
   return { ok: true, session: { ...s, series: s.series || {} }, advice }
 })
 // Replay: delete, export and "open folder". The page sends only a session id; every path is built here.
-ipcMain.handle('replay-delete', (_, id) => ({ ok: SessionRec.remove(SESSIONS_DIR(), id, fs, path) }))
+ipcMain.handle('replay-delete', (_, id) => {
+  const ok = SessionRec.remove(SESSIONS_DIR(), id, fs, path)
+  if (ok) regressUpdate(rows => Regress.removeRow(rows, id))
+  return { ok }
+})
 ipcMain.handle('replay-export', async (_, id) => {
   try {
     const s = SessionRec.load(SESSIONS_DIR(), id, fs, path)
@@ -11308,7 +11318,11 @@ async function gameSessionStart(game) {
     } catch {}
     _pmSessionProc = spawnPresentMon(null, gamePid)
     if (_pmSessionProc) _pmSessionProc._pulseTap = true
-    if (_pmSessionProc) { sessionRecStart(game.id); bgNeedsUpdate() }
+    if (_pmSessionProc) {
+      sessionRecStart(game.id); bgNeedsUpdate()
+      const rec = _sessionRec
+      if (rec) gameEnvRead(gamePid).then(env => rec.setEnv(env)).catch(e => debugLog(`[session] env: ${e.message}`))
+    }
     if (_pmSessionProc) {
       _pmSessionFile = null
       _pmSessionProc.once('exit', (code) => {
@@ -12870,6 +12884,7 @@ function homeSvc() {
       cleanupScans: () => cuRead('jt_cleanup_scans.json', []),
       cleanupLane: id => { const t = Cleanup2.targets.get(id); return t ? t.lane : null },
       debloatSummary: () => debloatSvc().summary(),
+      regressions: () => regressFindings(),
       journal: n => journalSvc().list({ limit: n }),
       game: () => (_systemContext.gameRunning ? { running: true, name: _systemContext.gameName || '' } : null),
       driftCheck: () => tweakHealthCore(),

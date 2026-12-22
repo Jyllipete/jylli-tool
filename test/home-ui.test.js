@@ -93,6 +93,10 @@ test('copy: every key the Home code asks for exists', () => {
   const ids = new Set(Moves.candidates({ restore: { level: 'never' }, diag: null, drift: { count: 1 }, autoOpti: null, cleanup: { reclaimableBytes: 9e9 }, debloat: { safe: 5 }, isAdmin: false, game: { running: true }, now: 1 }).map(m => m.id))
   for (const lvl of ['stale']) for (const m of Moves.candidates({ restore: { level: lvl }, diag: { findings: [{ severity: 'high', id: 'x' }] }, autoOpti: { lastAt: 1 }, now: 1e12 })) ids.add(m.id)
   for (const id of ids) if (!id.startsWith('ai-')) { used.add('m_' + id + 'Title'); used.add('m_' + id + 'Why') }
+  for (const metric of ['low1', 'avg', 'display']) for (const changed of [['driver'], ['build'], ['gameVersion'], ['res'], ['hz'], ['tweaks'], ['driver', 'build']]) {
+    const m = Moves.candidates({ regression: { name: 'x', changed, drops: [{ metric, pct: -8 }] }, autoOpti: { lastAt: 1 }, now: 2 }).find(x => x.id === 'slower')
+    used.add('m_' + m.titleKey); used.add('m_' + m.whyKey)
+  }
   const Pr = require('../lib/home/processes'), Tr = require('../lib/home/trace')
   for (const id of Pr.IDS) { used.add('pn_' + id); used.add('pr_' + id) }
   for (const id of Tr.TAB_IDS) used.add('trTab_' + id)

@@ -9,4 +9,9 @@ LANG.en.replay2 = {
   cmpTitle: 'Compared with your previous {game} session', cmpWhen: 'Recorded {when}', cmpNone: 'Record this game once more to compare sessions.',
   cmpUp: '+{diff} FPS (+{pct} %), was {before}', cmpDown: '−{diff} FPS (−{pct} %), was {before}', cmpSame: 'About the same, was {before} FPS',
   cmpCaveat: 'Maps, servers and settings change frame rate too, so one pair of sessions is a hint, not proof.',
+  delayLabel: 'PC delay, without mouse and monitor', delayBadge: 'PC delay {ms} ms',
+  delayUp: '+{diff} ms (+{pct} %), was {before} ms', delayDown: '−{diff} ms (−{pct} %), was {before} ms', delaySame: 'About the same, was {before} ms',
+  slowT: '{name} got slower', slow_low1: 'Slowest frames (1 % lows) {before} → {after} FPS (−{pct} %)', slow_avg: 'Average {before} → {after} FPS (−{pct} %)', slow_display: 'PC delay {before} → {after} ms (+{pct} %)',
+  slowSince: '{b} sessions before and {a} since {date}.', slowOne: 'Only one thing changed: {what}.', slowMany: 'Several things changed, so the cause is not known: {what}.', slowUnknown: 'What changed could not be read.', slowAdvise: 'Jylli changes nothing by itself.',
+  k_driver: 'graphics driver', k_build: 'Windows build', k_gameVersion: 'game version', k_res: 'screen resolution', k_hz: 'refresh rate', k_tweaks: 'applied tweaks',
 }

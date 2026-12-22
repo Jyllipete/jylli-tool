@@ -24,7 +24,9 @@ Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverifie
 - [[PROCESSES_EVIDENCE]]: Processes tab (protected list, verified end / freeze / resume, what ran on a real PC)
 - [[HISTORY_EVIDENCE]]: History tab (journal as the only truth, undo, export)
 - [[SUPPORT_EVIDENCE]]: Support bundle (what is in it, what is left out, how it is sent)
+- [[TUNER_EVIDENCE]]: live tuner, delay readings and the "a game got slower" warning (not yet run on a real PC)
 
 ## Working notes
 - [[Roadmap]]: what is next, what is blocked
+- [[COMPETITOR_LUMIN]]: LuminApp changelog audit
 - [[Decisions]]: short log of choices and why

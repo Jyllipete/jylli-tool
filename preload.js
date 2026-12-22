@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('api', {
   replayDelete:       (id)         => ipcRenderer.invoke('replay-delete', id),
   replayExport:       (id)         => ipcRenderer.invoke('replay-export', id),
   replayOpenFolder:   ()           => ipcRenderer.invoke('replay-open-folder'),
+  gameRegressions:      ()           => ipcRenderer.invoke('game-regressions'),
   listSessions:         ()           => ipcRenderer.invoke('list-sessions'),
   getSession:           (id)         => ipcRenderer.invoke('get-session', id),
   onSessionSaved:       (cb)         => on('session-saved', cb),

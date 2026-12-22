@@ -34,3 +34,4 @@
 .rp-key[data-line="gpu0-temp-core"] { --k: var(--j-danger); background: repeating-linear-gradient(90deg, var(--k) 0 10px, transparent 10px 13px, var(--k) 13px 15px, transparent 15px 18px); }
 .rp-key[data-line="gpu0-power"] { --k: var(--j-warn); background: repeating-linear-gradient(90deg, var(--k) 0 14px, transparent 14px 19px); }
 .rp-canvas { display: block; width: 100%; height: 240px; margin: 6px 0 4px; cursor: crosshair; touch-action: none; }
+#rep-slower:not(:empty) { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }

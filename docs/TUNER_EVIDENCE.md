@@ -1,0 +1,61 @@
+# Tuner, delay and the "got slower" warning: what they rest on
+
+Back to [[Home]]. Rules: [[AUTO_OPTI_EVIDENCE]].
+
+**State (2026-12-22): tests and browser preview only. Nothing here has run against a real game.** Treat the feature as unproven until the list at the end is done.
+
+## Frame data (`lib/pm-frames.js`)
+- PresentMon 2.4.1 runs in its default column format (no `--v1_metrics`), for the delay and busy columns. It writes one row per displayed frame, so generated frames repeat a present; rows with the same swap chain and time are counted once, which keeps FPS meaning what it meant before.
+- The column names in `test/fixtures/presentmon/` are copied from PresentMon's source at tag v2.4.1, **not captured on a PC**.
+- `NA` stays "not measured", never 0.
+- **Delay** = `MsUntilDisplayed + TimeInMs - CPUStartTimeInMs`: from the frame's start on the CPU to the screen. It does not include the mouse or the monitor, and the app says so.
+
+## The live tuner (`lib/auto-opti/tuner.js`)
+- Random on/off pairs of 20 s blocks. The first 4 s are ignored (10 s for Windows Search).
+- Keep on frame rate: average +1 % or slowest-1 % frame time 2 % better, the other not worse, delay not more than 2 % worse.
+- Keep on delay: 3 % less delay, average at most 1 % lower, slowest frames at most 3 % slower.
+- Either way an exact sign-flip test over all measures at once, 0.5 % per look at 8 and 12 pairs. Taking the best of three measures is paid for inside the test.
+- A game at a frame cap is judged on delay and slowest frames; its average is ignored. Without at least 200 delay readings per block the result is "not measurable", never "no effect".
+
+Simulated, 1500 runs each (`test/auto-opti-tuner.test.js`):
+
+| Case | Kept |
+|---|---|
+| No effect, uncapped | 0.3 % |
+| No effect, capped | 0.6 % |
+| 5 % less delay, uncapped | 86.5 % |
+| 5 % less delay, capped | 96.8 % |
+| 3 % less delay, uncapped | 39.1 % |
+
+So a small delay gain is often missed. The limits lean towards keeping nothing. Real games are likely noisier than the simulation.
+
+## Settings it switches (`lib/auto-opti/tuner-actions.js`)
+| Lever | Notes |
+|---|---|
+| High performance power plan | Not on battery. |
+| Background efficiency mode | |
+| Background programs to the slower cores (`bgcores`) | Hybrid Intel and two-die X3D. **Off** (`BGCORES_VERIFIED = false`): never run on such a PC. |
+| Windows Search paused | Starting the service again costs something, which lands in "off" blocks and could flatter the change. The 10 s warm-up is meant to cover it; not measured. |
+| Higher GPU power limit | Desktop NVIDIA, separate opt-in, only from the driver's default, thermal guard as on the GPU tab. |
+| Priority, core pinning | Only games with no online play (`PROCESS_SAFE`). |
+
+None of the new levers touches the game process. Every one records what was there first, and a crash restores it at the next start.
+
+Results from the older tuner: "kept" and "no effect" stay, the rest are tested again.
+
+## "A game got slower" (`lib/games/regress.js`)
+- Each session saves the graphics driver, Windows build, game file version, desktop resolution (not the in-game one), refresh rate and a hash of the applied tweaks. The last 600 sessions are indexed in `jt_session_index.json`.
+- At least 3 sessions on each side of the change, a drop of 5 % or more in 1 % lows, average FPS or delay, and a one-sided permutation test at 5 %. With 3 against 3 every session has to agree.
+- One cause is named only when exactly one of those values changed. Otherwise the app says the cause is not known.
+- It only tells. Nothing is rolled back.
+- Maps and servers also change frame rate, so a warning is a reason to look, not proof.
+
+## Verdict records
+Saved on the PC with the CPU, GPU, driver and Windows build, without names, paths or ids, so they could be shared later. **Nothing is sent.**
+
+## Still to check on a real PC
+- [ ] Delay appears for a capped and an uncapped game.
+- [ ] FPS matches the old `--v1_metrics` reading of the same game, with and without frame generation.
+- [ ] Every lever is restored when the game closes and after Jylli is force-closed.
+- [ ] Windows Search and GPU power levers, on and off, more than once in one session.
+- [ ] `bgcores` on a hybrid Intel or two-die X3D PC before it is turned on.

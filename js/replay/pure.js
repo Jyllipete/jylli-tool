@@ -25,14 +25,14 @@
   /** { now, before } -> { diff, pct } or null when either was not measured. */
   const delta = (now, before) => (num(now) == null || num(before) == null || before <= 0 ? null : { now, before, diff: Math.round((now - before) * 10) / 10, pct: Math.round((now - before) / before * 100) })
 
-  /** This session against the newest earlier recording of the same game. -> { prev, avg, low1 } or null. */
+  /** This session against the newest earlier recording of the same game. -> { prev, avg, low1, delay } or null. delay is in ms, lower is better. */
   function compare(current, list) {
     if (!current) return null
     const prev = (list || []).filter(s => s.id !== current.id && sameGame(s, current) && s.startedAt < current.startedAt).sort((a, b) => b.startedAt - a.startedAt)[0]
     if (!prev) return null
     const a = current.summary || {}, b = prev.summary || {}
-    const avg = delta(a.avgFps, b.avgFps), low1 = delta(a.low1Fps, b.low1Fps)
-    return avg || low1 ? { prev, avg, low1 } : null
+    const avg = delta(a.avgFps, b.avgFps), low1 = delta(a.low1Fps, b.low1Fps), delay = delta(a.displayMs, b.displayMs)
+    return avg || low1 || delay ? { prev, avg, low1, delay } : null
   }
   /** A change within this many percent is read as "about the same": two runs of one game differ this much on their own. */
   const NOISE_PCT = 3

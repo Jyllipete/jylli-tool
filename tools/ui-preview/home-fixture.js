@@ -51,6 +51,7 @@ function svc(ctx) {
     cleanupHistory: () => (w.first ? [] : [{ ts: Date.now() - 6 * DAY, freedBytes: 3.4 * GB, itemCount: 12 }, { ts: Date.now() - 41 * DAY, freedBytes: 1.1 * GB, itemCount: 7 }]),
     cleanupScans: () => (w.first ? [] : [{ ts: Date.now() - 2 * H, sizes: { 'clean-temp': w.healthy ? 90 * MB : 4.2 * GB } }]),
     cleanupLane: () => 'safe',
+    regressions: () => (w.healthy || w.first ? [] : [{ gameId: 'cs2', name: 'Counter-Strike 2', since: Date.now() - 4 * DAY, sessions: { before: 5, after: 4 }, changed: ['driver'], drops: [{ metric: 'low1', pct: -11.4 }] }]),
     debloatSummary: () => (w.first ? null : { count: w.healthy ? 14 : 3, safe: w.healthy ? 0 : 42, safeRam: 640 * MB, ts: Date.now() - 5 * DAY, ram: 900 * MB, disk: null }),
     journal: () => w.journal,
     game: () => null,

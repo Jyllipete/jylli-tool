@@ -3,6 +3,8 @@
 Built from the evidence docs. Rule: unverified = not shipped.
 
 ## Next
+- Run the real-PC list for the tuner, delay readings and the "got slower" warning before any release. See [[TUNER_EVIDENCE]].
+- NVIDIA per-game profiles and DLSS override. NVAPI headers are MIT-licensed and cover frame cap, V-Sync, G-SYNC and DLSS; low-latency mode, Smooth Motion and per-game ReBAR are not in the public header. See [[COMPETITOR_LUMIN]].
 - Rebuild the BIOS Instruments (Hyper-V, C-states, Intel power, RAM stress, LHM sensors, boot chronicle, stability check) inside the workstation. Their handlers still live in `main.js`. See [[BIOS_EVIDENCE]].
 
 ## Blocked / needs verification
@@ -12,6 +14,7 @@ Built from the evidence docs. Rule: unverified = not shipped.
 - **Memory Integrity auto-enable (13 Oct 2026):** wording updated in audit 2 (14 Nov 2026); re-measure on a real PC when post-rollout benchmarks exist. See [[TWEAK_EVIDENCE]].
 
 ## Parked (no credible evidence)
+- CPU Curve Optimizer: a real gain, but it needs a kernel driver, per-CPU support and stability testing. See [[COMPETITOR_LUMIN]].
 - Defender game-folder exclusions (removed for security in commit 2f50738)
 - Win32PrioritySeparation variants, HPET bcdedit, NetworkThrottlingIndex, Dev Drive for games
 - `fivem-commandline` stays retired (it overwrote the user's `commandline.txt`). See [[FIVEM_EVIDENCE]].

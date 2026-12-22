@@ -19,6 +19,12 @@ Jylli Tool has been redesigned from the ground up for a calmer, cleaner, more Wi
 
 - **Processes, History, Fixes and Replay** were rebuilt to report actual events rather than guesses.
 
+## Measuring (hold back until checked on a real PC, see docs/TUNER_EVIDENCE.md)
+
+- **Input delay.** Replay shows the PC's delay, without mouse and monitor.
+- **Warning when a game got slower** after a driver, Windows, game or settings change.
+- **Live tuning (Premium)** also works in FPS-capped games and can test Windows Search and, if you allow it, the GPU power limit.
+
 ## Support
 
 - **Fix checks and support bundle.** Collect diagnostics for a Discord support ticket in one step.

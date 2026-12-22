@@ -19,6 +19,7 @@
     const S = { list: null, open: null, session: null, advice: [], t: 0, series: new Set(), chart: null, disposed: false, opening: 0 }
     c.innerHTML = String(html`
       <div class="tk-hero" id="rep-hero-host"></div>
+      <div id="rep-slower"></div>
       <div class="tk-md-host"><div class="tk-md">
         <div class="tk-md-list" id="replay-list-wrap">${ui.card({ title: tUI('replayTitle'), sub: tUI('replaySub'), actions: ui.button({ label: T('openFolder'), icon: 'folder-open', size: 'sm', id: 'replay-folder' }), body: html`<div id="replay-list">${ui.empty({ icon: 'film', title: tUI('replayLoading') })}</div>` })}</div>
         <div class="tk-md-detail" id="replay-detail"></div>
@@ -41,6 +42,7 @@
       let list = null
       try { list = await api.listSessions() } catch (e) { list = null }
       if (S.disposed) return
+      paintSlower()
       hero.scanning(false)
       // a failed read is an error with Retry, never "no recordings"
       if (!Array.isArray(list)) {
@@ -50,6 +52,22 @@
       }
       S.list = list.filter(s => s && s.summary && s.game)
       paintList()
+    }
+
+    // A game that got clearly slower after something changed (lib/games/regress.js). It only says so; nothing is changed back.
+    async function paintSlower() {
+      let r = null
+      try { r = await api.gameRegressions() } catch (e) { r = null }
+      const host = c.querySelector('#rep-slower')
+      if (S.disposed || !host) return
+      host.innerHTML = String(html`${((r && r.findings) || []).slice(0, 3).map(slowerHtml)}`)
+    }
+    function slowerHtml(f) {
+      const what = f.changed.map(k => T('k_' + k) + (k === 'tweaks' ? '' : ` (${f.from[k]} → ${f.to[k]})`)).join(', ')
+      const cause = f.changed.length === 1 ? T('slowOne', { what }) : f.changed.length ? T('slowMany', { what }) : T('slowUnknown')
+      return ui.callout(html`<b>${T('slowT', { name: f.name })}</b><br>
+        ${f.drops.map(d => T('slow_' + d.metric, { before: d.before, after: d.after, pct: Math.abs(d.pct) })).join(' · ')}<br>
+        ${T('slowSince', { b: f.sessions.before, a: f.sessions.after, date: new Date(f.since).toLocaleDateString(currentLang === 'fi' ? 'fi-FI' : undefined) })} ${cause} ${T('slowAdvise')}`, 'warn', 'triangle-exclamation')
     }
 
     function paintList() {
@@ -80,9 +98,15 @@
         const text = dir === 'same' ? T('cmpSame', { before: d.before }) : T(dir === 'up' ? 'cmpUp' : 'cmpDown', { diff: Math.abs(d.diff), pct: Math.abs(d.pct), before: d.before })
         return html`<div class="rp-cmp-i" data-dir="${dir}"><span>${label}</span><b>${raw(JylliIcons.svg(dir === 'up' ? 'arrow-up' : dir === 'down' ? 'arrow-down' : 'equals'))} ${text}</b></div>`
       }
+      const delayChip = d => {
+        if (!d) return ''
+        const dir = P.direction(d)   // lower delay is the good direction, so the colour is the opposite of the arrow
+        const text = dir === 'same' ? T('delaySame', { before: Math.round(d.before * 10) / 10 }) : T(dir === 'up' ? 'delayUp' : 'delayDown', { diff: Math.abs(d.diff), pct: Math.abs(d.pct), before: Math.round(d.before * 10) / 10 })
+        return html`<div class="rp-cmp-i" data-dir="${dir === 'up' ? 'down' : dir === 'down' ? 'up' : 'same'}"><span>${T('delayLabel')}</span><b>${raw(JylliIcons.svg(dir === 'up' ? 'arrow-up' : dir === 'down' ? 'arrow-down' : 'equals'))} ${text}</b></div>`
+      }
       return html`<section class="rp-cmp" aria-label="${T('cmpTitle', { game: nameOf(s) })}">
         <h4>${T('cmpTitle', { game: nameOf(s) })}</h4><p class="rp-note">${T('cmpWhen', { when: when(cmp.prev.startedAt) })}</p>
-        <div class="rp-cmp-row">${chip(tUI('replayAvg'), cmp.avg)}${chip(tUI('replayLow1'), cmp.low1)}</div>
+        <div class="rp-cmp-row">${chip(tUI('replayAvg'), cmp.avg)}${chip(tUI('replayLow1'), cmp.low1)}${delayChip(cmp.delay)}</div>
         <p class="rp-note">${T('cmpCaveat')}</p></section>`
     }
 
@@ -107,6 +131,7 @@
             ${ui.badge(tUI('replayAvg') + ' ' + fpsText(sm.avgFps))}
             <span class="j-badge" title="${tUI('fpsLowTip')}">${tUI('replayLow1')} ${fpsText(sm.low1Fps)}</span>
             <span class="j-badge" title="${tUI('fpsLowTip')}">${tUI('replayLow01')} ${fpsText(sm.low01Fps)}</span>
+            ${sm.displayMs != null ? html`<span class="j-badge" title="${T('delayLabel')}">${T('delayBadge', { ms: Math.round(sm.displayMs * 10) / 10 })}</span>` : ''}
             ${ui.badge(length(s.durationSec))}
           </div>
           ${recap ? html`<p class="j-muted" id="replay-recap">${tUIf('replayRecapDip', { fps: recap.dip.fps, t: P.clock(recap.dip.at) })} · ${tUIf('replayRecapSteady', { pct: recap.steadyPct })}</p>` : ''}
@@ -156,7 +181,7 @@
       if (!r || !r.ok) { toast(T('deleteFail'), '', 'err'); return }
       const at = S.list.findIndex(x => x.id === s.id)
       S.list = S.list.filter(x => x.id !== s.id)
-      closeDetail(); paintList()
+      closeDetail(); paintList(); paintSlower()
       toast(T('deleted'), '', 'ok')
       const next = box.querySelectorAll('[data-open]')[Math.min(Math.max(at, 0), S.list.length - 1)]
       if (next) next.focus()

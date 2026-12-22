@@ -193,7 +193,7 @@ function respond(name, args, ctx) {
     case 'runFix': return ctx.fx === 'rp' ? { ok: false, restorePointRequired: true, guidance: 'Turn on System Protection for drive C:.' }
       : ctx.fx === 'partial' ? { ok: false, partial: true, failures: [{ err: 'Access is denied.' }, { err: 'The service did not respond in time.' }] }
       : ctx.fx === 'fail' ? { ok: false, error: 'The command could not be started.' } : { ok: true }
-    case 'listSessions': case 'getSession': case 'replayDelete': case 'replayExport': case 'replayOpenFolder': return require('./replay-fixture').respond(name, args, ctx)
+    case 'gameRegressions': case 'listSessions': case 'getSession': case 'replayDelete': case 'replayExport': case 'replayOpenFolder': return require('./replay-fixture').respond(name, args, ctx)
     case 'support2Build': case 'support2Save': case 'support2Send': return require('./support-fixture').respond(name, args, ctx)
     case 'detectGames': return [{ id: 'valorant', installed: true }, { id: 'fortnite', installed: true, isRunning: false, installPath: 'C:/Games/Fortnite', lastPlayed: '10/24/2026' }, { id: 'cs2', installed: true, isRunning: false, installPath: 'D:/Steam/cs2', lastPlayed: '10/25/2026' }]
     case 'listGameBundles': return { 'Comp CS2': { name: 'Comp CS2', gameId: 'cs2', tweakProfileName: 'Gaming Mode', pulsePreset: 'cs2' } }

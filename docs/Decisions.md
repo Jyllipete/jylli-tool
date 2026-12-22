@@ -13,5 +13,6 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-11-30: Replay can export and delete recordings and compares a session with the previous one of the same game. A change under 3 % reads as "about the same".
 - 2026-11-30: Fixes show a read-only check (needed / fine / cannot tell). Things people change on purpose (USB power saving, Memory Integrity) and unplugged devices are reported but never called "needed". Why: a suggestion must not nag about a deliberate choice. See [[TWEAK_EVIDENCE]].
 - 2026-11-30: Support bundle replaces "Export report": previewed, redacted in main, saved or sent to the user's own ticket. See [[SUPPORT_EVIDENCE]].
+- 2026-12-22: After auditing LuminApp's changelog, build proof rather than breadth: the tuner reads delay and works in capped games, and Jylli warns when a game got slower after a change. Measuring and warnings are free, the tuner stays Premium, results stay on the PC. No BIOS writes, CPU tuning or new drivers. See [[COMPETITOR_LUMIN]] and [[TUNER_EVIDENCE]].
 
 Back to [[Home]]

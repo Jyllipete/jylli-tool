@@ -47,6 +47,8 @@ Definitions match `lib/frame-stats.js`, so the tab, the Cockpit, the FPS HUD and
 
 One verdict from the last few seconds, checked in this order. The first that applies wins.
 
+When PresentMon reports CPU and GPU busy time (median of at least 60 recent frames), the GPU rule is "GPU busy for 90 % or more of the frame" instead of load, and after the capped check there is one more verdict, `cpuframe`: CPU busy 90 % or more of the frame with the GPU under 75 %. The 90 and 75 are ours and are not checked against a real game.
+
 1. thermal, VRAM full, RAM full, background app, GPU at 97% or more (`gpu`), CPU at 90% or more (`cpu`), GPU clock dropped (same thresholds as above).
 2. **capped**: frames are steady (p99 under 1.25 x the median, jitter under 0.06) and the average sits within 2% of a common cap (30, 40, 45, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 175, 240, 360).
 3. **balanced**: nothing is maxed out.
