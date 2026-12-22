@@ -590,9 +590,13 @@
 <script src="lib/cpumem/findings.js"></script>
 <script src="lib/cpumem/memory.js"></script>
 <script src="js/cpumem/pure.js"></script>
-<script src="js/cpumem/die-view.js"></script>
+<script src="lib/cpumem/limits.js"></script>
+<script src="js/cpumem/core-map.js"></script>
 <script src="js/cpumem/mem-view.js"></script>
-<script src="js/cpumem/lab.js"></script>
+<script src="js/cpumem/overview.js"></script>
+<script src="js/cpumem/switches.js"></script>
+<script src="js/cpumem/speed.js"></script>
+<script src="js/cpumem/games.js"></script>
 <script src="js/cpumem/page.js"></script>
 <script src="lib/gpu/limiter.js"></script>
 <script src="lib/gpu/findings.js"></script>
@@ -1789,6 +1793,9 @@ const SEARCH_INDEX = [
   { id:'amd-power-plan',        label:'AMD Max Performance Power Plan',             page:'hardware',     desc:'AMD-specific: CPPC preferred cores, aggressive boost, no idle' },
   { id:'cpu-parking',           label:'Disable CPU Core Parking',                   page:'hardware',     desc:'Keep all cores active' },
   { id:'cstates',               label:'Disable CPU C-States',                       page:'hardware',     desc:'Prevent CPU idle frequency drops' },
+  { id:'cpu-cap-clear',         label:'Remove CPU Caps From the Power Plan',        page:'hardware',     desc:'Processor state, frequency and boost limits' },
+  { id:'boot-limits-clear',     label:'Remove Leftover Boot Limits (msconfig)',     page:'hardware',     desc:'Processor and memory limits set at boot' },
+  { id:'boot-timers-default',   label:'Put the Boot Timer Settings Back to Default', page:'hardware',    desc:'useplatformclock, useplatformtick, disabledynamictick' },
   { id:'speed-shift',           label:'Enable Intel Speed Shift (HWP)',             page:'hardware',     desc:'Intel autonomous frequency scaling' },
   { id:'pcie-power',            label:'Disable PCIe Link State Power Management',   page:'hardware',     desc:'Stop GPU/NVMe power cycling' },
   { id:'nvme-latency',          label:'NVMe StorPort Latency Tweak',                page:'hardware',     desc:'Reduce SSD random read latency' },

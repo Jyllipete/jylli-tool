@@ -1,10 +1,13 @@
 'use strict'
-// CPU & Memory tab, pure helpers (no DOM): view ids, lane icons, verdict, finding text variables, die model (topology + one live frame), number formats.
+// CPU & Memory tab, pure helpers (no DOM): view ids, lane icons, the headline verdict, speed-check and trend formats, finding text variables, die model (topology + one live frame), number formats.
 // Builds on js/network/pure.js (status looks, chips, receipt numbers, batch preview groups): one vocabulary for every verified-switch tab. Unit-tested.
 ;(function (root) {
   const N = root.JylliNetworkPure || (typeof require === 'function' ? require('../network/pure') : {})
-  const LANE_ICON = { processor: 'microchip', corepower: 'bolt-lightning', memory: 'memory', tradeoffs: 'triangle-exclamation', retired: 'box-archive' }
-  const VIEWS = ['overview', 'tune', 'lab', 'history']
+  const LANE_ICON = { repair: 'wrench', processor: 'microchip', corepower: 'bolt-lightning', memory: 'memory', tradeoffs: 'triangle-exclamation', retired: 'box-archive' }
+  const VIEWS = ['overview', 'switches', 'speed', 'games', 'history']
+  const VIEW_ICON = { overview: 'gauge-high', switches: 'sliders', speed: 'stopwatch', games: 'gamepad', history: 'clock-rotate-left' }
+  const STATE_GLYPH = { limit: 'triangle-exclamation', note: 'circle-info', choice: 'shield-halved', unknown: 'circle-question', clear: 'check' }
+  const SPEED_UNIT = { single: '', multi: '', hold: '%', copy: 'GB/s', latency: 'ns' }
   const PLAN_ICON = { pcores: 'bolt', vcache: 'layer-group', skip0: 'forward-step' }
 
   const r1 = v => Math.round(v * 10) / 10
@@ -52,20 +55,21 @@
   }
 
   /**
-   * The headline of the stage: the worst finding wins, then Windows reverting something, then open recommended switches, then clean.
-   * Returns { kind, id|null, tone: 'danger'|'warn'|'ok'|'idle'|'accent', vars }
+   * The headline: a serious finding wins, then a warning, then Windows reverting a switch, then open recommended switches, then clean.
+   * Returns { kind, id|null, finding|null, tone: 'danger'|'warn'|'ok'|'idle'|'accent', vars }
    */
-  function stageVerdict(model, finds, paused) {
-    if (!model) return { kind: 'unread', id: null, tone: 'idle', vars: {} }
+  function verdict(model, finds, paused) {
+    const out = (kind, tone, vars, finding) => ({ kind, id: finding ? finding.id : null, finding: finding || null, tone, vars: vars || {} })
+    if (!model) return out('unread', 'idle')
     const list = finds || []
     const bad = list.find(f => f.tone === 'bad')
-    if (bad) return { kind: 'finding', id: bad.id, tone: 'danger', vars: flat(bad.vars) }
-    if (model.drifted && model.drifted.length) return { kind: 'drift', id: null, tone: 'warn', vars: { n: model.drifted.length } }
+    if (bad) return out('finding', 'danger', flat(bad.vars), bad)
     const warn = list.find(f => f.tone === 'warn')
-    if (warn) return { kind: 'finding', id: warn.id, tone: 'warn', vars: flat(warn.vars) }
-    if (model.recommendedIds && model.recommendedIds.length) return { kind: 'open', id: null, tone: 'accent', vars: { n: model.recommendedIds.length } }
-    if (paused) return { kind: 'paused', id: null, tone: 'idle', vars: {} }
-    return { kind: 'clean', id: null, tone: 'ok', vars: {} }
+    if (warn) return out('finding', 'warn', flat(warn.vars), warn)
+    if (model.drifted && model.drifted.length) return out('drift', 'warn', { n: model.drifted.length })
+    if (model.recommendedIds && model.recommendedIds.length) return out('open', 'accent', { n: model.recommendedIds.length })
+    if (!model.live) return out('unread', 'idle')
+    return out('clean', 'ok', paused ? { paused: 1 } : {})
   }
   function flat(v) {
     const o = {}
@@ -85,13 +89,39 @@
     return null
   }
 
+  /** Values -> an SVG polyline in a w x h box on a fixed 0..max scale, so a flat low line looks low. */
+  function trendPoints(values, w, h, max) {
+    const v = (values || []).filter(x => Number.isFinite(x))
+    if (v.length < 2) return ''
+    const top = Math.max(max || 0, ...v) || 1
+    return v.map((x, i) => (i * w / (v.length - 1)).toFixed(1) + ',' + (h - 1 - x / top * (h - 2)).toFixed(1)).join(' ')
+  }
+
+  /** A speed-check value as printed: whole numbers from 100 up, one decimal below. */
+  const fmtSpeed = v => (v == null || !Number.isFinite(v) ? '–' : v >= 100 ? String(Math.round(v)) : String(r1(v)))
+
+  /** One sentence for a comparison: 'none' | 'same' | 'better' | 'worse' | 'mixed'. */
+  function speedOutcome(rows) {
+    if (!rows || !rows.length) return 'none'
+    const up = rows.some(x => x.verdict === 'better'), down = rows.some(x => x.verdict === 'worse')
+    return up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same'
+  }
+
+  /** Every program the Per game view has a row for: anything with a rule, a priority or a pin, plus the ones the user added. Lower-case exe names. */
+  function gameRows(rules, priorities, added) {
+    const r = rules || {}, set = new Set()
+    for (const src of [r.rules, r.pinned, priorities]) for (const [k, v] of Object.entries(src || {})) if (v) set.add(k.toLowerCase())
+    for (const x of added || []) if (x) set.add(String(x).toLowerCase())
+    return [...set].sort()
+  }
+
   /** Strata bar parts with a LANG key each. */
   const PART_KEYS = { active: 'memActive', modified: 'memModified', standby: 'memStandby', free: 'memFree' }
 
   /** A running-program entry from getProcesses/consumers -> display name without .exe. */
   const progName = n => String(n || '').replace(/\.exe$/i, '')
 
-  const api = { ...N, LANE_ICON, VIEWS, PLAN_ICON, PART_KEYS, fmtMB, fmtGHz, pct, loadTone, dieModel, packageRead, stageVerdict, actionOf, progName }
+  const api = { ...N, LANE_ICON, VIEWS, VIEW_ICON, STATE_GLYPH, SPEED_UNIT, trendPoints, fmtSpeed, speedOutcome, gameRows, PLAN_ICON, PART_KEYS, fmtMB, fmtGHz, pct, loadTone, dieModel, packageRead, verdict, actionOf, progName }
   root.JylliCpuMemPure = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -892,6 +892,8 @@ riskWhat:'What can happen', riskAvoid:'Do not apply on', riskCaution:'Be careful
       'wifi-gaming-tune':['Changes Wi-Fi driver settings: less aggressive roaming, background scanning blocked, power saving off.','Battery life drops, and you stay on a weak access point longer when you move around.'],
       'msi-mode':['Switches PCI devices (not network or storage) to message-signalled interrupts. A few drivers handle this badly.','Driver updates may reset it.'],
       'memory-compression':['Turns off memory compression, so Windows writes to the page file sooner when RAM fills up.'],
+      'boot-limits-clear':['Changes the boot settings (BCD). If BitLocker is on, Windows may ask for the recovery key at the next start, so have it ready.','Takes effect after a restart.'],
+      'boot-timers-default':['Changes the boot settings (BCD). If BitLocker is on, Windows may ask for the recovery key at the next start, so have it ready.','Takes effect after a restart.'],
       'cstates':['Keeps CPU cores at full clock and out of deep idle: higher power draw, heat and fan noise.'],
       'winsock-reset':['Resets the Windows network catalog. VPNs, firewalls and some network tools may need to be set up again.','Cannot be undone.'],
       'disable-ipv6':['Makes Windows prefer IPv4. Services that only offer IPv6 may connect more slowly.'],

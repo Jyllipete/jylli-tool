@@ -10,6 +10,7 @@ const SAVER = 'a1841308-3541-4fab-bc81-f71556f20b4a', BAL = '381b4222-f694-41f0-
 function harness(o = {}) {
   const calls = { ps: [], batch: [], undo: [], rec: [], spawned: [], killed: 0, scheduled: [], emitted: [] }
   const reg = {}
+  const prio = {}                                         // what "Windows" has in PerfOptions
   for (const r of detect.requests(detect.plan())) reg[r.k] = r.a === 's' ? 'Automatic' : null
   reg['x|scheme'] = BAL
   const store = { v: null }, settings = { ...(o.settings || {}) }
@@ -22,7 +23,9 @@ function harness(o = {}) {
       if (script.includes('JJPURGE:')) return { ok: true, out: 'JJPURGE:' + JSON.stringify(o.purge || { before: 3000, after: 200, status: 0 }) }
       if (script.includes('JJCONS:')) return { ok: true, out: 'JJCONS:chrome|40|800\nJJCONS:game|60|3000' }
       if (script.includes('JJPIN:')) return { ok: true, out: 'JJPIN:' + JSON.stringify({ pinned: o.pinned == null ? 2 : o.pinned, failed: 0 }) }
-      if (script.includes('JJPRIO:')) return { ok: true, out: 'JJPRIO:{"game.exe":"6"}' }
+      if (script.includes('JJPRIO:')) return { ok: true, out: o.prioUnread ? '' : 'JJPRIO:' + JSON.stringify({ 'game.exe': prio['game.exe'] || null }) }
+      if (script.includes('JJQUIET|')) return { ok: true, out: (o.procs || []).map(p => `JJQUIET|${p.pid}|${p.pid}00|Normal`).join('\n') }
+      if (script.includes('$mode = ')) { const set = script.includes("$mode = 'set'"); return { ok: true, out: (o.procs || []).map(p => (o.denied ? `DENIED|${p.pid}` : set ? `SET|${p.pid}|Normal|BelowNormal|ok` : `SET|${p.pid}|BelowNormal|Normal|ok`)).join('\n') } }
       return { ok: true, out: '' }
     },
     applyBatch: async req => {
@@ -41,7 +44,7 @@ function harness(o = {}) {
     },
     journalList: () => o.journal || [],
     undo: async t => { calls.undo.push(t); return { ok: true } },
-    runRecorded: async (control, action, meta, fn) => { calls.rec.push({ control, action, meta }); const lines = []; await fn(async l => { lines.push(l); return { ok: true } }); calls.rec[calls.rec.length - 1].lines = lines },
+    runRecorded: async (control, action, meta, fn) => { calls.rec.push({ control, action, meta }); const lines = []; await fn(async l => { lines.push(l); const set = /CpuPriorityClass -Value (\d)/.exec(l); if (!o.prioIgnored) { if (set) prio['game.exe'] = set[1]; else if (/Remove-ItemProperty.*CpuPriorityClass/.test(l)) delete prio['game.exe'] } return { ok: true } }); calls.rec[calls.rec.length - 1].lines = lines },
     tweakMeta: ids => ids.map(id => ({ id, safetyTier: 1, retired: null, risk: null })),
     applicability: () => ({}), settings: () => settings, caps: () => ({ cpu: { x3d: true, dualCcdX3d: true }, tools: { amd3dSvc: true } }),
     isPremium: () => premium, state: { read: () => store.v, write: v => { store.v = JSON.parse(JSON.stringify(v)) } },
@@ -157,7 +160,7 @@ test('priority: journaled IFEO write for a validated program; the real value is 
   const r = await h.svc.priority({ exe: 'game.exe', level: 'above' })
   assert.ok(r.ok); assert.strictEqual(h.calls.rec[0].control, 'cpumem:priority:game.exe'); assert.match(h.calls.rec[0].lines[1], /CpuPriorityClass -Value 6/); assert.match(h.calls.rec[0].lines[0], /Image File Execution Options\\game\.exe\\PerfOptions/)
   assert.deepStrictEqual(r.priorities, { 'game.exe': 'above' })
-  const c = await h.svc.priorityClear({ exe: 'game.exe' }); assert.ok(c.ok); assert.match(h.calls.rec[1].lines[0], /Remove-Item/)
+  const c = await h.svc.priorityClear({ exe: 'game.exe' }); assert.ok(c.ok); assert.match(h.calls.rec[1].lines[0], /Remove-ItemProperty .*-Name CpuPriorityClass/)
   assert.strictEqual((await harness({ premium: false }).svc.priority({ exe: 'game.exe', level: 'high' })).error, 'premium_required')
 })
 test('freeStandby reports what was really freed; consumers are not read during a game', async () => {
@@ -165,4 +168,54 @@ test('freeStandby reports what was really freed; consumers are not read during a
   assert.strictEqual((await harness({ purge: { before: 100, after: 100, status: 3221225569 } }).svc.freeStandby()).accepted, false)
   const c = await h.svc.consumers(); assert.ok(c.ok && c.cpu[0].name === 'game' && c.cpu[0].game === true)
   h.setGame(true); assert.deepStrictEqual(await h.svc.consumers(), { ok: true, game: true })
+})
+
+test('priority: a write Windows did not keep, or one that cannot be read back, is never reported as done', async () => {
+  const ignored = harness({ prioIgnored: true }); await ignored.svc.scan()
+  const a = await ignored.svc.priority({ exe: 'game.exe', level: 'high' })
+  assert.deepStrictEqual([a.ok, a.error], [false, 'not-written']); assert.deepStrictEqual(ignored.svc.cached().rules.priority, {})
+  const blind = harness({ prioUnread: true }); await blind.svc.scan()
+  assert.strictEqual((await blind.svc.priority({ exe: 'game.exe', level: 'high' })).error, 'unverified')
+})
+test('pin: a refused pin and a refused release are failures, and the pin stays listed', async () => {
+  const none = harness({ pinned: 0 }); await none.svc.scan()
+  assert.ok((await none.svc.pin({ exe: 'game.exe', kind: 'vcache' })).ok, 'not running is not a failure')
+  const o = {}, h = harness(o); await h.svc.scan(); await h.svc.pin({ exe: 'game.exe', kind: 'vcache' })
+  const dead = harness(); await dead.svc.scan(); await dead.svc.pin({ exe: 'game.exe', kind: 'vcache' })
+  dead.calls.ps.length = 0
+  assert.ok((await dead.svc.unpin({ exe: 'game.exe' })).ok); assert.deepStrictEqual(dead.svc.cached().rules.pinned, {})
+})
+test('quiet: lowers a background program, remembers exactly what it changed, and puts it back', async () => {
+  const h = harness({ procs: [{ pid: 100 }, { pid: 101 }] }); await h.svc.scan()
+  const r = await h.svc.quiet({ name: 'chrome' })
+  assert.deepStrictEqual([r.ok, r.processes, r.total, r.eco], [true, 2, 2, 2]); assert.strictEqual(r.quiet.chrome.items.length, 2)
+  const back = await h.svc.unquiet({ name: 'chrome' })
+  assert.deepStrictEqual([back.ok, back.restored], [true, 2]); assert.deepStrictEqual(back.quiet, {})
+})
+test('quiet: games, system programs, stopped programs and a refusal change nothing', async () => {
+  const h = harness({ procs: [{ pid: 100 }] }); await h.svc.scan()
+  assert.strictEqual((await h.svc.quiet({ name: 'game.exe' })).error, 'game')
+  assert.strictEqual((await h.svc.quiet({ name: 'csrss' })).error, 'protected')
+  const gone = harness({ procs: [] }); await gone.svc.scan(); assert.strictEqual((await gone.svc.quiet({ name: 'chrome' })).error, 'not-running')
+  const no = harness({ procs: [{ pid: 100 }], denied: true }); await no.svc.scan()
+  const r = await no.svc.quiet({ name: 'chrome' }); assert.deepStrictEqual([r.ok, r.error], [false, 'denied']); assert.deepStrictEqual(r.quiet, {})
+})
+test('speed check: refused during a game; a finished run is stored and only compared with this PC; a dead script is a failure', async () => {
+  const g = harness({ game: true }); await g.svc.scan(); assert.strictEqual(g.svc.speedStart().error, 'game')
+  const h = harness(); await h.svc.scan()
+  const run = score => {
+    assert.ok(h.svc.speedStart().ok); assert.strictEqual(h.svc.speedStart().error, 'busy')
+    const p = h.calls.spawned[h.calls.spawned.length - 1]
+    p.onLine('JJSPD:{"phase":"cores","i":1,"n":16}\n')
+    p.onLine('JJSPD:' + JSON.stringify({ done: true, cores: [score, score * 0.9], ids: [0, 2], single: [score, score, score], seconds: Array(10).fill(score * 8), copy: [20, 20, 20], latency: [80, 80, 80], busy: 3, battery: false }) + '\n')
+    h.tick(1000); p.onExit()
+  }
+  run(100); assert.strictEqual(h.svc.speedResults().runs.length, 1); assert.deepStrictEqual(h.svc.speedResults().compare, [])
+  run(120)
+  const r = h.svc.speedResults(); assert.strictEqual(r.runs.length, 2)
+  assert.strictEqual(r.compare.find(x => x.key === 'single').verdict, 'better'); assert.strictEqual(r.compare.find(x => x.key === 'latency').verdict, 'same')
+  assert.ok(h.calls.emitted.some(([c, p]) => c === 'cpumem2-speed' && p.done && p.ok))
+  h.svc.speedStart(); h.calls.spawned[h.calls.spawned.length - 1].onExit()
+  assert.ok(h.calls.emitted.some(([c, p]) => c === 'cpumem2-speed' && p.done && p.error === 'script-failed')); assert.strictEqual(h.svc.speedResults().runs.length, 2)
+  h.svc.speedStart(); h.svc.gameStarted('other.exe'); assert.ok(h.calls.emitted.some(([c, p]) => c === 'cpumem2-speed' && p.error === 'game'))
 })

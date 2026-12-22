@@ -419,7 +419,7 @@
       const W = ['windows-opti', 'windows'], HW = t => ['hardware', t], NET = ['network', 'network'], CM = HW('cpumem'), GP = HW('gpu'), PW = HW('power')
       const where = { 'gpu-hwsch': GP, 'gpu-hags-off': GP, 'msi-mode': GP, 'disable-mpo': GP, 'vrr-borderless': GP, 'gpu-per-app-preference': GP, 'tdr-delay': GP, 'intel-power-plan': PW, 'amd-power-plan': PW, 'pcie-power': PW, 'trim-enable': PW, 'fast-startup-off': PW,
         'usb-suspend': W, 'sysmain': CM, 'power-throttling': CM, 'global-timer-resolution': CM, 'memory-compression': CM, 'spectre-meltdown': CM, 'cpu-parking': CM, 'cstates': CM, 'hvci-offload': CM, 'vbs-disable': CM,
-        'hypervisor-off': CM, 'full-mitigation-wipe': CM, 'pagefile-auto': CM, 'x3d-balanced': CM, 'power-balanced-restore': CM, 'nic-interrupt-mod': NET, 'nic-flow-control': NET, 'nic-energy-efficient': NET, 'nic-offloads': NET, 'nic-rss-affinity': NET, 'nic-ndis-poll': NET }
+        'hypervisor-off': CM, 'full-mitigation-wipe': CM, 'pagefile-auto': CM, 'cpu-cap-clear': CM, 'boot-limits-clear': CM, 'boot-timers-default': CM, 'x3d-balanced': CM, 'power-balanced-restore': CM, 'nic-interrupt-mod': NET, 'nic-flow-control': NET, 'nic-energy-efficient': NET, 'nic-offloads': NET, 'nic-rss-affinity': NET, 'nic-ndis-poll': NET }
       const [page, tab] = where[id] || W
       root.showPage(page, tab)
       setTimeout(() => {

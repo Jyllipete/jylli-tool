@@ -33,6 +33,7 @@ Why each performance tweak is in, out or gated. Evidence is kept here, not in th
 | fth-reset | Fault Tolerant Heap silently shims crashing apps; reset documented ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/win7appqual/fault-tolerant-heap)) |
 | wifi-gaming-tune | community + vendor guidance: background scans cause 2-5 s driver stalls ([SmallNetBuilder](https://www.smallnetbuilder.com/wireless/wireless-features/wi-fi-ping-spikes-causes-and-fixes/)) |
 | hypervisor-off | Microsoft lists Memory Integrity and Virtual Machine Platform as the FPS costs; `bcdedit /set hypervisorlaunchtype off` |
+| cpu-cap-clear, boot-limits-clear, boot-timers-default | repairs, not tweaks: each removes a documented leftover that limits the processor or memory; sources and read-back in [[CPUMEM_EVIDENCE]] |
 | Info findings | Intel Vmin-shift microcode 0x12B / 0x12F ([Club386](https://www.club386.com/intel-publishes-new-microcode-to-further-improve-stability-on-13th-14th-gen-core-cpus)); Intel APO needs the DTT driver ([TweakTown](https://www.tweaktown.com/news/107612/intel-apo-support-expands-for-core-ultra-200-series-cpus-boosts-fps-by-up-to-14/)); Resizable BAR via nvidia-smi BAR1 total |
 
 ## Evaluated and not shipped

@@ -1,40 +1,38 @@
 'use strict'
-// CPU & Memory tab: memory strata. One bar splits installed RAM into what is active, modified, standby (cached) and free; below it the commit charge
-// against its limit, a few kernel numbers, the installed modules (rated vs running speed) and the Free standby action, whose result is measured.
+// The memory bar under the core map: installed RAM split into in use, waiting to be written, cached and free. The rest (commit charge, kernel numbers,
+// modules, Free cached memory) folds under "Details". Built once; a live frame only patches widths and text.
 ;(function (root) {
   const api = { mount() { return null } }
   root.JylliCpuMemMem = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
 
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-
-  /** host: element to fill. ctx: { T, onFree() -> Promise<result> }. Returns { update(strata), setModules(mods), destroy }. */
-  api.mount = function (host, ctx) {
-    const { T } = ctx, P = root.JylliCpuMemPure
+  /** ctx: { T, esc, P, onFree() -> Promise<result> }. Returns { update(strata), setModules(mods), destroy }. */
+  api.mount = function (host, { T, esc, P, onFree }) {
     const ids = ['active', 'modified', 'standby', 'free']
-    host.innerHTML = `<header class="cm-mem-h"><div><b>${esc(T('memTitle'))}</b><span data-sub>${esc(T('memWaiting'))}</span></div><strong class="cm-big mono" data-load>–</strong></header>
-      <div class="cm-strata" role="img" data-bar aria-label="${esc(T('memTitle'))}">${ids.map(id => `<i data-p="${id}"></i>`).join('')}<u class="cm-comp" data-comp></u></div>
-      <ul class="cm-legend">${ids.map(id => `<li data-l="${id}"><span class="cm-dot" data-p="${id}"></span><span>${esc(T(P.PART_KEYS[id]))}</span><b class="mono" data-v>–</b></li>`).join('')}</ul>
-      <div class="cm-commit"><div class="cm-commit-h"><span>${esc(T('memCommit'))}</span><b class="mono" data-commit>–</b></div><div class="cm-track" data-ctrack><i data-cfill></i></div></div>
-      <dl class="cm-mini"><div><dt>${esc(T('memCompressed'))}</dt><dd class="mono" data-comp-v>–</dd></div><div><dt>${esc(T('memFaults'))}</dt><dd class="mono" data-faults>–</dd></div><div><dt>${esc(T('memPools'))}</dt><dd class="mono" data-pools>–</dd></div></dl>
-      <div class="cm-mods" data-mods></div>
-      <div class="cm-mem-act"><button type="button" class="nt-sec sm" data-free>${JylliIcons.svg('wind')}${esc(T('freeStandby'))}</button><span class="cm-note" data-note aria-live="polite">${esc(T('freeStandbyHint'))}</span></div>`
+    host.innerHTML = `<div class="cm-sh"><h3 class="cm-h">${esc(T('memTitle'))}</h3><span class="cm-muted" data-sub>${esc(T('memWaiting'))}</span></div>
+      <div class="cm-strata" role="img" data-bar aria-label="${esc(T('memTitle'))}">${ids.map(id => `<i data-p="${id}"></i>`).join('')}</div>
+      <ul class="cm-legend">${ids.map(id => `<li data-l="${id}"><i class="cm-key" data-p="${id}"></i><span>${esc(T(P.PART_KEYS[id]))}</span><b data-v>–</b></li>`).join('')}</ul>
+      <details class="cm-more"><summary>${esc(T('memDetails'))}</summary>
+        <div class="cm-mods" data-mods></div>
+        <dl class="cm-facts">${[['commit', 'memCommit'], ['compressed', 'memCompressed'], ['faults', 'memFaults'], ['pools', 'memPools']].map(([k, key]) => `<div><dt>${esc(T(key))}</dt><dd data-f="${k}">–</dd></div>`).join('')}</dl>
+        <div class="cm-row-act"><button type="button" class="cm-sec sm" data-free>${JylliIcons.svg('wind')}${esc(T('freeStandby'))}</button><span class="cm-muted" data-note aria-live="polite">${esc(T('freeStandbyHint'))}</span></div>
+      </details>`
     const q = s => host.querySelector(s)
-    const bar = q('[data-bar]'), segs = Object.fromEntries(ids.map(id => [id, bar.querySelector(`i[data-p="${id}"]`)])), comp = q('[data-comp]')
+    const segs = Object.fromEntries(ids.map(id => [id, q(`.cm-strata i[data-p="${id}"]`)]))
     const legend = Object.fromEntries(ids.map(id => [id, q(`[data-l="${id}"] [data-v]`)]))
+    const fact = k => q(`[data-f="${k}"]`)
     const freeBtn = q('[data-free]'), note = q('[data-note]')
     let busy = false
+    const set = (e, v) => { if (e.textContent !== v) e.textContent = v }
 
     freeBtn.addEventListener('click', async () => {
       if (busy) return
       busy = true; freeBtn.disabled = true
-      JylliIcons.swap(freeBtn.firstElementChild, 'circle-notch spin')
-      note.textContent = T('freeing')
+      note.textContent = T('freeing'); note.dataset.tone = ''
       let r = null
-      try { r = await ctx.onFree() } catch (e) { r = null }
+      try { r = await onFree() } catch (e) { r = null }
       busy = false; freeBtn.disabled = false
-      JylliIcons.swap(freeBtn.firstElementChild, 'wind')
       if (!r || r.error) note.textContent = T('freeFailed')
       else if (!r.accepted) note.textContent = T('freeDenied')
       else if (r.freedMB < 8) note.textContent = T('freeNothing', { had: P.fmtMB(r.beforeMB) })
@@ -45,19 +43,12 @@
     return {
       update(s) {
         if (!s) return
-        q('[data-load]').textContent = s.loadPct + '%'
-        q('[data-sub]').textContent = T('memSub', { used: P.fmtMB(s.activeMB + s.modifiedMB), total: P.fmtMB(s.totalMB) })
-        const tone = s.loadPct >= 90 ? 'bad' : s.loadPct >= 75 ? 'warn' : 'ok'
-        host.dataset.tone = tone
-        for (const part of s.parts) { segs[part.id].style.width = part.pct.toFixed(1) + '%'; legend[part.id].textContent = P.fmtMB(part.mb) }
-        comp.style.width = (s.activeMB ? (s.compressedMB / s.totalMB * 100) : 0).toFixed(1) + '%'
-        comp.style.left = '0%'
-        q('[data-commit]').textContent = s.commitLimitMB ? `${P.fmtMB(s.committedMB)} / ${P.fmtMB(s.commitLimitMB)}` : '–'
-        const cf = q('[data-cfill]'); cf.style.width = Math.min(100, s.commitPct || 0) + '%'
-        q('[data-ctrack]').dataset.tone = s.commitPct >= 90 ? 'bad' : s.commitPct >= 75 ? 'warn' : 'ok'
-        q('[data-comp-v]').textContent = P.fmtMB(s.compressedMB)
-        q('[data-faults]').textContent = Math.round(s.pageReads) + '/s'
-        q('[data-pools]').textContent = `${P.fmtMB(s.pagedPoolMB)} · ${P.fmtMB(s.nonPagedPoolMB)}`
+        set(q('[data-sub]'), T('memSub', { used: P.fmtMB(s.activeMB + s.modifiedMB), total: P.fmtMB(s.totalMB), pct: s.loadPct }))
+        for (const part of s.parts) { segs[part.id].style.width = part.pct.toFixed(1) + '%'; set(legend[part.id], P.fmtMB(part.mb)) }
+        set(fact('commit'), s.commitLimitMB ? `${P.fmtMB(s.committedMB)} / ${P.fmtMB(s.commitLimitMB)}` : '–')
+        set(fact('compressed'), P.fmtMB(s.compressedMB))
+        set(fact('faults'), Math.round(s.pageReads) + '/s')
+        set(fact('pools'), `${P.fmtMB(s.pagedPoolMB)} · ${P.fmtMB(s.nonPagedPoolMB)}`)
       },
       setModules(m) {
         const box = q('[data-mods]')

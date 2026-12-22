@@ -20,7 +20,7 @@
   const TAB_BUILDERS = {
     home: c => buildDashboard(c),
     windows: c => buildWindowsOpti(c),
-    cpumem: c => JylliCpuMemPage.mount(c),   // js/cpumem: die map, memory strata, Tune, Lab, History (free for everyone; its Premium switches lock inline)
+    cpumem: c => JylliCpuMemPage.mount(c),   // js/cpumem: overview, switches, speed check, per game, history (free for everyone; its Premium switches lock inline)
     gpu: c => JylliGpuPage.mount(c),   // js/gpu: Headroom stage, Overview / Tune / Display / History (free for everyone; its Premium parts lock inline)
     power: c => JylliPowerPage.mount(c),   // js/power: Current stage, Overview / Plans / Sleep & wake / Energy / Tune / History (free for everyone; its Premium switches lock inline)
     network: c => JylliNetworkPage.mount(c),   // js/network: the Path stage, Overview / Tune / Measure / History

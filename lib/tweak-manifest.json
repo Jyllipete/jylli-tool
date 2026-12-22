@@ -336,6 +336,24 @@
   "untracked": 0,
   "fidelity": "exact"
  },
+ "cpu-cap-clear": {
+  "touches": [],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
+ "boot-limits-clear": {
+  "touches": [],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
+ "boot-timers-default": {
+  "touches": [],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
  "trim-enable": {
   "touches": [
    {

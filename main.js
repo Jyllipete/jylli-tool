@@ -4387,6 +4387,58 @@ const TWEAKS = {
       s('No recorded original found; the page file setting was left as it is (system-managed is the safe default).', 'info')
     }
   },
+  // ── CPU & Memory repairs: they only remove leftovers that hold the CPU or memory back. Undo puts the recorded values back.
+  'cpu-cap-clear': {
+    name: 'Remove CPU Caps From the Power Plan',
+    category: 'cpu',
+    safetyTier: 1,
+    gamerImpact: 'high',
+    apply: async (s, _, cmd) => {
+      const active = String((await cmd('powercfg /getactivescheme')).out || '').match(/[0-9a-f]{8}-[0-9a-f-]{27}/i)
+      if (!active) { s('The active power plan could not be read; nothing was changed.', 'warn'); return }
+      const g = active[0]
+      // plugged-in value only: what the plan does on battery is left alone
+      const ac = async name => { const r = await cmd(`powercfg /qh ${g} SUB_PROCESSOR ${name}`); const hex = [...String(r.out || '').matchAll(/:[ \t]*0x([0-9a-f]+)/gi)].map(m => parseInt(m[1], 16)); return hex.length >= 2 ? hex[hex.length - 2] : null }
+      const set = (name, v) => cmd(`powercfg /setacvalueindex ${g} SUB_PROCESSOR ${name} ${v}`)
+      const max = await ac('PROCTHROTTLEMAX'), freq = await ac('PROCFREQMAX'), boost = await ac('PERFBOOSTMODE')
+      if (max !== null && max < 100) await set('PROCTHROTTLEMAX', 100)
+      if (freq !== null && freq > 0) await set('PROCFREQMAX', 0)
+      if (boost === 0) await set('PERFBOOSTMODE', 2)
+      // the second pair of caps is for the performance cores of a hybrid CPU; absent elsewhere
+      const max1 = await ac('PROCTHROTTLEMAX1'), freq1 = await ac('PROCFREQMAX1')
+      if (max1 !== null && max1 < 100) await set('PROCTHROTTLEMAX1', 100)
+      if (freq1 !== null && freq1 > 0) await set('PROCFREQMAX1', 0)
+      await cmd(`powercfg /setactive ${g}`)
+      s('CPU caps removed from the active power plan.', 'ok')
+    },
+    restore: async s => { s('No recorded original found; the power plan was left as it is.', 'info') }
+  },
+  'boot-limits-clear': {
+    name: 'Remove Leftover Boot Limits (msconfig)',
+    category: 'cpu',
+    safetyTier: 2,
+    gamerImpact: 'high',
+    apply: async (s, _, cmd) => {
+      const r = await cmd('bcdedit /enum {current}')
+      if (!r.ok) { s('Boot settings could not be read; nothing was changed.', 'warn'); return }
+      for (const n of ['numproc', 'truncatememory', 'removememory']) if (new RegExp('^' + n + '\\s+\\S', 'im').test(r.out)) await cmd(`bcdedit /deletevalue {current} ${n}`)
+      s('Boot limits removed. Takes effect after a restart.', 'ok')
+    },
+    restore: async s => { s('No recorded original found; the boot settings were left as they are.', 'info') }
+  },
+  'boot-timers-default': {
+    name: 'Put the Boot Timer Settings Back to Default',
+    category: 'cpu',
+    safetyTier: 2,
+    gamerImpact: 'medium',
+    apply: async (s, _, cmd) => {
+      const r = await cmd('bcdedit /enum {current}')
+      if (!r.ok) { s('Boot settings could not be read; nothing was changed.', 'warn'); return }
+      for (const n of ['useplatformclock', 'useplatformtick', 'disabledynamictick']) if (new RegExp('^' + n + '\\s+\\S', 'im').test(r.out)) await cmd(`bcdedit /deletevalue {current} ${n}`)
+      s('Boot timer settings are back to the Windows default. Takes effect after a restart.', 'ok')
+    },
+    restore: async s => { s('No recorded original found; the boot settings were left as they are.', 'info') }
+  },
   'trim-enable': {
     name: 'Turn SSD TRIM Back On',
     category: 'storage',
@@ -11910,13 +11962,18 @@ function cpumemSvc() {
   return _cpumem
 }
 // The capability scan can take a while on first use: wait a few seconds for it, never longer (no rules = nothing hidden or recommended extra).
+function cmApplicSet(profile) {
+  const caps = Caps.deriveCaps(profile), map = {}
+  for (const id of CmCatalog.ids()) if (Applic.RULES[id]) { const r = Applic.evaluate(id, caps); map[id] = { show: r.show, state: r.state, why: r.why } }
+  _cmCaps = caps; _cmApplic = map
+}
 async function cmApplicRefresh() {
   try {
-    const profile = await Promise.race([ensureCapsProfile(false), new Promise(r => setTimeout(() => r(null), 6000))])
-    if (!profile) return
-    const caps = Caps.deriveCaps(profile), map = {}
-    for (const id of CmCatalog.ids()) if (Applic.RULES[id]) { const r = Applic.evaluate(id, caps); map[id] = { show: r.show, state: r.state, why: r.why } }
-    _cmCaps = caps; _cmApplic = map
+    const job = ensureCapsProfile(false)
+    const profile = await Promise.race([job, new Promise(r => setTimeout(() => r(null), 6000))])
+    if (profile) return cmApplicSet(profile)
+    // Too slow for this read: the page reads again once the rules are known, so switches for other hardware do not stay listed.
+    job.then(p => { if (p && !_cmCaps) { cmApplicSet(p); cuSend('cpumem2-live', { rules: true }) } }).catch(() => {})
   } catch { /* keep the last map */ }
 }
 const cmIds = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && CmCatalog.isKnown(x)).slice(0, 60) : [])
@@ -11943,6 +12000,12 @@ ipcMain.handle('cpumem2-pin', async (_, req) => { try { return await cpumemSvc()
 ipcMain.handle('cpumem2-unpin', async (_, req) => { try { return await cpumemSvc().unpin({ exe: cmExe(req && req.exe), forget: !!(req && req.forget) }) } catch (e) { return cmFail(e) } })
 ipcMain.handle('cpumem2-priority', async (_, req) => { try { return await cpumemSvc().priority({ exe: cmExe(req && req.exe), level: String((req && req.level) || '') }) } catch (e) { return cmFail(e) } })
 ipcMain.handle('cpumem2-priority-clear', async (_, req) => { try { return await cpumemSvc().priorityClear({ exe: cmExe(req && req.exe) }) } catch (e) { return cmFail(e) } })
+ipcMain.handle('cpumem2-quiet', async (_, req) => { try { return await cpumemSvc().quiet({ name: String((req && req.name) || '').slice(0, 80) }) } catch (e) { return cmFail(e) } })
+ipcMain.handle('cpumem2-unquiet', async (_, req) => { try { return await cpumemSvc().unquiet({ name: String((req && req.name) || '').slice(0, 80) }) } catch (e) { return cmFail(e) } })
+ipcMain.handle('cpumem2-speed-start', () => { try { return cpumemSvc().speedStart() } catch (e) { return cmFail(e) } })
+ipcMain.handle('cpumem2-speed-cancel', () => { try { return cpumemSvc().speedCancel() } catch (e) { return cmFail(e) } })
+ipcMain.handle('cpumem2-speed-results', (_, req) => { try { return { ok: true, ...cpumemSvc().speedResults({ baseline: Number(req && req.baseline) || undefined }) } } catch (e) { return cmFail(e) } })
+ipcMain.handle('cpumem2-speed-clear', () => { try { return cpumemSvc().speedClear() } catch (e) { return cmFail(e) } })
 ipcMain.handle('cpumem2-priorities', async () => { try { return { ok: true, ...(await cpumemSvc().readPriorities()) } } catch (e) { return cmFail(e) } })
 app.on('will-quit', () => { try { _cpumem && _cpumem.shutdown() } catch {} })
 

@@ -44,7 +44,7 @@ test('catalog: what was Premium stays Premium, what was free stays free', () => 
 test('catalog: nothing tier 3 is recommended, every probe kind is known', () => {
   const tier = Object.fromEntries(entries.map(e => [e.id, Number(e.tier)]))
   for (const i of catalog.ITEMS.filter(x => x.rec)) assert.ok(tier[i.id] < 3, i.id)
-  for (const i of catalog.ITEMS) for (const p of i.probe || []) assert.ok(p.r || p.s || p.p || ['memcomp', 'scheme', 'hvlaunch', 'pagefile', 'procmit'].includes(p.x), i.id)
+  for (const i of catalog.ITEMS) for (const p of i.probe || []) assert.ok(p.r || p.s || p.p || ['memcomp', 'scheme', 'hvlaunch', 'pagefile', 'procmit', 'plancaps', 'bootlimits', 'boottimers'].includes(p.x), i.id)
 })
 test('catalog: every probe value matches what the tweak really writes', () => {
   const body = id => entries.find(e => e.id === id).body.join('\n')
@@ -216,7 +216,9 @@ test('model: one recommended rule, Premium rows lock for free users, retired sho
   assert.ok(!m.recommendedIds.includes('cpu-parking') && m.items.find(i => i.id === 'cpu-parking').locked, 'locked is never recommended')
   assert.ok(!m.items.some(i => i.id === 'pool-usage-max'))
   const p = model.buildModel({ live: saver, remembered: {}, meta, applic: { 'cpu-parking': { show: true, state: 'recommended' } }, premium: true })
-  assert.ok(!p.items.find(i => i.id === 'cpu-parking').locked && p.items.find(i => i.id === 'cpu-parking').rec === false, 'reboot-needing switches are never in the batch')
+  assert.ok(!p.items.find(i => i.id === 'cpu-parking').locked && p.items.find(i => i.id === 'cpu-parking').rec === true)
+  const r = model.buildModel({ live: liveFor({ 'x|bootlimits': 'numproc' }), meta, applic: { 'boot-limits-clear': { show: true, state: 'recommended' } }, premium: true })
+  assert.strictEqual(r.items.find(i => i.id === 'boot-limits-clear').rec, false, 'reboot-needing switches are never in the batch')
   const m2 = model.buildModel({ live: saver, remembered: { 'pool-usage-max': 'applied' }, meta, applic: {} })
   assert.ok(m2.items.find(i => i.id === 'pool-usage-max' && i.retired && i.lane === 'retired'))
 })
@@ -236,4 +238,49 @@ test('actions: consumers sum program instances and skip idle; purge reports befo
   assert.deepStrictEqual(actions.parsePurge('x\nJJPURGE:{"before":2000,"after":300,"status":0}'), { ok: true, beforeMB: 2000, afterMB: 300, freedMB: 1700 })
   assert.strictEqual(actions.parsePurge('JJPURGE:{"before":1,"after":1,"status":3221225569}').ok, false); assert.strictEqual(actions.parsePurge('nope'), null)
   assert.deepStrictEqual(actions.parsePriorities('JJPRIO:{"a.exe":"3","b.exe":"6","c.exe":null}'), { 'a.exe': 'high', 'b.exe': 'above', 'c.exe': null })
+})
+
+// ── what can hold it back ──
+const limits = require('../lib/cpumem/limits')
+const speedtest = require('../lib/cpumem/speedtest')
+test('findings: caps, boot limits, forced timers, one shared channel and a missing page file, each only with its reading', () => {
+  const ids = input => findings.statics({ caps: null, mods: { list: [] }, status: {}, ...input }).map(f => f.id)
+  assert.deepStrictEqual(ids({ power: { max: 100, freq: 0, boost: 2 }, boot: {}, pagefile: { count: 1, mb: 4096, configured: 1 } }), [])
+  assert.deepStrictEqual(ids({ power: { max: 99, freq: 0, boost: 2 } }), ['plan-capped'])
+  assert.deepStrictEqual(ids({ power: { max: 100, freq: 3600, boost: 2 } }), ['plan-capped'])
+  assert.deepStrictEqual(ids({ power: { max: 100, freq: 0, boost: 0 } }), ['plan-capped'])
+  assert.deepStrictEqual(ids({ power: { max: 50, freq: 0, boost: 2 }, scheme: 'saver' }), ['power-saver'], 'the saver plan is its own finding')
+  assert.deepStrictEqual(ids({ boot: { numproc: '4' } }), ['boot-limited'])
+  assert.deepStrictEqual(ids({ boot: { useplatformclock: 'yes' } }), ['boot-timers'])
+  assert.deepStrictEqual(ids({ mods: { list: [{}, {}], sameChannel: true } }), ['ram-same-channel'])
+  assert.deepStrictEqual(ids({ pagefile: { count: 0, mb: 0, configured: 0 } }), ['no-pagefile'])
+  assert.deepStrictEqual(ids({ pagefile: { count: 0, mb: 0, configured: 1 } }), [], 'configured but not yet created is not "none"')
+})
+test('memory: two modules on one channel are seen; different slot letters or soldered memory are not', () => {
+  const stick = (slot, bank, type = 34) => ({ slot, bank, capGB: 16, ratedMT: 6000, runMT: 6000, type })
+  assert.ok(memory.modules([stick('A1', 'Controller0ChannelADimm0'), stick('A2', 'Controller0ChannelADimm1')], 4).sameChannel)
+  assert.ok(!memory.modules([stick('DIMM 1', 'P0 CHANNEL A'), stick('DIMM 1', 'P0 CHANNEL B')], 4).sameChannel)
+  assert.ok(!memory.modules([stick('DIMM_A2', 'Controller0ChannelADimm0'), stick('DIMM_B2', 'Controller0ChannelADimm1')], 4).sameChannel)
+  assert.ok(!memory.modules([stick('A', 'ChannelA', 35), stick('B', 'ChannelA', 35)], 2).sameChannel, 'LPDDR')
+})
+test('limits: without a reading a row is "not measured", never clear', () => {
+  const rows = limits.build({})
+  assert.ok(rows.length > 8 && rows.every(r => r.state === 'unknown'), rows.filter(r => r.state !== 'unknown').map(r => r.id).join())
+})
+test('limits: a finding turns its row, a note stays a note, and an enabled protection is the user\'s choice', () => {
+  const facts = { power: { max: 80, freq: 0, boost: 2 }, boot: {}, vbs: true, hvci: true, pagefile: { count: 1, mb: 100 }, mods: { list: [{ ratedMT: 6000, runMT: 6000 }, { ratedMT: 6000, runMT: 6000 }], channels: 2, channelKnown: true } }
+  const rows = limits.build({ facts, finds: [{ id: 'plan-capped', tone: 'warn' }, { id: 'boot-timers', tone: 'info' }], frames: frames(10, {}).map(f => ({ ...f, procs: [] })), temp: 60 })
+  const state = id => rows.find(r => r.id === id).state
+  assert.deepStrictEqual(['plan', 'boot', 'virt', 'speed', 'channels', 'heat', 'background', 'pressure', 'pagefile', 'perf'].map(state), ['limit', 'note', 'choice', 'clear', 'clear', 'clear', 'clear', 'clear', 'clear', 'unknown'])
+  assert.deepStrictEqual(limits.summary(rows), { total: rows.length, limit: 1, note: 1, choice: 1, unknown: rows.filter(r => r.state === 'unknown').length, clear: rows.filter(r => r.state === 'clear').length })
+  assert.strictEqual(limits.order(rows)[0].id, 'plan')
+})
+test('speed check: a change inside the noise is "same"; another PC is never compared; the script stays on this machine', () => {
+  const run = (pc, single, latency) => ({ pc, m: { single: { value: single, noise: 1 }, latency: { value: latency, noise: 2 } } })
+  assert.deepStrictEqual(speedtest.compare(run('a', 100, 80), run('a', 102, 79)).map(r => r.verdict), ['same', 'same'])
+  assert.deepStrictEqual(speedtest.compare(run('a', 100, 80), run('a', 110, 90)).map(r => r.verdict), ['better', 'worse'])
+  assert.deepStrictEqual(speedtest.compare(run('a', 100, 80), run('b', 200, 40)), [])
+  const script = speedtest.buildScript({ cores: [0, 2], threads: 4, physical: 2 })
+  assert.ok(!/\b(Set-ItemProperty|Remove-|New-Item|Stop-Process|Start-Process|Invoke-WebRequest|powercfg|bcdedit)/.test(script))
+  assert.strictEqual(speedtest.parseLine('noise'), null)
 })

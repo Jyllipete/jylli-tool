@@ -1062,6 +1062,8 @@ riskWhat:'Mitä voi tapahtua', riskAvoid:'Älä käytä näissä', riskCaution:'
       'wifi-gaming-tune':['Muuttaa Wi-Fi-ajurin asetuksia: vähemmän aggressiivinen verkonvaihto, taustaskannaus estetty, virransäästö pois.','Akunkesto laskee, ja pysyt heikossa tukiasemassa pidempään liikkuessasi.'],
       'msi-mode':['Vaihtaa PCI-laitteet (ei verkko eikä tallennus) viestisignaloituihin keskeytyksiin. Muutama ajuri toimii sen kanssa huonosti.','Ajuripäivitykset voivat nollata sen.'],
       'memory-compression':['Poistaa muistin pakkauksen käytöstä, joten Windows kirjoittaa sivutustiedostoon aiemmin kun RAM täyttyy.'],
+      'boot-limits-clear':['Muuttaa käynnistysasetuksia (BCD). Jos BitLocker on käytössä, Windows voi pyytää palautusavainta seuraavassa käynnistyksessä, joten pidä se saatavilla.','Tulee voimaan uudelleenkäynnistyksen jälkeen.'],
+      'boot-timers-default':['Muuttaa käynnistysasetuksia (BCD). Jos BitLocker on käytössä, Windows voi pyytää palautusavainta seuraavassa käynnistyksessä, joten pidä se saatavilla.','Tulee voimaan uudelleenkäynnistyksen jälkeen.'],
       'cstates':['Pitää suoritinytimet täydessä kellossa ja pois syvästä lepotilasta: suurempi virrankulutus, lämpö ja tuulettimien ääni.'],
       'winsock-reset':['Nollaa Windowsin verkkokatalogin. VPN:t, palomuurit ja jotkin verkkotyökalut voivat vaatia uudelleenasetuksen.','Tätä ei voi kumota.'],
       'disable-ipv6':['Saa Windowsin suosimaan IPv4:ää. Palvelut jotka tarjoavat vain IPv6:ta voivat yhdistää hitaammin.'],
