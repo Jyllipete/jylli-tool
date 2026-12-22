@@ -3755,6 +3755,7 @@ ipcMain.handle('auto-opti-bench-save', async (_, req) => {
 
 // ── the live tuner (lib/auto-opti/tuner*.js): Premium, offered once; settings.aom_tuner = 'on' | 'off' ──
 let _tuner = null, _tunerTimer = null, _tunerEnv = { driver: null }
+let _tunerRun = 0      // counts game starts and ends: a start that is still reading the PC must not outlive its game
 const GameEnv = require('./lib/games/env')
 /** The graphics driver, Windows update level, screen and applied tweaks (lib/games/env.js); what cannot be read is null. */
 async function gameEnvRead(pid) {
@@ -3795,15 +3796,19 @@ function tunerSvc() {
 const tunerOn = () => loadSettings().aom_tuner === 'on' && !!(auth && auth.isPremium())
 async function tunerGameStarted(game) {
   if (!tunerOn()) return
+  const run = ++_tunerRun
   try {
     // A stable driver version, so learned results are kept until the driver really changes.
     _tunerEnv = await gameEnvRead(null)
+    if (run !== _tunerRun) return          // the game already closed
     await tunerSvc().gameStarted({ id: game.id, name: game.name, exe: game.exe })
+    if (run !== _tunerRun) return
     clearInterval(_tunerTimer)
     _tunerTimer = setInterval(() => tunerSvc().tick(), 1000)
   } catch (e) { debugLog(`[tuner] start failed: ${e.message}`) }
 }
 async function tunerGameEnded() {
+  _tunerRun++
   clearInterval(_tunerTimer); _tunerTimer = null
   if (_tuner) await _tuner.gameEnded()
 }
