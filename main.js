@@ -1896,7 +1896,7 @@ Write-Output "OS_BUILD=$($o.BuildNumber)"
         Write-Output "WIFI_YES=$($wifi.InterfaceDescription)"
         try {
           $wlan = netsh wlan show interfaces 2>$null
-          $ssidLine   = $wlan | Select-String '^\s+SSID\s+:' | Select-Object -First 1
+          $ssidLine   = $wlan | Select-String '^\\s+SSID\\s+:' | Select-Object -First 1
           $bandLine   = $wlan | Select-String 'Radio type|Band' | Select-Object -First 1
           $signalLine = $wlan | Select-String 'Signal' | Select-Object -First 1
           if ($ssidLine)   { Write-Output "WIFI_SSID=$($ssidLine.Line.Split(':',2)[1].Trim())" }
@@ -5104,9 +5104,9 @@ const TWEAKS = {
           $n = $_.Name
           $done = $false
           foreach ($prop in @("Interrupt Moderation","InterruptModeration","Interrupt Moderation Rate")) {
-            try { Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Disabled" -EA Stop; $done = $true; Write-Output "  $n: Interrupt Moderation disabled"; break } catch {}
+            try { Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Disabled" -EA Stop; $done = $true; Write-Output "  $($n): Interrupt Moderation disabled"; break } catch {}
           }
-          if (-not $done) { Write-Output "  $n: property not found (NIC may not support it)" }
+          if (-not $done) { Write-Output "  $($n): property not found (NIC may not support it)" }
         }
       `)
       s('NIC interrupt moderation disabled (Ethernet only). More consistent ping under load.', 'ok')
@@ -5143,7 +5143,7 @@ const TWEAKS = {
         } | ForEach-Object {
           $n = $_.Name
           foreach ($prop in @("Flow Control","FlowControl")) {
-            try { Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Disabled" -EA Stop; Write-Output "  $n: Flow Control disabled"; break } catch {}
+            try { Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Disabled" -EA Stop; Write-Output "  $($n): Flow Control disabled"; break } catch {}
           }
         }
       `)
@@ -5183,7 +5183,7 @@ const TWEAKS = {
         } | ForEach-Object {
           $n = $_.Name
           foreach ($prop in @("Energy Efficient Ethernet","EEE","Green Ethernet","Energy-Efficient Ethernet","Ultra Low Power Mode")) {
-            try { Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Disabled" -EA Stop; Write-Output "  $n: EEE disabled"; break } catch {}
+            try { Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Disabled" -EA Stop; Write-Output "  $($n): EEE disabled"; break } catch {}
           }
         }
       `)
@@ -5261,7 +5261,7 @@ const TWEAKS = {
           foreach ($prop in @("NDIS Polling","ndis polling","Ndis Polling")) {
             try {
               Set-NetAdapterAdvancedProperty -Name $n -DisplayName $prop -DisplayValue "Enabled" -EA Stop
-              Write-Output "  $n: NDIS polling enabled"
+              Write-Output "  $($n): NDIS polling enabled"
               $supported++
               break
             } catch {}
@@ -6243,7 +6243,7 @@ const TWEAKS = {
         s('NVIDIA Control Panel launched from AppX package.', 'ok')
       } else {
         const r2 = await ps(`
-          $exe = (Get-Command 'nvcplui.exe' -EA SilentlyContinue)?.Source
+          $exe = (Get-Command 'nvcplui.exe' -EA SilentlyContinue).Source
           if (-not $exe) { $exe = 'C:\\Program Files\\NVIDIA Corporation\\Control Panel Client\\nvcplui.exe' }
           if (Test-Path $exe) { Start-Process $exe; Write-Output "OK" } else { Write-Output "NOT_FOUND" }
         `)
@@ -8503,11 +8503,11 @@ async function runPreflightBody() {
   }, 3200)
   // ── 5. Per-tweak state scan ──────────────────────────────────────────────
   const tweakScanR = await runPS(`
-    function gp($p,$n){ try{(Get-ItemProperty $p -EA Stop).$n}catch{$null} }
+    function regv($p,$n){ try{(Get-ItemProperty $p -EA Stop).$n}catch{$null} }
     function svc($n){ $s=Get-Service $n -EA SilentlyContinue; if($s){[string]$s.StartType}else{'MISSING'} }
     function task($path,$name){ $t=Get-ScheduledTask -TaskPath $path -TaskName $name -EA SilentlyContinue; if($t){[string]$t.State}else{'MISSING'} }
     $r = @{}
-    $gpu0 = (Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}' -EA SilentlyContinue | Where-Object { $_.PSChildName -match '^\\d{4}$' -and ((gp $_.PSPath 'ProviderName') -match 'NVIDIA') } | Select-Object -First 1).PSPath
+    $gpu0 = (Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}' -EA SilentlyContinue | Where-Object { $_.PSChildName -match '^\\d{4}$' -and ((regv $_.PSPath 'ProviderName') -match 'NVIDIA') } | Select-Object -First 1).PSPath
     if (-not $gpu0) { $gpu0 = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' }
     $mm   = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management'
     $tcpP = 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters'
@@ -8515,115 +8515,115 @@ async function runPreflightBody() {
     $pp   = powercfg /list 2>$null
 
     # ── Windows ─────────────────────────────────────────────────────────────
-    $r['game-dvr']               = (gp 'HKCU:\\System\\GameConfigStore' 'GameDVR_Enabled') -eq 0
-    $r['disable-fso']            = (gp 'HKCU:\\System\\GameConfigStore' 'GameDVR_FSEBehaviorMode') -eq 2
-    $r['telemetry']              = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry') -ne $null -and (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry') -le 1
-    $r['telemetry-zero']         = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry') -eq 0
+    $r['game-dvr']               = (regv 'HKCU:\\System\\GameConfigStore' 'GameDVR_Enabled') -eq 0
+    $r['disable-fso']            = (regv 'HKCU:\\System\\GameConfigStore' 'GameDVR_FSEBehaviorMode') -eq 2
+    $r['telemetry']              = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry') -ne $null -and (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry') -le 1
+    $r['telemetry-zero']         = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry') -eq 0
     $r['cortana']                = (svc 'WSearch') -eq 'Disabled'
-    $r['win-tips']               = (gp 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' 'SoftLandingEnabled') -eq 0
-    $r['visual-effects']         = (gp 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects' 'VisualFXSetting') -eq 2
+    $r['win-tips']               = (regv 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' 'SoftLandingEnabled') -eq 0
+    $r['visual-effects']         = (regv 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects' 'VisualFXSetting') -eq 2
     $r['hibernate']              = -not (Test-Path 'C:\\hiberfil.sys')
-    $r['disable-mouse-accel']    = (gp 'HKCU:\\Control Panel\\Mouse' 'MouseSpeed') -eq '0'
-    $r['mmcss']                  = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' 'Scheduling Category') -eq 'High'
+    $r['disable-mouse-accel']    = (regv 'HKCU:\\Control Panel\\Mouse' 'MouseSpeed') -eq '0'
+    $r['mmcss']                  = (regv 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' 'Scheduling Category') -eq 'High'
     $r['sysmain']                = (svc 'SysMain') -eq 'Disabled'
-    $r['power-throttling']       = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' 'PowerThrottlingOff') -eq 1
+    $r['power-throttling']       = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' 'PowerThrottlingOff') -eq 1
     $r['hpet']                   = $bcd -match '${Bcd.on('useplatformtick')}'
     $r['tsc-sync']               = $bcd -match 'tscsyncpolicy.*enhanced'
     $r['bcd-tweaks']             = $bcd -match '${Bcd.is('timeout', '0')}'
-    $r['gpu-hwsch']              = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 2
-    $r['ntfs']                   = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' 'NtfsDisable8dot3NameCreation') -eq 1
+    $r['gpu-hwsch']              = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 2
+    $r['ntfs']                   = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' 'NtfsDisable8dot3NameCreation') -eq 1
     $mc = Get-MMAgent -EA SilentlyContinue
     $r['memory-compression']     = $mc -and -not $mc.MemoryCompression
     # netsh prints translated labels; the cmdlet's values are the same in every language
     $tcpInet = Get-NetTCPSetting -SettingName Internet -EA SilentlyContinue
     $r['tcp-stack']              = [string]$tcpInet.AutoTuningLevelLocal -eq 'Normal' -and [string]$tcpInet.Timestamps -eq 'Disabled' -and $tcpInet.InitialRto -eq 2000
-    $r['tcp-buffers']            = ((@(Get-ChildItem (Join-Path $tcpP 'Interfaces') -EA SilentlyContinue | ForEach-Object { gp $_.PSPath 'TcpAckFrequency' }) | Where-Object { $_ -eq 1 }).Count -gt 0)
-    $r['tcp-keepalive']          = (gp $tcpP 'KeepAliveTime') -eq 30000
-    $r['tcp-retransmit']         = (gp $tcpP 'TcpMaxDataRetransmissions') -eq 3
+    $r['tcp-buffers']            = ((@(Get-ChildItem (Join-Path $tcpP 'Interfaces') -EA SilentlyContinue | ForEach-Object { regv $_.PSPath 'TcpAckFrequency' }) | Where-Object { $_ -eq 1 }).Count -gt 0)
+    $r['tcp-keepalive']          = (regv $tcpP 'KeepAliveTime') -eq 30000
+    $r['tcp-retransmit']         = (regv $tcpP 'TcpMaxDataRetransmissions') -eq 3
     $r['tcp-ctcp']               = [string]$tcpInet.CongestionProvider -eq 'CTCP'
-    $r['tcp-task-offload']       = (gp $tcpP 'DisableTaskOffload') -eq 0
-    $r['tcp-timedwait']          = (gp $tcpP 'TcpTimedWaitDelay') -eq 30
-    $r['net-del-ack']            = (gp $tcpP 'TcpDelAckTicks') -eq 0
+    $r['tcp-task-offload']       = (regv $tcpP 'DisableTaskOffload') -eq 0
+    $r['tcp-timedwait']          = (regv $tcpP 'TcpTimedWaitDelay') -eq 30
+    $r['net-del-ack']            = (regv $tcpP 'TcpDelAckTicks') -eq 0
     $r['net-max-ports']          = $tcpInet.DynamicPortRangeStartPort -eq 10000
-    $r['usb-suspend']            = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USB' 'DisableSelectiveSuspend') -eq 1
-    $r['disable-background-apps']    = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy' 'LetAppsRunInBackground') -eq 2
-    $r['disable-auto-maintenance']   = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance' 'MaintenanceDisabled') -eq 1
-    $r['disable-delivery-opt']   = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' 'DODownloadMode') -eq 0 -or (svc 'DoSvc') -eq 'Disabled'
-    $r['priority-sep']           = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' 'Win32PrioritySeparation') -eq 38
+    $r['usb-suspend']            = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USB' 'DisableSelectiveSuspend') -eq 1
+    $r['disable-background-apps']    = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy' 'LetAppsRunInBackground') -eq 2
+    $r['disable-auto-maintenance']   = (regv 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance' 'MaintenanceDisabled') -eq 1
+    $r['disable-delivery-opt']   = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' 'DODownloadMode') -eq 0 -or (svc 'DoSvc') -eq 'Disabled'
+    $r['priority-sep']           = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' 'Win32PrioritySeparation') -eq 38
     $r['ultimate-perf']          = $pp -match 'e9a42b02-d5df-448d-aa00-03f14749eb61'
-    $r['cpu-parking']            = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583' 'ValueMax') -eq 0
-    $r['spectre-meltdown']       = (gp $mm 'FeatureSettingsOverride') -eq 3
-    $r['tdr-delay']              = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'TdrDelay') -ge 10
-    $r['search-cloud-off']       = (gp 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' 'BingSearchEnabled') -eq 0
-    $r['search-box-local']       = (gp 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' 'AllowSearchToUseLocation') -eq 0
-    $r['cloud-sync-off']         = (svc 'OneDrive') -eq 'Disabled' -or -not (Test-Path "$env:LOCALAPPDATA\\Microsoft\\OneDrive\\OneDrive.exe")
+    $r['cpu-parking']            = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583' 'ValueMax') -eq 0
+    $r['spectre-meltdown']       = (regv $mm 'FeatureSettingsOverride') -eq 3
+    $r['tdr-delay']              = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'TdrDelay') -ge 10
+    $r['search-cloud-off']       = (regv 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' 'BingSearchEnabled') -eq 0
+    $r['search-box-local']       = (regv 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' 'AllowSearchToUseLocation') -eq 0
+    $r['cloud-sync-off']         = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync' 'DisableSettingSync') -eq 2
     $r['bluetooth-hard-off']     = (svc 'bthserv') -eq 'Disabled'
-    $r['boot-sound-off']         = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' 'DisableStartupSound') -eq 1
-    $r['cortana-blackout']       = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' 'AllowCortana') -eq 0
-    $r['defender-core-off']      = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender' 'DisableAntiSpyware') -eq 1
-    $r['sticky-keys-guard']      = (gp 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' 'Flags') -eq '506'
-    $r['gpu-hags-off']           = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 1
+    $r['boot-sound-off']         = (regv 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' 'DisableStartupSound') -eq 1
+    $r['cortana-blackout']       = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' 'AllowCortana') -eq 0
+    $r['defender-core-off']      = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender' 'DisableAntiSpyware') -eq 1
+    $r['sticky-keys-guard']      = (regv 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' 'Flags') -eq '506'
+    $r['gpu-hags-off']           = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 1
     $r['sensor-suite-off']       = (svc 'SensorService') -eq 'Disabled'
     $r['diagnostics-off']        = (svc 'DPS') -eq 'Disabled'
     $r['biometrics-off']         = (svc 'WbioSrvc') -eq 'Disabled'
-    $r['do-solo-mode']           = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' 'DODownloadMode') -eq 1
+    $r['do-solo-mode']           = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' 'DODownloadMode') -eq 1
 
     $r['compat-scanner-off']     = (svc 'PcaSvc') -eq 'Disabled'
     $r['reality-telephony-off']  = (svc 'TapiSrv') -eq 'Disabled'
-    $r['security-quiet']         = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications' 'DisableNotifications') -eq 1
+    $r['security-quiet']         = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications' 'DisableNotifications') -eq 1
     $r['rt-scan-trim']           = $false
-    $r['explorer-perf']          = (gp 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' 'LaunchTo') -eq 1
-    $r['win-update-defer']       = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' 'NoAutoUpdate') -eq 1
-    $r['nudge-blocker']          = (gp 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' 'ContentDeliveryAllowed') -eq 0
+    $r['explorer-perf']          = (regv 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' 'LaunchTo') -eq 1
+    $r['win-update-defer']       = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' 'NoAutoUpdate') -eq 1
+    $r['nudge-blocker']          = (regv 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' 'ContentDeliveryAllowed') -eq 0
     $r['cortana-remnant-off']    = -not (Get-AppxPackage -AllUsers -Name 'Microsoft.549981C3F5F10' -EA SilentlyContinue)
-    $r['security-toast-off']     = (gp 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.Defender.SecurityCenter' 'Enabled') -eq 0
-    $r['proximity-deny']         = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\proximity' 'Value') -eq 'Deny'
-    $r['capability-ruleset']     = (gp 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' 'TailoredExperiencesWithDiagnosticDataEnabled') -eq 0
+    $r['security-toast-off']     = (regv 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.Defender.SecurityCenter' 'Enabled') -eq 0
+    $r['proximity-deny']         = (regv 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\proximity' 'Value') -eq 'Deny'
+    $r['capability-ruleset']     = (regv 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' 'TailoredExperiencesWithDiagnosticDataEnabled') -eq 0
     $r['diag-tasks-off']         = (task '\\Microsoft\\Windows\\Diagnosis\\' 'Scheduled') -eq 'Disabled'
     $r['compat-tasks-off']       = (task '\\Microsoft\\Windows\\Application Experience\\' 'StartupAppTask') -eq 'Disabled'
-    $r['cursor-max-rate']        = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' 'MouseDataQueueSize') -eq 300
-    $r['cpu-focus-bias']         = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' 'Win32PrioritySeparation') -eq 38
-    $r['net-throttling']         = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' 'NetworkThrottlingIndex') -eq 0xFFFFFFFF
-    $r['disable-netbios']        = ((@(Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' -EA SilentlyContinue | ForEach-Object { gp $_.PSPath 'NetbiosOptions' }) | Where-Object { $_ -ne 2 }).Count -eq 0)
-    $r['disable-ipv6']           = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters' 'DisabledComponents') -eq 255
+    $r['cursor-max-rate']        = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' 'MouseDataQueueSize') -eq 300
+    $r['cpu-focus-bias']         = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' 'Win32PrioritySeparation') -eq 38
+    $r['net-throttling']         = (regv 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' 'NetworkThrottlingIndex') -eq 0xFFFFFFFF
+    $r['disable-netbios']        = ((@(Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' -EA SilentlyContinue | ForEach-Object { regv $_.PSPath 'NetbiosOptions' }) | Where-Object { $_ -ne 2 }).Count -eq 0)
+    $r['disable-ipv6']           = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters' 'DisabledComponents') -eq 255
     $r['disable-wpad']           = (svc 'WinHttpAutoProxySvc') -eq 'Disabled'
-    $r['disable-autoproxy']      = (gp 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings' 'AutoDetect') -eq 0
-    $r['qos-reserve']            = (gp 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' 'NonBestEffortLimit') -eq 0
+    $r['disable-autoproxy']      = (regv 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings' 'AutoDetect') -eq 0
+    $r['qos-reserve']            = (regv 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' 'NonBestEffortLimit') -eq 0
     $r['dns-cloudflare']         = (Get-DnsClientServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddresses -contains '1.1.1.1'} | Select-Object -First 1) -ne $null
     $r['dns-google']             = (Get-DnsClientServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddresses -contains '8.8.8.8'} | Select-Object -First 1) -ne $null
     $r['dns-quad9']              = (Get-DnsClientServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddresses -contains '9.9.9.9'} | Select-Object -First 1) -ne $null
     $r['dns-adguard']            = (Get-DnsClientServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddresses -contains '94.140.14.14'} | Select-Object -First 1) -ne $null
-    $r['dns-custom'] = do {
+    $r['dns-custom'] = & {
       $cfgRaw = try { Get-Content "$env:APPDATA\\jylli-tool\\jt_settings.json" -Raw -EA SilentlyContinue } catch { $null }
       $p = if ($cfgRaw) { try { ($cfgRaw | ConvertFrom-Json).customDnsPrimary } catch { $null } } else { $null }
       if ($p) { (Get-DnsClientServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddresses -contains $p} | Select-Object -First 1) -ne $null } else { $false }
     }
-    $r['dns-doh'] = (Get-DnsClientDohServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddress -eq '1.1.1.1' -and $_.DohTemplate -ne $null} | Select-Object -First 1) -ne $null
+    $r['dns-doh'] = (Get-DnsClientDohServerAddress -EA SilentlyContinue | Where-Object {$_.ServerAddress -eq '1.1.1.1' -and $_.AutoUpgrade} | Select-Object -First 1) -ne $null
 
     # ── Hardware ─────────────────────────────────────────────────────────────
-    $r['nvidia-max-perf']        = (gp 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\NvTweak' 'Powersave') -eq 0
-    $r['nvidia-low-latency']     = (gp $gpu0 'D3PCLatency') -eq 1
-    $r['disable-hdcp']           = (gp $gpu0 'RMHdcpKeyglobZero') -eq 1
-    $r['nvidia-pstate-lock']     = (gp $gpu0 'DisableDynamicPstates') -eq 1
-    $r['nvidia-profile']         = (gp $gpu0 'RMAERQSizeMultiplier') -eq 32
-    $r['amd-chill-off']          = (gp $gpu0 'KMD_EnableChill') -eq 0
-    $r['amd-power-hold']         = (gp $gpu0 'KMD_EnableABC') -eq 0
+    $r['nvidia-max-perf']        = (regv 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\NvTweak' 'Powersave') -eq 0
+    $r['nvidia-low-latency']     = (regv $gpu0 'D3PCLatency') -eq 1
+    $r['disable-hdcp']           = (regv $gpu0 'RMHdcpKeyglobZero') -eq 1
+    $r['nvidia-pstate-lock']     = (regv $gpu0 'DisableDynamicPstates') -eq 1
+    $r['nvidia-profile']         = (regv $gpu0 'RMAERQSizeMultiplier') -eq 32
+    $r['amd-chill-off']          = (regv $gpu0 'KMD_EnableChill') -eq 0
+    $r['amd-power-hold']         = (regv $gpu0 'KMD_EnableABC') -eq 0
     $r['amd-service-trim']       = (svc 'amdfendr') -eq 'Disabled'
     $r['corsair-audio-off']      = (svc 'CorsairGamingAudioConfig') -eq 'Disabled'
-    $r['hvci-offload']           = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' 'Enabled') -eq 0
-    $r['memory-guard-tune']      = (gp $mm 'DisablePagingExecutive') -eq 1
-    $r['full-mitigation-wipe']   = (gp $mm 'FeatureSettingsOverride') -eq 3 -and (gp $mm 'FeatureSettingsOverrideMask') -eq 3
-    $r['process-count-reduction'] = do {
+    $r['hvci-offload']           = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' 'Enabled') -eq 0
+    $r['memory-guard-tune']      = (regv $mm 'DisablePagingExecutive') -eq 1
+    $r['full-mitigation-wipe']   = (regv $mm 'FeatureSettingsOverride') -eq 3 -and (regv $mm 'FeatureSettingsOverrideMask') -eq 3
+    $r['process-count-reduction'] = & {
       $ramKB = [math]::Round((Get-WmiObject Win32_ComputerSystem -EA SilentlyContinue).TotalPhysicalMemory / 1024)
-      $val = (gp $mm 'SvcHostSplitThresholdInKB')
+      $val = (regv $mm 'SvcHostSplitThresholdInKB')
       $val -ne $null -and $val -ge ($ramKB * 0.9)
     }
-    $r['nvme-latency']           = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\StorPort' 'TotalRequestHoldOffPeriod') -eq 0
-    $r['speed-shift']            = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power' 'EnergyEstimationEnabled') -eq 0
+    $r['nvme-latency']           = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\StorPort' 'TotalRequestHoldOffPeriod') -eq 0
+    $r['speed-shift']            = (regv 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power' 'EnergyEstimationEnabled') -eq 0
     $r['apex-power-plan']        = $pp -match 'Apex'
 
     # MSI mode — sample first 5 non-network PCI devices for MSISupported=1
-    $r['msi-mode'] = do {
+    $r['msi-mode'] = & {
       $netGuid = '{4d36e972-e325-11ce-bfc1-08002be10318}'
       $found = $false
       $checked = 0
@@ -8634,7 +8634,7 @@ async function runPreflightBody() {
           $props = Get-ItemProperty -Path $_.PSPath -EA SilentlyContinue
           if ($props.ClassGUID -eq $netGuid) { return }
           $msiPath = "$($_.PSPath)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties"
-          if ((gp $msiPath 'MSISupported') -eq 1) { $found = $true }
+          if ((regv $msiPath 'MSISupported') -eq 1) { $found = $true }
           $checked++
         }
       }
@@ -8642,7 +8642,7 @@ async function runPreflightBody() {
     }
 
     # NIC offloads — check first up Ethernet adapter
-    $r['nic-offloads'] = do {
+    $r['nic-offloads'] = & {
       $nic = Get-NetAdapter | Where-Object {
         $_.Status -eq 'Up' -and $_.PhysicalMediaType -ne 'Native 802.11' -and
         $_.InterfaceDescription -notlike '*Wireless*' -and $_.InterfaceDescription -notlike '*Wi-Fi*'
@@ -8653,7 +8653,7 @@ async function runPreflightBody() {
       } else { $false }
     }
 
-    $r['nic-interrupt-mod'] = do {
+    $r['nic-interrupt-mod'] = & {
       $nic = Get-NetAdapter | Where-Object {
         $_.Status -eq 'Up' -and $_.PhysicalMediaType -ne 'Native 802.11' -and
         $_.InterfaceDescription -notlike '*Wireless*' -and $_.InterfaceDescription -notlike '*Wi-Fi*'
@@ -8664,7 +8664,7 @@ async function runPreflightBody() {
       } else { $false }
     }
 
-    $r['nic-flow-control'] = do {
+    $r['nic-flow-control'] = & {
       $nic = Get-NetAdapter | Where-Object {
         $_.Status -eq 'Up' -and $_.PhysicalMediaType -ne 'Native 802.11' -and
         $_.InterfaceDescription -notlike '*Wireless*' -and $_.InterfaceDescription -notlike '*Wi-Fi*'
@@ -8675,7 +8675,7 @@ async function runPreflightBody() {
       } else { $false }
     }
 
-    $r['nic-energy-efficient'] = do {
+    $r['nic-energy-efficient'] = & {
       $nic = Get-NetAdapter | Where-Object {
         $_.Status -eq 'Up' -and $_.PhysicalMediaType -ne 'Native 802.11' -and
         $_.InterfaceDescription -notlike '*Wireless*' -and $_.InterfaceDescription -notlike '*Wi-Fi*'
@@ -8689,7 +8689,7 @@ async function runPreflightBody() {
       } else { $false }
     }
     $r['nic-rss-affinity'] = (Get-NetAdapterRss -EA SilentlyContinue | Where-Object {$_.BaseProcessorNumber -ge 2} | Select-Object -First 1) -ne $null
-    $r['nic-ndis-poll'] = do {
+    $r['nic-ndis-poll'] = & {
       $nic = Get-NetAdapter | Where-Object {
         $_.Status -eq 'Up' -and $_.PhysicalMediaType -ne 'Native 802.11' -and
         $_.InterfaceDescription -notlike '*Wireless*' -and $_.InterfaceDescription -notlike '*Wi-Fi*'
@@ -8710,40 +8710,40 @@ async function runPreflightBody() {
     $fivemIni = "$env:LOCALAPPDATA\\FiveM\\FiveM.app\\CitizenFX.ini"
     $iniRaw   = if (Test-Path $fivemIni) { Get-Content $fivemIni -Raw -EA SilentlyContinue } else { '' }
     $ifeo     = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options'
-    $r['fivem-priority']         = (gp "$ifeo\\FiveM.exe\\PerfOptions" 'CpuPriorityClass') -eq 3
-    $r['fivem-io-priority']      = (gp "$ifeo\\FiveM.exe\\PerfOptions" 'IoPriority') -eq 3
+    $r['fivem-priority']         = (regv "$ifeo\\FiveM.exe\\PerfOptions" 'CpuPriorityClass') -eq 3
+    $r['fivem-io-priority']      = (regv "$ifeo\\FiveM.exe\\PerfOptions" 'IoPriority') -eq 3
     $r['fivem-defender']         = $mp -and ($mp.ExclusionPath -contains "$env:LOCALAPPDATA\\FiveM")
-    $r['fivem-hang-fix']         = $null -eq (Get-ItemProperty 'HKCU:\Control Panel\Desktop' -Name HungAppTimeout -ErrorAction SilentlyContinue).HungAppTimeout
-    $r['fivem-network']          = (gp $tcpP 'MaxUserPort') -eq 65534
-    $r['fivem-mmcss']            = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' 'GPU Priority') -ge 8
-    $r['fivem-fso']              = (gp 'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers' 'FiveM.exe') -like '*DISABLEDXMAXIMIZEDWINDOWEDMODE*'
-    $r['fivem-gpu']              = (gp $gpu0 'F1MaxLatency') -eq 0
-    $r['fivem-vm']               = (gp $mm 'DisablePagingExecutive') -eq 1
-    $r['fivem-streaming-mem']    = $iniRaw -match 'StreamingMemory\s*=\s*1024'
-    $r['fivem-worker-threads']   = $iniRaw -match 'WorkerThreads\s*=\s*\d+'
-    $r['fivem-disable-crash-reporter']      = $iniRaw -match 'DisableCrashReporter\s*=\s*1'
-    $r['fivem-disable-anticheat-upload']    = $iniRaw -match 'DisableSteamAchievements\s*=\s*true'
-    $r['fivem-disable-update-checks']       = $iniRaw -match 'UpdateChannel\s*=\s*canary'
-    $r['fivem-preload-ipl']      = $iniRaw -match 'MaximumGrass\s*=\s*0'
-    $r['fivem-reduce-draw-distance'] = $iniRaw -match 'MaxLodDistance\s*=\s*30'
-    $r['fivem-gamebar']          = (gp 'HKCU:\\System\\GameConfigStore' 'GameDVR_Enabled' -EA SilentlyContinue) -eq 0
-    $r['fivem-mouse-accel']      = (gp 'HKCU:\\Control Panel\\Mouse' 'MouseSpeed' -EA SilentlyContinue) -eq 0
+    $r['fivem-hang-fix']         = $null -eq (Get-ItemProperty 'HKCU:\\Control Panel\\Desktop' -Name HungAppTimeout -ErrorAction SilentlyContinue).HungAppTimeout
+    $r['fivem-network']          = (regv $tcpP 'MaxUserPort') -eq 65534
+    $r['fivem-mmcss']            = (regv 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' 'GPU Priority') -ge 8
+    $r['fivem-fso']              = (regv 'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers' 'FiveM.exe') -like '*DISABLEDXMAXIMIZEDWINDOWEDMODE*'
+    $r['fivem-gpu']              = (regv $gpu0 'F1MaxLatency') -eq 0
+    $r['fivem-vm']               = (regv $mm 'DisablePagingExecutive') -eq 1
+    $r['fivem-streaming-mem']    = $iniRaw -match 'StreamingMemory\\s*=\\s*1024'
+    $r['fivem-worker-threads']   = $iniRaw -match 'WorkerThreads\\s*=\\s*\\d+'
+    $r['fivem-disable-crash-reporter']      = $iniRaw -match 'DisableCrashReporter\\s*=\\s*1'
+    $r['fivem-disable-anticheat-upload']    = $iniRaw -match 'DisableSteamAchievements\\s*=\\s*true'
+    $r['fivem-disable-update-checks']       = $iniRaw -match 'UpdateChannel\\s*=\\s*canary'
+    $r['fivem-preload-ipl']      = $iniRaw -match 'MaximumGrass\\s*=\\s*0'
+    $r['fivem-reduce-draw-distance'] = $iniRaw -match 'MaxLodDistance\\s*=\\s*30'
+    $r['fivem-gamebar']          = (regv 'HKCU:\\System\\GameConfigStore' 'GameDVR_Enabled' -EA SilentlyContinue) -eq 0
+    $r['fivem-mouse-accel']      = (regv 'HKCU:\\Control Panel\\Mouse' 'MouseSpeed' -EA SilentlyContinue) -eq 0
     $r['fivem-power-plan']       = (powercfg /getactivescheme) -match '8c5e7fda'
 
     # ── Section 6: Additional system checks ─────────────────────────────────────
-    $vbs = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard' -EA SilentlyContinue).EnableVirtualizationBasedSecurity
+    $vbs = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard' -EA SilentlyContinue).EnableVirtualizationBasedSecurity
     $r['vbs-enabled'] = $vbs -eq 1
-    $hvci = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' -EA SilentlyContinue).Enabled
+    $hvci = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -EA SilentlyContinue).Enabled
     $r['hvci-enabled'] = $hvci -eq 1
     $sb = try { Confirm-SecureBootUEFI -EA SilentlyContinue } catch { $null }
-    $r['secure-boot-off'] = $sb -ne $true
-    $r['pagefile-none'] = (Get-WmiObject Win32_PageFile -EA SilentlyContinue) -eq $null
-    $r['discord-overlay'] = (Test-Path "$env:APPDATA\discord" -EA SilentlyContinue) -eq $true
+    $r['secure-boot-off'] = $sb -eq $false
+    $r['pagefile-none'] = @(Get-CimInstance Win32_PageFileUsage -EA SilentlyContinue).Count -eq 0
+    $r['discord-overlay'] = (Test-Path "$env:APPDATA\\discord" -EA SilentlyContinue) -eq $true
     $nvc = Get-Service 'NvContainerNetworkService' -EA SilentlyContinue
     $r['geforce-overlay'] = $nvc -ne $null -and $nvc.StartType -ne 'Disabled'
-    $act = Get-WmiObject SoftwareLicensingProduct -EA SilentlyContinue | Where-Object { $_.PartialProductKey -and $_.LicenseStatus -ne 1 } | Select-Object -First 1
+    $act = Get-CimInstance SoftwareLicensingProduct -Filter "ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -EA SilentlyContinue | Where-Object { $_.LicenseStatus -ne 1 } | Select-Object -First 1
     $r['windows-unlicensed'] = $act -ne $null
-    $branch = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -EA SilentlyContinue).BuildBranch
+    $branch = (Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' -EA SilentlyContinue).BuildBranch
     $r['insider-build'] = $branch -like '*canary*' -or $branch -like '*dev*' -or $branch -like '*beta*'
 
     # Emit KEY=VALUE lines
@@ -13906,7 +13906,7 @@ try {
       if ($cur) { $boots += $cur }
       $cur = @{ ts=$e.TimeCreated.ToFileTime(); totalMs=0; biosMs=0; mainPathMs=0; postBootMs=0 }
     } elseif ($cur) {
-      $ms = [int](([regex]::Match($e.Message,'(\d+)\s*ms')).Groups[1].Value)
+      $ms = [int](([regex]::Match($e.Message,'(\\d+)\\s*ms')).Groups[1].Value)
       if     ($e.Id -eq 101) { $cur.biosMs     = $ms }
       elseif ($e.Id -eq 109) { $cur.mainPathMs = $ms }
       elseif ($e.Id -eq 110) { $cur.postBootMs = $ms }

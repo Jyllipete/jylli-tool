@@ -97,3 +97,21 @@ test('boot settings are read by element name, so a translated Yes still counts a
   assert.ok(re(Bcd.is('timeout', '0')).test('timeout                 0\r\n'))
   assert.ok(!/bootmenupolicy\.\*Standard/.test(main))
 })
+
+test('the "already applied" scan is valid PowerShell 5.1 and its helpers and backslashes survive', () => {
+  const Bcd = require('../lib/bcd')
+  const head = 'const tweakScanR = await runPS(`'
+  const i = main.indexOf(head) + head.length
+  const raw = main.slice(i, main.indexOf('`, 45000)', i))
+  // every backslash written in the source must reach PowerShell
+  assert.deepStrictEqual(raw.match(/(?<!\\)(?:\\\\)*\\(?![\\`$])/g), null)
+  assert.ok(!/(?<![\w$-])gp(?![\w-])/.test(raw), 'gp is a built-in alias and would win over a function of that name')
+  const script = eval('`' + raw + '`')
+  const file = require('path').join(require('os').tmpdir(), `jt-scan-parse-${process.pid}.ps1`)
+  require('fs').writeFileSync(file, '\uFEFF' + script)
+  try {
+    const out = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `$e=$null; $t=$null; $null=[System.Management.Automation.Language.Parser]::ParseFile('${file}',[ref]$t,[ref]$e); "errors=$($e.Count)"`], { encoding: 'utf8' })
+    assert.match(out, /errors=0/)
+  } finally { require('fs').unlinkSync(file) }
+})
