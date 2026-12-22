@@ -16,3 +16,4 @@ LANG.fi.replay2 = {
   k_driver: 'näytönohjaimen ajuri', k_build: 'Windowsin koontiversio', k_gameVersion: 'pelin versio', k_res: 'näytön tarkkuus', k_hz: 'virkistystaajuus', k_tweaks: 'käytössä olevat säädöt',
 }
 Object.assign(LANG.fi.replay2, { cmpChanged: 'Välissä muuttui: {what}.', cmpUnchanged: 'Ajuri, Windows, pelin versio, näyttö ja säädöt olivat samat.' })
+Object.assign(LANG.fi.replay2, {"chAdded": "otettiin käyttöön: {list}", "chRemoved": "kumottiin: {list}", "k_changes": "Jyllissä muutetut asetukset", "fastT": "{name} nopeutui", "fast_low1": "Hitaimmat ruudut (1 % alin) {before} → {after} FPS (+{pct} %)", "fast_avg": "Keskiarvo {before} → {after} FPS (+{pct} %)", "fast_display": "Koneen viive {before} → {after} ms (−{pct} %)", "fastNote": "Nämä ovat eri pelikertoja, eivät hallittu koe."})

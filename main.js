@@ -3758,13 +3758,15 @@ let _tuner = null, _tunerTimer = null, _tunerEnv = { driver: null }
 let _tunerRun = 0      // counts game starts and ends: a start that is still reading the PC must not outlive its game
 const GameEnv = require('./lib/games/env')
 /** The graphics driver, Windows update level, screen and applied tweaks (lib/games/env.js); what cannot be read is null. */
+// null when the journal cannot be read: that must not look like "everything was undone"
+function activeChangesNow() { try { return GameEnv.activeChanges(journalSvc().list({ limit: 5000 })) } catch (e) { debugLog('[regress] journal: ' + e.message); return undefined } }
 async function gameEnvRead(pid) {
   const r = await runPS(GameEnv.script(pid), 10000).catch(() => ({}))
   const x = GameEnv.parse(r.out)
   const d = require('electron').screen.getPrimaryDisplay()
   return {
     driver: x.driver, gpu: x.gpu, cpu: String((os.cpus()[0] || {}).model || '').trim() || null, build: os.release() + (x.ubr ? '.' + x.ubr : ''), gameVersion: x.gameVersion,
-    res: `${Math.round(d.size.width * d.scaleFactor)}x${Math.round(d.size.height * d.scaleFactor)}`, hz: d.displayFrequency || null, tweaks: GameEnv.tweakHash(loadSettings()),
+    res: `${Math.round(d.size.width * d.scaleFactor)}x${Math.round(d.size.height * d.scaleFactor)}`, hz: d.displayFrequency || null, tweaks: GameEnv.tweakHash(loadSettings()), changes: activeChangesNow(),
   }
 }
 function tunerSvc() {
@@ -12897,7 +12899,7 @@ function homeSvc() {
       cleanupLane: id => { const t = Cleanup2.targets.get(id); return t ? t.lane : null },
       debloatSummary: () => debloatSvc().summary(),
       tunerGames: () => tunerSvc().status().games,
-      regressions: () => regressFindings(),
+      regressions: () => regressFindings().filter(f => f.kind === 'slower'),      // Home only raises problems
       journal: n => journalSvc().list({ limit: n }),
       game: () => (_systemContext.gameRunning ? { running: true, name: _systemContext.gameName || '' } : null),
       driftCheck: () => tweakHealthCore(),

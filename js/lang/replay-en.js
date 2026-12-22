@@ -16,3 +16,4 @@ LANG.en.replay2 = {
   k_driver: 'graphics driver', k_build: 'Windows build', k_gameVersion: 'game version', k_res: 'screen resolution', k_hz: 'refresh rate', k_tweaks: 'applied tweaks',
 }
 Object.assign(LANG.en.replay2, { cmpChanged: 'Changed in between: {what}.', cmpUnchanged: 'Driver, Windows, game version, screen and tweaks were the same.' })
+Object.assign(LANG.en.replay2, {"chAdded": "added: {list}", "chRemoved": "undone: {list}", "k_changes": "settings changed in Jylli", "fastT": "{name} got faster", "fast_low1": "Slowest frames (1 % lows) {before} → {after} FPS (+{pct} %)", "fast_avg": "Average {before} → {after} FPS (+{pct} %)", "fast_display": "PC delay {before} → {after} ms (−{pct} %)", "fastNote": "These are different play sessions, not a controlled test."})

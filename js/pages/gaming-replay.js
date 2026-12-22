@@ -62,9 +62,17 @@
       if (S.disposed || !host) return
       host.innerHTML = String(html`${((r && r.findings) || []).slice(0, 3).map(slowerHtml)}`)
     }
+    function changeNames(keys) {
+      const P2 = root.JylliHistoryPure, h = P2.pageHelpers(root)
+      const names = keys.slice(0, 4).map(k => P2.nameOfKey(k, h))
+      return names.join(', ') + (keys.length > 4 ? ' +' + (keys.length - 4) : '')
+    }
     function slowerHtml(f) {
-      const what = f.changed.map(k => T('k_' + k) + (k === 'tweaks' ? '' : ` (${f.from[k]} → ${f.to[k]})`)).join(', ')
+      const what = f.changed.map(k => (k === 'changes' ? [f.added.length ? T('chAdded', { list: changeNames(f.added) }) : '', f.removed.length ? T('chRemoved', { list: changeNames(f.removed) }) : ''].filter(Boolean).join(', ') : T('k_' + k) + (k === 'tweaks' ? '' : ` (${f.from[k]} → ${f.to[k]})`))).join(', ')
       const cause = f.changed.length === 1 ? T('slowOne', { what }) : f.changed.length ? T('slowMany', { what }) : T('slowUnknown')
+      if (f.kind === 'faster') return ui.callout(html`<b>${T('fastT', { name: f.name })}</b><br>
+        ${f.gains.map(d => T('fast_' + d.metric, { before: d.before, after: d.after, pct: Math.abs(d.pct) })).join(' · ')}<br>
+        ${T('slowSince', { b: f.sessions.before, a: f.sessions.after, date: new Date(f.since).toLocaleDateString(currentLang === 'fi' ? 'fi-FI' : undefined) })} ${cause} ${T('fastNote')}`, 'ok', 'circle-check')
       return ui.callout(html`<b>${T('slowT', { name: f.name })}</b><br>
         ${f.drops.map(d => T('slow_' + d.metric, { before: d.before, after: d.after, pct: Math.abs(d.pct) })).join(' · ')}<br>
         ${T('slowSince', { b: f.sessions.before, a: f.sessions.after, date: new Date(f.since).toLocaleDateString(currentLang === 'fi' ? 'fi-FI' : undefined) })} ${cause} ${T('slowAdvise')}`, 'warn', 'triangle-exclamation')

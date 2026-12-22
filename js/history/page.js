@@ -23,11 +23,7 @@
       entries: null, failed: false, legacy: [], legacyFailed: false, restorable: new Set(), known: new Set(), disposed: false,
       q: '', source: 'all', via: '', shown: P.PAGE, busy: null, errors: new Map(), open: new Set(), exporting: false,
     }
-    const helpers = {
-      tweak: id => (typeof tName === 'function' && tName(id)) || null,
-      g: (group, key, vars) => { try { const has = (LANG[currentLang] && LANG[currentLang][group] && key in LANG[currentLang][group]) || (LANG.en[group] && key in LANG.en[group]); return has ? root.tG(group, key, vars) : null } catch (e) { return null } },
-      t: (k, v) => T(k, v),
-    }
+    const helpers = P.pageHelpers(root)
     const names = new Map()
     const name = e => { const k = e.id; let n = names.get(k); if (!n) { n = P.nameOf(e, helpers); names.set(k, n) } return n }
     const canUndo = e => P.canUndo(e, S.restorable)

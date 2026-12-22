@@ -81,3 +81,6 @@ Saved on the PC with the CPU, GPU, driver and Windows build, without names, path
 | Windowed path | 25 % or more of at least 1,000 frames composed | Whether those frames were play or menus |
 
 Frames are counted for one swap chain only: the busiest, so an overlay or second window does not inflate FPS. Thresholds are judgement calls, not measured. None of these four has been seen on a real recording except the FiveM one above, which the processor and windowed-path rules would both fire on.
+
+## Faster and slower after a change (`lib/games/regress.js`)
+The same before/after test now reports gains as well as drops (Replay only; Home raises only drops). "Changes" are the change journal entries in place at the time (`env.changes`): temporary ones (Pulse, Competitive Mode, game watcher) are left out, and an entry older than 89 days disappearing is not read as an undo. It compares different play sessions, so a different server or map can cause the difference; three or more sessions on each side and the permutation test make that less likely, not impossible.

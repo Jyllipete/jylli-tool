@@ -111,6 +111,18 @@
     return out || human(rest || head) || h.t('unknownChange')
   }
 
+  /** The helpers nameOf needs, from the page's globals (History and Replay name changes the same way). */
+  function pageHelpers(w) {
+    const T = (k, v) => w.tG('hist2', k, v)
+    return {
+      t: T,
+      tweak: id => (typeof w.tName === 'function' && w.tName(id)) || null,
+      g: (group, key, vars) => { try { const L = w.LANG || LANG, has = (L[currentLang] && L[currentLang][group] && key in L[currentLang][group]) || (L.en[group] && key in L.en[group]); return has ? w.tG(group, key, vars) : null } catch (e) { return null } },
+    }
+  }
+  /** A recorded change key ('gpu2:mpo', 'tweak:hpet', lib/games/env.js) as the name History would show. */
+  const nameOfKey = (key, h) => nameOf(key.startsWith('tweak:') ? { tweakId: key.slice(6) } : { control: key }, h)
+
   /** f: { q, source ('all' or a SOURCES id), via ('' or a VIAS id) } */
   function filter(entries, f, name) {
     const words = String((f && f.q) || '').toLowerCase().split(/\s+/).filter(Boolean)
@@ -158,7 +170,7 @@
   /** The registry snapshot taken around one apply: same tweak, within 5 s of the log line. */
   const diffFor = (diffs, entry) => { const t = legacyTs(entry.ts); return t == null ? null : (diffs || []).find(d => d.id === entry.id && Math.abs(d.ts - t) < 5000) || null }
 
-  const api = { SOURCES, SOURCE_ICON, VIAS, PAGE, group, describe, fidelitySummary, realChanges, statusOf, canUndo, sourceOf, nameOf, human, filter, sourceCounts, stats, undoFailure, legacyTs, diffFor }
+  const api = { SOURCES, SOURCE_ICON, VIAS, PAGE, group, describe, fidelitySummary, realChanges, statusOf, canUndo, sourceOf, nameOf, nameOfKey, pageHelpers, human, filter, sourceCounts, stats, undoFailure, legacyTs, diffFor }
   root.JylliHistoryPure = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

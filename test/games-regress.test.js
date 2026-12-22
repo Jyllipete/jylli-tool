@@ -1,5 +1,5 @@
 'use strict'
-// The regression watch: silent unless a game is clearly slower after a change, and it blames one thing only when one thing changed.
+// The regression watch: silent unless a game is clearly slower or faster after a change, and it blames one thing only when one thing changed.
 const test = require('node:test')
 const assert = require('node:assert')
 const R = require('../lib/games/regress')
@@ -26,13 +26,12 @@ test('two changes at once are both listed, so neither is singled out', () => {
   assert.deepStrictEqual(R.check(rows([[120], [122], [119], [100, two], [103, two], [101, two]]), NOW)[0].changed, ['driver', 'build'])
 })
 
-test('it stays silent without a change, with too few sessions, with a small or noisy drop, and after a gain', () => {
+test('it stays silent without a change, with too few sessions, with or a small or noisy difference', () => {
   const quiet = list => assert.deepStrictEqual(R.check(rows(list), NOW), [])
   quiet([[120], [122], [119], [100], [103], [101]])                               // nothing changed
   quiet([[120], [122], [119], [100, NEW], [103, NEW]])                           // two sessions after
   quiet([[120], [122], [119], [118, NEW], [119, NEW], [117, NEW]])               // 2 %
   quiet([[120], [90], [125], [95, NEW], [121, NEW], [96, NEW]])                  // overlaps the old range
-  quiet([[100], [101], [102], [120, NEW], [121, NEW], [122, NEW]])               // faster
   assert.deepStrictEqual(R.check(rows([[120], [122], [119], [100, NEW], [103, NEW], [101, NEW]]), NOW + 60 * DAY), [])   // old news
 })
 
@@ -75,4 +74,25 @@ test('the surroundings query is read back', () => {
   assert.ok(Env.script('1; calc').includes('if (0 -gt 0)'), 'only a whole number reaches the script')
   assert.notStrictEqual(Env.tweakHash({ tweak_a: 'applied' }), Env.tweakHash({ tweak_a: 'applied', tweak_b: 'applied' }))
   assert.strictEqual(Env.tweakHash({ tweak_a: 'applied', tweak_b: 'restored' }), Env.tweakHash({ tweak_a: 'applied' }))
+})
+
+test('a clear gain after a change is reported as one', () => {
+  const [f] = R.check(rows([[100], [101], [102], [120, NEW], [121, NEW], [122, NEW]]), NOW)
+  assert.deepStrictEqual([f.kind, f.drops, f.gains[0].metric, f.changed], ['faster', [], 'low1', ['driver']])
+})
+
+test('changes made anywhere in the app are named, and a journal entry ageing out is not an undo', () => {
+  const at = NOW - 40 * DAY
+  const before = { changes: { 'win2:gamemode': at }, tweaks: 'a' }, after = { changes: { 'win2:gamemode': at, 'gpu2:mpo': NOW - 4 * DAY }, tweaks: 'b' }
+  const [f] = R.check(rows([[120, before], [122, before], [119, before], [100, after], [103, after], [101, after]]), NOW)
+  assert.deepStrictEqual([f.changed, f.added, f.removed], [['changes'], ['gpu2:mpo'], []])
+  assert.deepStrictEqual(R.changeDiff({ changes: { a: NOW - 95 * DAY } }, { changes: {} }, NOW), { added: [], removed: [] })
+  assert.deepStrictEqual(R.changeDiff({ changes: { a: NOW - DAY } }, { changes: {} }, NOW), { added: [], removed: ['a'] })
+  assert.deepStrictEqual(R.changeDiff({}, { changes: { a: NOW } }, NOW), { added: [], removed: [] })   // not recorded proves nothing
+})
+
+test('only changes still in place and meant to last are recorded', () => {
+  const e = (control, ts, more) => ({ control, ts, action: 'apply', via: 'manual', result: 'ok', ...more })
+  const got = Env.activeChanges([e('gpu2:mpo', 5), e('pulse:power', 6), e('compete:priority', 7), e('win2:x', 4, { undoneBy: 'z' }), e('net2:y', 3, { via: 'game-watcher' }), { tweakId: 'hpet', ts: 2, action: 'apply' }, e('gpu2:mpo', 1)])
+  assert.deepStrictEqual(got, { 'gpu2:mpo': 5, 'tweak:hpet': 2 })
 })

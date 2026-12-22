@@ -33,7 +33,7 @@ function respond(name, args, ctx) {
     }
     case 'getSession': { const s = sessions(state === 'old').find(x => x.id === args[0]); return s ? { ok: true, session: s, advice: Rec.advice(s) } : { ok: false } }
     case 'replayDelete': gone.add(args[0]); return { ok: true }
-    case 'gameRegressions': return { ok: true, findings: state === 'full' ? [{ gameId: 'cs2', name: 'Counter-Strike 2', since: Date.now() - 4 * DAY, sessions: { before: 5, after: 4 }, changed: ['driver'], from: { driver: '32.0.15.6094' }, to: { driver: '32.0.15.7216' }, drops: [{ metric: 'low1', pct: -11.4, before: 171, after: 151.5 }, { metric: 'display', pct: 8.2, before: 18.3, after: 19.8 }] }] : [] }
+    case 'gameRegressions': return { ok: true, findings: state === 'full' ? [{ gameId: 'cs2', name: 'Counter-Strike 2', since: Date.now() - 4 * DAY, sessions: { before: 5, after: 4 }, changed: ['driver'], from: { driver: '32.0.15.6094' }, to: { driver: '32.0.15.7216' }, drops: [{ metric: 'low1', pct: -11.4, before: 171, after: 151.5 }, { metric: 'display', pct: 8.2, before: 18.3, after: 19.8 }] }, { kind: 'faster', gameId: 'fivem', name: 'FiveM', since: Date.now() - 2 * DAY, sessions: { before: 4, after: 3 }, changed: ['changes'], added: ['tweak:gpu-hwsch', 'tweak:game-dvr'], removed: [], from: {}, to: {}, drops: [], gains: [{ metric: 'low1', pct: 9.1, before: 88, after: 96 }] }] : [] }
     case 'replayExport': return { ok: true, file: 'jylli-tool-session.json' }
     case 'replayOpenFolder': return { ok: true }
     default: return undefined
