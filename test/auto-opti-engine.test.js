@@ -295,11 +295,14 @@ test('plan: no redundant, low-value or side-effect-prone tweak and nothing from 
 
 test('plan: premium findings are stripped for free users, kept for premium', () => {
   const p = P.healthy(); p.context = { apps: { fivem: true } }
+  p.gameConfigs = [{ id: 'cs2', name: 'CS2', rows: [{ key: 'setting.mat_vsync', current: '1', rec: '0', recOpen: true, why: 'vsync' }] }]
   const list = ao.findings.findings(p, { useCase: 'fps' })
-  assert.ok(list.some(f => f.id === 'fivem'))
-  assert.ok(!ao.plan.plan(list, { premium: false }).steps.some(s => s.findingId === 'fivem'))
-  assert.ok(ao.plan.plan(list, { premium: false }).skipped.some(s => s.reason === 'premium'))
-  assert.ok(ao.plan.plan(list, { premium: true }).steps.some(s => s.findingId === 'fivem'))
+  const free = ao.plan.plan(list, { premium: false })
+  assert.ok(!free.steps.some(s => s.findingId === 'game-settings'))
+  assert.ok(free.skipped.some(s => s.findingId === 'game-settings' && s.reason === 'premium'))
+  assert.ok(ao.plan.plan(list, { premium: true }).steps.some(s => s.findingId === 'game-settings'))
+  // FiveM's invisible fixes are free; only lowering graphics is Premium.
+  assert.deepStrictEqual(free.steps.find(s => s.findingId === 'fivem').params, { quality: false })
 })
 
 test('plan: exclude beats default, include adds an off-by-default finding, module toggle drops a module', () => {
