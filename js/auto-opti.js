@@ -265,6 +265,8 @@
     const [bench, tuner] = await Promise.all([root.api.aoBenchGet().catch(() => null), root.api.aoTunerStatus().catch(() => null)])
     if (!A || token !== A.token) return
     A.bench = bench; A.tuner = tuner
+    // the card follows a game that is running while this screen is open
+    if (root.api.onAoTuner) A.unsub.push(root.api.onAoTuner(st => { if (!A || !A.tuner || !st) return; A.tuner = { ...A.tuner, running: st.running, games: st.games }; repaintTuner(rootEl(), true) }))
     await sleep(500 * scale())
     if (A && token === A.token) showVerdict()
   }
@@ -338,12 +340,17 @@
         <div class="ao-tuner-a">${t.premium ? `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="on">${esc(g('tuOn'))}</button><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="off">${esc(g('tuNo'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="buy">${esc(g('maxBuyBtn'))}</button>`}</div></aside>`
     }
     if (!t.premium) return ''
+    // what it is doing right now, and what stops it: Auto-Pulse would pause it for the whole session without a word
+    const run = t.choice === 'on' ? t.running : null
+    const doing = !run ? '' : run.phase === 'settle' ? g('tuRunSettle', { game: run.name }) : run.phase === 'paused' ? g(run.pausedBy === 'compete' ? 'tuRunCompete' : 'tuRunPulse', { game: run.name }) : run.phase === 'done' ? g('tuRunDone', { game: run.name }) : g('tuRunTesting', { game: run.name, lever: g('lv_' + run.lever) }) + (run.problem ? ' ' + g('tuWhy_' + run.problem.replace('-', '_')) : '')
+    const blocker = t.choice === 'on' && t.autoPulse ? `<p class="ao-item-s ao-tuner-warn">${JylliIcons.svg('triangle-exclamation')} <span>${esc(g('tuAutoPulse'))}</span> <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="autopulse">${esc(g('tuAutoPulseOff'))}</button></p>` : ''
     // a capped game has no average to gain: there the delay and the slowest frames are the result
     const gain = l => l.capped && l.latPct != null ? g('tvGainCapped', { lat: l.latPct, low: l.lowPct }) : g('tvGain', { avg: l.avgPct, low: l.lowPct }) + (l.latPct >= 1 ? ', ' + g('tvGainDelay', { lat: l.latPct }) : '')
     const row = l => `<div class="ao-chg"><span class="k">${esc(g('lv_' + l.lever))}</span><span class="v ${l.verdict === 'keep' ? 'to' : 'from'}">${esc(l.verdict ? g('tv_' + l.verdict) : g('tvTesting', { n: l.pairs }))}</span>${l.verdict === 'keep' ? `<span class="v">${esc(gain(l))}</span>` : ''}</div>`
     const games = (t.games || []).filter(x => x.levers.length)
     return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g(t.choice === 'on' ? 'tuIsOn' : 'tuIsOff'))}</div>
       ${t.choice === 'on' && !t.framesAvailable ? `<p class="ao-item-s">${esc(g('tuNoFrames'))}</p>` : ''}
+      ${blocker}${doing ? `<p class="ao-item-s" role="status">${esc(doing)}</p>` : ''}
       ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
       ${t.choice === 'on' ? `<label class="ao-tuner-opt"><input type="checkbox" data-tuner="power"${t.power ? ' checked' : ''}> <span>${esc(g('tuPower'))}</span></label>` : ''}
       <div class="ao-tuner-a"><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="${t.choice === 'on' ? 'off' : 'on'}">${esc(g(t.choice === 'on' ? 'tuTurnOff' : 'tuOn'))}</button></div></aside>`
@@ -353,14 +360,23 @@
       const act = b.dataset.tuner
       if (act === 'buy') { try { root.JylliPremium.open() } catch {} return }
       b.disabled = true
+      if (act === 'autopulse') {
+        const done = await root.api.gameautoSet({ autoPulse: false }).catch(() => null)
+        if (!A) return
+        if (done && done.ok !== false) A.tuner = { ...A.tuner, autoPulse: false }
+        return repaintTuner(r, offer)
+      }
       const res = await (act === 'forget' ? root.api.aoTunerForget({ id: b.dataset.id }) : root.api.aoTunerSet(act === 'power' ? { power: b.checked } : { on: act === 'on' })).catch(() => null)
       if (!A) return
       if (res && res.ok) A.tuner = res
-      const box = $('#ao-tuner'); if (!box) return
-      const tmp = document.createElement('div'); tmp.innerHTML = tunerHtml(offer)
-      const next = tmp.firstElementChild
-      if (next) { box.replaceWith(next); wireTuner(r, offer) } else box.remove()
+      repaintTuner(r, offer)
     } })
+  }
+  function repaintTuner(r, offer) {
+    const box = $('#ao-tuner'); if (!box) return
+    const tmp = document.createElement('div'); tmp.innerHTML = tunerHtml(offer)
+    const next = tmp.firstElementChild
+    if (next) { box.replaceWith(next); wireTuner(r, offer) } else box.remove()
   }
 
   function verdictWords() {

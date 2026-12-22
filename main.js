@@ -2144,7 +2144,7 @@ ipcMain.handle('get-tweak-states', async () => {
 // read tokens nor write a premium flag.
 const PROTECTED_SETTINGS = ['authToken', 'hmacSecret', 'discordUserId', 'authExpiry', 'isPremium', 'settingsHmac']
 // Written by the main process itself; a stale copy held by the renderer must never overwrite them.
-const MAIN_OWNED_SETTINGS = ['aom_bench', 'aom_tuner', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
+const MAIN_OWNED_SETTINGS = ['aom_bench', 'aom_tuner', 'aom_tuner_power', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
 ipcMain.handle('load-settings', () => {
   startupTrace('IPC load-settings handler called')
   const s = { ...loadSettings() }
@@ -3804,7 +3804,7 @@ async function tunerGameEnded() {
   clearInterval(_tunerTimer); _tunerTimer = null
   if (_tuner) await _tuner.gameEnded()
 }
-const tunerView = () => ({ ok: true, choice: loadSettings().aom_tuner || null, power: loadSettings().aom_tuner_power === true, premium: !!(auth && auth.isPremium()), framesAvailable: presentMonAvailable(), ...tunerSvc().status() })
+const tunerView = () => ({ ok: true, choice: loadSettings().aom_tuner || null, power: loadSettings().aom_tuner_power === true, autoPulse: loadSettings().autoPulseEnabled === true, premium: !!(auth && auth.isPremium()), framesAvailable: presentMonAvailable(), ...tunerSvc().status() })
 ipcMain.handle('auto-opti-tuner-status', () => tunerView())
 ipcMain.handle('auto-opti-tuner-set', async (_, req) => {
   if (req && typeof req.power === 'boolean') {      // may the tuner also try a higher NVIDIA power limit

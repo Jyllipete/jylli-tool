@@ -1195,6 +1195,7 @@ const cmdPages = () => JylliRoutes.SECTIONS.flatMap(sec => sec.tabs.map(t => {
   return { page: t.page, tab: t.id, icon, words, name: single ? Shell.sectionLabel(sec.id) : Shell.tabLabel(t.id), sub: single ? tUI('nav' + sec.id[0].toUpperCase() + sec.id.slice(1) + 'Sub') : Shell.sectionLabel(sec.id) }
 }))
 const cmdActions = () => [
+  { name: tUI('cmdAct_opti'),  sub: tUI('cmdActSub_opti'),  icon: 'rocket', action: () => runAutoOpti() },
   { name: tUI('cmdAct_rp'),    sub: tUI('cmdActSub_rp'),    icon: 'shield-halved', action: () => quickCreateRP() },
   { name: tUI('shortcutsTitle'), sub: tUI('cmdActSub_shortcuts'), icon: 'keyboard', action: () => openShortcutSheet() },
   { name: tUI('cmdAct_theme'), sub: tUI('cmdActSub_theme'), icon: 'circle-half-stroke', action: () => settingsSetScheme(JylliTheme.scheme() === 'dark' ? 'light' : 'dark') },

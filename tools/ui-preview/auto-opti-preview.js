@@ -111,7 +111,7 @@ async function handle(name, args, sender, ctx) {
       return bench
     }
     case 'aoTunerStatus': return tuner
-    case 'aoTunerSet': tuner = typeof req.power === 'boolean' ? { ...tuner, power: req.power } : { ...tuner, choice: req.on ? 'on' : 'off', games: req.on ? TUNED : [] }; return tuner
+    case 'aoTunerSet': tuner = typeof req.power === 'boolean' ? { ...tuner, power: req.power } : { ...tuner, choice: req.on ? 'on' : 'off', games: req.on ? TUNED : [], autoPulse: true, running: req.on ? { id: 'fivem', name: 'FiveM', phase: 'testing', lever: 'powerplan', problem: 'not-playing' } : null }; return tuner
     case 'aoTunerForget': tuner = { ...tuner, games: [] }; return tuner
     case 'aoConfirm': if (st && st.confirm) { st.confirm(); st.confirm = null } return { ok: true }
     case 'aoStop': return { ok: true }

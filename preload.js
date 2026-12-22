@@ -78,6 +78,7 @@ contextBridge.exposeInMainWorld('api', {
   aoBenchGuard:       (req)        => ipcRenderer.invoke('auto-opti-bench-guard', req),
   aoBenchSave:        (req)        => ipcRenderer.invoke('auto-opti-bench-save', req),
   aoBenchGet:         ()           => ipcRenderer.invoke('auto-opti-bench-get'),
+  onAoTuner:          (cb)         => on('auto-opti-tuner', cb),
   aoTunerStatus:      ()           => ipcRenderer.invoke('auto-opti-tuner-status'),
   aoTunerSet:         (req)        => ipcRenderer.invoke('auto-opti-tuner-set', req),
   aoTunerForget:      (req)        => ipcRenderer.invoke('auto-opti-tuner-forget', req),
