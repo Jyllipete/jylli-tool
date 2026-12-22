@@ -94,8 +94,9 @@ test('close is blocked only while changes are being applied', () => {
 })
 
 test('trail follows the scene; welcome back sits on the result step', () => {
-  assert.deepStrictEqual(ui.TRAIL.map((_, i) => ui.trailState('plan', i)), ['done', 'done', 'active', 'todo', 'todo'])
-  assert.strictEqual(ui.trailState('welcome', 4), 'active')
+  assert.deepStrictEqual(ui.TRAIL.map((_, i) => ui.trailState('run', i)), ['done', 'done', 'active', 'todo'])
+  assert.strictEqual(ui.trailState('proof', 2), 'active')
+  assert.strictEqual(ui.trailState('welcome', 3), 'active')
 })
 
 test('formatting', () => {
@@ -154,4 +155,12 @@ test('verifyState: not rebooted yet, waiting for the log, unavailable, and a rea
   assert.deepStrictEqual(verify.verifyState(pv, { lastBootAt: at, events: [{ at: runAt - 5000, ms: 61000 }], now: at + 60000 }).boot, { waiting: true })
   // no baseline captured: still shows the new boot time, with no delta
   assert.deepStrictEqual(verify.verifyState({ ...pv, bootBaselineMs: null }, { lastBootAt: at, events: [{ at: at + 1, ms: 45000 }], now: at + 9 }).boot, { beforeMs: null, afterMs: 45000, deltaMs: null })
+})
+
+test('the verdict names the biggest real problem, never a tidy-up', () => {
+  const f = (id, impact, evidence, kind = 'fix') => ({ id, impact, evidence, kind })
+  const v = ui.verdict([f('junk', 'high', 'tidy'), f('a', 'medium', 'known'), f('b', 'high', 'known', 'manual'), f('c', 'high', 'measured'), f('i', 'high', 'known', 'info')])
+  assert.strictEqual(v.top.id, 'c')
+  assert.strictEqual(v.more, 2)
+  assert.deepStrictEqual(ui.verdict([f('x', 'low', 'known')]), { top: null, more: 1 })
 })

@@ -3797,9 +3797,10 @@ function aoIntensity(req, s) {
   const want = req && (req.intensity === 'max' || req.intensity === 'safe') ? req.intensity : (s || loadSettings()).aom_intensity
   return want === 'max' && !!auth && auth.isPremium() ? 'max' : 'safe'
 }
+let _aoGoal = 'mix'   // guessed at each scan until the user picks a goal: OBS installed -> streaming, games found -> FPS
 function aoFindingCtx(req) {
   const s = loadSettings()
-  const useCase = AutoOpti.catalog.USE_CASES.includes(req && req.useCase) ? req.useCase : (AutoOpti.catalog.USE_CASES.includes(s.aom_use_case) ? s.aom_use_case : 'mix')
+  const useCase = AutoOpti.catalog.USE_CASES.includes(req && req.useCase) ? req.useCase : (AutoOpti.catalog.USE_CASES.includes(s.aom_use_case) ? s.aom_use_case : _aoGoal)
   const answers = (req && typeof req.answers === 'object' && req.answers) || {}
   const applied = new Set(Object.keys(TWEAKS).filter(id => s[`tweak_${id}`] === 'applied'))
   return { useCase, answers, applied, intensity: aoIntensity(req, s) }
@@ -3865,6 +3866,8 @@ ipcMain.handle('auto-opti-scan', async (_, req) => {
     const admin = await checkAdmin()
     let gameCount = 0
     try { gameCount = (await getGamesRegistry(false)).games.length } catch {}
+    const obs = [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].some(d => d && fs.existsSync(path.join(d, 'obs-studio', 'bin', '64bit', 'obs64.exe')))
+    _aoGoal = obs ? 'stream' : gameCount ? 'fps' : 'mix'
     const context = { apps: { fivem: fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app')) && fs.existsSync(fivemSettingsPath()), games: gameCount } }
     const profile = await AutoOpti.detect.detect({ runPS, folderSizes: () => require('./lib/auto-opti/sizes').folderSizes(), games: aoGameFacts, emit: ev => aoSend('auto-opti-scan-progress', ev) }, { admin, scanId, context })
     _aoScan = { scanId, profile, at: Date.now() }

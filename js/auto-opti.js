@@ -1,12 +1,12 @@
 'use strict'
-// Auto-Optimize. A full-window flow (scan -> diagnosis -> plan -> run -> result, plus "welcome back" after the restart) built on the
-// engine in lib/auto-opti. The renderer never names a tweak: it sends finding ids and choices, main rebuilds the plan from its own
+// Auto-Optimize. A full-window flow (scan -> verdict -> boost -> result with a before/after test, plus "welcome back" after the
+// restart) built on the engine in lib/auto-opti. The renderer never names a tweak: it sends finding ids and choices, main rebuilds the plan from its own
 // cached scan. Every number on screen is a detected or measured value.
 // Pure helpers are exported for node tests (test/auto-opti-ui.test.js); the DOM part is guarded by `typeof document`.
 ;(function (root) {
   const PROBE_ORDER = ['hw', 'cpu2', 'display', 'power', 'gpu', 'gpu2', 'storage', 'storage2', 'windows', 'sys2', 'startup', 'security', 'net', 'net2']
   const MODULE_ORDER = ['display', 'power', 'gpu', 'input', 'windows', 'network', 'startup', 'storage', 'games', 'fivem', 'cleanup']
-  const TRAIL = ['scan', 'diagnosis', 'plan', 'run', 'result']
+  const TRAIL = ['scan', 'verdict', 'run', 'result']
   const IMPACT_RANK = { high: 3, medium: 2, low: 1 }
 
   // ── pure ──
@@ -53,6 +53,15 @@
 
   /** Tier 3 rows: shown apart, never ticked by a module switch, each needs the typed word. */
   function expertViews(list) { return (list || []).filter(f => f.kind === 'fix' && f.risk >= 3) }
+
+  /** The one thing to say first: the biggest real problem (measured before assumed), and how many others there are. */
+  function verdict(list) {
+    const g = groupFindings(list)
+    const real = [...g.weFix, ...g.needsYou.filter(f => f.evidence !== 'tidy')]
+      .sort((a, b) => (IMPACT_RANK[b.impact] - IMPACT_RANK[a.impact]) || ((b.evidence === 'measured') - (a.evidence === 'measured')))
+    const top = real[0] && IMPACT_RANK[real[0].impact] >= 2 ? real[0] : null
+    return { top, more: top ? real.length - 1 : real.length }
+  }
 
   function newRun(plan) {
     const steps = new Map(), order = []
@@ -107,13 +116,13 @@
   }
   /** Close is allowed everywhere except while changes are being applied. */
   const canClose = (scene, run) => !(scene === 'run' && run && run.phase !== 'done')
-  const trailState = (scene, i) => { const cur = TRAIL.indexOf(scene === 'welcome' ? 'result' : scene); return i < cur ? 'done' : i === cur ? 'active' : 'todo' }
+  const trailState = (scene, i) => { const cur = TRAIL.indexOf(scene === 'welcome' ? 'result' : scene === 'proof' ? 'run' : scene); return i < cur ? 'done' : i === cur ? 'active' : 'todo' }
   /** How many settings Undo refused to overwrite because they were changed again since. */
   const conflictCount = res => ((res && res.results) || []).reduce((n, r) => n + ((r.conflicts && r.conflicts.length) || 0), 0)
   /** Failure copy key for a scan/run refusal. */
   const reasonKey = r => ({ 'game-running': 'rGame', 'run-active': 'rBusy', 'scan-active': 'rBusy', 'not-admin': 'rAdmin', 'scan-expired': 'rExpired', 'already-running': 'rBusy', 'empty-plan': 'rEmpty', 'scan-failed': 'rScan', 'restore-point-failed': 'rRestore', 'not_admin': 'rAdmin', 'rRestore': 'rRestore' }[r] || 'rGeneric')
 
-  const pure = { PROBE_ORDER, MODULE_ORDER, TRAIL, IMPACT_RANK, groupFindings, headline, initialOn, selection, moduleViews, expertViews, newRun, applyEvent, progress, fmtBytes, fmtDuration, canClose, trailState, reasonKey, conflictCount }
+  const pure = { PROBE_ORDER, MODULE_ORDER, TRAIL, IMPACT_RANK, groupFindings, headline, verdict, initialOn, selection, moduleViews, expertViews, newRun, applyEvent, progress, fmtBytes, fmtDuration, canClose, trailState, reasonKey, conflictCount }
   if (typeof module !== 'undefined' && module.exports) module.exports = pure
   if (typeof document === 'undefined') return
 
@@ -131,7 +140,7 @@
   const state = { active: false }
 
   function fresh() {
-    return { scene: 'scan', scanId: null, intensity: 'safe', expertOk: new Set(), maxExtra: 0, profile: null, findings: [], plan: null, useCase: null, on: new Map(), startupOn: null, modsOff: {}, answers: {}, expanded: new Set(),
+    return { scene: 'scan', scanId: null, intensity: 'safe', expertOk: new Set(), maxExtra: 0, profile: null, findings: [], plan: null, useCase: null, on: new Map(), startupOn: null, modsOff: {}, expanded: new Set(), customize: false, prove: true, bench: null, tuner: null, signal: null,
       run: null, result: null, verify: null, probes: {}, reactor: null, unsub: [], busy: false, token: 0, undoBusy: false }
   }
 
@@ -194,6 +203,7 @@
     if (!state.active) return
     if (!force && !canClose(A.scene, A.run)) return
     A.token++
+    if (A.signal) A.signal.stopped = true
     for (const u of A.unsub) { try { u() } catch {} }
     document.removeEventListener('keydown', A.keydown, true)
     const el = rootEl()
@@ -252,8 +262,11 @@
     A.scanId = r.scanId; A.profile = r.profile; A.findings = r.findings; A.useCase = r.useCase; A.intensity = r.intensity || 'safe'; A.maxExtra = r.maxExtra || 0
     for (const p of PROBE_ORDER) if (!A.probes[p]) A.reactor.probe(p, (r.profile.probes[p] || {}).ok ? 'done' : 'fail')
     A.on = initialOn(A.findings)
+    const [bench, tuner] = await Promise.all([root.api.aoBenchGet().catch(() => null), root.api.aoTunerStatus().catch(() => null)])
+    if (!A || token !== A.token) return
+    A.bench = bench; A.tuner = tuner
     await sleep(500 * scale())
-    if (A && token === A.token) showDiagnosis()
+    if (A && token === A.token) showVerdict()
   }
 
   function showError(reason, retry) {
@@ -290,32 +303,136 @@
       <div class="ao-muted">${esc(g('shieldNote'))}</div></aside>`
   }
 
-  function showDiagnosis() {
-    setScene('diagnosis'); const h = headline(A.findings), gr = groupFindings(A.findings)
-    A.reactor.phase('diagnosis'); A.reactor.level(.55); A.reactor.allModules('idle')
-    const mods = new Set(gr.weFix.map(f => f.module)); MODULE_ORDER.forEach(m => A.reactor.module(m, mods.has(m) ? 'planned' : 'idle'))
-    A.reactor.center(String(h.n), g('foundLabel'))
-    live(h.healthy ? g('diagHealthyLive') : g('diagLive', { n: h.n }), g('diagLiveSub', { fix: h.fix, manual: h.manual }))
-    const r = right(`<div class="ao-scene ao-enter">
-      <div><div class="ao-eyebrow">${esc(g('trail_diagnosis'))}</div>
-        <h1 class="ao-title">${esc(h.n === 0 ? g('diagNone') : h.healthy ? g('diagMinor', { n: h.n }) : g('diagTitle', { n: h.n }))}</h1></div>
-      <p class="ao-lead">${esc(h.n === 0 ? g('diagNoneLead') : g('diagLead', { fix: h.fix, manual: h.manual }))}</p>
-      ${gr.weFix.length ? `<h2 class="ao-h2">${esc(g('weFix'))} <b>${gr.weFix.length}</b></h2><div class="ao-cols">${gr.weFix.map(findCard).join('')}</div>` : ''}
+  const locked = f => !!f.premium && !premiumOn()
+  const badges = f => `<span class="ao-badge" data-k="ev-${f.evidence}">${esc(g('ev_' + f.evidence))}</span>${riskLabel(f)}${locked(f) ? ` <span class="ao-badge" data-k="medium">${JylliIcons.svg('lock')} ${esc(g('premium'))}</span>` : ''}`
+
+  /** The game settings the run would change, old and new value, before anything is written. */
+  function gameDiff(f) {
+    const games = (f.detail && f.detail.games) || []
+    const name = k => { const t = root.tG('gamecfg', 'k_' + k); return t === 'k_' + k ? k : t }
+    return games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <span class="ao-count">${esc(g('basis_' + String(x.basis).replace(/-/g, '_')))}</span></div>
+      ${x.items.map(i => `<div class="ao-chg"><span class="k">${esc(name(i.key))}</span><span class="v from">${esc(i.from)}</span><span>→</span><span class="v to">${esc(i.to)}</span></div>`).join('')}</div>`).join('')
+  }
+  const winRow = f => `<li class="ao-win" data-impact="${f.impact}" data-locked="${locked(f)}"><div class="ao-win-h"><span class="ao-win-t">${esc(g(f.titleKey, f.vars || {}))}</span><span class="ao-win-b">${badges(f)}</span></div>
+    ${baStrip(f)}${f.id === 'game-settings' ? gameDiff(f) : ''}${f.id === 'display-refresh' && f.detail ? `<div class="ao-item-s">${f.detail.targets.map(t => `${esc(t.monitor || t.device)}: ${esc(t.from)} → ${esc(t.hz)} Hz`).join(' · ')}</div>` : ''}</li>`
+
+  /** What the run button would do right now: the ticked fixes that matter, best first. */
+  const wins = () => groupFindings(A.findings).weFix.filter(f => A.on.get(f.id))
+
+  function healthHtml() {
+    const b = A.bench || {}
+    const cards = [...(b.health || []).map(h => ({ t: g('hT_' + h.id.replace(/-/g, '_'), h), w: g('hW_' + h.id.replace(/-/g, '_'), h) })),
+      ...(b.hogs || []).map(h => ({ t: g('hT_hog', h), w: g('hW_hog', h) }))]
+    if (!cards.length) return ''
+    return `<h2 class="ao-h2">${esc(g('healthTitle'))} <b>${cards.length}</b></h2><div class="ao-cols">${cards.map(c => `<article class="ao-find" data-impact="medium"><div class="ao-find-t">${esc(c.t)}</div><div class="ao-badge" data-k="ev-measured">${esc(g('ev_measured'))}</div><div class="ao-find-w">${esc(c.w)}</div></article>`).join('')}</div>`
+  }
+
+  // ── the live tuner (Premium): offered once, then its results per game ──
+  function tunerHtml(offer) {
+    const t = A.tuner
+    if (!t || !t.ok) return ''
+    if (!t.choice) {
+      if (!offer) return ''
+      return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g('tuTitle'))}</div><p class="ao-item-s">${esc(g('tuLead'))}</p>
+        <div class="ao-tuner-a">${t.premium ? `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="on">${esc(g('tuOn'))}</button><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="off">${esc(g('tuNo'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="buy">${esc(g('maxBuyBtn'))}</button>`}</div></aside>`
+    }
+    if (!t.premium) return ''
+    const row = l => `<div class="ao-chg"><span class="k">${esc(g('lv_' + l.lever))}</span><span class="v ${l.verdict === 'keep' ? 'to' : 'from'}">${esc(l.verdict ? g('tv_' + l.verdict) : g('tvTesting', { n: l.pairs }))}</span>${l.verdict === 'keep' ? `<span class="v">${esc(g('tvGain', { avg: l.avgPct, low: l.lowPct }))}</span>` : ''}</div>`
+    const games = (t.games || []).filter(x => x.levers.length)
+    return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g(t.choice === 'on' ? 'tuIsOn' : 'tuIsOff'))}</div>
+      ${t.choice === 'on' && !t.framesAvailable ? `<p class="ao-item-s">${esc(g('tuNoFrames'))}</p>` : ''}
+      ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
+      <div class="ao-tuner-a"><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="${t.choice === 'on' ? 'off' : 'on'}">${esc(g(t.choice === 'on' ? 'tuTurnOff' : 'tuOn'))}</button></div></aside>`
+  }
+  function wireTuner(r, offer) {
+    r.querySelectorAll('[data-tuner]').forEach(b => { b.onclick = async () => {
+      const act = b.dataset.tuner
+      if (act === 'buy') { try { root.JylliPremium.open() } catch {} return }
+      b.disabled = true
+      const res = await (act === 'forget' ? root.api.aoTunerForget({ id: b.dataset.id }) : root.api.aoTunerSet({ on: act === 'on' })).catch(() => null)
+      if (!A) return
+      if (res && res.ok) A.tuner = res
+      const box = $('#ao-tuner'); if (!box) return
+      const tmp = document.createElement('div'); tmp.innerHTML = tunerHtml(offer)
+      const next = tmp.firstElementChild
+      if (next) { box.replaceWith(next); wireTuner(r, offer) } else box.remove()
+    } })
+  }
+
+  function verdictWords() {
+    const v = verdict(A.findings)
+    if (v.top) return { title: g(v.top.titleKey, v.top.vars || {}), lead: v.more ? g('vdMore', { n: v.more }) : g('vdOnly') }
+    return { title: g('vdGood'), lead: v.more ? g('vdSmall', { n: v.more }) : g('diagNoneLead') }
+  }
+
+  async function showVerdict() {
+    setScene('verdict'); A.reactor.phase('plan'); A.reactor.level(.6); A.reactor.scanning(false)
+    const token = A.token
+    await refreshPlan(); if (!A || token !== A.token || A.scene !== 'verdict') return
+    renderVerdict(true)
+  }
+
+  function counts() {
+    const p = A.plan, mods = p ? p.modules.map(m => m.id) : []
+    MODULE_ORDER.forEach(m => A.reactor.module(m, mods.includes(m) ? 'planned' : 'idle'))
+    A.reactor.center(String(p ? p.steps.length : 0), g('stepsLabel'))
+    live(g('planLive'), p ? g('vdTime', { time: fmtDuration(p.estSeconds + (A.prove ? 60 : 0)) }) + (p.rebootRequired ? ' · ' + g('vdReboot') : '') : '')
+  }
+
+  function summaryHtml() {
+    const w = wins(), gr = groupFindings(A.findings)
+    const tidy = gr.tidy.filter(f => A.on.get(f.id)).length
+    return `${w.length ? `<h2 class="ao-h2">${esc(g('weFix'))} <b>${w.filter(f => !locked(f)).length}</b></h2><ul class="ao-wins">${w.map(winRow).join('')}</ul>` : ''}
+      ${w.some(locked) ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm ao-find-link" data-buy="1">${esc(g('maxBuyBtn'))}</button>` : ''}
+      ${tidy ? `<div class="ao-note">${JylliIcons.svg('broom')}<span>${esc(g('tidyLine', { n: tidy }))}</span></div>` : ''}`
+  }
+
+  function renderVerdict(focus) {
+    const gr = groupFindings(A.findings), words = verdictWords(), p = A.plan
+    const useKey = (USE.find(u => u[0] === A.useCase) || USE[3])[1]
+    const r = right(`<div class="ao-scene ${focus ? 'ao-enter' : ''}">
+      <div><div class="ao-eyebrow">${esc(g('trail_verdict'))} · ${esc(g('vdGoal', { goal: g(useKey) }))}</div><h1 class="ao-title">${esc(words.title)}</h1></div>
+      <p class="ao-lead">${esc(words.lead)}</p>
+      <div id="ao-sum">${summaryHtml()}</div>
       ${gr.needsYou.length ? `<h2 class="ao-h2">${esc(g('needsYou'))} <b>${gr.needsYou.length}</b></h2><div class="ao-cols">${gr.needsYou.map(findCard).join('')}</div>` : ''}
-      ${gr.tidy.length ? `<h2 class="ao-h2">${esc(g('tidyTitle'))} <b>${gr.tidy.length}</b></h2><div class="ao-cols">${gr.tidy.map(findCard).join('')}</div>` : ''}
+      ${healthHtml()}
+      ${tunerHtml(false)}
+      <button type="button" class="ao-custom" id="ao-custom" aria-expanded="${A.customize}" aria-controls="ao-custom-body">${JylliIcons.svg('chevron-right', { cls: 'ao-chev' })} ${esc(g('customize'))}</button>
+      <div id="ao-custom-body" ${A.customize ? '' : 'hidden'}>${A.customize ? customizeHtml() : ''}</div>
       ${gr.info.length ? `<h2 class="ao-h2">${esc(g('goodToKnow'))}</h2><div class="ao-cols">${gr.info.map(findCard).join('')}</div>` : ''}
       ${shieldHtml(A.profile)}
-      ${maxHintHtml()}
-      <div class="ao-actions"><span class="ao-spacer ao-muted">${esc(g('scanTook', { ms: A.profile.scanMs || 0 }))}</span>
-        <button class="j-btn j-btn-ghost" id="ao-rescan">${esc(g('rescan'))}</button>
-        <button class="j-btn j-btn-primary" id="ao-next" ${gr.weFix.length + gr.tidy.length ? '' : 'disabled'}>${esc(g('toPlan'))} ${JylliIcons.svg('arrow-right')}</button></div></div>`)
+      <div class="ao-note">${JylliIcons.svg('life-ring')}<span>${esc(g('safetyNote'))}</span></div>
+      <div class="ao-actions"><button class="j-btn j-btn-ghost" id="ao-rescan">${esc(g('rescan'))}</button><span class="ao-spacer"></span>
+        <label class="ao-prove"><input type="checkbox" id="ao-prove" ${A.prove ? 'checked' : ''}> ${esc(g('prove'))}</label>
+        <button class="j-btn j-btn-primary ao-boost" id="ao-go" ${p && p.steps.length ? '' : 'disabled'}>${JylliIcons.svg('bolt')} ${esc(g('boost'))}</button></div></div>`)
+    counts()
+    wireVerdict(r)
+    if (focus) { const go = r.querySelector('#ao-go'); if (!go.disabled) go.focus() }
+  }
+
+  function wireCards(r) {
     r.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => root.api.openExternal(b.dataset.link) })
     r.querySelectorAll('[data-hvci]').forEach(b => { b.onclick = () => hvciOptIn(b) })
+    r.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { try { root.JylliPremium.open() } catch {} } })
+  }
+
+  /** Redraw in place, keeping the scroll position and the focused control. */
+  function rerender() {
+    if (!A || A.scene !== 'verdict') return
+    const box = $('#ao-right'), y = box.scrollTop, el = document.activeElement
+    const key = el && box.contains(el) ? (el.id ? '#' + el.id : ['find', 'modOn', 'startup', 'expert', 'use', 'intensity', 'toggleOpen'].map(k => el.dataset[k] != null ? `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(el.dataset[k])}"]` : '').join('')) : ''
+    renderVerdict(false)
+    box.scrollTop = y
+    if (key) { const n = box.querySelector(key); if (n) n.focus({ preventScroll: true }) }
+  }
+
+  function wireVerdict(r) {
+    wireCards(r); wireTuner(r, false)
     r.querySelector('#ao-rescan').onclick = () => startScan(true)
-    const mg = r.querySelector('#ao-max-go'); if (mg) mg.onclick = () => setIntensity('max', showDiagnosis)
-    const mb = r.querySelector('#ao-max-buy'); if (mb) mb.onclick = () => { try { root.JylliPremium.open() } catch {} }
-    r.querySelector('#ao-next').onclick = () => showPlan()
-    const nx = r.querySelector('#ao-next'); if (!nx.disabled) nx.focus()
+    r.querySelector('#ao-go').onclick = () => boost()
+    r.querySelector('#ao-prove').onchange = e => { A.prove = e.target.checked; counts() }
+    r.querySelector('#ao-custom').onclick = () => { A.customize = !A.customize; rerender() }
+    if (A.customize) wireCustomize(r)
   }
 
   // Memory Integrity: never part of a run. A separate, explicit choice that reuses the manual tweak (which makes its own restore point).
@@ -333,10 +450,10 @@
   function wantedIntensity() { return root.settings && root.settings.aom_intensity === 'max' && premiumOn() ? 'max' : 'safe' }
   /** Every aoPlan / aoRun request goes through here, so intensity and the typed confirmations can never be dropped by one call site. */
   function planReq(withSelection) {
-    return { scanId: A.scanId, useCase: A.useCase, answers: A.answers, intensity: A.intensity, expertOk: [...A.expertOk],
+    return { scanId: A.scanId, useCase: A.useCase, intensity: A.intensity, expertOk: [...A.expertOk],
       ...(withSelection ? { ...selection(A.findings, A.on), modules: A.modsOff, startupItems: A.startupOn ? [...A.startupOn] : undefined } : {}) }
   }
-  async function setIntensity(mode, then) {
+  async function setIntensity(mode) {
     if (mode === 'max' && !premiumOn()) { root.toast(g('maxLockedT'), g('maxLockedM'), 'warn', 8000, { action: { label: root.tUI('premiumLockCta'), run: () => root.JylliPremium && root.JylliPremium.open() } }); return }
     if (A.intensity === mode) return
     A.intensity = mode; A.expertOk.clear()
@@ -344,7 +461,7 @@
     const res = await root.api.aoPlan(planReq(false))
     if (!A || !res || !res.ok) return showError(res && res.reason, () => startScan(true))
     A.findings = res.findings; A.on = initialOn(A.findings); A.startupOn = null; A.modsOff = {}; A.intensity = res.intensity || mode
-    if (A.scene === 'plan') { await refreshPlan(); if (A && A.scene === 'plan') renderPlan() } else if (then) then()
+    await refreshPlan(); rerender()
   }
   const riskLabel = f => (f.risk >= 2 ? `<span class="ao-badge" data-k="risk${f.risk}">${esc(g('risk_' + f.risk))}</span>` : '')
   const riskBlock = f => { const id = f.riskOf || (f.steps && f.steps[0] && f.steps[0].id); const h = id && root.tRisk ? root.tRisk(id) : ''; return h ? `<div class="ao-risk">${h}</div>` : '' }
@@ -364,7 +481,7 @@
     return `<aside class="ao-note">${JylliIcons.svg('gauge-high')}<span>${esc(g(premiumOn() ? 'maxHint' : 'maxHintLocked', { n: A.maxExtra }))}</span>${premiumOn() ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" id="ao-max-go">${esc(g('maxHintBtn'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" id="ao-max-buy">${esc(g('maxBuyBtn'))}</button>`}</aside>`
   }
 
-  // ── scene 3: plan ──
+  // ── goal, plan and the Customize panel ──
   const USE = [['fps', 'useFps'], ['open', 'useOpen'], ['stream', 'useStream'], ['mix', 'useMix']]
   async function refreshPlan() {
     const token = A.token
@@ -374,6 +491,13 @@
     A.plan = r.plan
     return r
   }
+  async function refreshFindings() {
+    const res = await root.api.aoPlan(planReq(false))
+    if (!A || !res || !res.ok) return showError(res && res.reason, () => startScan(true))
+    A.findings = res.findings; A.intensity = res.intensity || A.intensity
+    A.on = initialOn(A.findings); A.startupOn = null; A.modsOff = {}
+    await refreshPlan(); rerender()
+  }
 
   function itemSub(f) {
     if (f.id === 'startup-apps') {
@@ -381,94 +505,106 @@
       if (!A.startupOn) A.startupOn = new Set(items.filter(i => i.defaultOn).map(i => i.name))
       return `<div class="ao-sub-list">${items.map(i => `<label><input type="checkbox" data-startup="${esc(i.name)}" ${A.startupOn.has(i.name) ? 'checked' : ''}> ${esc(i.name)} <span class="ao-count">${esc(g('cat_' + i.category))}</span></label>`).join('')}</div>`
     }
-    if (f.id === 'hibernate') return `<div class="ao-sub-list"><label><input type="checkbox" data-answer="useHibernate" ${A.answers.useHibernate ? 'checked' : ''}> ${esc(g('keepHibernate'))}</label></div>`
-    if (f.id === 'display-refresh' && f.detail) return `<div class="ao-sub-list">${f.detail.targets.map(t => `<span>${esc(t.monitor || t.device)}: ${esc(t.from)} → ${esc(t.hz)} Hz</span>`).join('')}</div>`
     return ''
   }
 
-  function planBody() {
-    const views = moduleViews(A.findings, A.on)
-    const p = A.plan
-    return `${views.map(m => `<div class="ao-mod" data-mod="${m.id}" data-on="${m.on}" data-open="${A.expanded.has(m.id)}">
-        <div class="ao-mod-h" data-toggle-open="${m.id}"><label class="j-switch" data-stop="1"><input type="checkbox" data-mod-on="${m.id}" ${m.on ? 'checked' : ''} aria-label="${esc(g('mod_' + m.id))}"><span class="j-switch-track"></span></label>
-          <b>${esc(g('mod_' + m.id))}</b><span class="ao-count">${m.onCount}/${m.total}</span>${JylliIcons.svg('chevron-right', { cls: 'ao-chev' })}</div>
-        ${A.expanded.has(m.id) ? `<div class="ao-mod-items">${m.items.map(f => `<div class="ao-item"><input type="checkbox" id="ao-i-${f.id}" data-find="${f.id}" ${f.on ? 'checked' : ''}>
-          <div><label for="ao-i-${f.id}" class="ao-item-t">${esc(g(f.titleKey, f.vars || {}))}</label><div class="ao-item-s">${esc(g(f.whyKey, f.vars || {}))}</div>${f.intensity === 'max' ? riskBlock(f) : ''}${f.on || f.id === 'hibernate' ? itemSub(f) : ''}
-            ${f.undoable === false ? `<div class="ao-item-s">${esc(g('notUndoable'))}</div>` : ''}</div>${impactBadge(f)}</div>`).join('')}</div>` : ''}</div>`).join('')}
-      ${expertHtml()}
-      <div class="ao-summary"><span>${esc(g('sumSteps'))} <b>${p ? p.steps.length : 0}</b></span><span>${esc(g('sumTime'))} <b>${p ? fmtDuration(p.estSeconds) : '–'}</b></span>
-        <span>${esc(g('sumReboot'))} <b>${esc(g(p && p.rebootRequired ? 'yes' : 'no'))}</b></span></div>`
-  }
-
-  async function showPlan() {
-    setScene('plan'); A.reactor.phase('plan'); A.reactor.level(.7)
-    await refreshPlan(); if (!A || A.scene !== 'plan') return
-    renderPlan()
-  }
-
-  function renderPlan() {
-    const p = A.plan, steps = p ? p.steps.length : 0
-    const modsInPlan = p ? p.modules.map(m => m.id) : []
-    MODULE_ORDER.forEach(m => A.reactor.module(m, modsInPlan.includes(m) ? 'planned' : 'idle'))
-    A.reactor.center(String(steps), g('stepsLabel'))
-    live(g('planLive'), g('planLiveSub'))
-    const r = right(`<div class="ao-scene ao-enter">
-      <div><div class="ao-eyebrow">${esc(g('trail_plan'))}</div><h1 class="ao-title">${esc(g('planTitle'))}</h1></div>
-      <p class="ao-lead">${esc(g('planLead'))}</p>
-      ${modeSwitchHtml()}
+  function customizeHtml() {
+    return `${modeSwitchHtml()}${maxHintHtml()}
       <div class="ao-tiles" role="radiogroup" aria-label="${esc(g('goalLabel'))}">${USE.map(([id, k]) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.useCase === id}" data-use="${id}"><b>${esc(g(k))}</b><span>${esc(g(k + 'S'))}</span></button>`).join('')}</div>
-      <div class="ao-mods" id="ao-mods">${planBody()}</div>
-      <div class="ao-note">${JylliIcons.svg('life-ring')}<span>${esc(g('safetyNote'))}</span></div>
-      <div class="ao-actions"><button class="j-btn j-btn-ghost" id="ao-back">${JylliIcons.svg('arrow-left')} ${esc(g('back'))}</button><span class="ao-spacer"></span>
-        <button class="j-btn j-btn-primary" id="ao-go" ${steps ? '' : 'disabled'}>${JylliIcons.svg('bolt')} ${esc(g('go', { n: steps }))}</button></div></div>`)
-    wirePlan(r)
-    const go = r.querySelector('#ao-go'); if (!go.disabled) go.focus()
+      <div class="ao-mods">${moduleViews(A.findings, A.on).map(m => `<div class="ao-mod" data-mod="${m.id}" data-on="${m.on}" data-open="${A.expanded.has(m.id)}">
+        <div class="ao-mod-h"><label class="j-switch"><input type="checkbox" data-mod-on="${m.id}" ${m.on ? 'checked' : ''} aria-label="${esc(g('mod_' + m.id))}"><span class="j-switch-track"></span></label>
+          <button type="button" class="ao-mod-open" data-toggle-open="${m.id}" aria-expanded="${A.expanded.has(m.id)}"><b>${esc(g('mod_' + m.id))}</b><span class="ao-count">${m.onCount}/${m.total}</span>${JylliIcons.svg('chevron-right', { cls: 'ao-chev' })}</button></div>
+        ${A.expanded.has(m.id) ? `<div class="ao-mod-items">${m.items.map(f => `<div class="ao-item"><input type="checkbox" id="ao-i-${f.id}" data-find="${f.id}" ${f.on ? 'checked' : ''}>
+          <div><label for="ao-i-${f.id}" class="ao-item-t">${esc(g(f.titleKey, f.vars || {}))}</label><div class="ao-item-s">${esc(g(f.whyKey, f.vars || {}))}</div>${f.intensity === 'max' ? riskBlock(f) : ''}${f.on ? itemSub(f) : ''}
+            ${f.undoable === false ? `<div class="ao-item-s">${esc(g('notUndoable'))}</div>` : ''}</div><span class="ao-win-b">${badges(f)}</span></div>`).join('')}</div>` : ''}</div>`).join('')}
+      ${expertHtml()}</div>`
   }
 
-  function wirePlan(r) {
-    r.querySelector('#ao-back').onclick = () => showDiagnosis()
-    r.querySelector('#ao-go').onclick = () => startRun()
+  function wireCustomize(r) {
+    const redraw = async () => { await refreshPlan(); rerender() }
     r.querySelectorAll('[data-intensity]').forEach(b => { b.onclick = () => setIntensity(b.dataset.intensity) })
-    r.querySelectorAll('.ao-tile[data-use]').forEach(b => { b.onclick = async () => {
+    const mg = r.querySelector('#ao-max-go'); if (mg) mg.onclick = () => setIntensity('max')
+    const mb = r.querySelector('#ao-max-buy'); if (mb) mb.onclick = () => { try { root.JylliPremium.open() } catch {} }
+    r.querySelectorAll('.ao-tile[data-use]').forEach(b => { b.onclick = () => {
       if (A.useCase === b.dataset.use) return
       A.useCase = b.dataset.use; A.expertOk.clear()   // a typed confirmation belongs to the plan it was given for
       const s = root.settings; if (s) { s.aom_use_case = A.useCase; try { root.api.saveSettings(s) } catch {} }
-      const res = await root.api.aoPlan(planReq(false))
-      if (!A || !res || !res.ok) return
-      A.findings = res.findings; A.on = initialOn(A.findings); A.startupOn = null; A.modsOff = {}
-      await refreshPlan(); if (A && A.scene === 'plan') renderPlan()
+      refreshFindings()
     } })
-    const redraw = async () => { await refreshPlan(); if (!A || A.scene !== 'plan') return; const m = $('#ao-mods'); if (m) m.innerHTML = planBody(); wireMods(); renderCounts() }
-    const renderCounts = () => { const p = A.plan; A.reactor.center(String(p ? p.steps.length : 0), g('stepsLabel')); const go = $('#ao-go'); if (go) { go.disabled = !(p && p.steps.length); go.innerHTML = `${JylliIcons.svg('bolt')} ${esc(g('go', { n: p ? p.steps.length : 0 }))}` }
-      const modsInPlan = p ? p.modules.map(m => m.id) : []; MODULE_ORDER.forEach(m => A.reactor.module(m, modsInPlan.includes(m) ? 'planned' : 'idle')) }
-    const wireMods = () => {
-      const box = $('#ao-mods'); if (!box) return
-      box.querySelectorAll('[data-toggle-open]').forEach(h => { h.onclick = e => {
-        if (e.target.closest('[data-stop]')) return
-        const id = h.dataset.toggleOpen; A.expanded.has(id) ? A.expanded.delete(id) : A.expanded.add(id)
-        const m = $('#ao-mods'); m.innerHTML = planBody(); wireMods()
-      } })
-      box.querySelectorAll('[data-mod-on]').forEach(c => { c.onchange = () => { for (const f of A.findings) if (f.kind === 'fix' && f.module === c.dataset.modOn && !(f.risk >= 3)) A.on.set(f.id, c.checked); redraw() } })
-      box.querySelectorAll('[data-find]').forEach(c => { c.onchange = () => { A.on.set(c.dataset.find, c.checked); redraw() } })
-      box.querySelectorAll('[data-expert]').forEach(c => { c.onchange = async () => {
-        const f = A.findings.find(x => x.id === c.dataset.expert); if (!f) return
-        if (c.checked) {
-          const ok = await root.confirmTier(f.steps[0].id)   // the same typed confirmation the manual tabs use
-          if (!A) return
-          if (!ok) { c.checked = false; return }
-          A.expertOk.add(f.id); A.on.set(f.id, true)
-        } else { A.expertOk.delete(f.id); A.on.set(f.id, false) }
-        redraw()
-      } })
-      box.querySelectorAll('[data-startup]').forEach(c => { c.onchange = () => { c.checked ? A.startupOn.add(c.dataset.startup) : A.startupOn.delete(c.dataset.startup); redraw() } })
-      box.querySelectorAll('[data-answer]').forEach(c => { c.onchange = async () => {
-        A.answers[c.dataset.answer] = c.checked
-        const res = await root.api.aoPlan(planReq(false))
-        if (!A || !res || !res.ok) return
-        A.findings = res.findings; A.on = initialOn(A.findings); redraw()
-      } })
-    }
-    wireMods()
+    r.querySelectorAll('[data-toggle-open]').forEach(h => { h.onclick = () => { const id = h.dataset.toggleOpen; A.expanded.has(id) ? A.expanded.delete(id) : A.expanded.add(id); rerender() } })
+    r.querySelectorAll('[data-mod-on]').forEach(c => { c.onchange = () => { for (const f of A.findings) if (f.kind === 'fix' && f.module === c.dataset.modOn && !(f.risk >= 3)) A.on.set(f.id, c.checked); redraw() } })
+    r.querySelectorAll('[data-find]').forEach(c => { c.onchange = () => { A.on.set(c.dataset.find, c.checked); redraw() } })
+    r.querySelectorAll('[data-expert]').forEach(c => { c.onchange = async () => {
+      const f = A.findings.find(x => x.id === c.dataset.expert); if (!f) return
+      if (c.checked) {
+        const ok = await root.confirmTier(f.steps[0].id)   // the same typed confirmation the manual tabs use
+        if (!A) return
+        if (!ok) { c.checked = false; return }
+        A.expertOk.add(f.id); A.on.set(f.id, true)
+      } else { A.expertOk.delete(f.id); A.on.set(f.id, false) }
+      redraw()
+    } })
+    r.querySelectorAll('[data-startup]').forEach(c => { c.onchange = () => { c.checked ? A.startupOn.add(c.dataset.startup) : A.startupOn.delete(c.dataset.startup); redraw() } })
+  }
+
+  // ── the proof test ──
+  const BENCH_STOP = { game: 'bnGame', hot: 'bnHot', hidden: 'bnHidden', user: 'bnSkipped' }
+  /** Runs one side of the test on screen. -> true when it was measured. A stop or a failure never blocks the boost. */
+  async function measure(phase) {
+    const token = A.token
+    const signal = A.signal = { stopped: false }
+    setScene('proof'); A.reactor.phase('scan'); A.reactor.scanning(true); A.reactor.center('0%', g('progressLabel'))
+    live(g(phase === 'after' ? 'bnAfter' : 'bnBefore'), g('bnHint'))
+    const r = right(`<div class="ao-scene ao-enter"><div><div class="ao-eyebrow">${esc(g('trail_proof'))}</div><h1 class="ao-title">${esc(g(phase === 'after' ? 'bnAfter' : 'bnBefore'))}</h1></div>
+      <p class="ao-lead">${esc(g('bnLead'))}</p><canvas class="ao-canvas" id="ao-canvas" width="640" height="360" aria-hidden="true"></canvas>
+      <div class="ao-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div class="ao-muted" id="ao-bn-part"></div>
+      <div class="ao-actions"><span class="ao-spacer"></span><button type="button" class="j-btn j-btn-ghost" id="ao-bn-skip">${esc(g('bnSkip'))}</button></div></div>`)
+    r.querySelector('#ao-bn-skip').onclick = () => { signal.stopped = true }
+    r.querySelector('#ao-bn-skip').focus()
+    let stopped = 'failed', saved = null
+    try {
+      const guard = await root.api.aoBenchGuard({ reset: true, hogs: phase !== 'after' })
+      stopped = guard && guard.stop
+      if (!stopped && guard && guard.busy) $('#ao-bn-part').textContent = g('bnBusy', { pct: guard.busyPct })
+      if (!stopped && !signal.stopped) {
+        const res = await root.JylliBench.run({ canvas: $('#ao-canvas'), signal, onProgress: p => {
+          if (!A || token !== A.token) return
+          const pct = Math.round(p.done * 100)
+          const bar = $('.ao-bar'); if (bar) { bar.setAttribute('aria-valuenow', pct); bar.firstElementChild.style.width = pct + '%' }
+          const part = $('#ao-bn-part'); if (part) part.textContent = g('bnPart_' + p.part, { n: p.rep + 1 })
+          A.reactor.center(pct + '%', g('progressLabel'))
+        } })
+        stopped = res.stopped
+        if (!stopped) saved = await root.api.aoBenchSave({ phase, reps: res.reps })
+      } else if (signal.stopped) stopped = 'user'
+    } catch { stopped = 'failed' }
+    if (!A || token !== A.token) return false
+    A.signal = null; A.reactor.scanning(false)
+    if (saved && saved.ok) { A.bench = saved; return true }
+    root.toast(g('bnNotMeasured'), g(BENCH_STOP[stopped] || 'bnFailed'), stopped === 'user' ? 'info' : 'warn', 6000)
+    return false
+  }
+
+  async function boost() {
+    if (A.busy || !A.plan || !A.plan.steps.length) return
+    A.busy = true
+    const token = A.token
+    const measured = A.prove ? await measure('before') : false
+    if (!A || token !== A.token) return
+    A.busy = false
+    await startRun(measured)
+  }
+
+  function proofHtml() {
+    const b = A.bench
+    if (!b) return ''
+    const unit = k => (k === 'late' ? '%' : '')
+    const rows = (b.rows || []).map(x => `<tr><td>${esc(g('bm_' + x.key))}</td><td class="n">${esc(x.before)}${unit(x.key)}</td><td class="n">${esc(x.after)}${unit(x.key)}</td>
+      <td class="n ${x.verdict}">${x.verdict === 'same' ? esc(g('bmSame')) : esc(g(x.verdict === 'better' ? 'bmBetter' : 'bmWorse', { n: Math.abs(x.change), unit: x.unit === 'pct' ? '%' : ' ' + g('bmPoints') }))}</td></tr>`).join('')
+    const games = (b.games || []).map(x => `<li>${esc(x.name)}: ${esc(x.impact.state === 'need' ? g('gfNeed', { n: x.impact.after, min: x.impact.min }) : g('gf_' + x.impact.verdict, { avg: x.impact.avgPct == null ? '–' : x.impact.avgPct, low: x.impact.lowPct == null ? '–' : x.impact.lowPct }))}</li>`).join('')
+    if (!rows && !games) return ''
+    return `<h2 class="ao-h2">${esc(g('proofTitle'))}</h2>${rows ? `<table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th><th>${esc(g('bmChange'))}</th></tr></thead><tbody>${rows}</tbody></table><div class="ao-muted">${esc(g('bmNote'))}</div>` : ''}
+      ${games ? `<div class="ao-diff"><div class="ao-diff-g">${esc(g('gfTitle'))}</div><ul class="ao-games">${games}</ul></div>` : ''}`
   }
 
   // A changed-back item from the journal: a known Auto-Optimize control gets its own name, else the tweak name main.js sent,
@@ -499,7 +635,7 @@
     set('settingsChanged', String(c.settingsChanged || 0)); set('startupRemoved', String(c.startupRemoved || 0)); set('tasksDisabled', String(c.tasksDisabled || 0)); set('bytesReclaimed', fmtBytes(c.bytesReclaimed || 0))
   }
 
-  async function startRun() {
+  async function startRun(measured) {
     if (A.busy) return
     A.busy = true
     const token = ++A.token
@@ -515,15 +651,18 @@
     $('#ao-stop').onclick = () => { root.api.aoStop(); const b = $('#ao-stop'); b.disabled = true; b.textContent = g('stopping') }
     const off = root.api.onAoEvent(ev => { if (A && token === A.token) onRunEvent(ev) })
     A.unsub.push(off)
-    const req = { expertOk: [...A.expertOk], intensity: A.intensity, scanId: A.scanId, useCase: A.useCase, answers: A.answers, ...selection(A.findings, A.on), modules: A.modsOff, startupItems: A.startupOn ? [...A.startupOn] : undefined }
-    const res = await root.api.aoRun(req).catch(e => ({ ok: false, aborted: true, reason: 'generic', error: String(e) }))
+    const res = await root.api.aoRun(planReq(true)).catch(e => ({ ok: false, aborted: true, reason: 'generic', error: String(e) }))
     try { off() } catch {}
     A.busy = false
     if (!A || token !== A.token) return
     A.result = res
     try { root.updateAomNavBadges && root.updateAomNavBadges((res.results || []).filter(r => r.status === 'ok').map(r => (A.plan.steps.find(x => x.stepId === r.stepId) || {}).tweakId).filter(Boolean)) } catch {}
-    if (!res || res.aborted || (res.ok === false && !res.results)) { A.run = null; setScene('plan'); return showError(res && res.reason === 'restore-point-failed' ? 'rRestore' : res && res.reason, null) }
+    if (!res || res.aborted || (res.ok === false && !res.results)) { A.run = null; setScene('plan'); return showError(res && res.reason === 'restore-point-failed' ? 'rRestore' : res && res.reason, () => showVerdict()) }
     await sleep(700 * scale())
+    if (!A || token !== A.token) return
+    // After a restart the second half of the test runs on the welcome-back screen instead.
+    if (measured && !res.rebootRequired) await measure('after')
+    else if (measured) A.bench = await root.api.aoBenchGet().catch(() => A.bench)
     if (A && token === A.token) showResult()
   }
 
@@ -602,6 +741,7 @@
 
   function showResult() {
     const res = A.result; setScene('result')
+    A.reactor.scanning(false)
     A.reactor.phase('done'); A.reactor.level(1); A.reactor.center('✓', g('doneLabel')); A.reactor.allModules('done', (A.plan.modules || []).map(m => m.id))
     const rs = res.results || []
     const ok = rs.filter(r => r.status === 'ok' || r.status === 'already').length, bad = rs.filter(r => r.status === 'failed' || r.status === 'partial')
@@ -614,13 +754,16 @@
       <div class="ao-counters">${recapRows(res).map(([k, v]) => `<div class="ao-counter"><div class="ao-counter-n">${esc(v)}</div><div class="ao-counter-l">${esc(g(k))}</div></div>`).join('')}</div>
       ${(res.rows || []).length ? `<h2 class="ao-h2">${esc(g('beforeAfter'))}</h2><table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th></tr></thead><tbody>${res.rows.map(rowHtml).join('')}</tbody></table>
         <div class="ao-muted">${esc(g('afterRestartNote'))}</div>` : ''}
+      ${proofHtml()}
+      ${tunerHtml(true)}
+      ${healthHtml()}
       ${res.shield && res.shield.checked ? `<div class="ao-shield"><div class="ao-shield-t">${JylliIcons.svg('shield-halved')}${esc(res.shield.ok ? g('shieldOk') : g('shieldChanged'))}</div></div>` : ''}
       ${bad.length ? `<h2 class="ao-h2">${esc(g('didntApply'))} <b>${bad.length}</b></h2>${bad.map(b => `<article class="ao-find"><div class="ao-find-t">${esc(stepTitle(b.stepId, A.plan))}</div><div class="ao-find-w">${esc(b.error || g('rGeneric'))}</div></article>`).join('')}` : ''}
       ${needs.length ? `<h2 class="ao-h2">${esc(g('needsYou'))} <b>${needs.length}</b></h2><div class="ao-cols">${needs.map(findCard).join('')}</div>` : ''}
       <div class="ao-actions">${res.batchId ? `<button class="j-btn j-btn-ghost" id="ao-undo">${esc(g('undo'))}</button><button class="j-btn j-btn-ghost" id="ao-history">${esc(g('history'))}</button>` : ''}<span class="ao-spacer"></span>
         <button class="j-btn j-btn-ghost" id="ao-later">${esc(res.rebootRequired || ok ? g('later') : g('done'))}</button>
-        ${ok ? `<button class="j-btn j-btn-primary ao-restart" id="ao-restart">${JylliIcons.svg('power-off')} ${esc(g('restartNow'))}</button>` : ''}</div></div>`)
-    r.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => root.api.openExternal(b.dataset.link) })
+        ${res.rebootRequired ? `<button class="j-btn j-btn-primary ao-restart" id="ao-restart">${JylliIcons.svg('power-off')} ${esc(g('restartNow'))}</button>` : ''}</div></div>`)
+    wireCards(r); wireTuner(r, true)
     r.querySelector('#ao-later').onclick = () => close(true)
     const rb = r.querySelector('#ao-restart'); if (rb) { rb.onclick = () => confirmRestart(); rb.focus() }
     const hb = r.querySelector('#ao-history'); if (hb) hb.onclick = () => { close(true); try { root.showPage('changelog') } catch {} }
@@ -671,6 +814,8 @@
     A.keydown = e => onKey(e); document.addEventListener('keydown', A.keydown, true)
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ao-title')
     A.prevFocus = document.activeElement
+    A.bench = await root.api.aoBenchGet().catch(() => null)
+    if (!A) return
     renderWelcome(v)
     if (v.boot && v.boot.waiting) pollBoot()
   }
@@ -692,12 +837,15 @@
       <div><div class="ao-eyebrow">${esc(g('wbEyebrow'))}</div><h1 class="ao-title">${esc(p.drifted.length ? g('wbTitleDrift') : g('wbTitle'))}</h1></div>
       <p class="ao-lead">${esc(g('wbLead', { same: p.same, total: p.total }))}</p>
       ${bootHtml(v.boot)}
+      ${proofHtml()}
+      ${A.bench && A.bench.before && !A.bench.after ? `<div class="ao-note">${JylliIcons.svg('gauge-high')}<span>${esc(g('bnPending'))}</span><button type="button" class="j-btn j-btn-primary j-btn-sm" id="ao-wb-measure">${esc(g('bnNow'))}</button></div>` : ''}
       ${(v.rows || []).length ? `<h2 class="ao-h2">${esc(g('beforeAfter'))}</h2><table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th></tr></thead><tbody>${v.rows.map(rowHtml).join('')}</tbody></table>` : ''}
       ${p.drifted.length ? `<h2 class="ao-h2">${esc(g('drifted'))} <b>${p.drifted.length}</b></h2>${p.drifted.map(d => `<article class="ao-find"><div class="ao-find-t">${esc(driftName(d))}</div><div class="ao-find-w">${esc((d.items || []).join(', '))}</div></article>`).join('')}<div class="ao-muted">${esc(g('driftHint'))}</div>` : ''}
       <div class="ao-actions">${p.drifted.length ? `<button class="j-btn j-btn-ghost" id="ao-again">${esc(g('runAgain'))}</button>` : ''}<span class="ao-spacer"></span><button class="j-btn j-btn-primary" id="ao-wb-done">${esc(g('done'))}</button></div></div>`)
     r.querySelector('#ao-wb-done').onclick = async () => { await root.api.aoDismissVerify(); try { delete root.settings.aom_pending_verify } catch {} close(true) }
     const again = r.querySelector('#ao-again'); if (again) again.onclick = async () => { await root.api.aoDismissVerify(); try { delete root.settings.aom_pending_verify } catch {} close(true); setTimeout(() => open(), 300) }
     r.querySelector('#ao-wb-done').focus()
+    const mn = r.querySelector('#ao-wb-measure'); if (mn) mn.onclick = async () => { await measure('after'); if (A) renderWelcome(A.verify || v) }
   }
 
   async function pollBoot() {

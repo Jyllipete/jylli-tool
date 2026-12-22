@@ -235,3 +235,34 @@ body.game-live #auto-opti, body.game-live #auto-opti * { animation: none !import
 .ao-risk ul { margin: 2px 0 4px 16px; padding: 0; }
 .ao-risk .tc-risk { border: 0; padding: 0; margin: 0; background: transparent; }
 .ao-expert { border: 1px solid var(--j-danger, var(--j-warn)); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+
+/* verdict: the wins, the game settings diff, the tuner and the proof test */
+.ao-wins { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ao-win { padding: 12px 14px; border-radius: 12px; background: var(--j-card); border: 1px solid var(--j-line-strong); display: flex; flex-direction: column; gap: 6px; }
+.ao-win[data-impact="high"] { border-color: var(--c-accent-ring); }
+.ao-win[data-locked="true"] { border-style: dashed; }
+.ao-win-h { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.ao-win-t { font-weight: 500; }
+.ao-win-b { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ao-win .ao-ba { margin-top: 0; }
+.ao-diff { display: flex; flex-direction: column; gap: 3px; }
+.ao-diff-g { font-size: var(--font-size-md); font-weight: 500; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ao-custom { align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; background: none; border: 0; padding: 4px 0; font: inherit; color: var(--j-t2); cursor: pointer; }
+.ao-custom[aria-expanded="true"] .ao-chev { transform: rotate(90deg); }
+#ao-custom-body { display: flex; flex-direction: column; gap: 14px; }
+#ao-custom-body[hidden] { display: none; }
+#ao-sum { display: flex; flex-direction: column; gap: 10px; }
+.ao-mod-h { grid-template-columns: auto minmax(0, 1fr); cursor: default; }
+.ao-mod-open { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ao-prove { display: inline-flex; gap: 8px; align-items: center; font-size: var(--font-size-md); color: var(--j-t2); cursor: pointer; }
+.ao-boost { min-height: 44px; padding-inline: 28px; font-size: var(--font-size-lg); box-shadow: 0 0 0 1px var(--c-accent-ring), 0 6px 28px rgba(var(--c-accent-rgb), .28); }
+.ao-boost:disabled { box-shadow: none; }
+.ao-tuner { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--c-accent-ring); background: var(--j-accent-soft); display: flex; flex-direction: column; gap: 8px; }
+.ao-tuner p { margin: 0; }
+.ao-tuner-t { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.ao-tuner-a { display: flex; gap: 8px; flex-wrap: wrap; }
+.ao-canvas { width: 100%; max-width: 420px; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--j-line-strong); align-self: center; }
+.ao-bar { height: 6px; border-radius: 999px; background: var(--j-line-strong); overflow: hidden; }
+.ao-bar i { display: block; height: 100%; width: 0; background: var(--c-accent); transition: width calc(400ms * var(--motion-scale, 1)); }
+.ao-table td.same { color: var(--j-t3); }
+.ao-games { margin: 0; padding-left: 18px; color: var(--j-t2); font-size: var(--font-size-md); }

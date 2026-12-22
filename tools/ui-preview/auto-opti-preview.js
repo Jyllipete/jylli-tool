@@ -19,6 +19,9 @@ const FAKE = {
   'vrr-borderless': [{ labelKey: 'windowedGames', label: '', before: { v: null, fmt: 'unset' }, after: { v: 'VRROptimizeEnable=1;', fmt: 'raw' }, unit: '' }],
 }
 
+let bench = { ok: true, before: null, after: null, rows: [], health: [], hogs: [], games: [] }
+let tuner = { ok: true, choice: null, premium: true, framesAvailable: true, running: null, games: [] }
+const TUNED = [{ id: 'fivem', name: 'FiveM', levers: [{ lever: 'powerplan', verdict: 'keep', avgPct: 3.1, lowPct: 4.4, pairs: 8 }, { lever: 'background', verdict: null, avgPct: null, lowPct: null, pairs: 3 }] }]
 let st = null     // { profile, scanId, confirm: resolver }
 
 function profileFor() {
@@ -96,6 +99,19 @@ async function handle(name, args, sender, ctx) {
       ev({ phase: 'done', ok: true, rebootRequired: plan.rebootRequired, counters, rows, shield })
       return { ok: true, runId: 'pv', batchId: 'b1', results, counters, rows, shield, needsYou: findings.filter(f => f.kind === 'manual').map(f => f.id), rebootRequired: plan.rebootRequired }
     }
+    case 'aoBenchGet': return bench
+    case 'aoBenchGuard': return { stop: null, busy: false, busyPct: 4 }
+    case 'aoBenchSave': {
+      const side = v => ({ ok: true, m: { gpu: { value: v[0], noise: 1 }, cpu: { value: v[1], noise: 1.2 }, late: { value: v[2], noise: 0.4 } } })
+      bench = req.phase === 'after' && bench.before
+        ? { ...bench, after: side([8420, 1012, 1.1]), rows: require('../../lib/auto-opti/bench').compare(bench.before, side([8420, 1012, 1.1])) }
+        : { ...bench, before: side([7610, 1008, 4.8]), health: [{ id: 'gpu-thermal', temp: 88 }], hogs: [{ name: 'updater', pct: 11 }],
+          games: [{ name: 'FiveM', impact: { state: 'need', before: 6, after: 1, min: 3 } }] }
+      return bench
+    }
+    case 'aoTunerStatus': return tuner
+    case 'aoTunerSet': tuner = { ...tuner, choice: req.on ? 'on' : 'off', games: req.on ? TUNED : [] }; return tuner
+    case 'aoTunerForget': tuner = { ...tuner, games: [] }; return tuner
     case 'aoConfirm': if (st && st.confirm) { st.confirm(); st.confirm = null } return { ok: true }
     case 'aoStop': return { ok: true }
     case 'aoUndo': return { ok: true }
