@@ -98,7 +98,7 @@
 .hm-next-i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--j-hover); font-size: 11px; color: var(--j-t2); }
 .hm-next-t { white-space: normal; overflow-wrap: break-word; }
 
-.hm-next-c { font-size: 10px; color: var(--j-t3); }
+.hm-next-c { font-size: 11px; color: var(--j-t3); }
 
 /* ───────── why drawer ───────── */
 .hm-why { border: 1px solid var(--j-line-strong); border-radius: var(--r-xl); background: var(--j-card); padding: 18px 22px; box-shadow: var(--hairline-top); animation: hm-rise calc(320ms * var(--motion-scale, 1)) var(--ease-out-expo, ease-out); }

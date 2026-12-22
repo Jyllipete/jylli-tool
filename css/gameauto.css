@@ -38,7 +38,7 @@
 .gx-det { border-top: 1px solid var(--j-line-strong); }
 .gx-det-list { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .gx-det-list li { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--j-raised); font-size: 12px; color: var(--j-t1); }
-.gx-det-list em { font-style: normal; font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: rgba(var(--c-accent-rgb), .14); color: var(--c-accent-fg, var(--c-accent)); }
+.gx-det-list em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(var(--c-accent-rgb), .14); color: var(--c-accent-fg, var(--c-accent)); }
 .gx-fine { margin: 0; font-size: 12px; line-height: 1.5; color: var(--j-t3); }
 .gx-row-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .gx-arow { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; flex-wrap: wrap; }
@@ -74,9 +74,9 @@
 /* ── Game Shield ── */
 .gx-gs { display: flex; flex-direction: column; gap: 16px; }
 .gx-scale { padding: 18px 8px 0; } .gx-bar { position: relative; height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--j-hover), rgba(var(--c-accent-rgb), .45)); }
-.gx-mk { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--c-accent); transform: translateX(-1px); transition: left var(--gx-t); } .gx-mk b { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 600; white-space: nowrap; color: var(--j-t2); }
+.gx-mk { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--c-accent); transform: translateX(-1px); transition: left var(--gx-t); } .gx-mk b { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--j-t2); }
 .gx-mk[data-k="mid"] { background: var(--j-warn); } .gx-mk[data-k="mid"] b { bottom: -22px; left: auto; right: -1px; transform: none; }   /* ends at its marker, so it never runs past the bar */
-.gx-ticks { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 0; font-family: var(--font-mono); font-size: 10.5px; color: var(--j-t3); }
+.gx-ticks { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 0; font-family: var(--font-mono); font-size: 11px; color: var(--j-t3); }
 .gx-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 6px; }
 .gx-slider { display: flex; flex-direction: column; gap: 8px; } .gx-slider-h { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--j-t1); } .gx-slider-h output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--c-accent-fg, var(--c-accent)); }
 .gx-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: none; cursor: pointer; background: linear-gradient(90deg, var(--c-accent) var(--p, 50%), var(--j-hover) var(--p, 50%)); }
@@ -86,7 +86,7 @@
 .gx-ex-row { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
 .gx-ex { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 10px; border-radius: 999px; background: var(--j-raised); border: 1px solid var(--j-line-strong); font-family: var(--font-mono); font-size: 12px; color: var(--j-t1); }
 .gx-ex[data-cov="none"] { border-style: dashed; color: var(--j-t2); }
-.gx-ex button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--j-t3); cursor: pointer; font-size: 15px; line-height: 1; } .gx-ex button:hover { background: var(--j-hover); color: var(--j-t1); }
+.gx-ex button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--j-t3); cursor: pointer; font-size: 15px; line-height: 1; } .gx-ex button:hover { background: var(--j-hover); color: var(--j-t1); }
 .gx-ex-add { display: flex; gap: 8px; } .gx-in { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 10px; border-radius: var(--r-md); border: 1px solid var(--j-line-strong); background: var(--j-card); color: var(--j-t1); font-family: var(--font-mono); font-size: 12.5px; }
 .gx-in:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 .gx-ex-msg { margin: 0; min-height: 18px; font-size: 12px; color: var(--j-t3); } .gx-ex-msg[data-tone="bad"] { color: var(--j-danger); } .gx-ex-msg[data-tone="ok"] { color: var(--j-ok); }

@@ -9,7 +9,7 @@
 .cp-input:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .cp-sel-badge { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .cp-caret { position: absolute; right: 0; top: 0; width: 34px; height: 36px; border: 0; background: transparent; color: var(--j-t3); cursor: pointer; font-size: 11px; }
-.cp-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--r-sm, 6px); font-size: 10px; line-height: 16px; color: var(--j-t2); background: var(--j-hover); border: 1px solid var(--j-line); white-space: nowrap; }
+.cp-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--r-sm, 6px); font-size: 11px; line-height: 16px; color: var(--j-t2); background: var(--j-hover); border: 1px solid var(--j-line); white-space: nowrap; }
 .cp-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow: auto; padding: 4px; border-radius: var(--r-md, 10px); border: 1px solid var(--j-line-strong); background: var(--j-raised); box-shadow: var(--shadow-3, 0 8px 24px rgba(0, 0, 0, .35)); }
 .cp-list[hidden] { display: none; }
 .cp-opt { padding: 8px 10px; border-radius: var(--r-sm, 6px); font-size: var(--font-size-base, 13px); color: var(--j-t1); cursor: pointer; }

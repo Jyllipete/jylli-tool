@@ -95,7 +95,7 @@ button.lt-stat:hover { background: var(--j-raised); }
 .lt-cu-peak b { font-size: 14px; font-weight: 600; color: var(--j-t1); } .lt-cu[data-tone="warn"] .lt-cu-peak b, .lt-cu[data-tone="bad"] .lt-cu-peak b { color: rgb(var(--g)); }
 .lt-cu-rate b, .lt-cu-share b { font-size: 12px; font-weight: 500; color: var(--j-t2); }
 .lt-cu-peak span, .lt-cu-rate span, .lt-cu-share span { font-family: var(--font); font-size: 11px; color: var(--j-t3); white-space: nowrap; }
-.lt-cu-go { font-size: 10px; color: var(--j-t3); transition: transform calc(140ms * var(--motion-scale, 1)); }
+.lt-cu-go { font-size: 11px; color: var(--j-t3); transition: transform calc(140ms * var(--motion-scale, 1)); }
 :is(.lt-cu, .lt-sessions button):hover .lt-cu-go { transform: translateX(2px); color: var(--j-t1); }
 .lt-more { align-self: flex-start; min-height: 28px; font-size: var(--font-size-sm, 12px); }
 @container (max-width: 680px) { .lt-cu { grid-template-columns: 34px minmax(150px, 1.4fr) minmax(60px, 1fr) 76px 12px; } .lt-cu-rate, .lt-cu-share { display: none; } }
