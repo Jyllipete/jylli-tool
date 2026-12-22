@@ -61,3 +61,24 @@ test('present modes are counted, reset clears everything, pushLine returns the f
   f.reset()
   assert.strictEqual(f.size, 0); assert.strictEqual(f.header, null); assert.deepStrictEqual(f.tailRows(), [])
 })
+
+test('a second surface drawing at the same time does not inflate the frame rate', () => {
+  const F = require('../lib/pm-frames').createFrames()
+  F.pushLine('SwapChainAddress,PresentMode,TimeInMs,MsBetweenPresents')
+  let counted = 0
+  for (let i = 0; i < 1000; i++) {
+    if (F.pushLine(`0xA,Hardware: Independent Flip,${i * 10},10`)) counted++
+    if (i % 3 === 0 && F.pushLine(`0xB,Composed: Flip,${i * 10 + 1},30`)) counted++
+  }
+  assert.strictEqual(counted, 1000)
+  assert.deepStrictEqual(Object.keys(F.modes()), ['Hardware: Independent Flip'])
+})
+
+test('when the game moves to a new surface, counting follows it', () => {
+  const F = require('../lib/pm-frames').createFrames()
+  F.pushLine('SwapChainAddress,PresentMode,TimeInMs,MsBetweenPresents')
+  for (let i = 0; i < 1000; i++) F.pushLine(`0xA,Composed: Flip,${i * 10},10`)
+  let counted = 0
+  for (let i = 0; i < 1000; i++) if (F.pushLine(`0xB,Hardware: Independent Flip,${20000 + i * 10},10`)) counted++
+  assert.ok(counted > 700, 'counted ' + counted)
+})

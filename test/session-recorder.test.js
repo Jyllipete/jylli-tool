@@ -69,3 +69,9 @@ test('storage: save, list, load (id validated), prune to the session cap', () =>
   for (let i = 0; i < R.MAX_SESSIONS + 5; i++) { const x = session({ frames: 200 }); x.id = ('00000000000' + i.toString(16)).slice(-12); R.save(dir, x, fs, path) }
   assert.ok(R.list(dir, fs, path).length <= R.MAX_SESSIONS)
 })
+
+test('advice: frames that went through the desktop compositor are pointed out, a few are not', () => {
+  const a = R.advice({ presentModes: { 'Composed: Copy with GPU GDI': 410, 'Hardware: Independent Flip': 590 } })
+  assert.deepStrictEqual(a, [{ id: 'composed', severity: 'info', evidence: { share: 41 } }])
+  assert.deepStrictEqual(R.advice({ presentModes: { 'Composed: Flip': 100, 'Hardware Composed: Independent Flip': 1900 } }), [])
+})
