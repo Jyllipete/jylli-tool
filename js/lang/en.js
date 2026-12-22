@@ -2079,3 +2079,4 @@ Object.assign(LANG.en.concierge, {
 })
 
 Object.assign(LANG.en.ui, {"ramCleanedTitle":"RAM cleaned","ramFreeNow":"{mb} MB free now","ramStandbyCleared":"Standby list cleared","ramCleanFailed":"Cleaning RAM failed","ramNeedsAdmin":"Run Jylli Tool as administrator","trayPulseOn":"Pulse on","trayPulseOff":"Pulse off","trayPulseOnSub":"Started from the tray ({preset})","trayPulseOffSub":"Stopped from the tray"})
+Object.assign(LANG.en.ui, {"ariaFpsDropTitle":"FPS dropped","ariaFpsDropMsg":"1% low fell to {fps} FPS","wnVersion":"Version","whatsNewUnavailable":"The release notes could not be loaded"})

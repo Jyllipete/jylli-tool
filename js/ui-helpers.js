@@ -160,7 +160,7 @@ function _wnRenderSidebar(data, activeVersion) {
 function wnSelectVersion(version) {
   if (!_wnData) return
   const v = _wnData.find(e => e.version === version) || _wnData[0]
-  document.getElementById('wn-ver').textContent = `Version ${v.version} · ${v.date}`
+  document.getElementById('wn-ver').textContent = `${tUI('wnVersion')} ${v.version} · ${v.date}`
   document.getElementById('wn-items').innerHTML = _wnRenderItems(v.items)
   document.querySelectorAll('.wn-sidebar-item').forEach(btn => {
     btn.classList.toggle('active', btn.querySelector('.wn-sidebar-label')?.textContent === `v${version}`)
@@ -184,45 +184,11 @@ async function showWhatsNew(version) {
     _wnData = data
     const v = (version ? data.find(e => e.version === String(version)) : null) || data[0]
     document.getElementById('wn-sidebar').innerHTML = _wnRenderSidebar(data, v.version)
-    document.getElementById('wn-ver').textContent   = `Version ${v.version}${v.date ? " · " + v.date : ""}`
+    document.getElementById('wn-ver').textContent   = `${tUI('wnVersion')} ${v.version}${v.date ? " · " + v.date : ""}`
     document.getElementById('wn-items').innerHTML   = _wnRenderItems(v.items)
     _openModal('wn-overlay')
-  } catch(e) {
-    // api not ready yet — show static version
-    const _wnItemsEn = [
-      'Brand new app — faster, lighter, and no setup required',
-      'Live CPU, RAM and disk meters on the dashboard',
-      'PC Health Score — see how optimised your PC is at a glance',
-      'Game Profiles — detects your installed games and applies per-game tweaks',
-      'Auto-Profiles — tweaks are applied automatically when you launch a game',
-      'App Optimizer — cut background resource usage from browsers, Discord, Spotify and more',
-      'Process Manager — see what\'s running and boost your game with one click',
-      'Startup Manager — control what launches when your PC boots',
-      'Ping Test — check your latency to gaming servers around the world',
-      'Tweak Scheduler — automatically clean temp files and run maintenance on a schedule',
-      'Tweak History — a full log of every change made to your system',
-      'Search — find any tweak instantly from anywhere in the app',
-    ]
-    const _wnItemsFi = [
-      'Täysin uusi sovellus — nopeampi, kevyempi, ei asennusta',
-      'Reaaliaikaiset CPU, RAM ja levy -mittarit kojelaudalla',
-      'PC-terveyspistemäärä — näe yhdellä silmäyksellä kuinka optimoitu tietokoneesi on',
-      'Peliprofiilit — tunnistaa asennetut pelisi ja soveltaa pelikohtaiset säädöt',
-      'Auto-profiilit — säädöt aktivoituvat automaattisesti kun käynnistät pelin',
-      'Sovellusoptimoija — vähennä taustakäyttöä selaimilla, Discord, Spotify ja muut',
-      'Prosessinhallinta — näe mitä ajossa on ja tehosta peliäsi yhdellä klikkauksella',
-      'Käynnistyksenhallinnat — hallitse mitä käynnistyy PC:n käynnistyessä',
-      'Ping-testi — tarkista viiveesi pelipalvelimille ympäri maailmaa',
-      'Säätöajastin — puhdista automaattisesti väliaikaiset tiedostot aikataulun mukaan',
-      'Säätöhistoria — täydellinen loki kaikista järjestelmään tehdyistä muutoksista',
-      'Haku — löydä mikä tahansa säätö välittömästi mistä tahansa sovelluksesta',
-    ]
-    const items = (typeof currentLang !== 'undefined' && currentLang === 'fi') ? _wnItemsFi : _wnItemsEn
-    _wnData = [{ version: '6.0', date: 'May 2026', items }]
-    document.getElementById('wn-sidebar').innerHTML = _wnRenderSidebar(_wnData, '6.0')
-    document.getElementById('wn-ver').textContent   = 'Version 6.0 · May 2026'
-    document.getElementById('wn-items').innerHTML   = _wnRenderItems(items)
-    _openModal('wn-overlay')
+  } catch {
+    toast(tUI('whatsNewTitle'), tUI('whatsNewUnavailable'), 'warn')
   }
 }
 function closeWhatsNew() { _closeModal('wn-overlay') }

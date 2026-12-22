@@ -2261,3 +2261,4 @@ Object.assign(LANG.fi.concierge, {
 })
 
 Object.assign(LANG.fi.ui, {"ramCleanedTitle":"RAM siivottu","ramFreeNow":"{mb} MB vapaana nyt","ramStandbyCleared":"Valmiustilaluettelo tyhjennetty","ramCleanFailed":"RAM-muistin siivous epäonnistui","ramNeedsAdmin":"Käynnistä Jylli Tool järjestelmänvalvojana","trayPulseOn":"Pulse päällä","trayPulseOff":"Pulse pois","trayPulseOnSub":"Käynnistetty ilmaisinalueelta ({preset})","trayPulseOffSub":"Pysäytetty ilmaisinalueelta"})
+Object.assign(LANG.fi.ui, {"ariaFpsDropTitle":"FPS putosi","ariaFpsDropMsg":"1 % low putosi arvoon {fps} FPS","wnVersion":"Versio","whatsNewUnavailable":"Julkaisutietoja ei voitu ladata"})

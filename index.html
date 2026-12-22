@@ -2118,100 +2118,6 @@ async function blacklistUnknownGame(exe) {
 // ─── BIOS Tuner ───────────────────────────────────────────────────────────────
 
 // Curated SCEWIN settings: { key: Setup Question name (substring match), label, desc, danger, dangerLabel, warning, reboot }
-async function loadProfilesList() {
-  const list = document.getElementById('profiles-list')
-  if (!list) return
-  const profiles = await api.listProfiles()
-  const entries = Object.values(profiles).sort((a, b) => b.savedAt - a.savedAt)
-  if (!entries.length) {
-    list.innerHTML = '<div class="u-p20px18px-tacenter-cmuted-fs11px">No profiles saved yet. Apply some tweaks and save a profile above.</div>'
-    return
-  }
-  list.innerHTML = entries.map(p => {
-    const count = Object.keys(p.tweaks).filter(k => p.tweaks[k] === 'applied').length
-    const date = new Date(p.savedAt).toLocaleDateString()
-    return `
-      <div class="profile-row">
-        <div class="profile-row-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-layer"/></svg></div>
-        <div class="profile-row-info">
-          <div class="profile-row-name">${escHtml(p.name)}</div>
-          <div class="profile-row-meta">${count} tweaks applied · saved ${date}</div>
-        </div>
-        <div class="u-dflex-gap5px-shrink0-wrapwrap">
-          <button class="btn btn-primary btn-sm" onclick="applyProfile(${jsArg(p.name)})"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-play"/></svg> Apply</button>
-          <button class="btn btn-ghost btn-sm" onclick="renameProfile(${jsArg(p.name)})" title="${tUI('ttRename')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-edit"/></svg></button>
-          <button class="btn btn-ghost btn-sm" onclick="cloneProfile(${jsArg(p.name)})" title="${tUI('ttClone')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-copy"/></svg></button>
-          <button class="btn btn-ghost btn-sm" onclick="exportProfile(${jsArg(p.name)})" title="${tUI('ttExport')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-document_arrow_right"/></svg></button>
-          <button class="btn btn-ghost btn-sm btn-danger-text" onclick="deleteProfile(${jsArg(p.name)})" title="${tUI('ttDelete')}"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-delete"/></svg></button>
-        </div>
-      </div>`
-  }).join('')
-}
-
-async function applyProfile(name) {
-  const profile = await api.loadProfile(name)
-  if (!profile) { toast(tUI('tkProfNotFound'), '', 'warn'); return }
-  const ids = Object.entries(profile.tweaks).filter(([, v]) => v === 'applied').map(([k]) => k.replace(/^tweak_/, ''))
-  try {
-    await showConfirm({
-      title: tUIf('dlApplyProfT', { name }),
-      body: tUIf('dlApplyProfB', { n: ids.length, name: escHtml(name) }),
-      okText: tUI('dlApplyAll'), icon: 'layer-group'
-    })
-  } catch { return }
-  const { applied, failed } = await applyTweakBatch(ids, 'apply')
-  toast(tUI('tkProfApplied'), tUIf('tkProfAppliedMsg', { applied, failedPart: failed ? tUIf('tkFailedPart', { failed }) : '' }), applied > 0 ? 'ok' : 'warn')
-  loadProfilesList()
-}
-
-async function deleteProfile(name) {
-  try {
-    await showConfirm({ title: tUI('deleteProfileTitle'), body: `${tUI('deleteProfileBody')} "${escHtml(name)}"?`, okText: tUI('deleteOk'), okStyle: 'warning', icon: 'trash' })
-  } catch { return }
-  const result = await api.deleteProfile(name)
-  if (result?.hadAppliedTweaks) {
-    toast(tUI('tkProfDeletedT'), tUI('tkProfDeletedWarn'), 'warn')
-  } else {
-    toast(tUI('tkProfDeleted'), name, 'info')
-  }
-  loadProfilesList()
-}
-
-async function cloneProfile(name) {
-  const newName = await showPrompt({ title: tUI('dlCloneT'), body: tUIf('dlCloneB', { name: escHtml(name) }), placeholder: `${name} ${tUI('dlCopySuffix')}`, okText: tUI('dlClone'), icon: 'copy' })
-  if (!newName?.trim()) return
-  const result = await api.cloneProfile(name, newName.trim())
-  if (!result?.ok) { toast(tUI('tkCloneFail'), result?.error || '', 'err'); return }
-  toast(tUI('tkProfCloned'), tUIf('tkProfClonedMsg', { name: newName.trim() }), 'ok')
-  loadProfilesList()
-}
-
-async function renameProfile(name) {
-  const newName = await showPrompt({ title: tUI('dlRenameT'), body: tUIf('dlRenameB', { name: escHtml(name) }), placeholder: name, okText: tUI('dlRename'), icon: 'pencil' })
-  if (!newName?.trim() || newName.trim() === name) return
-  const result = await api.renameProfile(name, newName.trim())
-  if (!result?.ok) { toast(tUI('tkRenameFail'), result?.error || '', 'err'); return }
-  toast(tUI('tkProfRenamed'), `"${name}" → "${newName.trim()}"`, 'ok')
-  loadProfilesList()
-}
-
-async function exportProfile(name) {
-  const result = await api.exportProfile(name)
-  if (result?.ok) {
-    toast(tUI('tkProfExported'), tUIf('tkProfExportedMsg', { file: `JylliProfile_${name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json` }), 'ok')
-  } else {
-    toast(tUI('tkExportFailLow'), result?.error || '', 'err')
-  }
-}
-
-async function importProfile() {
-  const result = await api.importProfile()
-  if (result?.canceled) return
-  if (!result?.ok) { toast(tUI('tkImportFailLow'), result?.error || tUI('tkInvalidProfFile'), 'err'); return }
-  toast(tUI('tkProfImported'), tUIf('tkProfImportedMsg', { name: result.name }), 'ok')
-  loadProfilesList()
-}
-
 function updateAomNavBadges(appliedIds) {
   document.querySelectorAll('.nav-aom-badge').forEach(el => el.remove())
   if (!appliedIds || appliedIds.length === 0) return
@@ -2919,7 +2825,7 @@ function ariaOnTick(evt) {
       const label = (ARIA_METRIC_LABEL[evt.metric] || (() => evt.metric))()
       const unit  = ARIA_METRIC_UNIT[evt.metric] || ''
       const val   = evt.value != null ? ` — ${Math.round(evt.value)}${unit}` : ''
-      toast(`ARIA: ${label}`, `${tUI('ariaAnomalyToastMsg') || 'Abnormal reading detected'}${val}`, 'warn', 5000)
+      toast(`ARIA: ${label}`, `${tUI('ariaAnomalyToastMsg')}${val}`, 'warn', 5000)
     }
   }
 }
@@ -2955,7 +2861,7 @@ function ariaOnFpsTick({ avgFps, low1Fps }) {
     const now = Date.now()
     if (!window._ariaFpsAlertTs || now - window._ariaFpsAlertTs > 30000) {
       window._ariaFpsAlertTs = now
-      toast('ARIA: FPS Drop', `1% Low fell to ${low1Fps} FPS`, 'warn', 5000)
+      toast(tUI('ariaFpsDropTitle'), tUI('ariaFpsDropMsg').replace('{fps}', low1Fps), 'warn', 5000)
     }
   }
   ariaFpsSparklineDraw()
