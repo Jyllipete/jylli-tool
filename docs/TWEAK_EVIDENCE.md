@@ -36,6 +36,9 @@ Why each performance tweak is in, out or gated. Evidence is kept here, not in th
 | cpu-cap-clear, boot-limits-clear, boot-timers-default | repairs, not tweaks: each removes a documented leftover that limits the processor or memory; sources and read-back in [[CPUMEM_EVIDENCE]] |
 | Info findings | Intel Vmin-shift microcode 0x12B / 0x12F ([Club386](https://www.club386.com/intel-publishes-new-microcode-to-further-improve-stability-on-13th-14th-gen-core-cpus)); Intel APO needs the DTT driver ([TweakTown](https://www.tweaktown.com/news/107612/intel-apo-support-expands-for-core-ultra-200-series-cpus-boosts-fps-by-up-to-14/)); Resizable BAR via nvidia-smi BAR1 total |
 
+## GPU driver settings (2026-12-22, not yet written on a real card)
+The retired `nvidia-*` registry tweaks are replaced by settings in the driver's own profile store (NVAPI DRS, ids from NVIDIA's MIT headers): shader cache size, power mode, texture filtering quality, frame cap, DLSS model. They are choices, not "boosts": none is set automatically or recommended globally. Details and what is still unverified: [[GPU_EVIDENCE]].
+
 ## Evaluated and not shipped
 - **Native NVMe driver (`nvmedisk.sys`) via FeatureManagement overrides**: sources conflict on whether Microsoft removed the client workaround ([TechPowerUp](https://www.techpowerup.com/347650/microsoft-removes-registry-hack-for-faster-nvme-ssds-in-windows-11)), and a wrong guess can leave Windows unbootable. Only worth shipping after verifying on a machine with a restore point.
 - **Defender game-folder exclusions**: speed-ups are anecdotal; commit 2f50738 removed exclusions for security reasons.

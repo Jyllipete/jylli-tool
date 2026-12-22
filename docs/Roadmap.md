@@ -4,7 +4,8 @@ Built from the evidence docs. Rule: unverified = not shipped.
 
 ## Next
 - Run the real-PC list for the tuner, delay readings and the "got slower" warning before any release. See [[TUNER_EVIDENCE]].
-- NVIDIA per-game profiles and DLSS override. NVAPI headers are MIT-licensed and cover frame cap, V-Sync, G-SYNC and DLSS; low-latency mode, Smooth Motion and per-game ReBAR are not in the public header. See [[COMPETITOR_LUMIN]].
+- Run the real-PC list for the GPU tab before any release: apply and undo every NVIDIA driver setting with NVIDIA Control Panel open, speed check noise floor, one power finder run. See [[GPU_EVIDENCE]].
+- NVIDIA V-Sync and G-SYNC per game (in the public NVAPI header, not offered yet). Low-latency mode, Smooth Motion and per-game ReBAR are not in the header. See [[COMPETITOR_LUMIN]].
 - Rebuild the BIOS Instruments (Hyper-V, C-states, Intel power, RAM stress, LHM sensors, boot chronicle, stability check) inside the workstation. Their handlers still live in `main.js`. See [[BIOS_EVIDENCE]].
 
 ## Blocked / needs verification

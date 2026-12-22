@@ -19,6 +19,14 @@ Jylli Tool has been redesigned from the ground up for a calmer, cleaner, more Wi
 
 - **Processes, History, Fixes and Replay** were rebuilt to report actual events rather than guesses.
 
+## GPU tab, rebuilt (hold back until checked on a real PC, see docs/GPU_EVIDENCE.md)
+
+- **What holds your card back.** A checklist, a live chart of the last minute and what set the frame rate in your recorded games.
+- **NVIDIA driver settings** for all games (shader cache, power mode, texture filtering), with undo. **Per game** (Premium): power mode, frame cap, DLSS model.
+- **Speed check** with an honest before and after: a difference only counts when it is bigger than the noise.
+- **Power finder** (Premium, desktop NVIDIA): the lowest power limit that costs no measurable speed.
+- Fixed: history always said "Monitor 1"; a PC with two graphics chips could mix their readings; hardware scheduling is now one Default / On / Off row.
+
 ## Measuring (hold back until checked on a real PC, see docs/TUNER_EVIDENCE.md)
 
 - **Input delay.** Replay shows the PC's delay, without mouse and monitor.

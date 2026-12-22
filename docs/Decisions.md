@@ -14,5 +14,6 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-11-30: Fixes show a read-only check (needed / fine / cannot tell). Things people change on purpose (USB power saving, Memory Integrity) and unplugged devices are reported but never called "needed". Why: a suggestion must not nag about a deliberate choice. See [[TWEAK_EVIDENCE]].
 - 2026-11-30: Support bundle replaces "Export report": previewed, redacted in main, saved or sent to the user's own ticket. See [[SUPPORT_EVIDENCE]].
 - 2026-12-22: After auditing LuminApp's changelog, build proof rather than breadth: the tuner reads delay and works in capped games, and Jylli warns when a game got slower after a change. Measuring and warnings are free, the tuner stays Premium, results stay on the PC. No BIOS writes, CPU tuning or new drivers. See [[COMPETITOR_LUMIN]] and [[TUNER_EVIDENCE]].
+- 2026-12-22: GPU tab rebuilt to say what holds the card back, what to change and whether it helped. NVIDIA driver settings come from the driver's own profile store, for all games and per game. The power finder and per-game settings are Premium; the rest of the new work is free. A setting that cannot be confirmed in NVIDIA Control Panel does not ship. See [[GPU_EVIDENCE]].
 
 Back to [[Home]]
