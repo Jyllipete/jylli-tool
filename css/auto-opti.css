@@ -259,6 +259,8 @@ body.game-live #auto-opti, body.game-live #auto-opti * { animation: none !import
 .ao-tuner p { margin: 0; }
 .ao-tuner-t { display: flex; gap: 8px; align-items: center; font-weight: 500; }
 .ao-tuner-a { display: flex; gap: 8px; flex-wrap: wrap; }
+.ao-tuner-opt { display: flex; gap: 8px; align-items: flex-start; font-size: var(--font-size-md); line-height: 1.5; color: var(--j-t2); }
+.ao-tuner-opt input { margin-top: 3px; }
 .ao-canvas { width: 100%; max-width: 420px; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--j-line-strong); align-self: center; }
 .ao-bar { height: 6px; border-radius: 999px; background: var(--j-line-strong); overflow: hidden; }
 .ao-bar i { display: block; height: 100%; width: 0; background: var(--c-accent); transition: width calc(400ms * var(--motion-scale, 1)); }

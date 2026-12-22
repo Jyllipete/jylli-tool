@@ -338,11 +338,14 @@
         <div class="ao-tuner-a">${t.premium ? `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="on">${esc(g('tuOn'))}</button><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="off">${esc(g('tuNo'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="buy">${esc(g('maxBuyBtn'))}</button>`}</div></aside>`
     }
     if (!t.premium) return ''
-    const row = l => `<div class="ao-chg"><span class="k">${esc(g('lv_' + l.lever))}</span><span class="v ${l.verdict === 'keep' ? 'to' : 'from'}">${esc(l.verdict ? g('tv_' + l.verdict) : g('tvTesting', { n: l.pairs }))}</span>${l.verdict === 'keep' ? `<span class="v">${esc(g('tvGain', { avg: l.avgPct, low: l.lowPct }))}</span>` : ''}</div>`
+    // a capped game has no average to gain: there the delay and the slowest frames are the result
+    const gain = l => l.capped && l.latPct != null ? g('tvGainCapped', { lat: l.latPct, low: l.lowPct }) : g('tvGain', { avg: l.avgPct, low: l.lowPct }) + (l.latPct >= 1 ? ', ' + g('tvGainDelay', { lat: l.latPct }) : '')
+    const row = l => `<div class="ao-chg"><span class="k">${esc(g('lv_' + l.lever))}</span><span class="v ${l.verdict === 'keep' ? 'to' : 'from'}">${esc(l.verdict ? g('tv_' + l.verdict) : g('tvTesting', { n: l.pairs }))}</span>${l.verdict === 'keep' ? `<span class="v">${esc(gain(l))}</span>` : ''}</div>`
     const games = (t.games || []).filter(x => x.levers.length)
     return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g(t.choice === 'on' ? 'tuIsOn' : 'tuIsOff'))}</div>
       ${t.choice === 'on' && !t.framesAvailable ? `<p class="ao-item-s">${esc(g('tuNoFrames'))}</p>` : ''}
       ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
+      ${t.choice === 'on' ? `<label class="ao-tuner-opt"><input type="checkbox" data-tuner="power"${t.power ? ' checked' : ''}> <span>${esc(g('tuPower'))}</span></label>` : ''}
       <div class="ao-tuner-a"><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="${t.choice === 'on' ? 'off' : 'on'}">${esc(g(t.choice === 'on' ? 'tuTurnOff' : 'tuOn'))}</button></div></aside>`
   }
   function wireTuner(r, offer) {
@@ -350,7 +353,7 @@
       const act = b.dataset.tuner
       if (act === 'buy') { try { root.JylliPremium.open() } catch {} return }
       b.disabled = true
-      const res = await (act === 'forget' ? root.api.aoTunerForget({ id: b.dataset.id }) : root.api.aoTunerSet({ on: act === 'on' })).catch(() => null)
+      const res = await (act === 'forget' ? root.api.aoTunerForget({ id: b.dataset.id }) : root.api.aoTunerSet(act === 'power' ? { power: b.checked } : { on: act === 'on' })).catch(() => null)
       if (!A) return
       if (res && res.ok) A.tuner = res
       const box = $('#ao-tuner'); if (!box) return

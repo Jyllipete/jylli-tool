@@ -3103,8 +3103,10 @@ ipcMain.handle('gpu-power-limit-reset', async () => {
 // Thermal guard + crash recovery. Both only act when the app itself changed the limit (the sentinel file exists).
 app.whenReady().then(() => {
   setTimeout(() => powerLimitSvc().recover().then(r => { if (r.recovered) sendLog({ msg: 'GPU power limit was restored to its original value after the last session ended unexpectedly.', level: 'warn', ts: new Date().toLocaleTimeString() }) }).catch(() => {}), 8000)
-  setInterval(() => {
-    if (_plDefaultW == null || !fs.existsSync(PL_SENTINEL())) return
+  setInterval(async () => {
+    if (!fs.existsSync(PL_SENTINEL())) return
+    if (_plDefaultW == null) _plDefaultW = (await powerLimitSvc().get().catch(() => null))?.default ?? null
+    if (_plDefaultW == null) return
     powerLimitSvc().guard(_hub.value('gpu0.temp.core'), _hub.value('gpu0.power.limit'), _plDefaultW).catch(() => {})
   }, 1000)
 })
@@ -3741,6 +3743,17 @@ ipcMain.handle('auto-opti-bench-save', async (_, req) => {
 
 // ── the live tuner (lib/auto-opti/tuner*.js): Premium, offered once; settings.aom_tuner = 'on' | 'off' ──
 let _tuner = null, _tunerTimer = null, _tunerEnv = { driver: null }
+const GameEnv = require('./lib/games/env')
+/** The graphics driver, Windows update level, screen and applied tweaks (lib/games/env.js); what cannot be read is null. */
+async function gameEnvRead(pid) {
+  const r = await runPS(GameEnv.script(pid), 10000).catch(() => ({}))
+  const x = GameEnv.parse(r.out)
+  const d = require('electron').screen.getPrimaryDisplay()
+  return {
+    driver: x.driver, gpu: x.gpu, cpu: String((os.cpus()[0] || {}).model || '').trim() || null, build: os.release() + (x.ubr ? '.' + x.ubr : ''), gameVersion: x.gameVersion,
+    res: `${Math.round(d.size.width * d.scaleFactor)}x${Math.round(d.size.height * d.scaleFactor)}`, hz: d.displayFrequency || null, tweaks: GameEnv.tweakHash(loadSettings()),
+  }
+}
 function tunerSvc() {
   if (_tuner) return _tuner
   const file = () => path.join(app.getPath('userData'), 'jt_tuner.json')
@@ -3756,10 +3769,12 @@ function tunerSvc() {
       corePlans: () => cpumemSvc().corePlans(),
       pinnedRule: exe => { const r = (cpumemSvc().cached() || {}).rules || {}, k = String(exe).toLowerCase(); return !!((r.rules || {})[k] || (r.pinned || {})[k]) },   // the player's own pinning wins
       pin: a => cpumemSvc().pin(a), unpin: a => cpumemSvc().unpin(a),
+      bgMask: () => cpumemSvc().backgroundMask(),
+      power: powerLimitSvc(), powerOptIn: () => loadSettings().aom_tuner_power === true,
     }),
     busy: () => (pulseActivePreset ? 'pulse' : competeActive() ? 'compete' : null),
     hot: () => _sensorValues.gpu_core_temp >= AoBench.HOT_CORE_C || _sensorValues.cpu_package_temp >= 95,
-    env: () => ({ driver: _tunerEnv.driver, build: os.release(), hz: require('electron').screen.getPrimaryDisplay().displayFrequency || null }),
+    env: () => ({ driver: _tunerEnv.driver, cpu: _tunerEnv.cpu, gpu: _tunerEnv.gpu, build: os.release(), hz: require('electron').screen.getPrimaryDisplay().displayFrequency || null }),
     emit: st => { try { mainWindow?.webContents.send('auto-opti-tuner', st) } catch {} },
   })
   return _tuner
@@ -3769,8 +3784,7 @@ async function tunerGameStarted(game) {
   if (!tunerOn()) return
   try {
     // A stable driver version, so learned results are kept until the driver really changes.
-    const info = await app.getGPUInfo('basic').catch(() => null)
-    _tunerEnv.driver = ((info && info.gpuDevice) || []).map(d => d.driverVersion).filter(Boolean).join('/') || null
+    _tunerEnv = await gameEnvRead(null)
     await tunerSvc().gameStarted({ id: game.id, name: game.name, exe: game.exe })
     clearInterval(_tunerTimer)
     _tunerTimer = setInterval(() => tunerSvc().tick(), 1000)
@@ -3780,9 +3794,14 @@ async function tunerGameEnded() {
   clearInterval(_tunerTimer); _tunerTimer = null
   if (_tuner) await _tuner.gameEnded()
 }
-const tunerView = () => ({ ok: true, choice: loadSettings().aom_tuner || null, premium: !!(auth && auth.isPremium()), framesAvailable: presentMonAvailable(), ...tunerSvc().status() })
+const tunerView = () => ({ ok: true, choice: loadSettings().aom_tuner || null, power: loadSettings().aom_tuner_power === true, premium: !!(auth && auth.isPremium()), framesAvailable: presentMonAvailable(), ...tunerSvc().status() })
 ipcMain.handle('auto-opti-tuner-status', () => tunerView())
 ipcMain.handle('auto-opti-tuner-set', async (_, req) => {
+  if (req && typeof req.power === 'boolean') {      // may the tuner also try a higher NVIDIA power limit
+    if (req.power && !requiresPremium('auto-opti-tuner-set')) return { ok: false, reason: 'premium_required' }
+    const s = loadSettings(); s.aom_tuner_power = req.power; saveSettings(s)
+    return tunerView()
+  }
   const on = !!(req && req.on)
   if (on && !requiresPremium('auto-opti-tuner-set')) return { ok: false, reason: 'premium_required' }
   const s = loadSettings(); s.aom_tuner = on ? 'on' : 'off'; saveSettings(s)
@@ -13307,6 +13326,7 @@ function spawnPresentMon(outputFile, gamePid) {
         if (x) {
           if (_sessionRec && _sessionRec.active) _sessionRec.onSample(x)
           if (proc._pulseTap && _pulse2) _pulse2.onSample(x)
+          if (proc._pulseTap && _tuner) _tuner.sample(x)
         }
         if (v > 0 && (proc._pulseTap || (_sessionRec && _sessionRec.active))) {
           if (_sessionRec && _sessionRec.active) { _sessionRec.onFrame(v); if (_pmFrames.modeIdx >= 0) _sessionRec.onPresentMode(_pmFrames.lastMode) }

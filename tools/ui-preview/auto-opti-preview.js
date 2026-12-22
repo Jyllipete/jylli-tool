@@ -21,7 +21,8 @@ const FAKE = {
 
 let bench = { ok: true, before: null, after: null, rows: [], health: [], hogs: [], games: [] }
 let tuner = { ok: true, choice: null, premium: true, framesAvailable: true, running: null, games: [] }
-const TUNED = [{ id: 'fivem', name: 'FiveM', levers: [{ lever: 'powerplan', verdict: 'keep', avgPct: 3.1, lowPct: 4.4, pairs: 8 }, { lever: 'background', verdict: null, avgPct: null, lowPct: null, pairs: 3 }] }]
+const TUNED = [{ id: 'fivem', name: 'FiveM', levers: [{ lever: 'powerplan', verdict: 'keep', avgPct: 3.1, lowPct: 4.4, pairs: 8 }, { lever: 'background', verdict: null, avgPct: null, lowPct: null, pairs: 3 }] },
+  { id: 'valorant', name: 'Valorant', levers: [{ lever: 'search', verdict: 'keep', avgPct: 0, lowPct: 1.2, latPct: 4.1, capped: true, pairs: 8 }, { lever: 'gpupower', verdict: 'drop', avgPct: 0.3, lowPct: 0.1, latPct: 0.2, pairs: 12 }, { lever: 'bgcores', verdict: 'unclear', pairs: 2 }] }]
 let st = null     // { profile, scanId, confirm: resolver }
 
 function profileFor() {
@@ -110,7 +111,7 @@ async function handle(name, args, sender, ctx) {
       return bench
     }
     case 'aoTunerStatus': return tuner
-    case 'aoTunerSet': tuner = { ...tuner, choice: req.on ? 'on' : 'off', games: req.on ? TUNED : [] }; return tuner
+    case 'aoTunerSet': tuner = typeof req.power === 'boolean' ? { ...tuner, power: req.power } : { ...tuner, choice: req.on ? 'on' : 'off', games: req.on ? TUNED : [] }; return tuner
     case 'aoTunerForget': tuner = { ...tuner, games: [] }; return tuner
     case 'aoConfirm': if (st && st.confirm) { st.confirm(); st.confirm = null } return { ok: true }
     case 'aoStop': return { ok: true }
