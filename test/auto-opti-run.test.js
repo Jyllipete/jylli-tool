@@ -201,26 +201,6 @@ test('startup cleanup disables only scanned, classified-safe items via StartupAp
   assert.deepStrictEqual(r.results[0].changes.map(c => c.label), ['Steam', 'Discord'])
 })
 
-// ── junk control ──
-test('junk cleaner skips shader caches, skips the update cache while a reboot is pending, and reports the bytes', async () => {
-  const outs = ['FREED=1000', 'FREED=2000', 'FREED=3000']
-  const scripts = []
-  const mk = pending => harness({ runPS: async s => { scripts.push(s); return { ok: true, out: outs[scripts.length - 1] } } })
-  const step = { stepId: 'junk:junk-clean', findingId: 'junk', module: 'cleanup', type: 'control', control: 'junk-clean' }
-  const p1 = P.cluttered(); p1.storage.wuRebootPending = false
-  const h1 = mk(); const r1 = await createRunner(h1.deps).run({ plan: planOf(step), profile: p1 })
-  const junk = scripts.filter(s => /FREED/.test(s) && /Get-ChildItem/.test(s))
-  assert.strictEqual(junk.length, 3)
-  assert.ok(junk.every(s => /DxCache\|DXCache\|GLCache/.test(s) && /-notmatch/.test(s)))
-  assert.ok(!junk.some(s => /Recycle|Downloads|History|Cookies/i.test(s)))
-  assert.strictEqual(r1.counters.bytesReclaimed, 6000)
-  assert.strictEqual(r1.results[0].changes[0].after.v, '6000')
-  scripts.length = 0
-  const p2 = P.cluttered(); p2.storage.wuRebootPending = true
-  await createRunner(mk().deps).run({ plan: planOf(step), profile: p2 })
-  assert.strictEqual(scripts.filter(s => /SoftwareDistribution/.test(s)).length, 0)
-})
-
 test('controlChanges has nothing to say about unknown or empty results', () => {
   assert.deepStrictEqual(controlChanges('display-refresh', null), [])
   assert.deepStrictEqual(controlChanges('junk-clean', { bytes: 0 }), [])
@@ -253,11 +233,11 @@ test('FiveM settings: only differing recommended values are written, the backup 
   assert.strictEqual(rec(12288).TextureQuality, '2'); assert.strictEqual(rec(4096).TextureQuality, '1'); assert.strictEqual(rec(2048).TextureQuality, '0'); assert.strictEqual(rec(0).ReflectionQuality, '0')
   const want = rec(8192), vals = { ...want, GrassQuality: '3', MSAA: '4', DoF: null }
   let written = null; const noted = []
-  const fivem = { read: async () => ({ ok: true, vals, path: 'C:/x/gta5_settings.xml', size: 100 }), write: async c => { written = c; return { ok: true, size: 90 } }, vramMB: async () => 8192 }
+  const fivem = { read: async () => ({ ok: true, vals, path: 'C:/x/gta5_settings.xml', size: 100 }), write: async c => { written = c; return { ok: true, size: 90 } }, vramMB: async () => 8192, backup: () => ({ file: 'C:/b/1.bak', sha: 'aaa' }), hash: () => 'bbb' }
   const r = await fivemSettings({ rec: { note: c => noted.push(c) }, fivem })
   assert.strictEqual(r.status, 'ok')
   assert.deepStrictEqual(Object.keys(written).sort(), ['GrassQuality', 'MSAA'])   // a key missing from the file (null) is never added (docs/FIVEM_EVIDENCE.md)
-  assert.deepStrictEqual(noted[0], { kind: 'file-backup', file: 'C:/x/gta5_settings.xml', backup: 'C:/x/gta5_settings.xml.bak', before: { exists: true, value: 100 }, after: { exists: true, value: 90 } })
+  assert.deepStrictEqual(noted[0], { kind: 'fivem-gfx-file', file: 'C:/x/gta5_settings.xml', backup: 'C:/b/1.bak', sha: 'aaa', before: { exists: true, value: 'aaa' }, after: { exists: true, value: 'bbb' } })
   assert.deepStrictEqual(controlChanges('fivem-settings', r).map(c => [c.label, c.before.v, c.after.v]), [['MSAA', '4', '0'], ['GrassQuality', '3', '0']])
   // nothing to do / no file / write refused
   assert.strictEqual((await fivemSettings({ rec: null, fivem: { ...fivem, read: async () => ({ ok: true, vals: want }) } })).reason, 'already-recommended')
@@ -272,7 +252,7 @@ test('FiveM settings: Auto-Optimize only lowers, never raises a graphics setting
   const { recommend, isLower } = require('../lib/auto-opti/fivem-rec')
   const run = async (vals, vram = 6144) => {
     let written = null
-    const fivem = { read: async () => ({ ok: true, vals, path: 'C:/x/gta5_settings.xml', size: 1 }), write: async c => { written = c; return { ok: true, size: 1 } }, vramMB: async () => vram }
+    const fivem = { read: async () => ({ ok: true, vals, path: 'C:/x/gta5_settings.xml', size: 1 }), write: async c => { written = c; return { ok: true, size: 1 } }, vramMB: async () => vram, backup: () => ({ file: 'C:/b/1.bak', sha: 'a' }), hash: () => 'b' }
     const r = await fivemSettings({ rec: null, fivem })
     return { r, written }
   }

@@ -302,7 +302,6 @@ async function _updateSystemContext() {
           hideToTray('game')
           sendLog({ msg: `Game detected (${_systemContext.gameName || 'game'}): Jylli Tool hidden to the tray. Open it from the tray icon.`, level: 'info', ts: new Date().toLocaleTimeString() })
         }
-        if (settings.gameAutoOptimize) _triggerGameAutoOptimize()
         // Auto-open FiveM HUD if the detected game is FiveM/GTA5 and setting is enabled
         const gName = (_systemContext.gameName || '').toLowerCase()
         if (settings.fivemHudEnabled && (gName.includes('fivem') || gName.includes('gta') || gName.includes('citizen'))) {
@@ -375,14 +374,6 @@ function startContextDetector() {
 
 function stopContextDetector() {
   if (_contextDetectorTimer) { clearInterval(_contextDetectorTimer); _contextDetectorTimer = null }
-}
-
-function _triggerGameAutoOptimize() {
-  // Silent gaming run — only tier-1 gaming + latency + input tweaks
-  const gamingIds = Object.entries(TWEAKS)
-    .filter(([, t]) => t.safetyTier === 1 && (t.gamerImpact === 'high') && ['gaming','latency','input','gpu','cpu'].includes(t.category))
-    .map(([id]) => id)
-  debugLog('[game-auto-optimize] disabled: automatic silent tweaks are not applied; ' + gamingIds.length + ' candidates')
 }
 
 // ─── Discord Rich Presence wiring ─────────────────────────────────────────────
@@ -3204,6 +3195,7 @@ ipcMain.handle('check-lghub', async () => {
 // lib/fivem/graphics.js (keys already in the file, values validated) and keeps the .bak the control journals.
 const FvGfx = require('./lib/fivem/graphics')
 const fivemSettingsPath = () => path.join(process.env.APPDATA || '', 'CitizenFX', 'gta5_settings.xml')
+const aoBackupDir = () => path.join(app.getPath('userData'), 'auto-opti-backups')
 async function fivemWriteSettingsCore(changes) {
   const file = fivemSettingsPath()
   let text; try { text = fs.readFileSync(file, 'utf8') } catch { return { ok: false, reason: 'no-file' } }
@@ -3273,10 +3265,7 @@ const autoOptiUndoHandlers = {
     },
     restore: async c => aoDisplay.setOk((await runPS(aoDisplay.setScript(c.device, { w: c.w, h: c.h, hz: Number(c.before.value) }, 'persist'), 15000)).out),
   },
-  'file-backup': {
-    read: async c => { try { return { exists: true, value: fs.statSync(c.file).size } } catch { return { exists: false } } },
-    restore: async c => { try { fs.copyFileSync(c.backup, c.file); return true } catch { return false } },
-  },
+  ...require('./lib/auto-opti/undo-handlers').fileHandlers({ fs, path, settingsFile: () => fivemSettingsPath(), backupDir: () => aoBackupDir() }),
 }
 // Undo handlers for the Power tab: a removed plan comes back from its export, a disarmed wake device is armed again.
 const powerUndoHandlers = {
@@ -3790,6 +3779,7 @@ const AoControls = require('./lib/auto-opti/controls')
 const AoRunLib = require('./lib/auto-opti/run')
 const AoMetrics = require('./lib/auto-opti/metrics')
 const AoVerify = require('./lib/auto-opti/verify')
+const AoUndo = require('./lib/auto-opti/undo-handlers')
 const AO_SCAN_TTL_MS = 10 * 60 * 1000
 let _aoScan = null          // { scanId, profile, at }
 let _aoScanning = false
@@ -3846,9 +3836,11 @@ function aoRunner() {
     appendChangelog: entry => { const log = loadChangelog(); log.unshift({ ...entry, ts: new Date().toISOString() }); if (log.length > 200) log.splice(200); saveChangelog(log) },
     log: (msg, level, source) => aoSend('log', { msg, level, ts: new Date().toLocaleTimeString(), source }),
     confirmMs: 15000,
-    controlDeps: { fivem: {
+    controlDeps: { env: process.env, fivem: {
       read: async () => { const p = fivemSettingsPath(); try { const raw = fs.readFileSync(p, 'utf8'); const g = FvGfx.read(raw); return g.structure ? { ok: true, vals: g.values, path: p, size: Buffer.byteLength(raw) } : { ok: false } } catch { return { ok: false } } },
       write: changes => fivemWriteSettingsCore(changes),
+      backup: () => AoUndo.backupFile({ fs, path, file: fivemSettingsPath(), dir: aoBackupDir(), name: 'gta5_settings' }),
+      hash: () => AoUndo.sha1(fs, fivemSettingsPath()),
       vramMB: async () => (cachedSysInfo && cachedSysInfo.vramMB) || 0,
     } },
   })
@@ -3936,7 +3928,6 @@ ipcMain.handle('auto-opti-run', async (_, req) => {
 })
 ipcMain.handle('auto-opti-confirm', (_, req) => aoRunner().confirm(aoStr(req && req.stepId, 80), !!(req && req.keep)))
 ipcMain.handle('auto-opti-stop', () => aoRunner().stop())
-ipcMain.handle('auto-opti-metrics', async (_, req) => AoMetrics.snapshot({ runPS }, { sampleCpu: !!(req && req.sampleCpu) }))
 ipcMain.handle('auto-opti-undo', async (_, req) => {
   const batchId = aoStr(req && req.batchId, 24)
   if (!batchId) return { ok: false, reason: 'bad-request' }
@@ -3980,183 +3971,6 @@ ipcMain.handle('auto-opti-verify', async () => {
   try { homeSvc().noteVerify(st) } catch {}    // Home's Proof Ledger keeps the boot before/after after this result is dismissed
   return { ...st, rows: AoMetrics.diff(pv.metricsBefore, metricsAfter) }
 })
-
-let _autoOptiRunning = false
-ipcMain.handle('run-auto-opti', async (_, sysInfo) => {
-  if (_autoOptiRunning) return { ok: false, aborted: true, reason: 'already-running' }
-  _autoOptiRunning = true
-  const batchId = require('crypto').randomBytes(6).toString('hex')
-  try { return await journalSvc().withContext({ via: sysInfo?.via === 'spw' ? 'spw' : 'auto-opti', batchId }, () => runAutoOptiInner(sysInfo, batchId)) } finally { _autoOptiRunning = false }
-})
-let _dAutoTask = 0
-async function runAutoOptiInner(sysInfo, batchId = null) {
-  const t = discordTaskBegin('auto-opti')
-  _dAutoTask = t
-  try { return await runAutoOptiBody(sysInfo, batchId) } finally { discordTaskEnd(t) }
-}
-async function runAutoOptiBody(sysInfo, batchId = null) {
-  const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
-  const progress = (step, total, label, id = '', status = 'running') => mainWindow?.webContents.send('auto-opti-progress', { step, total, label, id, status })
-
-  const runMode = sysInfo?.runMode || 'smart'
-
-  // Block deep clean while a game is running
-  if (runMode === 'deep' && _systemContext.gameRunning) {
-    return { ok: false, aborted: true, reason: 'game-running' }
-  }
-
-  send('◆ Auto-Optimization started', 'head')
-  progress(0, 1, 'Creating Restore Point…')
-  const rp = await createRestorePointInternal(send)
-  if (!rp.ok) {
-    send('✗ Aborting — no tweaks were applied. Fix the restore point issue and try again.', 'err')
-    progress(0, 1, 'Aborted — restore point failed')
-    return { ok: false, aborted: true, reason: rp.reason }
-  }
-
-  // If the wizard passed a selectedTweaks list, run only those via TWEAKS registry.
-  // If runMode is provided but no selectedTweaks, build the plan automatically.
-  // Fall back to the legacy buildAutoOptiSteps for backwards compatibility.
-  let selected = sysInfo?.selectedTweaks
-  if ((!selected || selected.length === 0) && runMode !== 'smart') {
-    const plan = buildRunPlan(runMode, _systemContext, sysInfo)
-    selected = plan.map(p => p.id)
-  }
-
-  // Backend premium enforcement — strip premium-only tweak IDs for free users.
-  // Extend PREMIUM_AOM_PREFIXES when Advanced tweaks are added to AOM.
-  const PREMIUM_AOM_PREFIXES = ['fivem-']
-  if (selected && !requiresPremium('run-auto-opti-premium-check')) {
-    const before = selected.length
-    selected = selected.filter(id => !PREMIUM_AOM_PREFIXES.some(p => id.startsWith(p)))
-    if (selected.length < before) {
-      send('  [tier] Premium tweaks stripped — upgrade to Premium to apply FiveM tweaks', 'warn')
-    }
-  }
-
-  // Server-side guard: whatever the renderer sends, automatic runs never include actions, DNS choices or tier-3 (security-reducing) tweaks.
-  if (Array.isArray(selected)) {
-    const before = selected.length
-    selected = selected.filter(id => typeof id === 'string' && hasTweak(id) && !isPlanExcluded(id) && (TWEAKS[id].safetyTier ?? 3) < 3)
-    if (selected.length < before) send(`  [safety] ${before - selected.length} tweak(s) removed from the plan (unknown, manual-only or expert-tier)`, 'warn')
-  }
-
-  const failedTasks = []
-  const appliedIds = [], alreadyIds = [], skippedIds = []
-  { const s = loadSettings(); s.lastRestorePointAt = Date.now(); saveSettings(s) }
-  const taskTimeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error(`Timed out after ${ms / 1000}s`)), ms))
-  // A timed-out tweak keeps running in the background; give it a bounded grace period so two tweaks never overlap.
-  const runTask = async (fn, label) => {
-    const p = Promise.resolve().then(fn)
-    try { return await Promise.race([p, taskTimeout(30000)]) } catch (e) {
-      if (/Timed out/.test(e.message)) {
-        send(`    ${label} is slow — waiting for it to finish before continuing…`, 'warn')
-        await Promise.race([p.catch(() => {}), new Promise(r => setTimeout(r, 90000))])
-      }
-      throw e
-    }
-  }
-  if (selected && Array.isArray(selected) && selected.length > 0) {
-    for (let i = 0; i < selected.length; i++) {
-      const id = selected[i]
-      const tweak = TWEAKS[id]
-      const label = tweak?.name || id
-      progress(i + 1, selected.length, label, id, 'running')
-      discordTaskProgress(_dAutoTask, { step: i + 1, total: selected.length })
-      send(`  [${i+1}/${selected.length}] ${id}`, 'info')
-      if (tweak?.apply) {
-        try {
-          // If the tweak has a check() function, skip re-applying if already in effect
-          if (tweak.check) {
-            const alreadyApplied = await tweak.check(runPS).catch(() => false)
-            if (alreadyApplied) {
-              send(`    Already applied — skipping ${id}`, 'info')
-              progress(i + 1, selected.length, label, id, 'skipped')
-              alreadyIds.push(id)
-              continue
-            }
-          }
-          await runTask(() => invokeTweak(id, 'apply', (msg, lvl) => send(`    ${msg}`, lvl || 'ok')), id)
-          progress(i + 1, selected.length, label, id, 'ok')
-          appliedIds.push(id)
-        } catch (e) {
-          send(`    Skipped: ${e.message}`, 'warn')
-          progress(i + 1, selected.length, label, id, 'failed')
-          failedTasks.push({ id, reason: e.message })
-        }
-      } else {
-        send(`    No handler for ${id} — skipped`, 'warn')
-        progress(i + 1, selected.length, label, id, 'skipped')
-        skippedIds.push(id)
-      }
-    }
-  } else {
-    send('  [warn] Using legacy optimizer path — selectedTweaks was empty', 'warn')
-    const steps = buildAutoOptiSteps(sysInfo)
-    for (let i = 0; i < steps.length; i++) {
-      const { label, fn, id: stepId = '' } = steps[i]
-      progress(i + 1, steps.length, label, stepId, 'running')
-      send(`  [${i+1}/${steps.length}] ${label}`, 'info')
-      try {
-        await runTask(() => fn(send, runPS, runCmd, regAdd, regDelete), label)
-        progress(i + 1, steps.length, label, stepId, 'ok')
-      } catch (e) {
-        send(`    Skipped: ${e.message}`, 'warn')
-        progress(i + 1, steps.length, label, stepId, 'failed')
-        failedTasks.push({ id: stepId || label, reason: e.message })
-      }
-    }
-  }
-
-  // If any USB tweaks were applied, disable LGHUB service to prevent phantom HID re-registration
-  const usbTweaksApplied = (selected || []).some(id => id === 'usb-suspend')
-  if (usbTweaksApplied) {
-    send('  Checking for Logitech G HUB (phantom keyboard source)…', 'info')
-    await runPS(`
-      $svc = Get-Service -Name LGHUBUpdaterService -EA SilentlyContinue
-      if ($svc -and $svc.StartType -ne 'Disabled') {
-        Stop-Service  -Name LGHUBUpdaterService -Force -EA SilentlyContinue
-        Set-Service   -Name LGHUBUpdaterService -StartupType Disabled -EA SilentlyContinue
-      }
-      Get-Process -Name lghub,lghub_system_tray,lghub_updater,lghub_agent -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue
-      Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'LGHUB' -EA SilentlyContinue
-    `).catch(() => {})
-  }
-
-  if (failedTasks.length > 0) {
-    send(`⚠ ${failedTasks.length} tweak(s) failed: ${failedTasks.map(f => f.id).join(', ')}`, 'warn')
-  }
-  send('✓ Auto-Optimization complete! Reboot recommended.', 'ok')
-  progress(999, 999, 'Complete!', '', 'ok')
-
-  // Analytics
-  const tweakCount     = selected?.length || 0
-  const includedFiveM  = (selected || []).some(id => id.startsWith('fivem-'))
-  sessionTweaksCount  += tweakCount
-  return { ok: true, failedTasks, failed: failedTasks, appliedIds, alreadyIds, skippedIds, restorePointName: 'JylliTool_AutoOpti', batchId }
-}
-
-// Curated baseline used when no explicit tweak list is passed. Ids only: every step runs through invokeTweak(), i.e. exactly the same
-// (fixed, snapshot-aware) code as the manual Apply buttons — the old inline copies had their own bugs.
-function buildAutoOptiSteps(si) {
-  const gpu = (si?.gpu || '').toLowerCase()
-  const hwschedSafe = ['nvidia', 'rtx', 'gtx', 'rx 6', 'rx 7', 'rx 9', 'arc'].some(k => gpu.includes(k))
-  const cpu = (si?.cpu || '').toLowerCase()
-  const ids = ['game-dvr', 'visual-effects', 'mmcss']
-  if (hwschedSafe) ids.push('gpu-hwsch')
-  ids.push('cpu-parking', 'ntfs', 'msi-mode', 'disable-wpad', 'disable-netbios')
-  if (!si?.isWifi) ids.push('net-throttling', 'tcp-stack', 'qos-reserve')
-  ids.push('explorer-perf', 'win-tips', 'priority-sep')
-  if (!si?.isLaptop) ids.push(...(cpu.includes('amd') ? ['amd-power-plan'] : cpu.includes('intel') ? ['intel-power-plan'] : []))
-  if (si?.nvme) ids.push('nvme-latency')
-  if (si?.ramGB >= 16) ids.push('sysmain')
-  ids.push('telemetry')
-  if (!si?.isLaptop) ids.push('power-throttling')
-  ids.push('disable-background-apps', 'disable-mouse-accel', 'disable-delivery-opt', 'disable-auto-maintenance')
-  if (!si?.isLaptop) ids.push('usb-suspend', 'pcie-power')
-  ids.push('nic-interrupt-mod', 'nic-flow-control', 'nic-energy-efficient')
-  return ids.filter(id => hasTweak(id)).map(id => ({ id, label: TWEAKS[id].name || id, fn: send => invokeTweak(id, 'apply', send) }))
-}
 
 // ─── Individual tweak registry ────────────────────────────────────────────────
 // Each tweak has apply/restore functions

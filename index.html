@@ -923,14 +923,6 @@ async function init(isPremium = false) {
     setTimeout(hide, 1050)
   }
 
-  api.offAutoOptiProgress()
-  api.onAutoOptiProgress(({ step, total, label, id, status }) => {
-    if (window._aomProgressHandler) { window._aomProgressHandler({ step, total, label, id, status }); return }
-    const bar = document.getElementById('auto-opti-bar')
-    const statusEl = document.getElementById('auto-opti-status')
-    if (bar) bar.style.width = `${(step/total)*100}%`
-    if (statusEl) statusEl.textContent = `[${step}/${total}] ${label}`
-  })
   api.offDeviceRemoveProgress?.()
 
   // Start detection — IPC events from it resolve each stepPromise with real data.
