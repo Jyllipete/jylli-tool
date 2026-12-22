@@ -240,7 +240,8 @@ async function _updateSystemContext() {
     const snap = await processSnapshot(3000)
     if (!snap.ok) return
     const psLines = [...snap.exes]
-    if (uiWanted()) _pathScanMaybe()
+    const light = !uiWanted()   // hidden in the tray: no install paths, no RAM/CPU readings
+    if (!light) _pathScanMaybe()
     const currentExes = new Set(psLines.filter(l => !l.startsWith('@@')))
 
     // Only do the expensive lookup if the process list changed
