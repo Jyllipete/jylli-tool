@@ -30,7 +30,6 @@
     startInTray: v => root.settingsToggleStartInTray(v),
     hideOnGame: v => root.settingsToggleHideOnGame(v),
     applyMode: v => { settings.applyMode = v; if (v === 'immediate' && root.JylliStage && JylliStage.count) JylliStage.discard(); return save() },
-    advancedMode: v => { if (!!settings.advancedMode !== v) root.toggleAdvancedMode(); return { ok: true } },
     theme: v => { settings.theme = v; root.applyTheme(v); return save() },
     colorScheme: v => root.settingsSetScheme(v),
     motionMode: v => root.settingsSetMotionMode(v),
@@ -186,7 +185,7 @@
 
 
     const BODY = {
-      general: h => V.group(rows(['language', 'startAtLogin', 'startInTray', 'hideOnGame'], h)) + V.group(rows(['applyMode', 'advancedMode'], h)),
+      general: h => V.group(rows(['language', 'startAtLogin', 'startInTray', 'hideOnGame'], h)) + V.group(rows(['applyMode'], h)),
       appearance: h => {
         const parts = []
         if (!h || h.has('theme')) parts.push(`<div class="st-block"><div class="st-block-h"><span class="st-name">${esc(T('theme'))}</span><span class="st-desc">${esc(T('themeHint'))}</span></div>${V.themes(ctx, settings.theme || 'jylli')}</div>`)

@@ -64,7 +64,7 @@
       <span id="cmd-input-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-search"/></svg></span>
       <input id="cmd-input" type="text" data-i18n-placeholder="cmdSearchPlaceholder" placeholder="Search pages, tweaks, actions…" autocomplete="off"
         oninput="cmdFilter(this.value)" onkeydown="cmdKeydown(event)">
-      <span id="cmd-kbd-hint">ESC to close</span>
+      <span id="cmd-kbd-hint" data-i18n="cmdEscHint">ESC to close</span>
     </div>
     <div id="cmd-results"></div>
     <div id="cmd-footer">
@@ -85,8 +85,8 @@
     <div id="update-banner-text">
       <span id="update-banner-title">Update available</span>
       <span id="update-banner-sub">
-        A new version of Jylli Tool is ready to download.
-        <button id="update-banner-whats-new" onclick="showWhatsNew(_pendingUpdateVersion)">See what's new →</button>
+        <span id="update-banner-text-ready" data-i18n="updReady">A new version of Jylli Tool is ready to download.</span>
+        <button id="update-banner-whats-new" onclick="showWhatsNew(_pendingUpdateVersion)" data-i18n="updWhatsNew">See what's new</button>
       </span>
     </div>
     <div id="update-banner-actions">
@@ -94,8 +94,8 @@
         <div id="update-progress-bar"></div>
         <span id="update-progress-pct">0%</span>
       </div>
-      <button id="update-btn-download" onclick="startUpdateDownload()">⬇ Download</button>
-      <button id="update-btn-install" onclick="api.installUpdate()">↺ Restart &amp; Install</button>
+      <button id="update-btn-download" onclick="startUpdateDownload()" data-i18n="updDownload">Download</button>
+      <button id="update-btn-install" onclick="api.installUpdate()" data-i18n="updInstall">Restart and install</button>
       <button id="update-btn-dismiss" onclick="document.getElementById('update-banner').style.display='none'">✕</button>
     </div>
   </div>
@@ -106,10 +106,10 @@
   <div class="u-dflex-aicenter-gap12px-maxw900px-m0auto">
     <span class="u-fs18px-cwarning-shrink0">⚠</span>
     <div class="u-flex1-fs11px-ctext">
-      <strong class="u-cwhite">Antivirus detected — add an exclusion for best performance.</strong>
-      <span class="u-cgray-ml6px">Jylli Tool's hardware monitoring tools may be flagged or slowed by your AV. Add <code class="u-bgffffff18-p1px4px-br3px">%LOCALAPPDATA%\Programs\Jylli Tool</code> to exclusions.</span>
+      <strong class="u-cwhite" data-i18n="avTipTitle">Antivirus detected: add an exclusion for best performance.</strong>
+      <span class="u-cgray-ml6px"><span data-i18n="avTipBody">Your antivirus may flag or slow Jylli Tool’s hardware monitoring. Add this folder to its exclusions:</span> <code class="u-bgffffff18-p1px4px-br3px">%LOCALAPPDATA%\Programs\Jylli Tool</code></span>
     </div>
-    <button class="btn btn-ghost btn-sm u-shrink0" onclick="dismissAvTip()">Got it</button>
+    <button class="btn btn-ghost btn-sm u-shrink0" onclick="dismissAvTip()" data-i18n="btnGotIt">Got it</button>
   </div>
 </div>
 
@@ -290,50 +290,6 @@
   </div>
 </div>
 
-<!-- Advanced Mode Intro Overlay -->
-<div id="advanced-intro-overlay" class="modal-overlay u-zindexz-modal-backdrop">
-  <div class="modal modal-sm">
-    <div class="u-dflex-aicenter-gap10px-mb14px">
-      <div class="u-w34px-h34px-brr-md-bgaccent-muted--d2lkdg"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-settings"/></svg></div>
-      <div class="u-flex1-minw0">
-        <div class="u-dflex-aicenter-gap8px">
-          <span data-i18n="settingsAdvanced" class="u-fs15px-fw700-ctext-primary">Advanced Mode</span>
-          <span class="badge">ADVANCED</span>
-        </div>
-        <div data-i18n="advIntroSubtitle" class="u-fs11px-ctext-secondary-mt2px">Unlocks 4 extra tools hidden by default</div>
-      </div>
-    </div>
-    <div class="u-h1px-bgborder-subtle-mb14px"></div>
-    <div class="u-dflex-fdcolumn-gap10px-mb14px">
-      <div class="adv-feat-row">
-        <div class="adv-feat-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-task_list_ltr"/></svg></div>
-        <div><div class="adv-feat-name">Process Manager</div><div class="adv-feat-desc" data-i18n="advIntroProcessManagerDesc">View and terminate running processes</div></div>
-      </div>
-      <div class="adv-feat-row">
-        <div class="adv-feat-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-data_trending"/></svg></div>
-        <div><div class="adv-feat-name">Latency Monitor</div><div class="adv-feat-desc" data-i18n="advIntroLatencyMonitorDesc">Live DPC/ISR latency chart</div></div>
-      </div>
-      <div class="adv-feat-row">
-        <div class="adv-feat-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-live"/></svg></div>
-        <div><div class="adv-feat-name">Ping Test</div><div class="adv-feat-desc" data-i18n="advIntroPingTestDesc">Test latency to game servers worldwide</div></div>
-      </div>
-      <div class="adv-feat-row">
-        <div class="adv-feat-icon warn"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-developer_board"/></svg></div>
-        <div><div class="adv-feat-name">BIOS Tuner</div><div class="adv-feat-desc" data-i18n="advIntroBiosTunerDesc">Read and write BIOS/UEFI settings directly from Windows</div></div>
-      </div>
-    </div>
-    <div class="tip warning u-mb14px">
-      <svg class="j-ic tip-icon" aria-hidden="true" focusable="false"><use href="#ji-warning"/></svg>
-      <span data-i18n="advIntroBiosWarning">BIOS Tuner requires care — incorrect settings can prevent your PC from booting.</span>
-    </div>
-    <label class="u-dflex-aicenter-gap7px-curpointer-m-zglzcg">
-      <input type="checkbox" id="adv-intro-dont-show" class="u-accentcoloraccent-curpointer">
-      <span data-i18n="advIntroDontShow">Don't show this again</span>
-    </label>
-    <button class="btn btn-primary u-w100pct" onclick="closeAdvancedIntro()" data-i18n="btnGotIt">Got it</button>
-  </div>
-</div>
-
 <!-- Batch progress modal -->
 <div id="batch-progress-modal">
   <div class="modal-sheet u-w460px-maxw95vw-p24px">
@@ -341,7 +297,7 @@
       <div class="u-w36px-h36px-br9px-bgrgba-b1pxsolid-d2lkdg"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-rocket"/></svg></div>
       <div class="u-flex1">
         <div id="bpm-title" class="u-fs14px-fw800-cwhite">Applying tweaks…</div>
-        <div id="bpm-sub" class="u-fs11px-cmuted">Please wait</div>
+        <div id="bpm-sub" class="u-fs11px-cmuted" data-i18n="pleaseWait">Please wait</div>
       </div>
       <button id="bpm-close" onclick="document.getElementById('batch-progress-modal').style.display='none'" onmouseenter="this.style.background = 'rgba(255,255,255,0.1)'" onmouseleave="this.style.background='rgba(255,255,255,0.05)'"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg> Close</button>
     </div>
@@ -440,7 +396,6 @@
         <button class="j-menu-item" role="menuitem" onclick="showWhatsNew()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-star"/></svg><span data-i18n="topWhatsNew">What's New</span></button>
         <button class="j-menu-item" role="menuitem" onclick="showBugReport()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-bug"/></svg><span data-i18n="topReportBug">Report a bug</span></button>
         <button class="j-menu-item" role="menuitem" onclick="toggleLogPane()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-window_console"/></svg><span data-i18n="shellActivity">Activity log</span></button>
-        <button class="j-menu-item" role="menuitem" id="adv-toggle-btn" onclick="toggleAdvancedMode()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-settings"/></svg><span data-i18n="shellAdvanced">Advanced mode</span></button>
       </div>
     </div>
     <div class="j-winbtns">
@@ -472,12 +427,12 @@
   </footer>
 
   <!-- Activity drawer (replaces the old bottom log pane; #log-output is unchanged) -->
-  <aside class="j-drawer" id="log-pane" aria-label="Activity log">
+  <aside class="j-drawer" id="log-pane" aria-label="Activity log" data-i18n-aria="shellActivity">
     <div class="j-drawer-head">
       <span data-i18n="logTitle">Activity</span>
       <span class="j-hstack">
         <button class="j-btn j-btn-ghost j-btn-sm" id="log-clear" onclick="clearLog()" data-i18n="logClear">Clear</button>
-        <button class="j-btn j-btn-ghost j-btn-icon j-btn-sm" id="log-toggle-btn" onclick="toggleLogPane()" aria-label="Close"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
+        <button class="j-btn j-btn-ghost j-btn-icon j-btn-sm" id="log-toggle-btn" onclick="toggleLogPane()" aria-label="Close" data-i18n-aria="close"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-dismiss"/></svg></button>
       </span>
     </div>
     <div class="j-drawer-body" id="log-output"></div>
@@ -1148,7 +1103,8 @@ async function init(isPremium = false) {
       if (entry?.items?.length) {
         const sub = document.getElementById('update-banner-sub')
         const span = document.createElement('span')
-        span.textContent = `${entry.items.length} improvements`
+        const n = entry.items.length
+        span.textContent = tUI(n === 1 ? 'updImprovements_1' : 'updImprovements').replace('{n}', n) + ' '
         sub.prepend(span)
       }
     }).catch(() => {})
@@ -1351,7 +1307,6 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); openShortcutSheet() }
   if (e.key === 'Escape' && document.getElementById('shortcuts-modal')?.classList.contains('j-open')) closeShortcutSheet()
   if (e.key === 'Escape' && document.getElementById('cmd-palette-overlay').classList.contains('open')) closeCmdPalette()
-  if (e.key === 'Escape' && document.getElementById('advanced-intro-overlay').classList.contains('open')) closeAdvancedIntro()
 })
 
 // ─── Premium tier helpers ──────────────────────────────────────────────────────
@@ -1484,25 +1439,7 @@ function initPersonalization() {
   if (theme !== settings.theme || 'accentColor' in settings) { settings.theme = theme; delete settings.accentColor; api.saveSettings(settings).catch(() => {}) }
   applyTheme(theme)
   applyMotionMode(settings.motionMode || 'default')
-  initAdvancedMode()
   initLanguage()
-}
-
-function initAdvancedMode() {
-  document.getElementById('adv-toggle-btn')?.classList.toggle('adv-on', !!settings.advancedMode)
-}
-
-function toggleAdvancedMode() {
-  const btn = document.getElementById('adv-toggle-btn')
-  const isOn = !settings.advancedMode
-  if (btn) btn.classList.toggle('adv-on', isOn)
-  settings.advancedMode = isOn
-  Shell.refresh()
-  api.saveSettings(settings)
-  window.JylliSettingsPage?.refresh()
-  if (isOn) {
-    if (!settings.advIntroSeen) _openModal('advanced-intro-overlay')
-  }
 }
 
 async function setLanguage(lang) {

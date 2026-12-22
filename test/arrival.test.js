@@ -52,9 +52,9 @@ test('useCaseMap maps the answers to the existing Auto-Optimize presets', () => 
 })
 
 test('comfortSettings: expert turns advanced mode on, the others do not', () => {
-  assert.deepStrictEqual(A.comfortSettings('safe'), { maxTier: 1, advancedMode: false })
-  assert.deepStrictEqual(A.comfortSettings('balanced'), { maxTier: 2, advancedMode: false })
-  assert.deepStrictEqual(A.comfortSettings('expert'), { maxTier: 3, advancedMode: true })
+  assert.deepStrictEqual(A.comfortSettings('safe'), { maxTier: 1 })
+  assert.deepStrictEqual(A.comfortSettings('balanced'), { maxTier: 2 })
+  assert.deepStrictEqual(A.comfortSettings('expert'), { maxTier: 3 })
   assert.strictEqual(A.comfortSettings('nope').maxTier, 2)
 })
 

@@ -29,7 +29,7 @@
     }
   }
 
-  const SWITCH_IDS = { startAtLogin: 'settings-startup-check', startInTray: 'settings-start-tray-check', hideOnGame: 'settings-hide-on-game-check', advancedMode: 'settings-adv-check' }
+  const SWITCH_IDS = { startAtLogin: 'settings-startup-check', startInTray: 'settings-start-tray-check', hideOnGame: 'settings-hide-on-game-check' }
   const SEG_ATTR = { applyMode: 'data-applymode', colorScheme: 'data-scheme', 'discordPresence.detail': 'data-dp-detail', 'discordPresence.whenHidden': 'data-dp-hidden' }
 
   V.switchCtl = function (c, e, value, disabled) {

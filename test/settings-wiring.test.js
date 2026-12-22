@@ -23,7 +23,7 @@ test('every setting has a writer in the page, and the writers exist', () => {
   const SC = require('../lib/settings/schema')
   const table = page.slice(page.indexOf('const APPLY = {'), page.indexOf('async function applyValue'))
   for (const e of SC.LIST) if (!e.presence) assert.match(table, new RegExp(`\\n    ${e.key}:`), e.key)
-  for (const m of table.matchAll(/root\.(settings[A-Za-z]+|setLanguage|toggleAdvancedMode|applyTheme)\b/g)) assert.match(html, new RegExp(`function ${m[1]}\\(`), m[1])
+  for (const m of table.matchAll(/root\.(settings[A-Za-z]+|setLanguage|applyTheme)\b/g)) assert.match(html, new RegExp(`function ${m[1]}\\(`), m[1])
 })
 
 test('the updater reports to the page and no longer calls itself', () => {

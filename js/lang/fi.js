@@ -331,15 +331,15 @@ pfFailed:'Skannaus epäonnistui.', saveError:'Tiedostoa ei voitu tallentaa.',
       'sensorKey_net.tx':'Verkon lähetys',
       metricNA:'Ei saatavilla', metricNeedsDriver:'vaatii laitteisto-ajurin', metricNotSupported:'laite ei raportoi tätä', metricNoSensor:'ei anturilähdettä', metricStale:'ei lukemaa useaan sekuntiin', metricPremium:'Premium-ominaisuus', metricFrom:'Lähde:', metricAgo:'sitten',
       motionModeDesc:'Säätää kaikkien siirtymien ja animaatioiden nopeuden',
-      settingsAdvanced:'Lisätila',
-      settingsAdvancedDesc:'Avaa lukitut työkalut: Prosessienhallinta, Viivemonitori, Ping-testi ja BIOS-säätäjä',
-      advIntroSubtitle:'Avaa 4 lisätyökalua, jotka ovat oletuksena piilossa',
-      advIntroProcessManagerDesc:'Tarkastele ja lopeta käynnissä olevia prosesseja',
-      advIntroLatencyMonitorDesc:'Reaaliaikainen DPC/ISR-viivekaavio',
-      advIntroPingTestDesc:'Testaa viive pelipalvelimille ympäri maailmaa',
-      advIntroBiosTunerDesc:'Lue ja kirjoita BIOS/UEFI-asetuksia suoraan Windowsista',
-      advIntroBiosWarning:'BIOS-säätäjä vaatii huolellisuutta — väärät asetukset voivat estää PC:n käynnistymisen.',
-      advIntroDontShow:'Älä näytä tätä uudelleen',
+      
+      
+      
+      
+      
+      
+      
+      
+      
       settingsAnalytics:'Anonyymi käyttötilasto',
       settingsAnalyticsDesc:'Lähetä anonyymiä istuntodataa Jylli Toolin kehittämisen tueksi (oletuksena pois)',
       analyticsConsentTitle:'Auta kehittämään Jylli Toolia?',
@@ -449,7 +449,7 @@ pfFailed:'Skannaus epäonnistui.', saveError:'Tiedostoa ei voitu tallentaa.',
       // General Tweaks — section group titles
       gsFreedT:'Game Shield vapautti {mb} Mt RAMia', gsFreedB:'Pysäytettiin {n} taustaprosessia tämän session aikana',
 dlApplyProfT:'Ota profiili käyttöön: {name}', dlApplyProfB:'Tämä ottaa käyttöön {n} säätöä profiilista "{name}".', dlApplyAll:'Ota kaikki käyttöön', dlCloneT:'Kopioi profiili', dlCloneB:'Uusi nimi kopiolle: <strong>"{name}"</strong>:', dlClone:'Kopioi', dlCopySuffix:'(kopio)', dlRenameT:'Nimeä profiili uudelleen', dlRenameB:'Uusi nimi: <strong>"{name}"</strong>:', dlRename:'Nimeä', 
-      abClose:'Sulje', abAdvanced:'Laajennettu tila', abWhatsNew:'Uutta', abBugReport:'Ilmoita virheestä', abToggleLog:'Näytä/piilota loki', abDelete:'Poista', abRebootNow:'Käynnistä uudelleen nyt',
+      abClose:'Sulje', abWhatsNew:'Uutta', abBugReport:'Ilmoita virheestä', abToggleLog:'Näytä/piilota loki', abDelete:'Poista', abRebootNow:'Käynnistä uudelleen nyt',
 tkOpFailed:'Toiminto epäonnistui.', tkProfNotFound:'Profiilia ei löytynyt', tkProfApplied:'Profiili otettu käyttöön', tkProfAppliedMsg:'{applied} säätöä otettu käyttöön{failedPart}', tkFailedPart:', {failed} epäonnistui', tkProfDeletedT:'Profiili poistettu', tkProfDeletedWarn:'Profiilin säätöjä EI palautettu automaattisesti. Käytä Muutosloki-välilehteä peruaksesi ne yksitellen.', tkProfDeleted:'Profiili poistettu', tkCloneFail:'Kopiointi epäonnistui', tkProfCloned:'Profiili kopioitu', tkProfClonedMsg:'"{name}" luotu', tkRenameFail:'Nimeäminen epäonnistui', tkProfRenamed:'Profiili nimetty uudelleen', tkProfExported:'Profiili viety', tkProfExportedMsg:'Tallennettu työpöydälle: {file}', tkExportFailLow:'Vienti epäonnistui', tkImportFailLow:'Tuonti epäonnistui', tkInvalidProfFile:'Virheellinen profiilitiedosto', tkProfImported:'Profiili tuotu', tkProfImportedMsg:'"{name}" lisätty profiileihisi', tkAdminReq:'Vaatii järjestelmänvalvojan oikeudet', tkAdminReqMsg:'Auto-Optimize vaatii järjestelmänvalvojan oikeudet. Käynnistä uudelleen järjestelmänvalvojana.', tkError:'Virhe', tkReapplied:'Otettu uudelleen käyttöön {n} säätöä', healthTitle:'{n} optimointia ei ole enää voimassa', healthTitle_1:'1 optimointi ei ole enää voimassa', healthBody:'Otettu aiemmin käyttöön, mutta Windows-asetus ei ole enää voimassa. Windows-päivitys, ajuri tai muu ohjelma voi muuttaa sen.<br><br><b>{names}</b><br><br>Otetaanko uudelleen käyttöön?', healthApply:'Ota uudelleen käyttöön', healthOk:'✓ Kaikki tarkistetut optimoinnit ({n}) ovat yhä voimassa', healthOff:'⚠ Optimointeja, jotka eivät ole enää voimassa: {n}', healthUnknown:'{n} ei voitu tarkistaa', 
       genCollapseSection:'Pienennä osio', 
       genRebootBarLabel:'{n} säätöä vaatii uudelleenkäynnistyksen',
@@ -2262,3 +2262,4 @@ Object.assign(LANG.fi.concierge, {
 
 Object.assign(LANG.fi.ui, {"ramCleanedTitle":"RAM siivottu","ramFreeNow":"{mb} MB vapaana nyt","ramStandbyCleared":"Valmiustilaluettelo tyhjennetty","ramCleanFailed":"RAM-muistin siivous epäonnistui","ramNeedsAdmin":"Käynnistä Jylli Tool järjestelmänvalvojana","trayPulseOn":"Pulse päällä","trayPulseOff":"Pulse pois","trayPulseOnSub":"Käynnistetty ilmaisinalueelta ({preset})","trayPulseOffSub":"Pysäytetty ilmaisinalueelta"})
 Object.assign(LANG.fi.ui, {"ariaFpsDropTitle":"FPS putosi","ariaFpsDropMsg":"1 % low putosi arvoon {fps} FPS","wnVersion":"Versio","whatsNewUnavailable":"Julkaisutietoja ei voitu ladata"})
+Object.assign(LANG.fi.ui, {"cmdEscHint":"ESC sulkee","updReady":"Uusi Jylli Toolin versio on ladattavissa.","updWhatsNew":"Katso uudistukset","updDownload":"Lataa","updInstall":"Käynnistä uudelleen ja asenna","avTipTitle":"Virustorjunta havaittu: lisää poikkeus parhaan suorituskyvyn saamiseksi.","avTipBody":"Virustorjunta voi merkitä tai hidastaa Jylli Toolin laitteistoseurantaa. Lisää tämä kansio sen poikkeuksiin:","pleaseWait":"Odota hetki","updImprovements":"{n} parannusta.","updImprovements_1":"{n} parannus."})

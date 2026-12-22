@@ -112,7 +112,6 @@
 }
 .btn-ghost:hover::before { transform: translateX(0); }
 .btn-ghost:active { transform: scale(0.97); transition: transform var(--motion-press); }
-#adv-toggle-btn.adv-on { background: rgba(var(--pink-rgb),0.12); border-color: rgba(var(--pink-rgb),0.4); color: var(--c-accent-fg); }
 .btn { position: relative; overflow: hidden; }
 .tweak-row.toggle-bounce {
   animation: rowToggleBounce 0.18s var(--ease-spring) both;

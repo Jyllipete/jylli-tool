@@ -211,16 +211,6 @@ function showBugReport() {
 }
 function closeBugReport() { _closeModal('br-overlay') }
 
-function closeAdvancedIntro() {
-  const cb = document.getElementById('adv-intro-dont-show')
-  if (cb?.checked) { settings.advIntroSeen = true; saveSettingsDebounced() }
-  document.querySelectorAll('[data-advanced="true"]').forEach(el => {
-    el.classList.add('adv-pulse')
-    el.addEventListener('animationend', () => el.classList.remove('adv-pulse'), { once: true })
-  })
-  _closeModal('advanced-intro-overlay')
-}
-
 async function submitBugReport() {
   const title = document.getElementById('br-title').value.trim()
   const description = document.getElementById('br-desc').value.trim()
@@ -342,7 +332,7 @@ function _labelIconButtons(root) {
   scope.querySelectorAll('button:not([aria-label]), button[data-auto-label], a.btn[title]:not([aria-label])').forEach(b => {
     if (b.textContent.trim()) return
     const h = (b.getAttribute('onclick') || '') + ' ' + b.id
-    const key = /Close|closeBugReport|tweak-diff-modal/.test(h) ? 'abClose' : /toggleAdvancedMode/.test(h) ? 'abAdvanced' : /showWhatsNew/.test(h) ? 'abWhatsNew'
+    const key = /Close|closeBugReport|tweak-diff-modal/.test(h) ? 'abClose' : /showWhatsNew/.test(h) ? 'abWhatsNew'
       : /showBugReport/.test(h) ? 'abBugReport' : /toggleLogPane/.test(h) ? 'abToggleLog' : /DeleteBundle/.test(h) ? 'abDelete' : /genRebootNow/.test(h) ? 'abRebootNow' : null
     const label = key ? tUI(key) : b.getAttribute('title')
     if (label) { b.setAttribute('aria-label', label); b.setAttribute('data-auto-label', '1') }

@@ -310,15 +310,15 @@ pfFailed:'Scan failed.', saveError:'Could not save the file.',
       'sensorKey_net.tx':'Network upload',
       metricNA:'Not available', metricNeedsDriver:'needs the hardware driver', metricNotSupported:'not reported by this device', metricNoSensor:'no sensor source', metricStale:'no reading for several seconds', metricPremium:'Premium feature', metricFrom:'From', metricAgo:'ago',
       motionModeDesc:'Controls the speed of all transitions and animations',
-      settingsAdvanced:'Advanced Mode',
-      settingsAdvancedDesc:'Unlock Process Manager, Latency Monitor, Ping Test, and BIOS Tuner',
-      advIntroSubtitle:'Unlocks 4 extra tools hidden by default',
-      advIntroProcessManagerDesc:'View and terminate running processes',
-      advIntroLatencyMonitorDesc:'Live DPC/ISR latency chart',
-      advIntroPingTestDesc:'Test latency to game servers worldwide',
-      advIntroBiosTunerDesc:'Read and write BIOS/UEFI settings directly from Windows',
-      advIntroBiosWarning:'BIOS Tuner requires care — incorrect settings can prevent your PC from booting.',
-      advIntroDontShow:'Don\'t show this again',
+      
+      
+      
+      
+      
+      
+      
+      
+      
       settingsAnalytics:'Anonymous Usage Stats',
       settingsAnalyticsDesc:'Send anonymous session data to help improve Jylli Tool (off by default)',
       analyticsConsentTitle:'Help improve Jylli Tool?',
@@ -429,7 +429,7 @@ pfFailed:'Scan failed.', saveError:'Could not save the file.',
       // General Tweaks — section group titles
       gsFreedT:'Game Shield freed {mb}MB RAM', gsFreedB:'Stopped {n} background process(es) this session',
 dlApplyProfT:'Apply Profile: {name}', dlApplyProfB:'This will apply {n} tweaks from the "{name}" profile.', dlApplyAll:'Apply All', dlCloneT:'Clone Profile', dlCloneB:'New name for the copy of <strong>"{name}"</strong>:', dlClone:'Clone', dlCopySuffix:'(copy)', dlRenameT:'Rename Profile', dlRenameB:'New name for <strong>"{name}"</strong>:', dlRename:'Rename', 
-      abClose:'Close', abAdvanced:'Advanced mode', abWhatsNew:'What\'s new', abBugReport:'Report a bug', abToggleLog:'Toggle output log', abDelete:'Delete', abRebootNow:'Reboot now',
+      abClose:'Close', abWhatsNew:'What\'s new', abBugReport:'Report a bug', abToggleLog:'Toggle output log', abDelete:'Delete', abRebootNow:'Reboot now',
 tkOpFailed:'Operation failed.', tkProfNotFound:'Profile not found', tkProfApplied:'Profile applied', tkProfAppliedMsg:'{applied} tweaks applied{failedPart}', tkFailedPart:', {failed} failed', tkProfDeletedT:'Profile Deleted', tkProfDeletedWarn:'Tweaks from this profile were NOT reverted automatically. Use the Changelog tab to undo them individually.', tkProfDeleted:'Profile deleted', tkCloneFail:'Clone failed', tkProfCloned:'Profile cloned', tkProfClonedMsg:'"{name}" created', tkRenameFail:'Rename failed', tkProfRenamed:'Profile renamed', tkProfExported:'Profile exported', tkProfExportedMsg:'Saved to Desktop as {file}', tkExportFailLow:'Export failed', tkImportFailLow:'Import failed', tkInvalidProfFile:'Invalid profile file', tkProfImported:'Profile imported', tkProfImportedMsg:'"{name}" added to your profiles', tkAdminReq:'Administrator Required', tkAdminReqMsg:'Auto-Optimize needs Admin privileges. Relaunch as Administrator.', tkError:'Error', tkReapplied:'Re-applied {n} tweak(s)', healthTitle:'{n} optimizations are no longer active', healthTitle_1:'1 optimization is no longer active', healthBody:'Applied earlier, but the Windows setting is no longer in place. A Windows update, a driver or another program can change it.<br><br><b>{names}</b><br><br>Apply again?', healthApply:'Apply again', healthOk:'✓ All {n} checked optimizations are still active', healthOff:'⚠ {n} optimization(s) no longer active', healthUnknown:'{n} could not be checked', 
       genCollapseSection:'Collapse section', 
       genRebootBarLabel:'{n} tweak(s) need a reboot to take effect',
@@ -2080,3 +2080,4 @@ Object.assign(LANG.en.concierge, {
 
 Object.assign(LANG.en.ui, {"ramCleanedTitle":"RAM cleaned","ramFreeNow":"{mb} MB free now","ramStandbyCleared":"Standby list cleared","ramCleanFailed":"Cleaning RAM failed","ramNeedsAdmin":"Run Jylli Tool as administrator","trayPulseOn":"Pulse on","trayPulseOff":"Pulse off","trayPulseOnSub":"Started from the tray ({preset})","trayPulseOffSub":"Stopped from the tray"})
 Object.assign(LANG.en.ui, {"ariaFpsDropTitle":"FPS dropped","ariaFpsDropMsg":"1% low fell to {fps} FPS","wnVersion":"Version","whatsNewUnavailable":"The release notes could not be loaded"})
+Object.assign(LANG.en.ui, {"cmdEscHint":"ESC to close","updReady":"A new version of Jylli Tool is ready to download.","updWhatsNew":"See what's new","updDownload":"Download","updInstall":"Restart and install","avTipTitle":"Antivirus detected: add an exclusion for best performance.","avTipBody":"Your antivirus may flag or slow Jylli Tool’s hardware monitoring. Add this folder to its exclusions:","pleaseWait":"Please wait","updImprovements":"{n} improvements.","updImprovements_1":"{n} improvement."})

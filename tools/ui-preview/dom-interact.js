@@ -63,9 +63,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
       if (errors.length) bad.push('errors ' + s.id + '/' + t.id + ': ' + errors.join(' | '))
     }
   }
-  w.settings.advancedMode = false; w.Shell.go('system'); await sleep(300)
+  w.Shell.go('system'); await sleep(300)
   const off = d.querySelectorAll('#j-head .j-tab').length
-  console.log('system tabs (advanced off):', off); check(off >= 7, 'Processes and Firmware show without Advanced mode')
+  console.log('system tabs :', off); check(off >= 7, 'Processes and Firmware show')
   await w.setLanguage('fi'); await sleep(900)
   console.log('fi nav:', [...d.querySelectorAll('.j-nav-item[data-section] > span:first-of-type')].map(x => x.textContent).join(','))
   check(q('.j-nav-item[data-section=optimize] > span').textContent === 'Optimoi', 'nav fi')

@@ -283,7 +283,6 @@
 .j-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; font: 400 var(--fs-2)/1 var(--font); color: var(--j-t2); text-align: left; cursor: pointer; }
 .j-menu-item i { width: 14px; text-align: center; color: var(--j-t3); }
 .j-menu-item:hover { background: var(--j-hover); color: var(--j-t1); }
-#adv-toggle-btn.adv-on i { color: var(--c-accent); }
 
 .j-sidebar { width: var(--shell-sidebar-w); flex: none; transition: width var(--dur-base) var(--ease-out); }
 .j-sidebar.j-collapsed { width: var(--shell-rail-w); }

@@ -35,7 +35,7 @@
       work: { aom_use_case: 'mix', runMode: 'smart' }, mix: { aom_use_case: 'mix', runMode: 'smart' } }[useCase] || { aom_use_case: 'mix', runMode: 'smart' }
   }
   function comfortSettings(comfort) {
-    return { safe: { maxTier: 1, advancedMode: false }, balanced: { maxTier: 2, advancedMode: false }, expert: { maxTier: 3, advancedMode: true } }[comfort] || { maxTier: 2, advancedMode: false }
+    return { safe: { maxTier: 1 }, balanced: { maxTier: 2 }, expert: { maxTier: 3 } }[comfort] || { maxTier: 2 }
   }
   /** Toggle a priority, keeping at most max of them (the oldest drops out). */
   function togglePriority(list, id, max = 2) {
@@ -290,7 +290,6 @@
     if (s.toursEnabled === undefined) s.toursEnabled = true   // a new install gets the tours, also after "Later"
     if (!deferred) {
       if (p.useCase) s.aom_use_case = m.aom_use_case
-      if (cs.advancedMode) s.advancedMode = true
     }
     s.arrival = Object.assign({}, s.arrival, { v: 1, scene: A.scene, profile: p, restorePoint: A.data.restorePoint, startedAt: (s.arrival && s.arrival.startedAt) || Date.now(), completedAt: deferred ? null : Date.now(), deferred: !!(deferred && !rerun), resumeAfterAdmin: false })
     await save()
