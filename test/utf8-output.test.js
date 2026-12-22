@@ -60,3 +60,14 @@ test('a startup task whose program path is already quoted is not quoted again', 
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib/startup/detect.js'), 'utf8')
   assert.match(src, /ExpandEnvironmentVariables\(\$ex\.Trim\(\)\.Trim\('"'\)\)/)
 })
+
+test('Xbox game manifests are read as UTF-8, so a title with "™" or "ä" is not garbled', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8')
+  assert.match(src, /config=\(Get-Content -Raw -Encoding UTF8 [^)]*\$c\); manifest=\(Get-Content -Raw -Encoding UTF8 [^)]*\$m\)/)
+})
+
+test('the store titles of GTA V and Siege as they are named today are recognised', () => {
+  const known = require('../lib/games/known')
+  for (const n of ['Grand Theft Auto V', 'Grand Theft Auto V Legacy', 'Grand Theft Auto V Enhanced']) assert.strictEqual(known.matchName(n).id, 'gtav', n)
+  assert.strictEqual(known.matchName("Tom Clancy's Rainbow Six® Siege X").id, 'r6siege')
+})

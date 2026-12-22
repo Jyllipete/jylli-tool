@@ -3197,7 +3197,7 @@ async function getGamesRegistry(refresh) {
   const epicDir = path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests')
   let xbox = []
   try {
-    const ps = "$o=@(); Get-AppxPackage | Where-Object { $_.InstallLocation -and (Test-Path (Join-Path $_.InstallLocation 'MicrosoftGame.config')) } | ForEach-Object { $c=Join-Path $_.InstallLocation 'MicrosoftGame.config'; $m=Join-Path $_.InstallLocation 'AppxManifest.xml'; $o += [pscustomobject]@{ family=$_.PackageFamilyName; name=$_.Name; location=$_.InstallLocation; config=(Get-Content -Raw -ErrorAction SilentlyContinue $c); manifest=(Get-Content -Raw -ErrorAction SilentlyContinue $m) } }; ConvertTo-Json -Compress -InputObject @($o)"
+    const ps = "$o=@(); Get-AppxPackage | Where-Object { $_.InstallLocation -and (Test-Path (Join-Path $_.InstallLocation 'MicrosoftGame.config')) } | ForEach-Object { $c=Join-Path $_.InstallLocation 'MicrosoftGame.config'; $m=Join-Path $_.InstallLocation 'AppxManifest.xml'; $o += [pscustomobject]@{ family=$_.PackageFamilyName; name=$_.Name; location=$_.InstallLocation; config=(Get-Content -Raw -Encoding UTF8 -ErrorAction SilentlyContinue $c); manifest=(Get-Content -Raw -Encoding UTF8 -ErrorAction SilentlyContinue $m) } }; ConvertTo-Json -Compress -InputObject @($o)"
     const r = await runPS(ps, 20000)
     const parsed = JSON.parse(String(r.out || '[]').trim() || '[]')
     if (Array.isArray(parsed)) xbox = parsed
