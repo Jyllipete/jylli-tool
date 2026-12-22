@@ -2,11 +2,17 @@
 
 Back to [[Home]]. Rules: [[AUTO_OPTI_EVIDENCE]].
 
-**State (2026-12-22): tests and browser preview only. Nothing here has run against a real game.** Treat the feature as unproven until the list at the end is done.
+**State (2026-12-22): tests, browser preview, and a desktop check on one PC (Ryzen 9700X, RTX 5070). Nothing here has run against a real game.** Treat the feature as unproven until the list at the end is done.
+
+## Desktop check, 2026-12-22 (no game running)
+- Bundled PresentMon, both formats recorded at the same time for 20 s: both headers match the fixtures exactly.
+- Parsed with `lib/pm-frames.js`, the four busiest programs gave frame counts within 2 rows between the formats. Mean frame time was within 1.2 % for the three with over 100 frames (not for one with 24). Delay and busy values were read. These were desktop programs, without frame generation.
+- Power plan, background efficiency mode (4 programs) and Windows Search were applied by the real lever code, the process exited without restoring, and `recover()` in a new process put the plan and Search back and left nothing marked dirty. Efficiency mode was not read back.
+- The GPU power lever did nothing, as designed: the card was already at 300 W against a default of 250 W.
 
 ## Frame data (`lib/pm-frames.js`)
 - PresentMon 2.4.1 runs in its default column format (no `--v1_metrics`), for the delay and busy columns. It writes one row per displayed frame, so generated frames repeat a present; rows with the same swap chain and time are counted once, which keeps FPS meaning what it meant before.
-- The column names in `test/fixtures/presentmon/` are copied from PresentMon's source at tag v2.4.1, **not captured on a PC**.
+- The column names in `test/fixtures/presentmon/` were copied from PresentMon's source at tag v2.4.1 and matched a capture on 2026-12-22.
 - `NA` stays "not measured", never 0.
 - **Delay** = `MsUntilDisplayed + TimeInMs - CPUStartTimeInMs`: from the frame's start on the CPU to the screen. It does not include the mouse or the monitor, and the app says so.
 
@@ -55,7 +61,8 @@ Saved on the PC with the CPU, GPU, driver and Windows build, without names, path
 
 ## Still to check on a real PC
 - [ ] Delay appears for a capped and an uncapped game.
-- [ ] FPS matches the old `--v1_metrics` reading of the same game, with and without frame generation.
-- [ ] Every lever is restored when the game closes and after Jylli is force-closed.
-- [ ] Windows Search and GPU power levers, on and off, more than once in one session.
+- [ ] FPS matches the old `--v1_metrics` reading of the same game, with and without frame generation (desktop programs matched).
+- [ ] Levers are restored when a game closes and after Jylli itself is force-closed (the lever code's crash recovery passed on 2026-12-22 for three levers).
+- [ ] Windows Search and GPU power levers, on and off, more than once in one session; GPU power from the default limit.
+- [ ] The app starts with these changes.
 - [ ] `bgcores` on a hybrid Intel or two-die X3D PC before it is turned on.
