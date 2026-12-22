@@ -210,11 +210,11 @@
       drawCross(g, L, c)
     }
 
-    // 10 fps, only while on screen and something changed (or the live window is scrolling)
+    // 4 fps, the fastest the readings arrive; only while on screen and something changed (hover draws at once)
     S.timer = setInterval(() => {
       if (S.dead || document.hidden || !canvas.isConnected) return
       if (S.dirty || (S.win !== '7d' && S.tab)) draw()
-    }, 100)
+    }, 250)
 
     // ── pointer / keyboard ──
     const frac = e => { const r = canvas.getBoundingClientRect(), L = S.lay || layout(); return Math.max(0, Math.min(1, (e.clientX - r.left - L.left) / Math.max(1, L.pw))) }
