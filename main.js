@@ -3246,12 +3246,14 @@ function sessionRecStart(gameId) {
 }
 function sessionRecFinish() {
   clearInterval(_sessionTimer); _sessionTimer = null
+  let s = null
   try {
-    const s = _sessionRec && _sessionRec.finish(); _sessionRec = null
+    s = _sessionRec && _sessionRec.finish(); _sessionRec = null
     if (s) { SessionRec.save(SESSIONS_DIR(), s, fs, path); regressUpdate(rows => Regress.addRow(rows, Regress.indexRow(s))); mainWindow?.webContents.send('session-saved', { id: s.id, game: s.game, summary: s.summary }) }
     if (_pulse2) _pulse2.gameEnded(s || null)
   } catch {}
   _puGameExe = null
+  return s
 }
 // "Did an update make this game slower?" (lib/games/regress.js). The index outlives the recordings, which are pruned after 50.
 const REGRESS_FILE = 'jt_session_index.json'
@@ -11378,8 +11380,8 @@ async function gameSessionEnd(game, reason) {
   if (_pmSessionProc) {
     stopPresentMon(_pmSessionProc); _pmSessionProc = null
     await new Promise(r => setTimeout(r, 400))
-    sessionRecFinish(); _bgWakeUntil = 0; bgNeedsUpdate()
-    const sessionStats = _pmFrames.stats()
+    const recorded = sessionRecFinish(); _bgWakeUntil = 0; bgNeedsUpdate()
+    const sessionStats = SessionRec.frameStats(recorded) || _pmFrames.stats()
     if (sessionStats) {
       _sessionFps = { avgFps: Math.round(1000 / sessionStats.mean), low1Fps: Math.round(1000 / sessionStats.p1Low) }
       mainWindow?.webContents.send('game-frame-session', { game: prev, stats: sessionStats })

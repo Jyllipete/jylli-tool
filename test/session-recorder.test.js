@@ -75,3 +75,9 @@ test('advice: frames that went through the desktop compositor are pointed out, a
   assert.deepStrictEqual(a, [{ id: 'composed', severity: 'info', evidence: { share: 41 } }])
   assert.deepStrictEqual(R.advice({ presentModes: { 'Composed: Flip': 100, 'Hardware Composed: Independent Flip': 1900 } }), [])
 })
+
+test('the session card gets the whole recording, not only what the live ring still holds', () => {
+  assert.deepStrictEqual(R.frameStats({ summary: { frames: 900000, avgFps: 125, low1Fps: 50, low01Fps: 20 } }), { mean: 8, p1Low: 20, p01Low: 50, samples: 900000 })
+  assert.strictEqual(R.frameStats(null), null)
+  assert.strictEqual(R.frameStats({ summary: { frames: 200, avgFps: 60, low1Fps: null, low01Fps: null } }), null)
+})
