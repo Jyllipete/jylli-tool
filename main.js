@@ -3864,7 +3864,7 @@ ipcMain.handle('auto-opti-scan', async (_, req) => {
     let gameCount = 0
     try { gameCount = (await getGamesRegistry(false)).games.length } catch {}
     const context = { apps: { fivem: fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app')) && fs.existsSync(fivemSettingsPath()), games: gameCount } }
-    const profile = await AutoOpti.detect.detect({ runPS, emit: ev => aoSend('auto-opti-scan-progress', ev) }, { admin, scanId, context })
+    const profile = await AutoOpti.detect.detect({ runPS, folderSizes: () => require('./lib/auto-opti/sizes').folderSizes(), emit: ev => aoSend('auto-opti-scan-progress', ev) }, { admin, scanId, context })
     _aoScan = { scanId, profile, at: Date.now() }
     _capsProfile = profile; _capsAt = Date.now()
     const c = aoFindingCtx(req)
