@@ -400,7 +400,7 @@
       <div id="ao-sum">${summaryHtml()}</div>
       ${gr.needsYou.length ? `<h2 class="ao-h2">${esc(g('needsYou'))} <b>${gr.needsYou.length}</b></h2><div class="ao-cols">${gr.needsYou.map(findCard).join('')}</div>` : ''}
       ${healthHtml()}
-      ${tunerHtml(false)}
+      ${tunerHtml(true)}
       <button type="button" class="ao-custom" id="ao-custom" aria-expanded="${A.customize}" aria-controls="ao-custom-body">${JylliIcons.svg('chevron-right', { cls: 'ao-chev' })} ${esc(g('customize'))}</button>
       <div id="ao-custom-body" ${A.customize ? '' : 'hidden'}>${A.customize ? customizeHtml() : ''}</div>
       ${gr.info.length ? `<h2 class="ao-h2">${esc(g('goodToKnow'))}</h2><div class="ao-cols">${gr.info.map(findCard).join('')}</div>` : ''}
@@ -431,7 +431,7 @@
   }
 
   function wireVerdict(r) {
-    wireCards(r); wireTuner(r, false)
+    wireCards(r); wireTuner(r, true)
     r.querySelector('#ao-rescan').onclick = () => startScan(true)
     r.querySelector('#ao-go').onclick = () => boost()
     r.querySelector('#ao-prove').onchange = e => { A.prove = e.target.checked; counts() }

@@ -65,7 +65,7 @@
       <div class="hm-eyebrow"><span class="hm-dot" data-tone="ok"></span>${esc(T('clearEyebrow'))}</div>
       <h3 class="hm-move-t">${esc(T('clearTitle'))}</h3>
       <p class="hm-move-w">${esc(line || T('clearWhy'))}</p>
-      <div class="hm-move-a"><button type="button" class="j-btn j-btn-ghost" data-act="checkup">${ic('stethoscope')}<span>${esc(T('btn_checkup'))}</span></button></div>
+      <div class="hm-move-a"><button type="button" class="j-btn j-btn-ghost" data-act="checkup">${ic('stethoscope')}<span>${esc(T('btn_checkup'))}</span></button><button type="button" class="j-btn j-btn-ghost" data-act="optimize">${ic('rocket')}<span>${esc(T('btn_autoOpti'))}</span></button></div>
     </article>`
   }
 

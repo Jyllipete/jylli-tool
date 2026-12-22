@@ -596,6 +596,7 @@
         case 'wn-close': store.set(wnKey, '1'); q('#db-changelog-feed')?.remove(); q('#hm-wn-pop')?.remove(); break
         case 'why-close': toggleWhy(false); break
         case 'why-checkup': case 'open-diag': case 'checkup': showPage('preflight'); break
+        case 'optimize': runAutoOpti(); break          // Auto-Optimize stays reachable when Home has nothing to suggest
         case 'why-rp': await quickCreateRP(); refresh(); break
         case 'why-drift': {
           b.disabled = true; b.textContent = T('checking')
