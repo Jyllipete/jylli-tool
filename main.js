@@ -8256,7 +8256,7 @@ async function runWindowsHealth(dTask) {
 
   // 1. DISM /CheckHealth (fast, ~5s — just reads the component store flag)
   send('Running DISM /CheckHealth…', 'info', 5)
-  const dismCheck = await runPS('DISM /Online /Cleanup-Image /CheckHealth 2>&1')
+  const dismCheck = await runPS('DISM /English /Online /Cleanup-Image /CheckHealth 2>&1')
   if (/no component store corruption detected/i.test(dismCheck.out)) {
     results.dism = 'healthy'
     send('✓ DISM: Component store is clean', 'ok', 25)
@@ -8293,7 +8293,7 @@ async function runWindowsHealth(dTask) {
     send('⚠ SFC: Pending reboot from previous repair', 'warn', 70)
   } else {
     results.sfc = 'unknown'
-    send('→ SFC: Scan completed (status unclear — likely clean)', 'info', 70)
+    send('→ SFC: Scan completed, but its result could not be read', 'info', 70)
   }
 
   // 3. Quick disk health (SMART status via WMI — instant)
