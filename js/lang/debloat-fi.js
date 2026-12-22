@@ -187,7 +187,7 @@ LANG.fi.debloat2 = {
   "pgRemoving": "Poistetaan {a}/{b}: {name}",
   "pgDone": "{n} ohjelmaa poistettu",
   "devTitle": "Haamulaitteet",
-  "devSub": "Laitteet, jotka Windows muistaa mutta jotka puuttuvat tai ovat virhetilassa.",
+  "devSub": "Laitteet, jotka Windows muistaa mutta joita ei ole nyt kytketty.",
   "devScanning": "Etsitään haamulaitteita",
   "devError": "Virhe",
   "devGhost": "Ei kytketty",

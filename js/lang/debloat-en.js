@@ -187,7 +187,7 @@ LANG.en.debloat2 = {
   "pgRemoving": "Uninstalling {a}/{b}: {name}",
   "pgDone": "{n} programs uninstalled",
   "devTitle": "Ghost devices",
-  "devSub": "Devices Windows remembers but that are missing or in error.",
+  "devSub": "Devices Windows remembers that are not connected now.",
   "devScanning": "Looking for ghost devices",
   "devError": "Error",
   "devGhost": "Not connected",

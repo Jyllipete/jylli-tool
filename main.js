@@ -2766,9 +2766,9 @@ ipcMain.handle('get-unused-devices', async () => {
   const r = await runPS(`
     $env:DEVMGR_SHOW_NONPRESENT_DEVICES = '1'
     Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object {
-      ($_.Status -eq 'Error' -or $_.Status -eq 'Unknown' -or $_.Present -eq $false) -and
+      $_.Present -eq $false -and   # a connected device with a problem is not unused: removing it is not a cleanup
       $_.FriendlyName -ne $null -and $_.FriendlyName -ne '' -and
-      $_.Class -notin @('Volume','DiskDrive','CDRom','Processor','Computer','System','HDC','SCSIAdapter','Firmware','SecurityDevices','Battery','Bluetooth')
+      $_.Class -notin @('Volume','DiskDrive','CDRom','Processor','Computer','System','HDC','SCSIAdapter','Firmware','SecurityDevices','Battery','Bluetooth','Printer','PrintQueue')
     } | ForEach-Object {
       Write-Output "NAME=$($_.FriendlyName)|ID=$($_.InstanceId)|STATUS=$($_.Status)|CLASS=$($_.Class)|PRESENT=$($_.Present)"
     }
