@@ -55,3 +55,8 @@ test('Steam\'s library files are read as UTF-8, so a library folder with "ä" in
     }
   }
 })
+
+test('a startup task whose program path is already quoted is not quoted again', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'lib/startup/detect.js'), 'utf8')
+  assert.match(src, /ExpandEnvironmentVariables\(\$ex\.Trim\(\)\.Trim\('"'\)\)/)
+})
