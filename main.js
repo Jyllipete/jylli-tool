@@ -11877,7 +11877,7 @@ function latencySvc() {
       refreshHz: async () => { const r = await runPS(aoDisplay.listScript(), 30000); const d = aoDisplay.parseList(r.out).displays.find(x => x.primary); return d ? d.cur.hz : null },
       energyReport: async () => {
         const out = path.join(app.getPath('userData'), `latency-energy-${Date.now()}.xml`)
-        try { await runFile('powercfg.exe', LatencyTimer.args(out), { timeout: 60000 }); return fs.readFileSync(out, 'utf8') }
+        try { await runFile('powercfg.exe', LatencyTimer.args(out), { timeout: 60000 }); return TextFile.read(fs, out).text }
         catch { return null }
         finally { try { fs.unlinkSync(out) } catch {} }
       },
