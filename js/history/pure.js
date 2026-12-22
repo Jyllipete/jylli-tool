@@ -95,7 +95,7 @@
       case 'app-optimizer': case 'game-tweak': case 'auto-opti': out = human(rest); break
       case 'games': { const row = g('games2', 'row_' + last) || human(last); out = parts.length > 2 ? `${row} · ${human(parts[1])}` : row; break }
       case 'debloat': out = parts[1] === 'shell' ? h.t('c_shell') : g('debloat2', 'n_' + rest); break
-      case 'fivem2': out = rest === 'ini' ? g('fivem2', 'iniT') : rest === 'gfx' ? g('fivem2', 'seg_graphics') : g('fivem2', 'n_' + rest); break
+      case 'fivem2': out = rest === 'ini' ? g('fivem2', 'iniT') : rest === 'gfx' ? g('fivem2', 'seg_graphics') : rest === 'cfg' ? g('fivem2', 'texT') : rest === 'mod' ? g('fivem2', 'seg_mods') : g('fivem2', 'n_' + rest); break
       case 'pulse': { const s = g('pulse2', 'step_' + rest); out = s && 'Pulse: ' + s; break }
       case 'pulse-fix-mouse': out = h.t('c_pulseMouse'); break
       case 'compete': { const s = g('compete', 'o_' + rest), title = g('compete', 'title'); out = s && title && `${title}: ${s}`; break }

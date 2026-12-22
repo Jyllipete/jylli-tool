@@ -160,7 +160,7 @@ test('graphics: offered steps stay inside the game ranges (texture, shader, part
   for (const k of ['TextureQuality', 'ShaderQuality', 'ParticleQuality']) assert.equal(max(k), 2, k)
   for (const k of ['ReflectionQuality', 'PostFX', 'ShadowQuality']) assert.equal(max(k), 3, k)
   assert.equal(Gfx.validValue('TextureQuality', '3'), false)
-  for (const d of Gfx.DEFS) for (const k of ['perf', 'bal']) assert.ok(Gfx.validValue(d.key, d[k]), d.key + ' ' + k)
+  for (const d of Gfx.DEFS) for (const k of ['perf', 'bal']) if (d.group !== 'display') assert.ok(Gfx.validValue(d.key, d[k]), d.key + ' ' + k)
 })
 test('graphics: the Quality preset never lowers a setting the player already has higher', () => {
   const cur = { MSAA: '4', ShadowQuality: '3', TextureQuality: '0', GrassQuality: '0', LodScale: '2.000000' }

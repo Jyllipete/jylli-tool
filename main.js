@@ -12569,6 +12569,10 @@ function fivemSvc() {
       runRecorded: (...a) => journalSvc().runRecorded(...a),
       undoControl: c => journalSvc().undoControl(c),
       state: { read: () => cuRead('jt_fivem.json', null), write: v => cuWrite('jt_fivem.json', v) },
+      logCache: { read: () => cuRead('jt_fivem_logs.json', null), write: v => cuWrite('jt_fivem_logs.json', v) },
+      osBuild: () => Number(require('os').release().split('.')[2]) || 0,
+      // A laptop, or a processor with two kinds of cores (Intel 12th generation and later): where power throttling matters.
+      hybridOrLaptop: () => !!(cachedSysInfo && (cachedSysInfo.isLaptop || /i[3579]-1[234]\d{2,3}|Core\(TM\) Ultra/i.test(String(cachedSysInfo.cpu || '')))),
       isAdmin: () => _fvAdmin,
       isFivemRunning: async () => /running/.test((await runPS(`if (Get-Process -EA SilentlyContinue | Where-Object { $_.Name -match '^(FiveM|GTA5|GTAVLauncher|PlayGTAV|FiveM_b)' }) { 'running' }`, 5000)).out || ''),
       // The same processes with their image paths: the service learns the game executable's name from them. null = could not be listed.
@@ -12626,6 +12630,11 @@ fvHandle('fivem2-gfx-preset', (a, s) => s.gfxPreset(fvStr(a.name, 16)))
 fvHandle('fivem2-cache-clear', (a, s) => s.cacheClear())
 fvHandle('fivem2-mods', (a, s) => s.mods())
 fvHandle('fivem2-logs', (a, s) => s.logs(fvStr(a.file, 80)))
+fvHandle('fivem2-overview', async (a, s) => { _fvAdmin = await checkAdmin(); return s.overview() })
+fvHandle('fivem2-run', (a, s) => s.runView(fvStr(a.file, 80)))
+fvHandle('fivem2-health', (a, s) => s.health())
+fvHandle('fivem2-mod-set', (a, s) => s.modSet(fvStr(a.area, 8), fvStr(a.name, 160), a.on === true))
+fvHandle('fivem2-cfg-write', (a, s) => s.cfgWrite(fvMap(a.changes, 4)))
 fvHandle('fivem2-legacy-restore', (a, s) => s.legacyRestore(fvStr(a.id, 40)))
 fvHandle('fivem2-sessions', (a, s) => s.sessionList())
 fvHandle('fivem2-session', (a, s) => s.session(fvStr(a.id, 16)))
