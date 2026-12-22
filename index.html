@@ -1184,7 +1184,7 @@ async function init(isPremium = false) {
     pulseIsActive = active
     if (presetId) pulseSelectedPreset = presetId
     syncPulseUIState()
-    toast(active ? `Pulse activated` : 'Pulse stopped', active ? `Activated from tray (${presetId})` : 'Deactivated from tray', active ? 'ok' : 'info')
+    toast(tUI(active ? 'trayPulseOn' : 'trayPulseOff'), active ? tUI('trayPulseOnSub').replace('{preset}', presetId) : tUI('trayPulseOffSub'), active ? 'ok' : 'info')
   })
 
   setTimeout(autoHealthCheck, 3000)
@@ -3103,29 +3103,11 @@ async function quickCreateRP() {
 
 async function quickFlushDNS() { await applyTweak('flush-dns') }
 async function quickClearTemp() {
-  try { await showConfirm({ title: tUI('dashClearTempConfirmTitle'), body: tUI('dashClearTempConfirmBody'), okText: tUI('clear'), okStyle: 'warning', icon: 'broom' }) }
-  catch { return }
-
-  const row = document.getElementById('qh-row-temp-data')
-  const btn = row?.querySelector('.qh-btn')
-  const origBtnHTML = btn?.innerHTML
-
-  if (row) row.style.pointerEvents = 'none'
-  if (btn) { btn.disabled = true; btn.innerHTML = '<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg>' }
-  const valEl = document.getElementById('qh-val-temp-data')
-  if (valEl) { valEl.className = 'qh-val'; valEl.innerHTML = `<span class="note-sm note-inline"><svg class="j-ic j-spin u-fs11px" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg>${tUI('dashHealthChecking')}</span>` }
-
   const before = await api.getTempSize().catch(() => null)
-
   let result
   try { result = await api.runTweak('clean-temp', 'apply') }
-  catch (e) { result = { ok: false, error: e?.message || 'Unknown error' } }
-
+  catch (e) { result = { ok: false, error: e?.message || '' } }
   const after = await api.getTempSize().catch(() => null)
-
-  if (row) row.style.pointerEvents = ''
-  if (btn) { btn.disabled = false; btn.innerHTML = origBtnHTML }
-
   if (result?.ok) {
     const freedMb = (before?.mb ?? 0) - (after?.mb ?? 0)
     if (freedMb > 0) {
@@ -3141,16 +3123,12 @@ async function quickClearTemp() {
 }
 async function quickCleanRam() {
   const btn = document.getElementById('btn-ram-clean')
-  if (btn) { btn.disabled = true; btn.innerHTML = '<svg class="j-ic j-spin" aria-hidden="true" focusable="false"><use href="#ji-spinner_ios"/></svg> Cleaning…' }
-  const before = sysInfo?.ramGB ? Math.round(sysInfo.ramGB * 1024) : null
-  const res = await api.cleanRam().catch(() => ({ ok: false }))
-  if (btn) { btn.disabled = false; btn.innerHTML = '<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-ram"/></svg> Clean RAM' }
-  if (res.ok) {
-    const freed = before && res.freeMB ? `${res.freeMB} MB free` : ''
-    toast('RAM Cleaned', freed || 'Standby list cleared', 'ok')
-  } else {
-    toast('RAM Clean Failed', 'Run as Administrator', 'err')
-  }
+  if (btn?.disabled) return
+  if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true') }
+  const res = await api.cleanRam().catch(() => null)
+  if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy') }
+  if (res?.ok) toast(tUI('ramCleanedTitle'), res.freeMB ? tUI('ramFreeNow').replace('{mb}', res.freeMB) : tUI('ramStandbyCleared'), 'ok')
+  else toast(tUI('ramCleanFailed'), tUI('ramNeedsAdmin'), 'err')
 }
 
 // ─── Page: Performance (tab wrapper) ─────────────────────────────────────────

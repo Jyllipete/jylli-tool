@@ -2259,3 +2259,5 @@ Object.assign(LANG.fi.cleanup2, {
 Object.assign(LANG.fi.concierge, {
   confirmBatch_1: "Otetaanko 1 säätö käyttöön nyt? Sen voi perua Historiasta.",
 })
+
+Object.assign(LANG.fi.ui, {"ramCleanedTitle":"RAM siivottu","ramFreeNow":"{mb} MB vapaana nyt","ramStandbyCleared":"Valmiustilaluettelo tyhjennetty","ramCleanFailed":"RAM-muistin siivous epäonnistui","ramNeedsAdmin":"Käynnistä Jylli Tool järjestelmänvalvojana","trayPulseOn":"Pulse päällä","trayPulseOff":"Pulse pois","trayPulseOnSub":"Käynnistetty ilmaisinalueelta ({preset})","trayPulseOffSub":"Pysäytetty ilmaisinalueelta"})

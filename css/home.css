@@ -246,6 +246,7 @@
 .hm-dock-b { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: var(--r-pill); border: 1px solid transparent; color: var(--j-t3); font-size: var(--fs-2); cursor: pointer; transition: background calc(150ms * var(--motion-scale, 1)), color calc(150ms * var(--motion-scale, 1)), border-color calc(150ms * var(--motion-scale, 1)); }
 .hm-dock-b:hover { background: var(--j-raised); color: var(--j-t1); border-color: var(--j-line); }
 .hm-dock-b:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.hm-dock-b[aria-busy="true"] { opacity: .5; cursor: progress; }
 .hm-dock-b[data-urgent] { color: var(--j-warn); border-color: rgba(var(--c-warning-rgb), .4); }
 .hm-hint { font-size: var(--fs-1); color: var(--j-t3); padding-left: 12px; }
 
