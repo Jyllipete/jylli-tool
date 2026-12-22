@@ -456,7 +456,6 @@ const { createWriteLog, mergeIncoming } = require('./lib/settings-merge')
 let snapshots = null   // per-tweak 'before' values (created at startup, once userData is known)
 const V = require('./lib/validate')
 const Ini = require('./lib/ini')
-const { isStrictSubpath, topFolderUnder } = require('./lib/paths')
 // DNS helpers — argument arrays only, so an adapter name or address can never be interpreted by a shell.
 const dnsSetDhcp   = a => runFile('netsh.exe', ['interface', 'ip', 'set', 'dns', `name=${a}`, 'dhcp'])
 const dnsSetStatic = (a, ip) => V.isIp(ip) ? runFile('netsh.exe', ['interface', 'ip', 'set', 'dns', `name=${a}`, 'static', ip, 'primary']) : Promise.resolve({ ok: false })
@@ -5999,7 +5998,7 @@ const TWEAKS = {
         if (-not $p) {
           $fallbacks = @(
             "$env:ProgramFiles\\Rockstar Games\\Grand Theft Auto V",
-            "$env:ProgramFiles(x86)\\Steam\\steamapps\\common\\Grand Theft Auto V",
+            "\${env:ProgramFiles(x86)}\\Steam\\steamapps\\common\\Grand Theft Auto V",
             "C:\\Program Files\\Rockstar Games\\Grand Theft Auto V",
             "D:\\Rockstar Games\\Grand Theft Auto V",
             "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V",
@@ -6025,7 +6024,7 @@ const TWEAKS = {
         if (-not $p) {
           $fallbacks = @(
             "$env:ProgramFiles\\Rockstar Games\\Grand Theft Auto V",
-            "$env:ProgramFiles(x86)\\Steam\\steamapps\\common\\Grand Theft Auto V",
+            "\${env:ProgramFiles(x86)}\\Steam\\steamapps\\common\\Grand Theft Auto V",
             "C:\\Program Files\\Rockstar Games\\Grand Theft Auto V",
             "D:\\Rockstar Games\\Grand Theft Auto V",
             "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V",
@@ -6819,7 +6818,7 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
       const gtaPathR = await ps(`
         $paths = @(
           "$env:ProgramFiles\\Rockstar Games\\Grand Theft Auto V",
-          "$env:ProgramFiles(x86)\\Steam\\steamapps\\common\\Grand Theft Auto V",
+          "\${env:ProgramFiles(x86)}\\Steam\\steamapps\\common\\Grand Theft Auto V",
           "C:\\Program Files\\Rockstar Games\\Grand Theft Auto V",
           "D:\\Rockstar Games\\Grand Theft Auto V",
           "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V",
@@ -6849,7 +6848,7 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
       const gtaPathR = await ps(`
         $paths = @(
           "$env:ProgramFiles\\Rockstar Games\\Grand Theft Auto V",
-          "$env:ProgramFiles(x86)\\Steam\\steamapps\\common\\Grand Theft Auto V",
+          "\${env:ProgramFiles(x86)}\\Steam\\steamapps\\common\\Grand Theft Auto V",
           "C:\\Program Files\\Rockstar Games\\Grand Theft Auto V",
           "D:\\Rockstar Games\\Grand Theft Auto V",
           "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V",
@@ -13855,55 +13854,22 @@ ipcMain.handle('pulse-save-session', async (_, record) => {
 // ─── Thermal Status ───────────────────────────────────────────────────────────
 
 // ─── Cleanup Extended ────────────────────────────────────────────────────────
+const Leftovers = require('./lib/cleanup/leftovers')   // the one rule for what may be listed and removed
+const leftoverRoots = () => [app.getPath('appData'), process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'), process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean)
 ipcMain.handle('scan-phantom-apps', async () => {
   if (!requiresPremium('scan-phantom-apps')) return { ok: false, reason: 'premium_required' }
-  const r = await runPS(`
-    $paths = @(
-      "$env:LOCALAPPDATA\\Programs",
-      "$env:APPDATA",
-      "$env:ProgramFiles",
-      "$env:ProgramFiles(x86)"
-    )
-    $phantoms = @()
-    foreach ($base in $paths) {
-      if (-not (Test-Path $base)) { continue }
-      Get-ChildItem $base -Directory -EA SilentlyContinue | ForEach-Object {
-        $exes = Get-ChildItem $_.FullName -Filter '*.exe' -Recurse -EA SilentlyContinue -Depth 2
-        if ($exes.Count -eq 0) {
-          $size = (Get-ChildItem $_.FullName -Recurse -EA SilentlyContinue | Measure-Object -Property Length -Sum).Sum
-          $phantoms += [PSCustomObject]@{ Path=$_.FullName; Name=$_.Name; SizeBytes=[long]($size) }
-        }
-      }
-    }
-    $phantoms | ConvertTo-Json -Compress
-  `, 30000)
-  try {
-    const raw = JSON.parse(r.out || '[]')
-    const list = (Array.isArray(raw) ? raw : [raw]).filter(p => p.Path).map(p => ({
-      folderPath: p.Path,
-      folderName: p.Name,
-      sizeBytes: p.SizeBytes || 0,
-      label: p.SizeBytes > 10 * 1024 * 1024 ? 'Large orphan' : 'Empty folder',
-    }))
-    return list  // caller does data.length, data.reduce, data.map directly on the array
-  } catch { return [] }
+  try { return await Leftovers.scan(fs.promises, leftoverRoots()) } catch { return [] }   // the page reads the array directly
 })
 
-// Application folders that must never be removed even if they look empty of executables.
-const PHANTOM_PROTECTED = new Set(['microsoft', 'windows', 'windowsapps', 'modifiablewindowsapps', 'common files', 'windows defender', 'windows nt', 'windows mail',
-  'windows media player', 'windows photo viewer', 'windows security', 'windowspowershell', 'internet explorer', 'dotnet', 'reference assemblies', 'msbuild', 'nvidia corporation',
-  'nvidia', 'amd', 'intel', 'realtek', 'packages', 'programs', 'temp', 'google', 'mozilla', 'discord', 'steam', 'epic games', 'jylli tool', 'jylli-tool'])
 ipcMain.handle('delete-phantom-folder', async (_, folderPath) => {
   if (!requiresPremium('delete-phantom-folder')) return { ok: false, reason: 'premium_required' }
   if (!folderPath || typeof folderPath !== 'string' || folderPath.length > 520 || /[*?<>|"\0]/.test(folderPath)) return { ok: false, error: 'invalid_path' }
-  const roots = [app.getPath('appData'), app.getPath('localAppData'), process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean)
   const normalized = path.win32.resolve(folderPath)
-  const root = roots.find(r => isStrictSubpath(r, normalized))
-  if (!root) return { ok: false, error: 'path_not_allowed' }
-  if (PHANTOM_PROTECTED.has(topFolderUnder(root, normalized))) return { ok: false, error: 'protected_folder' }
+  // only a folder directly inside one of the scanned places
+  if (!leftoverRoots().some(r => path.win32.dirname(normalized).toLowerCase() === path.win32.resolve(r).toLowerCase())) return { ok: false, error: 'path_not_allowed' }
+  if (Leftovers.PROTECTED.has(path.win32.basename(normalized).toLowerCase())) return { ok: false, error: 'protected_folder' }
+  if (!(await Leftovers.inspect(fs.promises, normalized))) return { ok: false, error: 'no_longer_leftover' }
   try {
-    const st = fs.lstatSync(normalized)
-    if (st.isSymbolicLink() || !st.isDirectory()) return { ok: false, error: 'not_a_plain_folder' }
     await shell.trashItem(normalized)   // Recycle Bin, so a wrong guess is recoverable
     return { ok: true }
   } catch (e) { return { ok: false, error: e.message } }

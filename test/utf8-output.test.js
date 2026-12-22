@@ -42,3 +42,7 @@ test('the spawn counter still names the real program', () => {
 test('the system file check reads sfc, which writes UTF-16', () => {
   assert.match(main, /const sfcText = String\(sfcOut\.out \|\| ''\)\.replace\(\/\\0\/g, ''\)/)
 })
+
+test('the 32-bit Program Files folder is written so PowerShell expands it with its space', () => {
+  assert.doesNotMatch(main, /\$env:ProgramFiles\(x86\)/)
+})
