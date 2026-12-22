@@ -236,20 +236,11 @@ function _cpuBusyPct() {
 
 async function _updateSystemContext() {
   try {
-    const { execFile } = require('child_process')
-    // Hidden in the tray: the process list only (no install paths, no RAM/CPU queries), shared with the Game Watcher.
-    const light = !uiWanted()
-    let psLines
-    if (light) {
-      const snap = await processSnapshot(3000)
-      if (!snap.ok) return
-      psLines = [...snap.exes]
-    } else {
-      const snap = await processSnapshot(3000)
-      if (!snap.ok) return
-      psLines = [...snap.exes]
-      _pathScanMaybe()
-    }
+    // The process list is shared with the Game Watcher; install paths are only scanned while the window is in use.
+    const snap = await processSnapshot(3000)
+    if (!snap.ok) return
+    const psLines = [...snap.exes]
+    if (uiWanted()) _pathScanMaybe()
     const currentExes = new Set(psLines.filter(l => !l.startsWith('@@')))
 
     // Only do the expensive lookup if the process list changed
@@ -848,11 +839,8 @@ function pauseSensorBridge() {
   _sensorValues = {}; _sensorFrame = null
 }
 
-function stopSensorBridge() {
-  if (_sensorSocket)  { try { _sensorSocket.destroy() } catch {} ; _sensorSocket = null }
-  if (_sensorProcess) { try { _sensorProcess.kill()   } catch {} ; _sensorProcess = null }
-  try { require('child_process').execSync('taskkill /f /im JylliSensor.exe', { stdio: 'ignore' }) } catch {}
-}
+// Quit: our own helper only, by handle (a synchronous `taskkill` by name blocked the quit and also ended other copies' helpers).
+function stopSensorBridge() { pauseSensorBridge() }
 
 ipcMain.handle('telemetry-subscribe', () => { telemetrySvc().start(); telemetrySvc().subscribe(); return { ok: true, snapshot: _hub.snapshot() } })
 ipcMain.handle('telemetry-unsubscribe', () => { telemetrySvc().unsubscribe(); return { ok: true } })
