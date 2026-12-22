@@ -3064,7 +3064,7 @@ function journalSvc() {
       loadSettings, saveSettings, writeLog: debugLog,
       afterUndo: async ids => { if (ids.some(id => winLive().NEEDS_SYNC.has(id))) await runPS(winLive().sync(), 20000) },
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
-      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
+      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, 'nvidia-drs': gpNv().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
       manifest: (() => { try { return require('./lib/tweak-manifest.json') } catch { return {} } })(),
     })
     try { _journalSvc.journal.rotate() } catch {}
@@ -12091,7 +12091,27 @@ app.on('will-quit', () => { try { _latency && _latency.shutdown() } catch {} })
 // docs/GPU_EVIDENCE.md. State lives in jt_gpu.json; every switch change goes through journalSvc().applyBatch (label 'gpu'). The NVIDIA power limit stays in lib/gpu-power-limit.js. (lib/gpu/speedtest.js is the speed check.)
 const Gpu = require('./lib/gpu')
 const GpCatalog = require('./lib/gpu/catalog')
-let _gpu = null, _gpApplic = {}, _gpCaps = null
+const GpNvdrs = require('./lib/gpu/nvdrs')
+const GpGames = require('./lib/gpu/games')
+const GmExes = require('./lib/games/exes')
+let _gpu = null, _gpApplic = {}, _gpCaps = null, _gpNv = null, _gpGames = null
+// NVIDIA driver settings (the store NVIDIA Control Panel edits). Undo goes through the journal kind 'nvidia-drs'.
+const gpNv = () => _gpNv || (_gpNv = GpNvdrs.create({ runPS: (s, ms) => runPS(s, ms) }))
+function gpuGames() {
+  if (_gpGames) return _gpGames
+  _gpGames = GpGames.create({
+    runPS: (s, ms) => runPS(s, ms), runRecorded: (...a) => journalSvc().runRecorded(...a), nv: gpNv(),
+    isPremium: () => !!auth && auth.isPremium(),
+    nvidia: () => { const g = _gpu && _gpu.gpuName(); return !g || /nvidia|geforce|\brtx\b|\bgtx\b|quadro/i.test(g) },
+    // The same game list and executable choice as the Games tab: only picked, learned or known files, never a guess.
+    library: async () => {
+      const svc = gamesSvc()
+      const snap = svc.state().snapshot || await svc.scan()
+      return ((snap && snap.games) || []).map(g => { const e = GmExes.trusted((g.model && g.model.exes) || [])[0]; return { id: g.id, name: g.name, exe: e ? e.path : null, running: !!g.running } })
+    },
+  })
+  return _gpGames
+}
 function gpuSvc() {
   if (!_gpu) {
     const spawnTool = (exe, args, { onLine, onExit }) => {
@@ -12116,6 +12136,8 @@ function gpuSvc() {
       state: { read: () => cuRead('jt_gpu.json', null), write: v => cuWrite('jt_gpu.json', v) },
       bootMs: () => Date.now() - os.uptime() * 1000,
       gameRunning: () => !!_systemContext.gameRunning,
+      sessions: () => SessionRec.list(SESSIONS_DIR(), fs, path).slice(0, 30).map(r => SessionRec.load(SESSIONS_DIR(), r.id, fs, path)).filter(Boolean),
+      cards: () => { const s = _gpGames && _gpGames.last(); return s ? s.totals : null },
       hub: keys => Object.fromEntries(keys.map(k => [k, _hub.value(k)])),
       power: () => powerLimitSvc().get(),
       emit: cuSend,
@@ -12147,6 +12169,13 @@ ipcMain.handle('gpu2-scan', async () => { try { await gpApplicRefresh(); return 
 ipcMain.handle('gpu2-cached', async () => { try { return (await gpuSvc().cached()) || { ok: false } } catch { return { ok: false } } })
 ipcMain.handle('gpu2-run', async (_, req) => {
   try { return await gpuSvc().run({ ids: gpIds(req && req.ids), action: req && req.action === 'restore' ? 'restore' : 'apply', label: 'gpu', onProgress: p => cuSend('gpu2-progress', p) }) } catch (e) { return gpFail(e) }
+})
+ipcMain.handle('gpu2-played', () => { try { return gpuSvc().played() } catch (e) { return gpFail(e) } })
+ipcMain.handle('gpu2-games', async () => { try { return await gpuGames().state() } catch (e) { return gpFail(e) } })
+ipcMain.handle('gpu2-card-set', async (_, req) => { try { return await gpuGames().setCard({ id: String((req && req.id) || '').slice(0, 300), card: String((req && req.card) || '') }) } catch (e) { return gpFail(e) } })
+ipcMain.handle('gpu2-driver-set', async (_, req) => {
+  const choice = req && (Number.isInteger(req.choice) ? req.choice : String(req.choice || '').slice(0, 30))
+  try { return await gpuGames().setDriver({ scope: String((req && req.scope) || '').slice(0, 300), key: String((req && req.key) || '').slice(0, 30), choice }) } catch (e) { return gpFail(e) }
 })
 ipcMain.handle('gpu2-history', () => { try { return gpuSvc().history() } catch { return { ok: false, error: 'history-failed' } } })
 ipcMain.handle('gpu2-undo', async (_, req) => {
