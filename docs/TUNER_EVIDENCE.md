@@ -13,7 +13,7 @@ Back to [[Home]]. Rules: [[AUTO_OPTI_EVIDENCE]].
 ## FiveM, 2026-12-22 (same PC, installer built from this branch)
 - 5 min recorded, FPS not capped: 53,618 frames, average 176 FPS, PC delay 10.8 ms. Driver, Windows build, game version, resolution and refresh rate were saved with the session.
 - The tuner ran 4 on/off pairs of the power plan lever, too few for a verdict. The pairs were saved, nothing was left marked dirty, and the power plan was back to the user's own after the game closed. Windows Search was running.
-- The first pair was far from the other three (average +57 %, slowest frames -49 % in ratio terms). Likely loading or a menu: the "not playing" filter had no usual frame rate yet. Fixed: a pair whose two blocks differ by more than 35 % in frame rate is thrown away, and only accepted pairs teach the usual rate. Not seen in a game since. A loading screen that fills both blocks of the first pair can still get through.
+- The first pair was far from the other three (average +57 %, slowest frames -49 % in ratio terms). Likely loading or a menu: the "not playing" filter had no usual frame rate yet. Fixed: a pair whose two blocks differ by more than 35 % in frame rate is thrown away, and only accepted pairs teach the usual rate. Not seen in a game since. A loading screen that fills both blocks of the first pair is dropped when the second pair runs at a level more than 35 % different.
 
 ## Frame data (`lib/pm-frames.js`)
 - PresentMon 2.4.1 runs in its default column format (no `--v1_metrics`), for the delay and busy columns. It writes one row per displayed frame, so generated frames repeat a present; rows with the same swap chain and time are counted once, which keeps FPS meaning what it meant before.

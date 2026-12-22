@@ -171,6 +171,22 @@ test('a loading screen in the very first block does not end up in a pair', async
   assert.ok(pairs.every(p => Math.abs(p.avg) < 0.1), JSON.stringify(pairs.map(p => p.avg)))
 })
 
+test('a loading screen across the whole first pair is thrown away once normal play shows its level', async () => {
+  const h = rig({ gain: 0.05 })
+  await h.svc.gameStarted(game)
+  h.scale = 0.5
+  let guard = 0
+  await h.play(91)
+  while (!(h.store.games.fivem.levers.powerplan?.pairs?.length) && guard++ < 200) await h.play(1)
+  assert.strictEqual(h.store.games.fivem.levers.powerplan.pairs.length, 1)
+  h.scale = 1
+  guard = 0
+  const before = JSON.stringify(h.store.games.fivem.levers.powerplan.pairs[0])
+  while (JSON.stringify(h.store.games.fivem.levers.powerplan.pairs[0]) === before && guard++ < 200) await h.play(1)
+  assert.strictEqual(h.store.games.fivem.levers.powerplan.pairs.length, 1)
+  await h.svc.gameEnded()
+})
+
 test('the game closing mid-test puts everything back and keeps the progress', async () => {
   const h = rig()
   await h.svc.gameStarted(game)
