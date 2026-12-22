@@ -1441,9 +1441,10 @@ async function setStartupTask(enabled) {
     return { ok: true }
   } else {
     const r = await runCmd(`schtasks /delete /tn "${STARTUP_TASK_NAME}" /f`)
-    if (!r.ok && !r.out.includes('cannot find') && !r.err.includes('cannot find'))
-      startupTrace(`setStartupTask(false) err: ${r.err}`)
-    return { ok: r.ok || /cannot find/i.test(r.out + r.err), error: r.ok ? undefined : r.err }
+    // "no such task" is worded in Windows' display language: a delete that failed counts as done when the task is not there
+    const gone = r.ok || !(await runCmd(`schtasks /query /tn "${STARTUP_TASK_NAME}"`)).ok
+    if (!gone) startupTrace(`setStartupTask(false) err: ${r.err}`)
+    return { ok: gone, error: gone ? undefined : r.err }
   }
 }
 
