@@ -327,7 +327,6 @@ function shakeInput(el) {
 
 // ─── Theme color helpers ──────────────────────────────────────────────────────
 function pinkRgb() { return getComputedStyle(document.documentElement).getPropertyValue('--pink-rgb').trim() || '124,110,248' }
-function pinkA(a) { return `rgba(${pinkRgb()},${a})` }
 
 // ─── Toast Notification System ────────────────────────────────────────────────
 // A rejected promise nobody caught means an action probably did not finish: log it, and tell the user at most once every 10s.

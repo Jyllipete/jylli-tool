@@ -10123,7 +10123,6 @@ ipcMain.handle('kill-process', async (_, pid, who) => {
   return { ok: r.ok, reason: r.reason }
 })
 
-let _boostDeprioritised = []
 // ─── Pulse Window ─────────────────────────────────────────────────────────────
 
 ipcMain.handle('close-pulse-window', () => {
@@ -13493,7 +13492,6 @@ let _ariaEnabled        = false
 let _ariaTimer          = null
 let _ariaBaseline       = []   // rolling array of { cpu, gpu, ram, cpuTemp }
 let _ariaLastAlert      = {}   // metric → last alert timestamp
-let _ariaTweakSnapshot  = null // before-fingerprint during active tweak measurement
 let _ariaSessionAnomalies = [] // anomalies accumulated during the current game session
 let _ariaSessionStart     = null // timestamp when current game session began
 let _ariaSessionPeaks     = { cpu: 0, gpu: 0, ram: 0, cpuTemp: 0 } // peak metric values seen this session
@@ -13506,7 +13504,6 @@ let _pmSessionProc      = null  // persistent PresentMon process during a game s
 let _pmSessionFile      = null  // CSV output path for the current session
 const _pmFrames          = createFrames()   // frame times (ring of 100k = ~11 min at 150 fps) + the last 400 raw rows; lib/pm-frames.js
 let _pmTweakProc        = null  // per-tweak PresentMon process (started on aria-before-tweak)
-let _pmTweakFile        = null  // CSV output path for the current tweak measurement
 
 const PRESENTMON_EXE = assetPath('assets', 'presentmon', 'PresentMon.exe')
 
@@ -14187,7 +14184,6 @@ $score = [math]::Round(($signals | Where-Object { $_.ok }).Count / $signals.Coun
     return { ok: true, score: d.Score || 0, signals }
   } catch { return { ok: true, score: 100, signals: [] } }
 })
-
 
 // ─── Silent Mode ──────────────────────────────────────────────────────────────
 // Settings > Silent mode: while a game session runs, Windows app toasts are off, the Discord status is cleared and Jylli Tool runs at Above Normal.

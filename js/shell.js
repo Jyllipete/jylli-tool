@@ -119,7 +119,7 @@
       const r = R.resolve(currentPage, (root._activeTab || {})[(R.resolve(currentPage) || {}).section])
       if (r) { renderNav(r.section); renderHead(r); if (root.JylliRestoreUI) root.JylliRestoreUI.paint() }
     },
-    // Live status bar. Values only arrive while metrics polling runs (Home / Processes); otherwise the last known ones stay.
+    // Live status bar.
     metrics(m) {
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v }
       if (m.cpu != null) set('sb-cpu', `CPU ${m.cpu}%`)

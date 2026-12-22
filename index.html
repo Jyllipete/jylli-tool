@@ -101,7 +101,6 @@
   </div>
 </div>
 
-
 <!-- AV Tip Banner -->
 <div id="av-tip-banner">
   <div class="u-dflex-aicenter-gap12px-maxw900px-m0auto">
@@ -728,7 +727,6 @@
 // ─── Language ─────────────────────────────────────────────────────────────────
 var currentLang = 'en'
 
-
 function tUI(key)     { return (LANG[currentLang]?.ui?.[key]        ?? LANG.en.ui[key])        ?? key }
 function tUIf(key, vars) { return String(tUI(key)).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars) ? vars[k] : m) }
 function tTitle(page) { return (LANG[currentLang]?.titles?.[page]    ?? LANG.en.titles[page])    ?? page }
@@ -771,7 +769,6 @@ var settings = {}
 let appVersion = null
 let metricsInterval = null
 let currentPage = 'dashboard'
-let _recentPages = []
 let installedApps = new Set()
 let gameWatcherRunning = false
 const _pageCleanupFns = {}
@@ -780,8 +777,6 @@ const _tweakInflight = new Set()
 let autoPulseEnabled = false
 let autoPulseActive = false
 let _flickerNudgeSent = false
-let _gwStripInterval = null
-let _gwStripStart = 0
 let _saveSettingsTimer = null
 function saveSettingsDebounced() {
   clearTimeout(_saveSettingsTimer)
@@ -1138,7 +1133,6 @@ async function init(isPremium = false) {
     }).catch(() => {})
   }
 
-
   // Wire update events first, then check — so we never miss a fast response
   api.offUpdateAvailable?.()
   api.onUpdateAvailable?.((info) => {
@@ -1189,7 +1183,6 @@ async function init(isPremium = false) {
     syncPulseUIState()
     toast(active ? `Pulse activated` : 'Pulse stopped', active ? `Activated from tray (${presetId})` : 'Deactivated from tray', active ? 'ok' : 'info')
   })
-
 
   setTimeout(autoHealthCheck, 3000)
 }
@@ -1402,9 +1395,6 @@ function showPage(page, tabId) {
   currentPage = page
   try { api.uiPageChanged && api.uiPageChanged(page) } catch (e) {}
   if (route) Shell.render(route)
-
-  if (metricsInterval && page !== 'dashboard' && page !== 'process-manager') { clearInterval(metricsInterval); metricsInterval = null }
-  if (page === 'dashboard' || page === 'process-manager') startMetrics()
   api.discordSetPage(page, route && route.tab).catch(() => {})
   api.analyticsPageVisit(page).catch(() => {})
 
@@ -1441,7 +1431,6 @@ function showPage(page, tabId) {
     c.style.overflow = ''
     c.innerHTML = ''
     c.classList.remove('page-enter', 'dir-up')
-
 
     // Page HTML caching is disabled: pages that fill in asynchronously were cached half-built ("Loading…" forever) and lost their event wiring.
     const canCache = false
@@ -1538,7 +1527,6 @@ async function settingsUnlinkDiscord() {
   await api.authLogout()
   showLockScreen()
 }
-
 
 // ─── Game automation mirrors ──────────────────────────────────────────────────
 // The switches live in js/gameauto (Pulse > Rules, Games > Automation) and the main process owns the saved flags.
@@ -1658,7 +1646,6 @@ async function settingsToggleStartup(on) {
 }
 
 // ─── UI Sounds ────────────────────────────────────────────────────────────────
-let _uiAudioCtx = null
 function _playUiTick() { try { JylliSound.play('tick') } catch {} }   // js/sound.js: -24 dBFS, one sound per 120 ms, silent when unfocused or gaming
 function initUiSounds() {
   document.addEventListener('mouseenter', function(e) {
@@ -1753,7 +1740,6 @@ async function autoHealthCheck() {
     }
   } catch {}
 }
-
 
 // ─── Debug Console ────────────────────────────────────────────────────────────
 let debugErrorCount = 0
@@ -2125,8 +2111,6 @@ async function blacklistUnknownGame(exe) {
   document.getElementById('unknown-game-banner')?.remove()
   window._pendingCustomGame = null
 }
-
-const GAME_EMOJIS = { fortnite:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-weather_squalls"/></svg>', gtav:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-vehicle_car"/></svg>', valorant:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-scan"/></svg>', 'arma-reforger':'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-hat_graduation"/></svg>', minecraft:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-cube"/></svg>', cs2:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-scan"/></svg>', apex:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-animal_turtle"/></svg>', warzone:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-emoji_sad"/></svg>', rust:'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-wrench"/></svg>', 'the-finals':'<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-trophy"/></svg>' }
 
 // ─── BIOS Tuner ───────────────────────────────────────────────────────────────
 
@@ -2501,7 +2485,6 @@ function tweakState(id) { return settings[`tweak_${id}`] || 'default' }
 function badgeClass(id) { const s = tweakState(id); return s === 'applied' ? 'applied' : s === 'restored' ? 'restored' : '' }
 function badgeText(id) { const s = tweakState(id); return s === 'applied' ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : s === 'restored' ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_undo"/></svg> ${tUI('statusRestored')}` : tUI('statusDefault') }
 
-
 // ─── Tweak Fingerprint — hardware mismatch scan ────────────────────────────
 function scanFingerprintMismatches() {
   const mismatches = []
@@ -2513,11 +2496,9 @@ function scanFingerprintMismatches() {
   return mismatches
 }
 
-
 // ─── Empty state helper ────────────────────────────────────────────────────────
 
 // ─── Row builder ──────────────────────────────────────────────────────────────
-
 
 function makeSection(title, subtitle = '', secId = '') {
   const card = document.createElement('div')
@@ -2586,53 +2567,9 @@ async function genRebootNow() {
   if (!r || r.ok === false) toast(tUI('genRebootBarBtn'), tUI('tkOpFailed'), 'err')
 }
 
-
 // ─── Tweak Info Popover ────────────────────────────────────────────────────────
-const GEN_TIP_DATA = {
-  'game-dvr':         { reg:'HKCU\\System\\GameConfigStore: GameDVR_Enabled=0', impact:{ en:'Removes 3–8% CPU/GPU overhead; frees recording buffer memory', fi:'Poistaa 3–8 % CPU/GPU-ylikuorman; vapauttaa nauhoituspuskurin muistin' } },
-  'disable-fso':      { reg:'HKCU\\System\\GameConfigStore: GameDVR_FSEBehaviorMode=2', impact:{ en:'Reduces input latency by ~1–3ms in exclusive fullscreen', fi:'Vähentää syötteen viivettä ~1–3 ms yksinomaisessa koko­ruutu­tilassa' } },
-  'visual-effects':   { reg:'HKCU\\Control Panel\\Desktop\\WindowMetrics + SystemParametersInfo SPI_SETANIMATION', impact:{ en:'Frees GPU/CPU from rendering shadows, animations, transparency effects', fi:'Vapauttaa GPU:n/CPU:n varjojen, animaatioiden ja läpinäkyvyysefektien renderöinnistä' } },
-  'mmcss':            { reg:'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile: SystemResponsiveness=10, NetworkThrottlingIndex=0xffffffff', impact:{ en:'Games receive higher CPU time slices; reduces frame time variance', fi:'Pelit saavat suurempia CPU-aikaviipaleita; vähentää kehysajan vaihtelua' } },
-  'priority-sep':     { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl: Win32PrioritySeparation=38', impact:{ en:'Active window gets ~75% more CPU quantum than background apps', fi:'Aktiivinen ikkuna saa ~75 % enemmän CPU-kvanttia kuin taustasovellukset' } },
-  'disable-mouse-accel': { reg:'HKCU\\Control Panel\\Mouse: MouseSpeed=0, MouseThreshold1=0, MouseThreshold2=0', impact:{ en:'1:1 physical/virtual mouse movement; eliminates Windows pointer curve', fi:'1:1-fyysinen/virtuaalinen hiiren liike; poistaa Windowsin osoitinkäyrän' } },
-  'usb-suspend':      { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Services\\USB: DisableSelectiveSuspend=1 + powercfg per-device', impact:{ en:'Eliminates mouse ghosting after screen sleep; fixes 8000Hz polling drops', fi:'Poistaa hiiren katoamisen näytön nukkumisen jälkeen; korjaa 8000 Hz:n kyselynopeuden katkokset' } },
-  'cursor-max-rate':  { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters: MouseDataQueueSize=100; HIDDeviceInputProcessingMode=0', impact:{ en:'Unlocks 8000Hz mice; fixes click loss when dragging across monitors', fi:'Avaa 8000 Hz:n hiiret; korjaa klikkausten katoamisen vedettäessä monitorien välillä' } },
-  'hpet':             { reg:'bcdedit /deletevalue useplatformclock', impact:{ en:'On most CPUs improves FPS consistency by 2–5%; requires reboot', fi:'Parantaa FPS-johdonmukaisuutta useimmilla suorittimilla 2–5 %; vaatii uudelleenkäynnistyksen' } },
-  'msi-mode':         { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Enum\\PCI\\...\\Interrupt Management\\MessageSignaledInterruptProperties: MSISupported=1', impact:{ en:'Reduces interrupt latency for GPU/NIC; eliminates legacy line-based interrupts', fi:'Vähentää keskeytysviivettä GPU:lle/NIC:lle; poistaa vanhat linjaperusteistet keskeytykset' } },
-  'gpu-hwsch':        { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers: HwSchMode=2', impact:{ en:'Offloads GPU command queue from CPU thread; lowers frame latency 1–3ms', fi:'Siirtää GPU-komentojonon CPU-säikeeltä; laskee kehysviivettä 1–3 ms' } },
-  'tdr-delay':        { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers: TdrDelay=10', impact:{ en:'Prevents "Display driver stopped responding" crashes under heavy DXR/mod load', fi:'Estää "Näyttöohjain lakkasi vastaamasta" -kaatumisia raskaan DXR/mod-kuorman alla' } },
-  'ntfs':             { reg:'fsutil behavior set disable8dot3 1; fsutil behavior set disableLastAccess 1', impact:{ en:'Reduces metadata writes on every file read; measurable on busy NVMe SSDs', fi:'Vähentää metatietokirjoituksia jokaisella tiedoston luvulla; mitattava hyöty kiireisillä NVMe-asemilla' } },
-  'sysmain':          { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Services\\SysMain: Start=4', impact:{ en:'Stops RAM pre-loading; best on 16 GB+ where games fit without prefetch', fi:'Lopettaa RAM:n esilatauksen; paras 16 Gt+:lla, jossa pelit mahtuvat ilman esihakua' } },
-  'global-timer-resolution': { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel: GlobalTimerResolutionRequests=1', impact:{ en:'Forces 0.5ms system timer on Win11; fixes silent FPS caps in games that skip timeBeginPeriod()', fi:'Pakottaa 0,5 ms järjestelmäajastimen Win11:ssä; korjaa pelikohtaiset hiljaiset FPS-rajoitukset' } },
-  'power-throttling': { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling: PowerThrottlingOff=1', impact:{ en:'Prevents Windows throttling background process clocks; keeps GPU busy', fi:'Estää Windowsia hidastamasta taustaprosessien kelloja; pitää GPU:n kiireisenä' } },
-  'raw-aim-curve':    { reg:'HKCU\\Control Panel\\Mouse: MouseSensitivity (flat 1:1 curve array)', impact:{ en:'Removes any hidden pointer curve; every mouse count maps exactly to 1 pixel', fi:'Poistaa piilotetun osoitinkäyrän; jokainen hiirilaskenta vastaa tarkasti 1 pikseliä' } },
-  'disable-background-apps': { reg:'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy: LetAppsRunInBackground=2', impact:{ en:'Stops UWP apps (Xbox, News, Weather) consuming CPU/RAM while gaming', fi:'Estää UWP-sovelluksia (Xbox, Uutiset, Sää) kuluttamasta CPU/RAM:ia pelin aikana' } },
-  'telemetry':        { reg:'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection: AllowTelemetry=1 + DiagTrack service disabled', impact:{ en:'Eliminates background telemetry uploads; frees ~2–4% CPU on budget hardware', fi:'Poistaa taustan telemetrialähetykset; vapauttaa ~2–4 % CPU:ta halvemmalla laitteistolla' } },
-  'disable-delivery-opt': { reg:'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config: DODownloadMode=100', impact:{ en:'Stops Windows uploading updates to peers on your connection', fi:'Estää Windowsia lähettämästä päivityksiä vertaisille yhteydellesi' } },
-  'memory-compression': { reg:'Disable-MMAgent -mc (PowerShell)', impact:{ en:'Removes CPU overhead of compressing RAM; may increase pagefile use if RAM is tight', fi:'Poistaa RAM:n pakkauksen CPU-ylikuorman; voi lisätä sivutustiedoston käyttöä jos RAM on vähissä' } },
-  'sticky-keys-guard': { reg:'HKCU\\Control Panel\\Accessibility\\StickyKeys: Flags=506', impact:{ en:'Prevents StickyKeys dialog interrupting gameplay when Shift is pressed 5× in a row', fi:'Estää StickyKeys-valintaikkunan keskeyttämästä peliä kun Shift painetaan 5× peräkkäin' } },
-  'nudge-blocker':    { reg:'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer: NoDriveTypeAutoRun=255', impact:{ en:'Stops AutoPlay notifications from USB device inserts during gaming', fi:'Estää AutoPlay-ilmoitukset USB-laitteiden kytkemisestä pelin aikana' } },
-  'tsc-sync':         { reg:'bcdedit /set tscsyncpolicy enhanced', impact:{ en:'Sets multi-core TSC synchronisation to Enhanced; reduces timer drift on CCX/NUMA layouts — measurable as lower DPC max in LatencyMon', fi:'Asettaa moniytimisen TSC-synkronoinnin Enhanced-tilaan; vähentää ajoitusvirhettä CCX/NUMA-asetteluilla — mitattavissa LatencyMonissa alhaisempana DPC-maksimina' } },
-  'explorer-perf':    { reg:'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer: DesktopProcess=1 + HideFileExt=0 + LaunchTo=1', impact:{ en:'Removes 10s Explorer startup delay; separates shell from desktop process so an Explorer crash does not kill the desktop', fi:'Poistaa 10 s:n Explorer-käynnistysviiveen; erottaa kuoren työpöytäprosessista niin että Explorer-kaatuminen ei tapa työpöytää' } },
-  'hibernate':        { reg:'powercfg /hibernate off', impact:{ en:'Deletes hiberfil.sys — frees disk space equal to installed RAM (e.g. 16 GB RAM → 16 GB freed); also removes Fast Startup dependency', fi:'Poistaa hiberfil.sys-tiedoston — vapauttaa levytilaa asennetun RAM:n verran (esim. 16 Gt RAM → 16 Gt vapautuu); poistaa myös Nopean käynnistyksen riippuvuuden' } },
-  'cortana':          { reg:'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search: AllowCortana=0 + WSearch service Start=4', impact:{ en:'Stops Windows Search indexer disk I/O; Explorer file searches use real-time scan instead — slightly slower for first search but no background disk activity', fi:'Pysäyttää Windows Search -indeksointipalvelun levytoiminnon; Explorer-haut käyttävät reaaliaikaista hakua — hieman hitaampi ensimmäisellä haulla mutta ei taustatoimintoa' } },
-  'win-tips':         { reg:'HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager: SubscribedContent-338389Enabled=0 + SoftLandingEnabled=0 + several others=0', impact:{ en:'Kills Spotlight suggestions, app promotions, and tips overlays; stops 2–4 background CDM registry polls per minute', fi:'Poistaa Spotlight-ehdotukset, sovellustenpromootiot ja vinkkipalkit; lopettaa 2–4 taustarekisterikyselyä minuutissa' } },
-  'disable-auto-maintenance': { reg:'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance: MaintenanceDisabled=1', impact:{ en:'Prevents Windows scheduling disk defrag, security scans, and diagnostics mid-session; eliminates periodic frame-time spikes caused by maintenance tasks', fi:'Estää Windowsia ajoittamasta levyn eheytystä, tietoturvatarkistuksia ja diagnostiikkaa istunnon aikana; poistaa huoltotehtävien aiheuttamat ajoittaiset kehysaikakehykset' } },
-  'defender-idle-priority': { reg:'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\MsMpEng.exe\\PerfOptions: CpuPriorityClass=5', impact:{ en:'Sets Defender to BelowNormal CPU priority via IFEO; it yields to any game thread within one scheduler quantum — eliminates 50–200ms DPC spikes', fi:'Asettaa Defender BelowNormal-CPU-prioriteetiksi IFEO:n kautta; se väistää jokaista peli­säiettä yhden ajoituskvanttiajan sisällä — poistaa 50–200 ms:n DPC-piikit' } },
-  'vrr-borderless':   { reg:'HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers: DxgkrnlTestParameters (MPO path enabled)', impact:{ en:'Enables the VRR/G-Sync presentation path for borderless windowed mode; without this, variable refresh rate is inactive outside exclusive fullscreen', fi:'Ottaa käyttöön VRR/G-Sync-esityspolun reunattomalle ikkunatilalle; ilman tätä muuttuva virkistystaajuus on inaktiivinen eksklusiivisen koko­ruudun ulkopuolella' } },
-  'proximity-deny':   { reg:'HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CDP: RomeSdkChannelUserAuthzPolicy=0 + NearShare service disabled', impact:{ en:'Kills the CDP NearShare scanner that polls for nearby Bluetooth/Wi-Fi devices every ~30s; removes background radio scanning during gameplay', fi:'Poistaa CDP NearShare -skannerin, joka kyselee läheisiä Bluetooth/Wi-Fi-laitteita noin 30 s välein; poistaa taustaradion skannauksen pelin aikana' } },
-  'do-solo-mode':     { reg:'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config: DODownloadMode=1', impact:{ en:'Restricts Windows Update Delivery Optimisation to LAN peers only; stops Windows uploading update data to internet peers on your connection', fi:'Rajoittaa Windows Update Delivery Optimisationin vain lähiverkon vertaisiin; estää Windowsia lähettämästä päivitysdataa internet-vertaisille yhteydessäsi' } },
-  'search-box-local': { reg:'HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer: DisableSearchBoxSuggestions=1', impact:{ en:'Forces Start Menu search to local index only; eliminates Bing network query on every keystroke in the search box', fi:'Pakottaa Käynnistä-valikon haun käyttämään vain paikallista hakemistoa; poistaa Bing-verkkokyselyn jokaiselta näppäinpainallukselta hakukentässä' } },
-  'search-cloud-off': { reg:'HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search: BingSearchEnabled=0, CortanaConsent=0', impact:{ en:'Removes Bing web results and cloud suggestions from taskbar search; search results appear ~200ms faster with no outbound web requests', fi:'Poistaa Bing-verkkotulokset ja pilviehdo­tukset tehtäväpalkin hausta; hakutulokset ilmestyvät ~200 ms nopeammin ilman lähtevää web-pyyntöä' } },
-  'cloud-sync-off':   { reg:'HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run: OneDrive removed + OneDrive.exe /shutdown', impact:{ en:'Stops OneDrive auto-start and background delta sync; frees CPU bursts and network bandwidth consumed during gaming sessions', fi:'Pysäyttää OneDriven automaattisen käynnistyksen ja taustan delta-synkronoinnin; vapauttaa CPU-purskeet ja kaistanleveyden, joita kuluu pelisessioiden aikana' } },
-  'security-quiet':   { reg:'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications: DisableNotifications=1, DisableEnhancedNotifications=1', impact:{ en:'Suppresses all Security Center tray icons, action center banners, and toast alerts; scanning and threat detection continue silently in the background', fi:'Tukahduttaa kaikki Security Center -ilmaisinalueen kuvakkeet, toimintakeskuksen palkit ja toast-ilmoitukset; skannaus ja uhkien havaitseminen jatkuvat äänettömästi taustalla' } },
-  'diag-tasks-off':   { reg:'Task Scheduler: \\Microsoft\\Windows\\DiskDiagnostic\\*, \\Microsoft\\Windows\\PerfTrack\\*, \\Microsoft\\Windows\\WDI\\* disabled', impact:{ en:'Removes periodic disk diagnostic and performance tracking scheduled tasks that fire CPU/disk spikes every 1–3 days during gaming sessions', fi:'Poistaa ajoittaiset levydiagnostiikka- ja suorituskykynseuranta-ajastetut tehtävät, jotka aiheuttavat CPU/levypurskeen 1–3 päivän välein pelisessioiden aikana' } },
-  'defender-quiet':   { reg:'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting: DisableEnhancedNotifications=1 + UX Configuration: UILockdown=1', impact:{ en:'Silences Defender action center badges, notification toasts, and tray alerts; full scanning and threat detection continues uninterrupted in the background', fi:'Hiljentää Defender-toimintakeskuksen merkit, ilmoitustoastit ja ilmaisinalueen hälytykset; täysi skannaus ja uhkien havaitseminen jatkuu keskeytymättä taustalla' } },
-  'bcd-tweaks':       { reg:'bcdedit /timeout 0 + bcdedit /set bootlog No', impact:{ en:'Sets boot menu timeout to 0 for instant OS selection and disables boot log writes on every startup — saves 1–3s POST-to-desktop time on fast NVMe SSDs', fi:'Asettaa käynnistysvalikon aikakatkaisun 0:ksi välittömälle käyttöjärjestelmävalinnalle ja poistaa käynnistysloki­kirjoitukset jokaiselta käynnistykseltä — säästää 1–3 s POST-ajasta nopeilla NVMe-asemilla' } },
-}
 
 let _genTipActiveId = null
-
 
 function genTipClose() {
   _genTipActiveId = null
@@ -2646,7 +2583,6 @@ document.addEventListener('click', e => {
 
 const _genBadgeCache = new Map()
 let _genCounterEl = null, _genRestoreBtnEl = null
-
 
 // Keeps the data-applied flag of every rendered tweak card/row in step with settings, then lets each tab's hero and filter catch up.
 function syncTweakFlags() {
@@ -2683,10 +2619,7 @@ function genRefreshAllCounters() {
   if (typeof hwRefreshCounters === 'function') hwRefreshCounters()
 }
 
-
 // ─── Metrics ──────────────────────────────────────────────────────────────────
-const _tempHistory = { cpu: [], gpu: [] }
-const TEMP_MAX_POINTS = 40
 const _metricsStartTime = Date.now()
 
 function startMetrics() {
@@ -2706,39 +2639,7 @@ function fmtUptime(sec) {
   return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
 }
 
-function tempColor(t) {
-  if (t >= 90) return 'var(--j-danger)'
-  if (t >= 75) return 'var(--j-warn)'
-  if (t >= 60) return 'var(--j-warn)'
-  return 'var(--c-accent-fg)'
-}
-
-const _sparkHistory = { cpu: [], gpu: [], ram: [], net: [] }
-const SPARK_MAX = 30
-const _trendHistory = { cpu: [], gpu: [], ram: [], net: [] }
 const TREND_MAX = 10
-
-function updateTrend(id, val) {
-  const hist = _trendHistory[id]
-  hist.push(val)
-  if (hist.length > TREND_MAX) hist.shift()
-  const el = document.getElementById(`trend-${id}`)
-  if (!el || hist.length < 6) return
-  const half = Math.floor(hist.length / 2)
-  const avgOld = hist.slice(0, half).reduce((a, b) => a + b, 0) / half
-  const avgNew = hist.slice(half).reduce((a, b) => a + b, 0) / (hist.length - half)
-  const delta = avgNew - avgOld
-  if (delta > 3) {
-    el.textContent = '↑'
-    el.className = `dmt-trend trend-${avgNew >= 80 ? 'high' : 'mid'}`
-  } else if (delta < -3) {
-    el.textContent = '↓'
-    el.className = 'dmt-trend trend-low'
-  } else {
-    el.textContent = '→'
-    el.className = 'dmt-trend trend-flat'
-  }
-}
 
 function drawSparkline(canvasId, hist, colorLow, colorHigh) {
   const canvas = document.getElementById(canvasId)
@@ -2782,378 +2683,17 @@ function drawSparkline(canvasId, hist, colorLow, colorHigh) {
   ctx.stroke()
 }
 
-function tileLoadClass(pct) {
-  if (pct >= 80) return 'load-high'
-  if (pct >= 50) return 'load-mid'
-  return 'load-low'
-}
-
-function setTileColor(valId, tileId, pct) {
-  const valEl = document.getElementById(valId)
-  if (valEl) {
-    valEl.style.color = pct >= 80 ? 'var(--j-danger)' : pct >= 50 ? 'var(--j-warn)' : 'var(--j-ok)'
-  }
-  const tile = document.getElementById(tileId)
-  if (tile) {
-    tile.classList.remove('load-low', 'load-mid', 'load-high')
-    tile.classList.add(tileLoadClass(pct))
-  }
-}
-
+// The status bar (CPU / RAM / GPU) is live on every page. get-metrics only returns what main already collected, so this costs one IPC.
 async function updateMetrics() {
-  if (currentPage !== 'dashboard' && currentPage !== 'process-manager') return
+  if (document.hidden) return
   try {
     const m = await api.getMetrics()
     window._lastMetrics = m
     Shell.metrics(m)
-    if (currentPage === 'dashboard') return   // Home reads the telemetry hub itself (js/home/page.js); the tiles below belong to Process manager
-
-    // Metric tiles
-    const cpuPct = m.cpu || 0, gpuPct = m.gpu ?? null, ramPct = m.ram || 0   // gpu stays null when no GPU load source exists
-
-    // CPU tile — update data first, then batch canvas draws in RAF
-    const cpuEl = document.getElementById('db-util-cpu')
-    if (cpuEl) cpuEl.textContent = `${cpuPct}%`
-    _sparkHistory.cpu.push(cpuPct); if (_sparkHistory.cpu.length > SPARK_MAX) _sparkHistory.cpu.shift()
-    setTileColor('db-util-cpu', 'mtile-cpu', cpuPct)
-    updateTrend('cpu', cpuPct)
-
-    // GPU tile
-    const gpuEl = document.getElementById('db-util-gpu')
-    if (gpuEl) { gpuEl.textContent = gpuPct == null ? '—' : `${gpuPct}%`; gpuEl.title = gpuPct == null ? JylliTelemetry.explain('gpu0.load') : '' }
-    if (gpuPct != null) {
-      _sparkHistory.gpu.push(gpuPct); if (_sparkHistory.gpu.length > SPARK_MAX) _sparkHistory.gpu.shift()
-      setTileColor('db-util-gpu', 'mtile-gpu', gpuPct)
-      updateTrend('gpu', gpuPct)
-    }
-
-    // RAM tile
-    const ramEl = document.getElementById('db-util-memory')
-    if (ramEl) ramEl.textContent = `${ramPct}%`
-    _sparkHistory.ram.push(ramPct); if (_sparkHistory.ram.length > SPARK_MAX) _sparkHistory.ram.shift()
-    setTileColor('db-util-memory', 'mtile-ram', ramPct)
-    updateTrend('ram', ramPct)
-
-    // Network tile
-    const netDownEl = document.getElementById('db-net-speed')
-    const netUpEl   = document.getElementById('db-net-up')
-    if (netDownEl) { netDownEl.textContent = `↓ ${fmtBytes(m.netDown)}`; netDownEl.style.color = '' }
-    if (netUpEl)   netUpEl.textContent   = `↑ ${fmtBytes(m.netUp)}`
-    const netKbps = Math.round(m.netDown / 1024)
-    _sparkHistory.net.push(netKbps); if (_sparkHistory.net.length > SPARK_MAX) _sparkHistory.net.shift()
-    const netSparkHi = Math.max(100, ...(_sparkHistory.net))
-    updateTrend('net', Math.min(100, netKbps / Math.max(netSparkHi, 1) * 100))
-
-    // Uptime + processes
-    const uptimeEl = document.getElementById('db-uptime')
-    const procsEl  = document.getElementById('db-processes')
-    if (uptimeEl) uptimeEl.textContent = fmtUptime(m.uptime)
-    if (procsEl)  procsEl.textContent  = m.processes
-
-    // CPU Temperature — update data
-    if (m.cpuTemp > 0) {
-      _tempHistory.cpu.push(m.cpuTemp)
-      if (_tempHistory.cpu.length > TEMP_MAX_POINTS) _tempHistory.cpu.shift()
-      const tempEl = document.getElementById('db-cpu-temp')
-      if (tempEl) { tempEl.textContent = `${Math.round(m.cpuTemp)}°C`; tempEl.style.color = tempColor(m.cpuTemp) }
-      updateTempStats('cpu', _tempHistory.cpu)
-      document.getElementById('cpu-temp-nosensor')?.remove()
-    } else if (_tempHistory.cpu.length === 0 && !document.getElementById('cpu-temp-nosensor') && Date.now() - _metricsStartTime > 10000) {
-      const panel = document.getElementById('panel-cpu-temp')
-      if (panel) {
-        const overlay = document.createElement('div')
-        overlay.id = 'cpu-temp-nosensor'
-        overlay.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(13,13,13,0.7);border-radius:var(--radius);z-index:2'
-        overlay.innerHTML = `<svg class="j-ic u-fs22px-ctext-tertiary" aria-hidden="true" focusable="false"><use href="#ji-temperature"/></svg><span class="u-fs11px-ctext-tertiary-tacenter-p016px">No CPU temperature sensor detected.<br><span class="u-ctext-tertiary">Install <a href="#" onclick="api.openExternal('https://github.com/LibreHardwareMonitor/LibreHardwareMonitor')" class="u-caccent-fg">LibreHardwareMonitor</a> and run as Admin to enable.</span></span>`
-        panel.style.position = 'relative'
-        panel.appendChild(overlay)
-      }
-    }
-
-    // GPU Temperature — update data
-    if (m.gpuTemp > 0) {
-      _tempHistory.gpu.push(m.gpuTemp)
-      if (_tempHistory.gpu.length > TEMP_MAX_POINTS) _tempHistory.gpu.shift()
-      const gpuTempEl = document.getElementById('db-gpu-temp')
-      if (gpuTempEl) { gpuTempEl.textContent = `${Math.round(m.gpuTemp)}°C`; gpuTempEl.style.color = tempColor(m.gpuTemp) }
-      updateTempStats('gpu', _tempHistory.gpu)
-    } else {
-      const gpuTempEl = document.getElementById('db-gpu-temp')
-      if (gpuTempEl) { gpuTempEl.textContent = '—'; gpuTempEl.style.color = ''; gpuTempEl.title = JylliTelemetry.explain('gpu0.temp.core') }
-    }
-
-    // Disk + net footer bar
-    const diskEl = document.getElementById('db-util-disk')
-    const netDown2El = document.getElementById('db-net-down2')
-    const netUp2El   = document.getElementById('db-net-up2')
-    if (diskEl) diskEl.textContent = m.disk != null ? m.disk : '—'
-    if (netDown2El) netDown2El.textContent = fmtBytes(m.netDown)
-    if (netUp2El)   netUp2El.textContent   = fmtBytes(m.netUp)
-
-    checkAmbientState(m)
-
-    // Batch all canvas redraws into a single paint frame
-    const _snapHistory = { cpu: _sparkHistory.cpu.slice(), gpu: _sparkHistory.gpu.slice(), ram: _sparkHistory.ram.slice(), net: _sparkHistory.net.slice() }
-    const _snapNetSparkHi = netSparkHi
-    const _snapCpuTemp = _tempHistory.cpu.slice()
-    const _snapGpuTemp = _tempHistory.gpu.slice()
-    requestAnimationFrame(() => {
-      const sparkVisible = (id) => { const c = document.getElementById(id); return c && c.offsetParent !== null }
-      if (sparkVisible('spark-cpu')) drawSparkline('spark-cpu', _snapHistory.cpu, pinkA(0.9), pinkA(0.9))
-      if (sparkVisible('spark-gpu')) drawSparkline('spark-gpu', _snapHistory.gpu, pinkA(0.9), pinkA(0.9))
-      if (sparkVisible('spark-ram')) drawSparkline('spark-ram', _snapHistory.ram, pinkA(0.9), pinkA(0.9))
-      if (sparkVisible('spark-net')) drawSparkline('spark-net', _snapHistory.net.map(v => Math.min(100, v / _snapNetSparkHi * 100)), pinkA(0.9), pinkA(0.9))
-      if (_snapCpuTemp.length > 0 && sparkVisible('canvas-cpu-temp')) drawTempCanvas('cpu', _snapCpuTemp)
-      if (_snapGpuTemp.length > 0 && sparkVisible('canvas-gpu-temp')) drawTempCanvas('gpu', _snapGpuTemp)
-      updateRadar(m)
-    })
-
   } catch (e) { /* silent */ }
 }
 
-function checkAmbientState(m) {
-  const banner = document.getElementById('db-ambient-banner')
-  if (!banner) return
-  const cpuOk  = (m.cpu  || 0) < 60
-  const gpuOk  = (m.gpu  || 0) < 80
-  const ctOk   = !m.cpuTemp || m.cpuTemp < 75
-  const gtOk   = !m.gpuTemp || m.gpuTemp < 80
-  const score  = window._lastHealthScore || 0
-  const scoreOk = score === 0 || score >= 70
-  const allGood = cpuOk && gpuOk && ctOk && gtOk && scoreOk
-  banner.style.display = allGood ? 'flex' : 'none'
-}
-
-function updateTempStats(id, hist) {
-  if (!hist.length) return
-  const avg  = Math.round(hist.reduce((a,b) => a+b, 0) / hist.length)
-  const min  = Math.round(Math.min(...hist))
-  const peak = Math.round(Math.max(...hist))
-  const avgEl  = document.getElementById(`db-${id}-avg`)
-  const minEl  = document.getElementById(`db-${id}-min`)
-  const peakEl = document.getElementById(`db-${id}-peak`)
-  if (avgEl)  avgEl.textContent  = `${avg}°C`
-  if (minEl)  minEl.textContent  = `${min}°C`
-  if (peakEl) { peakEl.textContent = `${peak}°C`; peakEl.style.color = tempColor(peak) }
-}
-
-function drawTempCanvas(id, hist) {
-  const canvas = document.getElementById(`canvas-${id}-temp`)
-  if (!canvas) return
-  // Sync canvas pixel buffer to actual rendered size
-  const rect = canvas.getBoundingClientRect()
-  const W = Math.max(rect.width || 340, 100)
-  const H = Math.max(rect.height || 90, 60)
-  if (canvas.width !== W)  canvas.width  = W
-  if (canvas.height !== H) canvas.height = H
-  const ctx = canvas.getContext('2d')
-  ctx.clearRect(0, 0, W, H)
-
-  if (hist.length < 2) {
-    ctx.strokeStyle = 'rgba(168,85,247,0.15)'
-    ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(0, H * 0.6); ctx.lineTo(W, H * 0.6); ctx.stroke()
-    return
-  }
-
-  const pad = { x: 6, y: 6 }
-  const lo  = Math.max(0,  Math.min(...hist) - 8)
-  const hi  = Math.max(lo + 15, Math.max(...hist) + 8)
-  const mid = (lo + hi) / 2
-
-  // Update y-labels
-  const hiEl  = document.getElementById(`yl-${id}-hi`)
-  const midEl = document.getElementById(`yl-${id}-mid`)
-  const loEl  = document.getElementById(`yl-${id}-lo`)
-  if (hiEl)  hiEl.textContent  = `${Math.round(hi)}°`
-  if (midEl) midEl.textContent = `${Math.round(mid)}°`
-  if (loEl)  loEl.textContent  = `${Math.round(lo)}°`
-
-  const drawW = W - pad.x * 2 - 28  // leave room for y-labels
-  const drawH = H - pad.y * 2
-  const xStep = drawW / (TEMP_MAX_POINTS - 1)
-  const yMap  = v => pad.y + drawH - ((v - lo) / (hi - lo)) * drawH
-  const startX = pad.x + (TEMP_MAX_POINTS - hist.length) * xStep
-
-  // Subtle horizontal grid lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)'
-  ctx.lineWidth = 1
-  for (let i = 0; i <= 3; i++) {
-    const y = pad.y + (drawH / 3) * i
-    ctx.beginPath(); ctx.moveTo(pad.x, y); ctx.lineTo(pad.x + drawW, y); ctx.stroke()
-  }
-
-  // Fill gradient under line
-  const pinkRgbVal = getComputedStyle(document.documentElement).getPropertyValue('--pink-rgb').trim() || '124,58,237'
-  const pinkSolid = `rgb(${pinkRgbVal})`
-  const grad = ctx.createLinearGradient(0, pad.y, 0, pad.y + drawH)
-  grad.addColorStop(0, `rgba(${pinkRgbVal},0.22)`)
-  grad.addColorStop(0.6, `rgba(${pinkRgbVal},0.05)`)
-  grad.addColorStop(1, `rgba(${pinkRgbVal},0)`)
-  ctx.beginPath()
-  ctx.moveTo(startX, pad.y + drawH)
-  hist.forEach((v, i) => ctx.lineTo(startX + i * xStep, yMap(v)))
-  ctx.lineTo(startX + (hist.length - 1) * xStep, pad.y + drawH)
-  ctx.closePath()
-  ctx.fillStyle = grad
-  ctx.fill()
-
-  // Glowing line — outer glow pass
-  ctx.shadowColor = pinkSolid
-  ctx.shadowBlur  = 12
-  ctx.strokeStyle = `rgba(${pinkRgbVal},0.35)`
-  ctx.lineWidth   = 4
-  ctx.lineJoin    = 'round'
-  ctx.lineCap     = 'round'
-  ctx.beginPath()
-  hist.forEach((v, i) => {
-    const x = startX + i * xStep, y = yMap(v)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-  })
-  ctx.stroke()
-
-  // Bright core line
-  ctx.shadowBlur  = 6
-  ctx.strokeStyle = pinkSolid
-  ctx.lineWidth   = 1.5
-  ctx.beginPath()
-  hist.forEach((v, i) => {
-    const x = startX + i * xStep, y = yMap(v)
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-  })
-  ctx.stroke()
-  ctx.shadowBlur = 0
-}
-
 // ─── Optimization Overview Radar ─────────────────────────────────────────────
-const RADAR_CATEGORIES = [
-  { label: 'Windows',  icon: 'fa-windows fab',  page: 'windows-opti',
-    tweaks: ['telemetry','cortana','win-tips','explorer-perf','hibernate','priority-sep','sysmain',
-             'power-throttling','hpet','tsc-sync','disable-fso','disable-background-apps',
-             'disable-auto-maintenance','disable-mouse-accel','disable-delivery-opt',
-             'game-dvr','visual-effects','mmcss'], total: 18 },
-  { label: 'Network',  icon: 'wifi',           page: 'network',
-    tweaks: ['tcp-stack','qos-reserve','disable-netbios','disable-ipv6','disable-wpad',
-             'net-throttling','tcp-buffers','nic-offloads','nic-interrupt-mod',
-             'nic-flow-control','nic-energy-efficient','dns-cloudflare',
-             'tcp-retransmit','tcp-ctcp','tcp-task-offload'], total: 15 },
-  { label: 'Hardware', icon: 'microchip',      page: 'hardware',
-    tweaks: ['gpu-hwsch','msi-mode','cpu-parking','cstates','speed-shift','nvme-latency',
-             'nvidia-max-perf','nvidia-low-latency','disable-hdcp','tdr-delay',
-             'pcie-power','usb-suspend','bcd-tweaks'], total: 13 },
-  { label: 'Cleanup',  icon: 'trash',          page: 'cleanup',
-    tweaks: ['clean-temp','clean-browsers','clean-discord','clean-nvidia','flush-dns',
-             'winsock-reset'], total: 6 },
-  { label: 'Debloat',  icon: 'trash-can',      page: 'debloater',
-    tweaks: ['spectre-meltdown','memory-compression','ntfs'], total: 3 },
-]
-
-let _radarScores = [0.15, 0.15, 0.15, 0.15, 0.15, 0.15]
-let _radarInited = false
-
-async function initRadar() {
-  const iconWrap = document.getElementById('radar-icons')
-  if (!iconWrap) return
-  iconWrap.innerHTML = ''
-  const cx = 90, cy = 90, r = 72
-  RADAR_CATEGORIES.forEach((cat, i) => {
-    const angle = (i / RADAR_CATEGORIES.length) * Math.PI * 2 - Math.PI / 2
-    const x = cx + r * Math.cos(angle)
-    const y = cy + r * Math.sin(angle)
-    const div = document.createElement('div')
-    div.className = 'opti-radar-icon'
-    div.style.left = `${x}px`; div.style.top = `${y}px`
-    div.innerHTML = `${JylliIcons.svg(cat.icon)}<span class="opti-radar-label">${cat.label}</span>`
-    div.style.cursor = 'pointer'
-    div.onclick = () => showPage(cat.page)
-    iconWrap.appendChild(div)
-  })
-
-  // Load actual applied tweak state — keys stored as tweak_${id}
-  try {
-    const saved = await api.loadSettings()
-    _radarScores = RADAR_CATEGORIES.map(cat => {
-      if (cat.tweaks.length === 0) return 0.15
-      const applied = cat.tweaks.filter(id => saved[`tweak_${id}`] === 'applied').length
-      return Math.min(1.0, 0.1 + (applied / cat.total) * 0.9)
-    })
-    _radarInited = true
-  } catch {
-    _radarScores = [0.15, 0.15, 0.15, 0.15, 0.15, 0.15]
-  }
-  drawRadar(_radarScores)
-}
-
-function drawRadar(scores) {
-  const canvas = document.getElementById('radar-canvas')
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  const cx = 90, cy = 90, maxR = 60
-  ctx.clearRect(0, 0, 180, 180)
-
-  const n = RADAR_CATEGORIES.length
-  const angle = (i) => (i / n) * Math.PI * 2 - Math.PI / 2
-  const pt = (i, r) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))]
-
-  // Draw concentric rings
-  for (let ring = 1; ring <= 4; ring++) {
-    ctx.beginPath()
-    for (let i = 0; i < n; i++) {
-      const [x, y] = pt(i, maxR * ring / 4)
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-    }
-    ctx.closePath()
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)'
-    ctx.lineWidth = 1
-    ctx.stroke()
-  }
-
-  // Draw spokes
-  for (let i = 0; i < n; i++) {
-    const [x, y] = pt(i, maxR)
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y)
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.stroke()
-  }
-
-  // Draw filled polygon
-  const radarPinkRgb = getComputedStyle(document.documentElement).getPropertyValue('--pink-rgb').trim() || '255,46,99'
-  const radarPinkHex = getComputedStyle(document.documentElement).getPropertyValue('--pink').trim() || 'rgb(255,46,99)'
-  ctx.beginPath()
-  scores.forEach((s, i) => {
-    const [x, y] = pt(i, maxR * Math.max(0.05, s))
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-  })
-  ctx.closePath()
-  ctx.fillStyle = `rgba(${radarPinkRgb},0.15)`
-  ctx.fill()
-  ctx.strokeStyle = radarPinkHex
-  ctx.lineWidth = 1.5
-  ctx.shadowColor = radarPinkHex; ctx.shadowBlur = 8
-  ctx.stroke()
-  ctx.shadowBlur = 0
-
-  // Draw vertex dots
-  scores.forEach((s, i) => {
-    const [x, y] = pt(i, maxR * Math.max(0.05, s))
-    ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2)
-    ctx.fillStyle = radarPinkHex; ctx.fill()
-  })
-}
-
-function updateRadar(m) {
-  // Only redraw — scores are set from real applied tweaks in initRadar()
-  // Don't overwrite with live CPU/RAM numbers; that's not what the radar means
-  if (_radarInited) drawRadar(_radarScores)
-}
-
-
-
-
-
-
-
-
-
 
 // ─── ARIA Panel helpers ───────────────────────────────────────────────────────
 let _ariaAnomalyFeed = []   // recent anomaly events (kept in renderer)
@@ -3459,56 +2999,7 @@ function ariaRefreshAnomalyFeed() {
   }).join('')
 }
 
-
-
-let _activeHistoryRange = '24h'
-
-
-
-
 // ── Optimization score weights per tweak ID ──────────────────────────────────
-const TWEAK_OPT_WEIGHTS = {
-  // Gaming / overlays
-  'game-dvr': 2, 'disable-fso': 1, 'mmcss': 1, 'gpu-hwsch': 2,
-  // Power
-  'intel-power-plan': 3, 'amd-power-plan': 3, 'power-throttling': 1, 'pcie-power': 1, 'usb-suspend': 0,
-  // CPU
-  'priority-sep': 1, 'cpu-focus-bias': 0,
-  // GPU
-  'tdr-delay': 0, 'msi-mode': 1,
-  // Memory
-  'sysmain': 1, 'nvme-latency': 1,
-  // Network
-  'tcp-stack': 0, 'tcp-buffers': 0, 'qos-reserve': 1, 'net-throttling': 0,
-  'nic-interrupt-mod': 0, 'nic-flow-control': 0, 'nic-energy-efficient': 0,
-  'disable-netbios': 0, 'disable-wpad': 0, 'disable-delivery-opt': 0,
-  'tcp-retransmit': 0, 'tcp-ctcp': 0, 'tcp-task-offload': 0,
-  // Input
-  'disable-mouse-accel': 0, 'raw-aim-curve': 0, 'cursor-max-rate': 0,
-  // UI / visual
-  'visual-effects': 1, 'explorer-perf': 1, 'win-tips': 0, 'nudge-blocker': 0,
-  // System
-  'disable-auto-maintenance': 1, 'disable-background-apps': 1, 'hibernate': 0,
-  'boot-sound-off': 0, 'reality-telephony-off': 0, 'sensor-suite-off': 0,
-  'compat-scanner-off': 0, 'compat-tasks-off': 0,
-  // Storage
-  'ntfs': 1,
-  // Privacy / background services
-  'telemetry': 0, 'telemetry-zero': 0, 'cortana': 1, 'cortana-blackout': 0,
-  'diag-tasks-off': 0, 'cloud-sync-off': 0, 'bluetooth-hard-off': 0,
-  'do-solo-mode': 0, 'search-box-local': 0, 'search-cloud-off': 0,
-  'security-quiet': 0, 'security-toast-off': 0, 'defender-quiet': 0,
-  // Hardware
-  'sticky-keys-guard': 0,
-  // FiveM
-  'fivem-priority': 1, 'fivem-io-priority': 1, 'fivem-mmcss': 1,
-  'fivem-fso': 1, 'fivem-gpu': 2, 'fivem-network': 0, 'fivem-hang-fix': 0,
-  'fivem-streaming-mem': 1, 'fivem-commandline': 1, 'fivem-vm': 1,
-  'fivem-defender': 1, 'fivem-worker-threads': 1, 'fivem-preload-ipl': 1,
-  'fivem-reduce-draw-distance': 1,
-  'fivem-timer-resolution': 1,
-}
-
 
 function updateDiscordScore() {
   const applied = Object.values(settings).filter((v,_,a) => v === 'applied').length
@@ -3737,7 +3228,6 @@ function storePreflightResult(r) {
   return true
 }
 
-
 // ─── Page: Games ──────────────────────────────────────────────────────────────
 // Competitive Mode (js/compete/page.js) is open to everyone and stays on top. Below it is the Library (js/games/*, engine lib/games): the real list of
 // every installed game, Play, per-game tuning that is read back, play history. Library and Play are free; per-game changes lock inline (Premium).
@@ -3793,7 +3283,6 @@ function buildRestorePoints(c) {
 }
 
 // "3 days ago" for the History tab and the restore nudge (the page itself uses js/restore/pure.js).
-
 
 // ─── Auth/Boot — see js/boot-logic.js ──────────────────────────────────────────
 
