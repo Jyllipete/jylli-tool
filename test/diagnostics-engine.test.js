@@ -255,3 +255,12 @@ test('a driver that was switched off (code 32) is a note, not a broken device', 
   assert.deepStrictEqual([note.severity, note.penalty, note.vars.n], ['info', 0, 4])
   assert.strictEqual(eva([off, { n: 'Unknown device', code: 43, cls: 'USB' }]).find(f => f.id === 'device-problem').vars.n, 1)
 })
+
+test('a modified Windows gets no repair offer for the parts it removed', () => {
+  const F = require('../lib/diagnostics/findings')
+  const m = os => ({ data: { health: { sfc: 'corrupt', dism: 'repairable' } }, preflight: { osType: os } })
+  const ids = r => r.findings.filter(f => /^(sfc-corrupt|dism-corrupt|files-modded)$/.test(f.id))
+  const custom = ids(F.evaluate(m('Custom')))
+  assert.deepStrictEqual(custom.map(f => [f.id, f.severity, f.penalty, f.fix]), [['files-modded', 'info', 0, null]])
+  assert.deepStrictEqual(ids(F.evaluate(m('Stock'))).map(f => f.id).sort(), ['dism-corrupt', 'sfc-corrupt'])
+})

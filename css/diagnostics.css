@@ -14,7 +14,7 @@
 .dx-lat-host { position: relative; width: 380px; height: 380px; }
 .dx-lattice { position: absolute; inset: 0; --tone: var(--c-accent-rgb); }
 .dx-lattice[data-tone="ok"] { --tone: var(--c-success-rgb); } .dx-lattice[data-tone="warn"] { --tone: var(--c-warning-rgb); } .dx-lattice[data-tone="danger"] { --tone: var(--c-danger-rgb); }
-.dx-lattice svg { position: absolute; inset: 12%; width: 76%; height: 76%; overflow: visible; }
+.dx-lattice > svg { position: absolute; inset: 12%; width: 76%; height: 76%; overflow: visible; }
 .dx-glow { position: absolute; inset: 26%; border-radius: 50%; pointer-events: none; filter: blur(30px); background: rgba(var(--tone), .16); transition: background calc(600ms * var(--motion-scale, 1)); }
 .dx-lattice[data-state="done"] .dx-glow, .dx-lattice[data-state="bad"] .dx-glow { background: rgba(var(--tone), .26); }
 .dx-tick { stroke: var(--j-line-strong); stroke-width: .8; stroke-linecap: round; } .dx-tick.major { stroke-width: 1.4; }
