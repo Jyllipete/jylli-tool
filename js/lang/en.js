@@ -2859,6 +2859,8 @@ launchRuleFailed:'Could not change this setting', tkUgOn:'Update Guard enabled',
       card_memprofile_d: "Runs the memory at the speed it is rated for. Applied after a restart.",
     },
     autoOpti: {
+      tidyDone: 'Plus {n} tidy-ups.',
+      bnAfterRestart: 'The second half of the test runs after the restart, so you see the real difference.',
       trail_verdict: 'Verdict',
       trail_proof: 'Proof',
       premium: 'Premium',

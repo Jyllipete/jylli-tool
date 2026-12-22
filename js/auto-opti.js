@@ -309,7 +309,8 @@
   /** The game settings the run would change, old and new value, before anything is written. */
   function gameDiff(f) {
     const games = (f.detail && f.detail.games) || []
-    const name = k => { const t = root.tG('gamecfg', 'k_' + k); return t === 'k_' + k ? k : t }
+    // the same row names the Game settings tab uses
+    const name = k => { const last = String(k).split('|').pop(), id = 'k_' + last.replace(/[^\w]/g, '_'), t = root.tG('gamecfg', id); return t === id ? last : t }
     return games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <span class="ao-count">${esc(g('basis_' + String(x.basis).replace(/-/g, '_')))}</span></div>
       ${x.items.map(i => `<div class="ao-chg"><span class="k">${esc(name(i.key))}</span><span class="v from">${esc(i.from)}</span><span>→</span><span class="v to">${esc(i.to)}</span></div>`).join('')}</div>`).join('')
   }
@@ -744,17 +745,19 @@
     A.reactor.scanning(false)
     A.reactor.phase('done'); A.reactor.level(1); A.reactor.center('✓', g('doneLabel')); A.reactor.allModules('done', (A.plan.modules || []).map(m => m.id))
     const rs = res.results || []
-    const ok = rs.filter(r => r.status === 'ok' || r.status === 'already').length, bad = rs.filter(r => r.status === 'failed' || r.status === 'partial')
+    const done = rs.filter(r => r.status === 'ok' || r.status === 'already')
+    const ok = done.length, tidy = done.filter(r => (A.findings.find(f => f.id === r.findingId) || {}).evidence === 'tidy').length, perf = ok - tidy, bad = rs.filter(r => r.status === 'failed' || r.status === 'partial')
     const needs = (res.needsYou || []).map(id => A.findings.find(f => f.id === id)).filter(Boolean)
-    live(g('resLive', { n: ok }), res.rebootRequired ? g('resLiveReboot') : '')
+    live(g('resLive', { n: perf }), res.rebootRequired ? g('resLiveReboot') : '')
     play('apply')
     const r = right(`<div class="ao-scene ao-enter">
-      <div><div class="ao-eyebrow">${esc(g('trail_result'))}</div><h1 class="ao-title">${esc(g('resTitle', { n: ok }))}</h1></div>
+      <div><div class="ao-eyebrow">${esc(g('trail_result'))}</div><h1 class="ao-title">${esc(g('resTitle', { n: perf }))}</h1></div>
       <p class="ao-lead">${esc(res.rebootRequired ? g('resLeadReboot') : g('resLead'))}</p>
-      <div class="ao-counters">${recapRows(res).map(([k, v]) => `<div class="ao-counter"><div class="ao-counter-n">${esc(v)}</div><div class="ao-counter-l">${esc(g(k))}</div></div>`).join('')}</div>
+      ${proofHtml()}
+      ${A.bench && A.bench.before && !A.bench.after && res.rebootRequired ? `<div class="ao-note">${JylliIcons.svg('gauge-high')}<span>${esc(g('bnAfterRestart'))}</span></div>` : ''}
       ${(res.rows || []).length ? `<h2 class="ao-h2">${esc(g('beforeAfter'))}</h2><table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th></tr></thead><tbody>${res.rows.map(rowHtml).join('')}</tbody></table>
         <div class="ao-muted">${esc(g('afterRestartNote'))}</div>` : ''}
-      ${proofHtml()}
+      ${tidy ? `<div class="ao-note">${JylliIcons.svg('broom')}<span>${esc(g('tidyDone', { n: tidy }))} ${esc(recapRows(res).map(([k, v]) => `${g(k)}: ${v}`).join(' · '))}</span></div>` : ''}
       ${tunerHtml(true)}
       ${healthHtml()}
       ${res.shield && res.shield.checked ? `<div class="ao-shield"><div class="ao-shield-t">${JylliIcons.svg('shield-halved')}${esc(res.shield.ok ? g('shieldOk') : g('shieldChanged'))}</div></div>` : ''}

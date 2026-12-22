@@ -1727,7 +1727,7 @@
  },
  "sticky-keys-guard": {
   "touches": [],
-  "dynamic": false,
+  "dynamic": true,
   "untracked": 0,
   "fidelity": "exact"
  },

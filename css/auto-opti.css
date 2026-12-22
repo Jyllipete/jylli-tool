@@ -266,3 +266,5 @@ body.game-live #auto-opti, body.game-live #auto-opti * { animation: none !import
 .ao-bar i { display: block; height: 100%; width: 0; background: var(--c-accent); transition: width calc(400ms * var(--motion-scale, 1)); }
 .ao-table td.same { color: var(--j-t3); }
 .ao-games { margin: 0; padding-left: 18px; color: var(--j-t2); font-size: var(--font-size-md); }
+
+@media (max-width: 900px) { .ao-body .ao-reactor { width: min(100%, 180px); } .ao-body .ao-center-n { font-size: 30px; } }

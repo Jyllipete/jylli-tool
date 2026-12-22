@@ -3042,7 +3042,9 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       card_memprofile_d: "Ajaa muistin sen nimellisnopeudella. Tulee voimaan uudelleenkäynnistyksen jälkeen.",
     },
     autoOpti: {
-      trail_verdict: 'Tulos',
+      tidyDone: 'Lisäksi {n} siivousta.',
+      bnAfterRestart: 'Testin toinen puoli ajetaan uudelleenkäynnistyksen jälkeen, jotta näet todellisen eron.',
+      trail_verdict: 'Arvio',
       trail_proof: 'Todiste',
       premium: 'Premium',
       vdGoal: 'Tavoite: {goal}',
