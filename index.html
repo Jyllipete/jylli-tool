@@ -633,6 +633,9 @@
 <script src="lib/fivem/history.js"></script>
 <script src="lib/fivem/fit.js"></script>
 <script src="lib/fivem/passport.js"></script>
+<script src="lib/fivem/cfg.js"></script>
+<script src="js/fivem/pure.js"></script>
+<script src="js/fivem/run-strip.js"></script>
 <script src="js/fivem/radar.js"></script>
 <script src="js/fivem/page.js"></script>
 <script src="js/gameconfig/sheet.js"></script>
@@ -666,7 +669,12 @@
 <script src="lib/gameauto/model.js"></script>
 <script src="js/gameauto/views.js"></script>
 <script src="js/gameauto/page.js"></script>
-<script src="js/fivem/views.js"></script>
+<script src="js/fivem/overview.js"></script>
+<script src="js/fivem/performance.js"></script>
+<script src="js/fivem/graphics.js"></script>
+<script src="js/fivem/connection.js"></script>
+<script src="js/fivem/mods.js"></script>
+<script src="js/fivem/repair.js"></script>
 <script src="lib/pulse/attribution.js"></script>
 <script src="lib/pulse/frames.js"></script>
 <script src="lib/pulse/river.js"></script>
@@ -3041,7 +3049,7 @@ async function applyTweakBatch(ids, action = 'apply') {
 }
 // ─── Page: Network — see js/network/ (page.js, views.js, cards.js, path-view.js) and lib/network/ ───────────────
 
-// ─── Page: FiveM — see js/fivem/ (page.js, views.js, radar.js) and lib/fivem/ ───────────────
+// ─── Page: FiveM — see js/fivem/ (page.js + one file per view) and lib/fivem/ ───────────────
 
 // ─── Paragon-style Tweak Card Builder ────────────────────────────────────────
 let _pfStatesCache = null

@@ -136,3 +136,20 @@ A server can answer every info request with "Nope." (`sv_requestParanoia` 2 or h
 ## Probing rules
 
 The route trace and the HTTP probes never start by themselves while FiveM runs, and the session starting stops a running trace; pressing Start trace is an explicit override.
+
+## The tab rework (2026-12-22)
+
+Six views: Overview, Performance, Graphics, Connection, Mods, Repair. What each claim rests on:
+
+| What the tab says or changes | Basis |
+|---|---|
+| Launch steps and their durations | Milestone lines in CitizenFX logs (`lib/fivem/launches.js`). A missing line means the step is not drawn. Menu time (game ready, no connection yet) is shown but not counted as load time |
+| How a run ended | A crash file written at the end of the run, a refusal line, or "no crash recorded". Logs have no quit marker, so a clean exit is never claimed |
+| "Your processor / graphics card sets the frame rate" | PresentMon CPU and GPU busy time of a recorded session of at least two minutes, judged by the rules in `lib/session-recorder.js` `advice` |
+| Log findings | Line types taken from real logs (`lib/fivem/signatures.js`). Account ids, names, addresses and the Windows user name are scrubbed before anything is stored or shown |
+| `str_maxVehicleTextureRes` (1024), `...Rgba` (512), `vid_budgetScale` (0; budget x (1 + v/12)) | citizenfx/fivem source |
+| "Lower CPU load" / "lower GPU load" presets | They can only lower a value |
+| Power throttling off, windowed-game optimisation | The same Windows changes as the Games tab (`docs/GAMES_EVIDENCE.md`); no FiveM-specific gain was measured |
+| Turning a mod off | The file is moved to `JylliTool-disabled` next to `FiveM.app`, never deleted or overwritten; refused while FiveM runs |
+
+Not added, because no gain is proven or the evidence disagrees: `nui_useInProcessGpu` (docs and source give different defaults), an audio limiter, `net_maxMtu`, `SavedBuildNumber`.

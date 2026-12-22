@@ -1,7 +1,7 @@
 'use strict'
 // Preview fixtures for FiveM: the REAL ini, graphics, readiness, route-verdict, attribution and signature code on a synthetic PC.
-// --fv-state clean (default) | lossy (loss starts at the ISP) | home (jittery router, trace already finished) | partial (a new game build
-// is not covered, one setting set elsewhere, one blocked) | noinstall (FiveM not installed) | first (no server saved yet) | fail (scan error)
+// --fv-state clean (default, processor-limited) | lossy (route loss at the ISP, graphics-card-limited) | home (jittery router, last run
+// crashed) | partial (server refused, one setting set elsewhere, one blocked) | noinstall | first (no server saved yet) | fail (reads fail)
 const Ini = require('../../lib/fivem/ini')
 const Gfx = require('../../lib/fivem/graphics')
 const Cat = require('../../lib/fivem/catalog')
@@ -12,6 +12,8 @@ const Pace = require('../../lib/fivem/pacing')
 const Coach = require('../../lib/fivem/coach')
 const Hist = require('../../lib/fivem/history')
 const Fit = require('../../lib/fivem/fit')
+const Launch = require('../../lib/fivem/launches')
+const Over = require('../../lib/fivem/overview')
 
 const INI = '[Game]\r\nIVPath=C:\\Games\\Grand Theft Auto V\r\nUpdateChannel=canary\r\nDisableNVSP=0\r\nEnableFullMemoryDump=0\r\nSavedBuildNumber=3258\r\nTelemetry=1\r\n'
 const XML = ['TextureQuality 2', 'ShaderQuality 2', 'AnisotropicFiltering 16', 'ShadowQuality 3', 'Shadow_Distance 1.000000', 'Shadow_SoftShadows 2', 'UltraShadows_Enabled true', 'ReflectionQuality 3', 'SSAO 2',
@@ -72,11 +74,60 @@ function report(ctx) {
   return {
     v: 1, at: Date.now(), admin: true, running: false,
     loc: { installed, gtaOk: installed, gtaPath: 'C:\\Games\\Grand Theft Auto V', gtaSource: 'ini', iniExists: installed, settingsExists: installed, exes: installed ? EXES : [] },
-    ini, gfx: installed ? { structure: g.structure, values: g.values, load: Gfx.load(g.values), vramMB, textureLimit: Gfx.textureLimit(vramMB) } : null,
+    ini, gfx: installed ? { structure: g.structure, values: g.values, load: Gfx.load(g.values), vramMB, textureLimit: Gfx.textureLimit(vramMB), screen: { width: 2560, height: 1440, hz: 165 } } : null,
     tweaks: ch.rows, undoable: ch.undoable,
     cache: { mb: installed ? 3480 : 0, folders: installed ? [{ key: 'browser', mb: 410 }, { key: 'subprocess', mb: 96 }, { key: 'private', mb: 2210 }, { key: 'nui', mb: 764 }] : [] },
     mods, findings: r.findings, passed: r.passed, legacy: installed ? ['fivem-network', 'fivem-mmcss'] : [],
+    cfg: installed ? { str_maxVehicleTextureRes: 1024, str_maxVehicleTextureResRgba: null, vid_budgetScale: 13 } : null,
   }
+}
+
+// ── the latest runs: synthetic logs through the real parser ──
+const lg = (ms, text) => `[${String(ms).padStart(10)}] [b3258_GTAProce]             MainThrd/ ${text}`
+function logText(st, agoMs) {
+  const d = new Date(Date.now() - agoMs), p = n => String(n).padStart(2, '0')
+  const stamp = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} ${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${d.getFullYear()}`
+  const head = [lg(100, `--- BEGIN LOGGING AT ${stamp} ---`), lg(14000, 'hello from "FiveM_b3258_GTAProcess.exe"'), lg(15000, 'Loaded graphics mod: C:\\x\\FiveM.app\\plugins/dxgi.dll'),
+    lg(15100, 'Ignored graphics mod: C:\\Games\\GTA V\\d3d11.dll - these should go in plugins/ now!'), lg(52000, 'rage::gameSkeleton::RunInitFunctions: Done running INIT_CORE init functions!'),
+    lg(96000, 'OnConnectionProgress: Requesting server variables...')]
+  if (st === 'partial') return [...head, lg(97000, 'OnConnectionError: Connection rejected by server: You are not whitelisted on this server.')].join('\n')
+  return [...head, lg(99000, 'OnConnectionProgress: Downloading content'), lg(100000, 'OnConnectionProgress: Verifying radio (12 of 168 - 30.00/228.40 MiB)'), lg(119000, 'OnConnectionProgress: Downloading completed'),
+    lg(120000, 'Network connected, triggering initial game load'), lg(146000, 'rage::gameSkeleton::RunInitFunctions: Done running INIT_SESSION init functions!'),
+    lg(150000, "SCRIPT ERROR: @rpemotes/client/Walk.lua:62: bad argument #1 to 'for iterator' (table expected, got nil)"), lg(151000, 'SCRIPT ERROR: No such export isInDangerZone in resource Infinity_Dangerzone'),
+    lg(152000, 'failed loading resources:/autot/audioconfig/x_amp.dat in data file mounter 0000000141a20aa8.'), lg(153000, 'fivem://connect/cfx.re/join/ls1234'),
+    lg(646000, 'ResourceCache::AddEntry: Saved cache:v1:abc to the index cache.')].join('\n')
+}
+const AGO = [3 * 3600000, 26 * 3600000, 50 * 3600000]
+function runs(st) { return AGO.map((a, i) => ({ ...Launch.summarize(logText(i === 1 ? 'partial' : st, a)), file: `CitizenFX_log_${i + 1}.log`, mtime: Date.now() - a })) }
+const busy = st => (st === 'lossy' ? { cpuBusyMs: 3.9, gpuBusyMs: 11.8, avgFps: 79, low1Fps: 51 } : { cpuBusyMs: 4.2, gpuBusyMs: 3.4, avgFps: 176, low1Fps: 44 })
+const crashAt = run => [{ id: 'c1', at: run.startedAt + run.endMs - 4000, kb: 512, game: { state: 'Game Running', streamUsedMB: 2110, streamFreeMB: 64, virtualUsedMB: 900, virtualFreeMB: 700, memoryLoadPct: 71, ramFreeMB: 9200, pageFreeMB: 8100 } }]
+function stripFor(st, run) {
+  const s = session('s1', true), play = run.phases.find(p => p.id === 'play')
+  if (!play) return null
+  return { id: 's1', offsetMs: play.from + 4000, durationSec: s.durationSec, summary: busy(st), bins: s.bins.map(b => (b.fps > 0 ? b.fps : null)), hitches: Attr.analyze(s).hitches }
+}
+function overview(ctx) {
+  const st = ctx.fv || 'clean'
+  const sv = st === 'first' ? [] : SERVERS
+  const base = { ok: true, at: Date.now(), installed: st !== 'noinstall', running: false, admin: true, servers: sv, active: sv[0] ? sv[0].id : null }
+  if (st === 'noinstall') return { ...base, ...Over.build({ installed: false }), run: null, runs: [], codes: [], strip: null, enhanced: false }
+  const all = runs(st), run = all[0]
+  const crashes = st === 'home' ? crashAt(run) : []
+  const end = Over.ending(run, crashes)
+  const rows = [{ id: 's1', startedAt: run.startedAt + 150000, durationSec: 480, summary: busy(st), env: null }]
+  const g = Gfx.read(GFX)
+  const codes = st === 'first' ? [{ code: 'ls1234', at: run.startedAt, count: 2 }] : []
+  const built = Over.build({ installed: true, running: false, sessions: rows, run, ending: end, gfx: { values: g.values, textureLimit: Gfx.textureLimit(6144) },
+    lower: { cpu: Gfx.preset('cpu', g.values, 6144), gpu: Gfx.preset('gpu', g.values, 6144) }, tweaks: changes(st).rows, servers: sv, codes, crashes })
+  const brief = r => ({ file: r.file, startedAt: r.startedAt, endMs: r.endMs, toPlayMs: r.toPlayMs, menuMs: r.menuMs, joined: r.joined, rejected: !!r.rejected, ending: Over.ending(r, crashes).kind, recorded: r === run })
+  return { ...base, ...built, run: { ...run, ending: end }, runs: all.map(brief), total: 126, codes, strip: stripFor(st, run) }
+}
+
+const off = new Set()
+function shelf(ctx) {
+  const list = [['mods', 'CRX_Roads.rpf', 'pack', 3481], ['mods', 'NaturalSky.rpf', 'pack', 612], ['mods', 'QuietTraffic.rpf', 'pack', 8.4], ['plugins', 'd3d11.dll', 'enb', 1.4], ['plugins', 'dxgi.dll', 'reshade', 4.1], ['plugins', 'OldTrainer.asi', 'asi', 0.6]]
+  return { ok: true, running: false, ignored: ['d3d11.dll'], found: report(ctx).mods, scanned: [],
+    items: list.map(([area, name, kind, mb]) => { const on = !off.has(name); return { area, name, kind, mb, on, loaded: on && kind !== 'pack' && kind !== 'asi' ? name === 'dxgi.dll' : null } }) }
 }
 
 const timers = new Map()
@@ -87,6 +138,16 @@ async function handle(name, args, sender, ctx) {
   const send = (ch, d) => { try { sender.send('mock-event', ch, d) } catch { /* window gone */ } }
   const servers = () => ({ ok: true, servers: st === 'first' ? [] : SERVERS, active: st === 'first' ? null : SERVERS[0].id })
   switch (name) {
+    case 'fivem2Overview': return st === 'fail' ? { ok: false, error: 'boom' } : overview(ctx)
+    case 'fivem2Run': { const r = runs(st).find(x => x.file === (req && req.file)); return r ? { ok: true, run: { ...r, ending: Over.ending(r, []) }, strip: r.file === 'CitizenFX_log_1.log' ? stripFor(st, r) : null } : { ok: false, error: 'unknown' } }
+    case 'fivem2Health': {
+      if (st === 'noinstall') return { ok: false, error: 'not-installed' }
+      const all = runs(st)
+      const found = all[0].found.map(f => ({ ...f, runs: 3, last: all[0].startedAt, top: f.top }))
+      return { ok: true, total: 126, read: 30, found, crashes: st === 'home' ? crashAt(all[0]) : [], rejected: all.filter(r => r.rejected).map(r => ({ at: r.startedAt, reason: r.rejected.reason })) }
+    }
+    case 'fivem2ModSet': { if (req.on) off.delete(req.name); else off.add(req.name); return { ...shelf(ctx), name: req.name, area: req.area, on: req.on } }
+    case 'fivem2CfgWrite': return { ok: true, changed: Object.keys((req && req.changes) || {}), rejected: [] }
     case 'fivem2Scan': return st === 'fail' ? { ok: false, error: 'boom' } : { ok: true, report: report(ctx), ...servers() }
     case 'fivem2Cached': return { ok: true, last: null, ...servers() }
     case 'fivem2Servers': return servers()
@@ -122,7 +183,7 @@ async function handle(name, args, sender, ctx) {
     case 'fivem2GfxWrite': return { ok: true, changed: Object.keys((req && req.changes) || {}), rejected: [] }
     case 'fivem2GfxPreset': { const g = Gfx.read(GFX); return { ok: true, changes: Gfx.preset(req && req.name, g.values, 6144), current: g.values } }
     case 'fivem2Legacy': return { ok: true, legacy: ['fivem-network', 'fivem-mmcss'] }
-    case 'fivem2Mods': return { ok: true, found: report(ctx).mods, scanned: [] }
+    case 'fivem2Mods': return shelf(ctx)
     case 'fivem2Logs': {
       const text = ['[ 1203.554] CitizenFX build 3258 started', '[ 1203.9] Loaded resource chat', '[ 1480.1] warning: resource spawnmanager took 410ms', '[ 2110.7] DXGI_ERROR_DEVICE_HUNG: the GPU stopped responding', '[ 2111.0] error: failed to load d3d11_extra.dll', '[ 2111.4] Unhandled exception at 0x00007FF', '[ 2111.5] crash dump written'].join('\n')
       const lines = Sig.parse(text)

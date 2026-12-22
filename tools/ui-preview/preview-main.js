@@ -380,27 +380,15 @@ async function pulseShots(win, dir, logs, report, ctx, size) {
 async function fivemShots(win, dir, logs, report) {
   const js = c => win.webContents.executeJavaScript(c)
   await js("showPage('fivem')").catch(e => logs.push('[showPage] ' + e.message))
-  await sleep(500)
-  await shot(win, path.join(dir, 'fv-1-start.png'))
-  await sleep(4200)
-  await shot(win, path.join(dir, 'fv-2-uplink.png'))
-  await js("document.querySelector('.fv-hops')?.setAttribute('open', '')"); await js("document.querySelector('.fv-hops')?.scrollIntoView({ block: 'center' })"); await sleep(600)
-  await shot(win, path.join(dir, 'fv-3-hops.png'))
-  await js("document.querySelector('.fv-findings')?.scrollIntoView({ block: 'start' })"); await sleep(400)
-  await shot(win, path.join(dir, 'fv-4-preflight.png'))
-  await js("document.querySelector('.fv [data-act=\"fit\"]')?.click()"); await sleep(900)
-  await js("document.querySelector('.fv-fit')?.scrollIntoView({ block: 'start' })"); await sleep(400)
-  await shot(win, path.join(dir, 'fv-4b-fit.png'))
-  await js("document.querySelector('.fv-hist')?.scrollIntoView({ block: 'center' })"); await sleep(400)
-  await shot(win, path.join(dir, 'fv-4c-history.png'))
-  for (const [i, v] of ['sessions', 'graphics', 'client', 'crash'].entries()) {
-    await js("window.scrollTo(0, 0); document.getElementById('page-content')?.scrollTo(0, 0); document.querySelector('.fv .j-seg-item[data-id=\"" + v + "\"]')?.click()"); await sleep(1300)
-    await shot(win, path.join(dir, 'fv-' + (5 + i) + '-' + v + '.png'))
-    if (v === 'sessions') { await js("document.querySelector('.fv-sdetail .fv-sec2')?.scrollIntoView({ block: 'start' })"); await sleep(400); await shot(win, path.join(dir, 'fv-5b-sessions-extras.png')) }
+  await sleep(2500)
+  await shot(win, path.join(dir, 'fv-1-overview.png'))
+  for (const [i, v] of ['performance', 'graphics', 'connection', 'mods', 'repair'].entries()) {
+    await js("window.scrollTo(0, 0); document.getElementById('page-content')?.scrollTo(0, 0); document.querySelector('.fv .j-seg-item[data-id=\"" + v + "\"]')?.click()"); await sleep(v === 'connection' ? 4200 : 1300)
+    await shot(win, path.join(dir, 'fv-' + (2 + i) + '-' + v + '.png'))
   }
   await js("document.querySelector('.fv .j-seg-item[data-id=\"graphics\"]')?.click()"); await sleep(400)
-  await js("document.querySelector('.fv [data-preset=\"performance\"]')?.click()"); await sleep(900)
-  await shot(win, path.join(dir, 'fv-9-graphics-preset.png'))
+  await js("document.querySelector('.fv [data-preset=\"cpu\"]')?.click()"); await sleep(900)
+  await shot(win, path.join(dir, 'fv-7-graphics-preset.png'))
   if (LINT) { const r = await js(require('./lint-page')).catch(e => 'lint failed: ' + e.message); report.push('LINT fivem: ' + r) }
   logs.forEach(l => report.push('   ' + l))
 }

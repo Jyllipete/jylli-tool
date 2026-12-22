@@ -21,3 +21,11 @@ FiveM for GTAV Enhanced.
 | Does the UDP endpoint appear anywhere without ETW? | Local UDP ports of the FiveM processes | A UDP round-trip would be a better path measure than TCP/ICMP | **open**, expected: remote UDP addresses are not in the socket table |
 
 Nothing in the app depends on an open item. Fit Check, route memory and the console coach work from what is already measured.
+
+## Open after the 2026-12-22 rework (needs the real app with FiveM closed)
+
+- Turn one mod off and on again in Mods, then start FiveM and check the log lists it as before.
+- Change one texture memory setting, start FiveM, close it, and check the value is still in `fivem.cfg`.
+- Apply "No power throttling" (administrator) and undo it.
+- Play one recorded session and check the FPS trace lines up with the run strip.
+- Before/after FPS with the "lower CPU load" preset.
