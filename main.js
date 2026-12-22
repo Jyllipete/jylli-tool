@@ -740,7 +740,7 @@ function startLhm() {
       if (err.code === 'EACCES' && !_lhmPermFixed) {
         _lhmPermFixed = true
         try {
-          require('child_process').execSync(`icacls "${lhmExe}" /grant Users:RX`, { stdio: 'ignore' })
+          require('child_process').execSync(`icacls "${lhmExe}" /grant *S-1-5-32-545:RX`, { stdio: 'ignore' })
           startLhm()
         } catch {
           mainWindow?.webContents.send('lhm-status', { ok: false, reason: 'permission_denied' })

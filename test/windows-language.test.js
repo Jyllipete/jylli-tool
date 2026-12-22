@@ -13,6 +13,7 @@ const BAD = [
   [/(Select-String|-match)\s+'[^']*(Power Scheme GUID|Power Setting Index)/, 'powercfg labels are translated: match the GUID or the hex value'],
   [/netsh int[^\n]*\)\s*-i?match/, 'netsh labels are translated: use Get-NetTCPSetting'],
   [/\bDISM(\.exe)?\s+\/Online/i, 'DISM output is translated: pass /English first'],
+  [/icacls[^\n]*\/grant(:r)?\s+["']?(Users|Administrators|Everyone)\b/i, 'built-in group names are translated: use the SID'],
 ]
 
 test('no script depends on translated Windows output in the known ways', () => {
