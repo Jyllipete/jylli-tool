@@ -71,3 +71,9 @@ test('the store titles of GTA V and Siege as they are named today are recognised
   for (const n of ['Grand Theft Auto V', 'Grand Theft Auto V Legacy', 'Grand Theft Auto V Enhanced']) assert.strictEqual(known.matchName(n).id, 'gtav', n)
   assert.strictEqual(known.matchName("Tom Clancy's Rainbow Six® Siege X").id, 'r6siege')
 })
+
+test('Pulse never lowers the parts of FiveM, game input or the driver host', () => {
+  const P = require('../lib/pulse/plan')
+  for (const n of ['FiveM_ChromeBrowser', 'FiveM_ROSService', 'GameInputRedistService', 'gamingservices', 'WUDFHost', 'MidiSrv', 'atk-hub-service']) assert.ok(P.isProtected(n), n)
+  assert.ok(!P.isProtected('chrome'))
+})
