@@ -126,7 +126,7 @@ function rig({ gain = 0, sooner = null, store = {}, cap = null, env = { driver: 
   h.play = async seconds => {
     for (let i = 0; i < seconds; i++) {
       h.t += 1000
-      const fps = cap || 137 * (h.pc.powerplan === 'changed' ? 1 + gain : 1) * (1 + 0.003 * r.gauss())
+      const fps = cap || 137 * (h.scale || 1) * (h.pc.powerplan === 'changed' ? 1 + gain : 1) * (1 + 0.003 * r.gauss())
       // a few slow frames every second, like a real game; a capped one is flat
       for (let f = 0; f < Math.round(fps); f++) h.svc.frame(1000 / fps * (!cap && f % 50 === 0 ? 1.6 : 1))
       if (sooner != null) {
@@ -155,6 +155,20 @@ test('a helpful lever ends up kept and applied next time; a useless one does not
   await h.play(95)
   assert.strictEqual(h.pc.powerplan, 'changed')
   await h.svc.gameEnded(); clean(h)
+})
+
+test('a loading screen in the very first block does not end up in a pair', async () => {
+  const h = rig()
+  await h.svc.gameStarted(game)
+  await h.play(91)          // settled, first block running
+  h.scale = 0.55
+  await h.play(20)
+  h.scale = 1
+  await h.play(200)
+  await h.svc.gameEnded()
+  const pairs = h.store.games.fivem.levers.powerplan.pairs
+  assert.ok(pairs.length >= 2)
+  assert.ok(pairs.every(p => Math.abs(p.avg) < 0.1), JSON.stringify(pairs.map(p => p.avg)))
 })
 
 test('the game closing mid-test puts everything back and keeps the progress', async () => {
