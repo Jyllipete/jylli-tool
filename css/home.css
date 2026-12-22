@@ -229,6 +229,11 @@
 .hm-games-row:not(:has(#hm-last:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
 .hm-games-row:not(:has(#home-games:not([hidden]))):not(:has(#hm-last:not([hidden]))) { display: none; }
 .hm-last { justify-self: start; }
+/* No games shelf: the last session card takes the row instead of sitting alone at the right. */
+.hm-games-row:not(:has(#home-games:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+.hm-games-row:not(:has(#home-games:not([hidden]))) > #hm-games { display: none; }
+.hm-games-row:not(:has(#home-games:not([hidden]))) > .hm-last { justify-self: stretch; }
+.hm-games-row:not(:has(#home-games:not([hidden]))) .hm-last-b { width: 100%; }
 .hm-last-b { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; height: 100%; min-width: 200px; padding: 14px 18px; border-radius: var(--r-xl); background: var(--j-card); border: 1px solid var(--j-line-strong); cursor: pointer; }
 .hm-last-b:hover { border-color: var(--c-accent-ring); }
 .hm-last-b:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }

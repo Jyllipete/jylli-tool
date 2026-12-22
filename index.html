@@ -3158,59 +3158,6 @@ function updateRadar(m) {
 // ─── ARIA Panel helpers ───────────────────────────────────────────────────────
 let _ariaAnomalyFeed = []   // recent anomaly events (kept in renderer)
 
-// ─── ARIA Performance Journal ─────────────────────────────────────────────────
-function ariaRenderJournal() {
-  const panel = document.getElementById('aria-journal-panel')
-  const entries = document.getElementById('aria-journal-entries')
-  if (!panel || !entries) return
-  try {
-    const journal = JSON.parse(localStorage.getItem('aria_journal') || '[]')
-    if (journal.length === 0) return
-
-    const recent = [...journal].reverse().slice(0, 5)
-    const last5Avg = journal.slice(-6, -1)
-    const prevAvgFps = last5Avg.length > 0
-      ? Math.round(last5Avg.filter(j => j.avgFps).reduce((s, j) => s + j.avgFps, 0) / (last5Avg.filter(j => j.avgFps).length || 1))
-      : null
-
-    entries.innerHTML = recent.map(j => {
-      const date = new Date(j.ts)
-      const dateStr = date.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' })
-      const timeStr = date.toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit' })
-      const durMin = j.durationMs ? Math.round(j.durationMs / 60000) : null
-      const gameName = j.game && typeof PULSE_PRESETS !== 'undefined' && PULSE_PRESETS?.[j.game]?.name ? PULSE_PRESETS[j.game].name : (j.game || '—')
-
-      // Build insight bullets
-      const insights = []
-      if (j.avgFps && prevAvgFps && Math.abs(j.avgFps - prevAvgFps) > 3) {
-        const delta = j.avgFps - prevAvgFps
-        const col = delta > 0 ? jStatus('ok') : jStatus('err')
-        const arrow = delta > 0 ? '↑' : '↓'
-        insights.push(`<span style="color:${col}">${arrow} Avg FPS ${j.avgFps} vs ${prevAvgFps} prev avg</span>`)
-      }
-      if (j.peakCpuTemp >= 90) insights.push(`<span class="u-cdanger-21">⚠ CPU peaked at ${Math.round(j.peakCpuTemp)}°C — check cooling</span>`)
-      if (j.peakCpu >= 90)     insights.push(`<span class="u-cwarning-8">⚠ CPU maxed out (${Math.round(j.peakCpu)}%) — close background apps before next session</span>`)
-      if (j.avgFps && j.low1Fps && (j.low1Fps / j.avgFps) < 0.6) insights.push(`<span class="u-cwarning-8">⚠ 1% Low (${j.low1Fps}) is ${Math.round((j.low1Fps/j.avgFps)*100)}% of avg — stuttering detected</span>`)
-
-      return `<div class="u-bgrgba-b1pxsolidrgba-br7px-p8px10px">
-        <div class="u-dflex-aicenter-jcspace-between-mb5px">
-          <span class="u-fs11px-fw700-caccent-fg">${gameName}</span>
-          <span class="u-fs11px-cmuted">${dateStr} · ${timeStr}${durMin ? ` · ${durMin}m` : ''}</span>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:${insights.length ? '6px' : '0'}">
-          ${j.avgFps ? `<span class="u-fs11px-bgrgba-b1pxsolidborder-br4p-zm9udc">AVG ${j.avgFps} FPS</span>` : ''}
-          ${j.low1Fps ? `<span class="u-fs11px-bgrgba-b1pxsolidborder-br4p-zm9udc">1% ${j.low1Fps} FPS</span>` : ''}
-          ${j.peakCpu ? `<span class="u-fs11px-bgrgba-b1pxsolidborder-br4p-zm9udc">CPU ${Math.round(j.peakCpu)}% peak</span>` : ''}
-        </div>
-        ${insights.length ? `<div class="u-dflex-fdcolumn-gap2px-fs11px">${insights.map(i=>`<div>${i}</div>`).join('')}</div>` : ''}
-      </div>`
-    }).join('')
-
-    panel.style.display = 'block'
-  } catch {}
-}
-
-
 function ariaInitPanel() {
   const enabled = settings.ariaEnabled === true
   const panel = document.getElementById('db-aria-panel')
@@ -3219,7 +3166,6 @@ function ariaInitPanel() {
   if (!enabled) return
 
   // Show the journal immediately
-  ariaRenderJournal()
   // Register anomaly listener (safe to call multiple times — deduplicated by ID)
   if (!window._ariaListenerAttached) {
     window._ariaListenerAttached = true
@@ -3330,24 +3276,6 @@ function showAriaSessionSummary(data) {
   _lastAriaSessionData = data
   window._pendingAriaSession = data
 
-  // Persist to weekly journal for the report card
-  try {
-    const journal = JSON.parse(localStorage.getItem('aria_journal') || '[]')
-    journal.push({
-      ts: Date.now(),
-      game: data.game || null,
-      durationMs: data.durationMs || 0,
-      avgFps: data.fps?.avgFps || null,
-      low1Fps: data.fps?.low1Fps || null,
-      peakCpu: data.peaks?.cpu || 0,
-      peakGpu: data.peaks?.gpu || 0,
-      peakCpuTemp: data.peaks?.cpuTemp || 0,
-    })
-    if (journal.length > 200) journal.splice(0, journal.length - 200)
-    localStorage.setItem('aria_journal', JSON.stringify(journal))
-    ariaRenderJournal()
-  } catch {}
-
   const panel = document.getElementById('aria-session-summary')
   const body  = document.getElementById('aria-session-summary-body')
   if (!panel || !body) return
@@ -3373,8 +3301,8 @@ function showAriaSessionSummary(data) {
     `<span class="u-bgrgba-b1pxsolidborder-br5px-p3px8-ymfja2">
       <span class="u-cmuted">${tUI('ariaSessionSummaryAnomalies')}: </span>${anomalyStr}
     </span>` +
-    (data.peaks?.cpuTemp > 0 ? pill('Peak CPU Temp', `${Math.round(data.peaks.cpuTemp)}°C`, data.peaks.cpuTemp > 90 ? jStatus('err') : data.peaks.cpuTemp > 75 ? jStatus('warn') : jStatus('ok')) : '') +
-    (data.peaks?.cpu > 0 ? pill('Peak CPU', `${Math.round(data.peaks.cpu)}%`, data.peaks.cpu > 90 ? jStatus('err') : jStatus('muted')) : '') +
+    (data.peaks?.cpuTemp > 0 ? pill(tUI('ariaPeakCpuTemp'), `${Math.round(data.peaks.cpuTemp)}°C`, data.peaks.cpuTemp > 90 ? jStatus('err') : data.peaks.cpuTemp > 75 ? jStatus('warn') : jStatus('ok')) : '') +
+    (data.peaks?.cpu > 0 ? pill(tUI('ariaPeakCpu'), `${Math.round(data.peaks.cpu)}%`, data.peaks.cpu > 90 ? jStatus('err') : jStatus('muted')) : '') +
     (data.fps?.avgFps ? pill(tUI('ariaAvgFps'), `${data.fps.avgFps}`, jStatus('ok')) : '') +
     (data.fps?.low1Fps ? pill(tUI('ariaLow1Fps'), `${data.fps.low1Fps}`, data.fps.low1Fps >= 60 ? jStatus('ok') : data.fps.low1Fps >= 30 ? jStatus('warn') : jStatus('err')) : '') +
     `<span class="u-fs11px-cmuted-alignselfcenter-ml4px">${gameName}</span>`

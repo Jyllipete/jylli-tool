@@ -86,8 +86,6 @@
           <div id="aria-session-summary" class="j-callout j-callout-info"><div class="j-grow">
             <div class="j-hstack"><b>${tUI('ariaSessionSummaryTitle')}</b></div>
             <div id="aria-session-summary-body" class="j-home-chips"></div></div></div>
-          
-          <div id="aria-journal-panel"><div class="j-stat-label">${ic('book-open')} ${tUI('ariaJournalTitle')}</div><div id="aria-journal-entries" class="j-stack"></div></div>
         </div>
       </section>
       <section id="db-frame-session-panel" class="j-card">
