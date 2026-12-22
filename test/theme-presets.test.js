@@ -39,7 +39,7 @@ test('generated files are current with the theme lab', () => {
 })
 
 test('every window loads theme.css after tokens.css, and theme-data before theme-sync', () => {
-  for (const f of ['index.html', 'pulse.html', 'pulse-hud.html', 'fivem-hud.html', 'fps-hud.html', 'fps-hud-settings.html', 'arma-settings.html']) {
+  for (const f of ['index.html', 'pulse.html', 'pulse-hud.html', 'fivem-hud.html', 'fps-hud.html', 'fps-hud-settings.html']) {
     const s = read(f)
     const tok = s.indexOf('css/tokens.css'), th = s.indexOf('css/theme.css')
     assert.ok(tok > 0 && th > tok, f + ': theme.css after tokens.css')

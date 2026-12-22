@@ -118,8 +118,7 @@
       "files": [
         "js/fivem/**",
         "css/fivem.css",
-        "fivem-hud.html",
-        "arma-settings.html"
+        "fivem-hud.html"
       ]
     },
     "fixes": {

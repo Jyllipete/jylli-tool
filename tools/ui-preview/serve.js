@@ -27,7 +27,7 @@ http.createServer((req, res) => {
     const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('<head>', '<head><script src="/__shim.js"></script>')
     res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' }).end(h); return
   }
-  // The secondary windows (Cockpit, HUDs, FPS/Arma settings) with the same mock api: /win/pulse.html
+  // The secondary windows (Cockpit, HUDs, FPS overlay settings) with the same mock api: /win/pulse.html
   if (url.pathname.startsWith('/win/') && /^[\w-]+\.html$/.test(url.pathname.slice(5))) {
     let h
     try { h = fs.readFileSync(path.join(root, url.pathname.slice(5)), 'utf8') } catch { res.writeHead(404).end('not found'); return }

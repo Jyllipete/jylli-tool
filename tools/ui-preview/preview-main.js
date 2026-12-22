@@ -54,7 +54,7 @@ const QUERY = arg('query', null) && arg('query') !== true ? String(arg('query'))
 
 const PAGES = ['dashboard', 'preflight', 'fixes', 'restore-points', 'performance', 'gaming', 'network', 'privacy-cleanup', 'startup-manager', 'process-manager',
   'latency-monitor', 'bios-tuner', 'pulse', 'fivem', 'scheduler', 'changelog', 'settings', 'devices']
-const SECONDARY = ['pulse.html', 'pulse-hud.html', 'arma-settings.html', 'fps-hud.html', 'fivem-hud.html', 'fps-hud-settings.html']
+const SECONDARY = ['pulse.html', 'pulse-hud.html', 'fps-hud.html', 'fivem-hud.html', 'fps-hud-settings.html']
 
 // the mock needs the list of API methods: read it from the real preload so it can never drift
 const preloadSrc = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8')

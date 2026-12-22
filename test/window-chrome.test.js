@@ -7,11 +7,10 @@ const path = require('path')
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
 const main = read('main.js')
 
-test('main, Arma settings and FPS HUD settings use chromeOpts with their title bar height', () => {
+test('main and FPS HUD settings use chromeOpts with their title bar height', () => {
   assert.match(main, /minHeight: 660,\r?\n\s+\.\.\.chromeOpts\(40\)/)
-  assert.match(main, /minHeight: 520,\r?\n\s+\.\.\.chromeOpts\(44\)/)
   assert.match(main, /width: 480, height: 560, \.\.\.chromeOpts\(40\)/)
-  assert.strictEqual((main.match(/chromeTrack\(/g) || []).length, 4)   // one call per window
+  assert.strictEqual((main.match(/chromeTrack\(/g) || []).length, 3)   // one call per window
 })
 
 test('Pulse uses native buttons, and its native close still asks first while a boost runs', () => {
@@ -42,7 +41,7 @@ test('Mica only on Windows 11 22H2+, a solid background otherwise, and a save ca
 
 test('the page hides its own caption buttons only when Windows draws them', () => {
   assert.match(read('js/theme-sync.js'), /toggleAttribute\('data-wco', !!\(o && o\.visible\)\)/)
-  for (const f of ['index.html', 'arma-settings.html', 'fps-hud-settings.html', 'pulse.html']) assert.match(read(f), /css\/jy-chrome\.css/, f)
+  for (const f of ['index.html', 'fps-hud-settings.html', 'pulse.html']) assert.match(read(f), /css\/jy-chrome\.css/, f)
   assert.match(read('css/jy-chrome.css'), /:root\[data-wco\] \.j-winbtns/)
   assert.match(read('css/jy-chrome.css'), /:root\[data-wco\] #ck-close/)
 })
