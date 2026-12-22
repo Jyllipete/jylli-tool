@@ -2425,18 +2425,15 @@ Write-Output "NET_RB=$net_rb"
 Write-Output "NET_SB=$net_sb"
 `
     // Run main metrics, GPU load, and GPU temp all in parallel
+    // CIM class and property names are the same on every Windows language; Get-Counter's paths are translated.
     const gpuLoadScript = `
 $g = 0
 try {
-  $g = [math]::Round((Get-Counter "\\GPU Engine(*engtype_3D)\\Utilization Percentage" -EA Stop).CounterSamples |
-    Measure-Object -Property CookedValue -Sum | Select-Object -ExpandProperty Sum)
-} catch {
-  try {
-    $g = [math]::Round((Get-Counter "\\GPU Engine(*)\\Utilization Percentage" -EA Stop).CounterSamples |
-      Where-Object { $_.InstanceName -notlike '*videodecode*' -and $_.InstanceName -notlike '*videoprocessing*' } |
-      Measure-Object -Property CookedValue -Sum | Select-Object -ExpandProperty Sum)
-  } catch { $g = 0 }
-}
+  $e = @(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -EA Stop)
+  $use = @($e | Where-Object { $_.Name -like '*engtype_3D' })
+  if (-not $use.Count) { $use = @($e | Where-Object { $_.Name -notlike '*videodecode*' -and $_.Name -notlike '*videoprocessing*' }) }
+  $g = [math]::Round(($use | Measure-Object -Property UtilizationPercentage -Sum).Sum)
+} catch { $g = 0 }
 Write-Output "GPU_LOAD=$([int][math]::Min(100,[math]::Max(0,$g)))"
 `
     const gpuTempScript = `
