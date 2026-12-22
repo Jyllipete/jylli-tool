@@ -13,3 +13,8 @@ test('only disconnected devices are offered, and never printers, disks or system
   assert.doesNotMatch(handler, /-or \$_\.Present|Status -eq 'Error' -or/)
   for (const cls of ['Printer', 'PrintQueue', 'DiskDrive', 'System', 'Bluetooth']) assert.ok(handler.includes(`'${cls}'`), cls)
 })
+
+test('a shell extension counts as missing only when a full path is really not there', () => {
+  const ext = main.slice(main.indexOf("ipcMain.handle('get-shell-extensions'"), main.indexOf("ipcMain.handle('get-shell-extensions'") + 2500)
+  assert.match(ext, /IsPathRooted\(\$full\) -and -not \(Test-Path -LiteralPath \$full\)/)
+})

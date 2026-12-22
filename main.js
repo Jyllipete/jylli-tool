@@ -2837,7 +2837,10 @@ foreach ($clsid in $approved.Keys) {
   try {
     $dllPath = (Get-ItemPropertyValue "Registry::$regPath" '(default)' -EA SilentlyContinue)
   } catch {}
-  $exists = if ($dllPath -and (Test-Path $dllPath -EA SilentlyContinue)) { '1' } else { '0' }
+  # "missing" pre-ticks the row for blocking, so it needs a full path that really is not there: a quoted path, a bare file name or no
+  # InProcServer32 entry at all prove nothing
+  $full = [Environment]::ExpandEnvironmentVariables(([string]$dllPath).Trim().Trim([char]34))
+  $exists = if ($full -and [IO.Path]::IsPathRooted($full) -and -not (Test-Path -LiteralPath $full)) { '0' } else { '1' }
   $safeName = ($approved[$clsid] -replace '\\|', '/')
   $safeDll  = ($dllPath -replace '\\|', '/')
   Write-Host "EXT|$clsid|$safeName|$safeDll|$exists"
