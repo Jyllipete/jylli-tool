@@ -123,3 +123,24 @@ test('service: launch builds only catalog URLs', async () => {
   assert.deepStrictEqual(opened, ['steam://rungameid/730'])
   assert.strictEqual((await svc.launch('minecraft')).error, 'not-launchable')
 })
+
+test('service: a UTF-16 file (Unreal writes one when it holds letters such as ä) is read and stays UTF-16', async () => {
+  const { svc, notes, cs2 } = rig()
+  const original = Buffer.from('\uFEFF' + CS2 + '// pelaaja: Järvi\n', 'utf16le')
+  fs.writeFileSync(cs2, original)
+  assert.ok((await svc.read('cs2')).rows.length > 0)
+  assert.strictEqual((await svc.apply('cs2', { 'setting.mat_vsync': '0' })).ok, true)
+  const after = fs.readFileSync(cs2)
+  assert.deepStrictEqual([after[0], after[1]], [0xff, 0xfe])
+  assert.strictEqual(after.toString('utf16le'), original.toString('utf16le').replace('"setting.mat_vsync"\t\t"1"', '"setting.mat_vsync"\t\t"0"'))
+  await svc.handlers()['game-config-file'].restore(notes[0])
+  assert.deepStrictEqual(fs.readFileSync(cs2), original)
+})
+
+test('service: an ANSI file keeps its bytes outside the changed value', async () => {
+  const { svc, cs2 } = rig()
+  const original = Buffer.from(CS2 + '// pelaaja: Järvi\n', 'latin1')
+  fs.writeFileSync(cs2, original)
+  assert.strictEqual((await svc.apply('cs2', { 'setting.mat_vsync': '0' })).ok, true)
+  assert.strictEqual(fs.readFileSync(cs2, 'latin1'), original.toString('latin1').replace('"setting.mat_vsync"\t\t"1"', '"setting.mat_vsync"\t\t"0"'))
+})

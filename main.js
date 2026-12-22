@@ -462,6 +462,7 @@ const dnsSetDhcp   = a => runFile('netsh.exe', ['interface', 'ip', 'set', 'dns',
 const dnsSetStatic = (a, ip) => V.isIp(ip) ? runFile('netsh.exe', ['interface', 'ip', 'set', 'dns', `name=${a}`, 'static', ip, 'primary']) : Promise.resolve({ ok: false })
 const dnsAddServer = (a, ip) => V.isIp(ip) ? runFile('netsh.exe', ['interface', 'ip', 'add', 'dns', `name=${a}`, ip, 'index=2']) : Promise.resolve({ ok: false })
 const { runFile, psEncoded, PS_UTF8, CMD_UTF8 } = require('./lib/shell')
+const TextFile = require('./lib/textfile')
 const { writeFileAtomic } = require('./lib/atomic-write')
 // Current DNS servers of one adapter as a journal state: 'dhcp' (nothing set by hand) or the static list, read from the
 // adapter's Tcpip interface key so it does not depend on the Windows display language.
@@ -2953,14 +2954,14 @@ const fivemSettingsPath = () => path.join(process.env.APPDATA || '', 'CitizenFX'
 const aoBackupDir = () => path.join(app.getPath('userData'), 'auto-opti-backups')
 async function fivemWriteSettingsCore(changes) {
   const file = fivemSettingsPath()
-  let text; try { text = fs.readFileSync(file, 'utf8') } catch { return { ok: false, reason: 'no-file' } }
+  let text, encoding; try { ({ text, encoding } = TextFile.read(fs, file)) } catch { return { ok: false, reason: 'no-file' } }
   if (!FvGfx.read(text).structure) return { ok: false, reason: 'corrupt' }
   const p = FvGfx.patch(text, changes && typeof changes === 'object' && !Array.isArray(changes) ? changes : {})
   if (!p.changed.length) return { ok: true, changed: 0, size: Buffer.byteLength(text) }
-  try { fs.writeFileSync(file + '.bak.tmp', text, 'utf8'); fs.renameSync(file + '.bak.tmp', file + '.bak') } catch { return { ok: false, reason: 'backup-failed' } }
+  try { fs.writeFileSync(file + '.bak.tmp', text, encoding); fs.renameSync(file + '.bak.tmp', file + '.bak') } catch { return { ok: false, reason: 'backup-failed' } }
   const tmp = file + '.tmp'
-  try { fs.writeFileSync(tmp, p.text, 'utf8'); fs.renameSync(tmp, file) } catch { try { fs.unlinkSync(tmp) } catch {} try { fs.copyFileSync(file + '.bak', file) } catch {} return { ok: false, reason: 'write-failed' } }
-  if (!FvGfx.read(fs.readFileSync(file, 'utf8')).structure) { try { fs.copyFileSync(file + '.bak', file) } catch {} return { ok: false, reason: 'verify-failed' } }
+  try { fs.writeFileSync(tmp, p.text, encoding); fs.renameSync(tmp, file) } catch { try { fs.unlinkSync(tmp) } catch {} try { fs.copyFileSync(file + '.bak', file) } catch {} return { ok: false, reason: 'write-failed' } }
+  if (!FvGfx.read(TextFile.read(fs, file).text).structure) { try { fs.copyFileSync(file + '.bak', file) } catch {} return { ok: false, reason: 'verify-failed' } }
   return { ok: true, changed: p.changed.length, size: Buffer.byteLength(p.text) }
 }
 
@@ -2972,14 +2973,16 @@ const CITIZENFX_INI_PATH = () => path.join(process.env.LOCALAPPDATA || '', 'Five
 function readCitizenFXIni() {
   const p = CITIZENFX_INI_PATH()
   if (!fs.existsSync(p)) return null
-  try { return fs.readFileSync(p, 'utf8') } catch { return null }
+  try { return TextFile.read(fs, p).text } catch { return null }
 }
 
 function writeCitizenFXIni(content) {
   const p = CITIZENFX_INI_PATH()
   const tmp = p + '.tmp'
   try {
-    fs.writeFileSync(tmp, content, { encoding: 'utf8', flag: 'w' })
+    let encoding = 'utf8'
+    try { encoding = TextFile.read(fs, p).encoding } catch { /* a new file */ }
+    fs.writeFileSync(tmp, content, { encoding, flag: 'w' })
     fs.renameSync(tmp, p)
     return true
   } catch { try { fs.unlinkSync(tmp) } catch {} return false }
