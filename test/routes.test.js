@@ -37,8 +37,8 @@ test('entry remembers the last tab and falls back to the first', () => {
   assert.strictEqual(R.entry('nope'), null)
 })
 
-test('Quality of Life is a tab of Optimize that shares the Windows page', () => {
+test('Quality of Life is merged into Windows and old links still land there', () => {
   const r = R.resolve('windows-opti', 'qol')
-  assert.deepStrictEqual([r.section, r.tab, r.page], ['optimize', 'qol', 'windows-opti'])
+  assert.deepStrictEqual([r.section, r.tab, r.page], ['optimize', 'windows', 'windows-opti'])
   assert.strictEqual(R.resolve('windows-opti').tab, 'windows')     // the page itself still opens on Windows
 })

@@ -4,7 +4,7 @@
   // Tweaks that only take effect after a restart and are read back once after each boot. Retired tweaks are not listed: nothing re-applies them.
   const REBOOT_IDS = ['msi-mode', 'gpu-hwsch', 'spectre-meltdown', 'global-timer-resolution', 'hypervisor-off', 'disable-mpo']
   // Two switches for one setting: applying one ends the other, so the other must not later read as "put back".
-  const EXCLUSIVE = { 'gpu-hwsch': 'gpu-hags-off', 'gpu-hags-off': 'gpu-hwsch' }
+  const EXCLUSIVE = { 'gpu-hwsch': 'gpu-hags-off', 'gpu-hags-off': 'gpu-hwsch', 'disable-delivery-opt': 'do-solo-mode', 'do-solo-mode': 'disable-delivery-opt' }
 
   /**
    * What the post-restart read says about the applied restart tweaks. Only an explicit false resets a flag:

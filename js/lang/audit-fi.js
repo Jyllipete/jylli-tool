@@ -77,3 +77,21 @@ Object.assign(LANG.fi.tweakDescs, {
   "riot-optimize": "Poistettu käytöstä: Idle-prioriteetilla oleva launcher välittää prioriteetin käynnistämilleen peleille. Mitään ei muuteta.",
   "playnite-optimize": "Poistettu käytöstä: Idle-prioriteetilla oleva launcher välittää prioriteetin käynnistämilleen peleille. Mitään ei muuteta."
 })
+
+// Windows tab rebuild (2026-12): the four new switches and the ones whose behaviour changed
+Object.assign(LANG.fi.tweakNames, {
+  "visual-effects": "Windowsin animaatiot pois",
+  "transparency-off": "Läpinäkyvyystehosteet pois",
+  "widgets-off": "Pienoisohjelmat pois",
+  "taskbar-end-task": "Lopeta tehtävä tehtäväpalkista",
+  "show-file-extensions": "Näytä tiedostopäätteet"
+})
+Object.assign(LANG.fi.tweakDescs, {
+  "visual-effects": "Poistaa ikkunoiden, valikoiden ja tehtäväpalkin animaatiot heti. Windows tuntuu vastaavan nopeammin; fontit, pikkukuvat ja ikkunoiden vetäminen pysyvät ennallaan. Ei vaikutusta pelien FPS:ään.",
+  "transparency-off": "Tekee tehtäväpalkista, Käynnistä-valikosta ja valikoista peittäviä heti. Säästää hieman näytönohjaimen työtä; huomaa lähinnä heikolla koneella.",
+  "widgets-off": "Poistaa pienoisohjelmataulun ja sen tehtäväpalkin painikkeen Windowsin käytännöllä, joten sen verkkosisältöä ei ladata taustalla. Vaatii uudelleenkäynnistyksen.",
+  "taskbar-end-task": "Lisää Lopeta tehtävä -komennon tehtäväpalkin sovellusten hiiren oikean painikkeen valikkoon, joten jumiutuneen pelin voi sulkea ilman Tehtävienhallintaa.",
+  "show-file-extensions": "Näyttää Resurssienhallinnassa päätteet kuten .exe ja .zip, joten ohjelma ei voi esiintyä asiakirjana.",
+  "compat-scanner-off": "Poistaa käytöstä ajastetut yhteensopivuustarkistukset (Compatibility Appraiser, ProgramDataUpdater, AitAgent: ne jotka Windowsissasi on). Ne ajetaan silloin tällöin taustalla; ei mitattua vaikutusta pelisuorituskykyyn.",
+  "menu-delay-short": "Alivalikot aukeavat 100 ms:n jälkeen 400 ms:n sijaan. Jos viive on jo lyhyempi, se säilytetään. Ota käyttöön kirjautumalla ulos."
+})

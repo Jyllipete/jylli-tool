@@ -5,6 +5,9 @@
 const fs = require('fs'), path = require('path')
 const Windows = require('../../lib/windows')
 const detect = require('../../lib/windows/detect')
+const facts = require('../../lib/windows/facts')
+const quiet = require('../../lib/windows/quiet')
+const setupFile = require('../../lib/windows/setup-file')
 const catalog = require('../../lib/windows/catalog')
 const { entries } = require('../list-tweaks')
 const { RISK } = require('../../lib/tweak-risk')
@@ -18,8 +21,10 @@ const plan = detect.plan()
 const reqs = detect.requests(plan)
 const defaults = () => { const r = {}; for (const q of reqs) r[q.k] = q.a === 's' || q.a === 't' ? 'Automatic' : q.a === 'f' || q.a === 'x' ? 'True' : null; return r }
 function setProbe(reg, id, on) {
-  for (const c of plan[id] || []) {
+  for (const top of plan[id] || []) {
+    const c = top.any ? top.any[0] : top
     const k = detect.keyOf(c)
+    if (c.pw) { reg[k] = on ? c.eq + ',' + c.eq : '1,1'; continue }
     if (!on) { reg[k] = c.s || c.t ? 'Automatic' : c.nofile || c.x ? 'True' : null; continue }
     reg[k] = c.s || c.t ? 'Disabled' : c.nofile || c.x ? 'False' : c.eq && typeof c.eq === 'object' ? String('ge' in c.eq ? c.eq.ge : 0) : String(c.eq)
   }
@@ -51,8 +56,23 @@ function svc(sender, ctx) {
   const state = ctx.wn || 'open'
   const now = Date.now(), w = build(state, now), store = { v: state === 'applied' ? { applied: { 'disable-mpo': now - 10 * 60000 } } : null }
   const clock = { t: now }
+  if (state === 'applied') {
+    const before = {}
+    for (const id of catalog.ids()) before[id] = 'unset'
+    before['widgets-off'] = 'set'; before['search-highlights-off'] = 'set'
+    store.v = { ...store.v, snap: { when: now - 2 * 86400000, build: '26200.7309', states: before } }
+  }
   const deps = {
-    runPS: async () => (state === 'first' ? { ok: false, out: '' } : { ok: true, out: 'JJWIN:' + JSON.stringify(w.reg) }),
+    runPS: async script => {
+      if (state === 'first') return { ok: false, out: '' }
+      if (script.includes(quiet.MARK)) {
+        await new Promise(r => setTimeout(r, 1500))
+        const base = 2.4 - 0.9 * ((o.runs = (o.runs || 0) + 1) - 1)
+        return { ok: true, out: quiet.MARK + JSON.stringify({ samples: Array.from({ length: 10 }, (_, i) => base + (i % 3) * 0.1), processes: 231, top: [{ name: 'MsMpEng', cpu: 0.8 }, { name: 'SearchIndexer', cpu: 0.4 }, { name: 'explorer', cpu: 0.2 }] }) }
+      }
+      return { ok: true, out: 'JJWIN:' + JSON.stringify(w.reg) + '\n' + facts.MARK + JSON.stringify({ version: '25H2', build: '26200', ubr: '7462', edition: 'Core', updateAt: '2026-12-10', restartPending: state === 'applied' }) }
+    },
+    ownPids: () => [], gameRunning: () => state === 'fail', appVersion: '1.6.5',
     applyBatch: async req => {
       if (state === 'fail') return { ok: false, aborted: true, reason: 'restore-point-failed', guidance: 'Turn on System Protection for the system drive, then try again.', restorePoint: { ok: false } }
       const items = req.items.map(i => {
@@ -82,6 +102,10 @@ async function handle(name, args, sender, ctx) {
     case 'win2Cached': return o.svc.cached() || { ok: false }
     case 'win2Run': return o.svc.run({ ids: (args[0] && args[0].ids) || [], action: args[0] && args[0].action })
     case 'win2History': return o.svc.history()
+    case 'win2ChangesSeen': return o.svc.dismissChanges()
+    case 'win2Quiet': return o.svc.quiet()
+    case 'win2SetupSave': { const r = o.svc.exportSetup(); return r.ok ? { ok: true, count: r.doc.set.length } : r }
+    case 'win2SetupOpen': return o.svc.importSetup(JSON.stringify({ kind: setupFile.KIND, v: 1, set: ['show-file-extensions', 'game-dvr', 'disable-mouse-accel', 'telemetry-zero', 'no-such-switch'] }))
     case 'win2Undo': return o.svc.undo((args[0] && args[0].target) || {}, { force: !!(args[0] && args[0].force) })
     default: return undefined
   }

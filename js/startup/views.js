@@ -75,7 +75,7 @@
         <div class="su-rw-t"><b>${esc(T('sw_' + x.id))}</b><span>${esc(T('swS_' + x.id))}</span><span class="su-why">${esc(T('swState_' + x.state))}</span></div>
         <button type="button" class="su-sw" role="switch" aria-checked="${set}" data-act="switch" data-sw="${esc(x.id)}" ${x.state === 'unknown' ? 'disabled' : ''} aria-label="${esc(T('sw_' + x.id))}"><i></i></button></div>`
     }).join('')
-    const rel = [['explorer', 'windows-opti', 'qol', 'bolt'], ['fast', 'hardware', 'power', 'power-off'], ['edge', 'app-optimizer', '', 'globe']]
+    const rel = [['explorer', 'windows-opti', 'windows', 'bolt'], ['fast', 'hardware', 'power', 'power-off'], ['edge', 'app-optimizer', '', 'globe']]
     cards.push(`<section class="su-card"><div class="su-card-h"><b>${esc(T('behaveT'))}</b><span>${esc(T('behaveS'))}</span></div><div class="su-rws">${sw}</div>
       <div class="su-rel">${rel.map(r => `<button type="button" class="su-rel-b" data-act="goto" data-page="${r[1]}" data-tab="${r[2]}">${JylliIcons.svg(r[3])}<span><b>${esc(T('rel_' + r[0]))}</b><i>${esc(T('relS_' + r[0]))}</i></span>${JylliIcons.svg('arrow-right', { cls: 'su-rel-go' })}</button>`).join('')}</div></section>`)
     host.innerHTML = cards.join('')

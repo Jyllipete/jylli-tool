@@ -10,7 +10,7 @@
   const SECTION_KEYS = { home: 'navHome', optimize: 'navOptimize', gaming: 'navGaming', clean: 'navClean', system: 'navSystem', settings: 'navSettings' }
   const SECTION_SUB_KEYS = { home: 'navHomeSub', optimize: 'navOptimizeSub', gaming: 'navGamingSub', clean: 'navCleanSub', system: 'navSystemSub', settings: 'navSettingsSub' }
   const TAB_KEYS = {
-    windows: 'tabWindows', qol: 'tabQoL', cpumem: 'tabCPUMem', gpu: 'tabGPU', power: 'tabPower', network: 'tabNetwork', fixes: 'tabFixes',
+    windows: 'tabWindows', cpumem: 'tabCPUMem', gpu: 'tabGPU', power: 'tabPower', network: 'tabNetwork', fixes: 'tabFixes',
     pulse: 'tabPulse', games: 'tabGames', apps: 'tabApps', fivem: 'tabFiveM', latency: 'tabLatency', replay: 'tabReplay',
     cleanup: 'tabCleanup', debloat: 'tabDebloater', startup: 'tabStartup',
     diagnostics: 'tabDiagnostics', processes: 'tabProcesses', devices: 'tabDevices', bios: 'tabBios', scheduler: 'tabScheduler', restore: 'tabRestore', history: 'tabHistory',
@@ -19,8 +19,7 @@
   // tab id -> async (container) builder. Each runs exactly what the matching legacy page ran, so behaviour is unchanged.
   const TAB_BUILDERS = {
     home: c => buildDashboard(c),
-    windows: c => buildWindowsOpti(c, 'full'),
-    qol: c => buildWindowsOpti(c, 'qol'),
+    windows: c => buildWindowsOpti(c),
     cpumem: c => JylliCpuMemPage.mount(c),   // js/cpumem: die map, memory strata, Tune, Lab, History (free for everyone; its Premium switches lock inline)
     gpu: c => JylliGpuPage.mount(c),   // js/gpu: Headroom stage, Overview / Tune / Display / History (free for everyone; its Premium parts lock inline)
     power: c => JylliPowerPage.mount(c),   // js/power: Current stage, Overview / Plans / Sleep & wake / Energy / Tune / History (free for everyone; its Premium switches lock inline)

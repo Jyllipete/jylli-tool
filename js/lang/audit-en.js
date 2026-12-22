@@ -77,3 +77,21 @@ Object.assign(LANG.en.tweakDescs, {
   "riot-optimize": "Retired: an Idle-priority launcher passes that priority on to the games it starts. Nothing is changed.",
   "playnite-optimize": "Retired: an Idle-priority launcher passes that priority on to the games it starts. Nothing is changed."
 })
+
+// Windows tab rebuild (2026-12): the four new switches and the ones whose behaviour changed
+Object.assign(LANG.en.tweakNames, {
+  "visual-effects": "Turn off Windows animations",
+  "transparency-off": "Turn off transparency effects",
+  "widgets-off": "Turn off Widgets",
+  "taskbar-end-task": "End task on the taskbar",
+  "show-file-extensions": "Show file extensions"
+})
+Object.assign(LANG.en.tweakDescs, {
+  "visual-effects": "Switches off window, menu and taskbar animations, at once. Windows feels quicker to respond; fonts, thumbnails and window dragging stay as they are. No effect on game FPS.",
+  "transparency-off": "Makes the taskbar, Start and menus solid instead of see-through, at once. Saves a little graphics work; mostly noticeable on weak hardware.",
+  "widgets-off": "Turns the Widgets board and its taskbar button off with the Windows policy, so its background web content does not load. Restart to finish.",
+  "taskbar-end-task": "Adds End task to the right-click menu of apps on the taskbar, so a frozen game can be closed without Task Manager.",
+  "show-file-extensions": "Shows .exe, .zip and other endings in Explorer, so a program cannot pass as a document.",
+  "compat-scanner-off": "Disables the scheduled compatibility scans (Compatibility Appraiser, ProgramDataUpdater, AitAgent: the ones your Windows has). They run now and then in the background; no measured effect on game performance.",
+  "menu-delay-short": "Submenus open after 100 ms instead of 400. A shorter delay you already have is kept. Sign out to apply."
+})

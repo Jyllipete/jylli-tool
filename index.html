@@ -578,6 +578,8 @@
 <script src="js/debloat/views.js"></script>
 <script src="lib/windows/catalog.js"></script>
 <script src="js/windows/pure.js"></script>
+<script src="js/windows/overview.js"></script>
+<script src="js/windows/switches.js"></script>
 <script src="js/windows/page.js"></script>
 <script src="js/windows/views.js"></script>
 <script src="js/network/pure.js"></script>
@@ -1189,7 +1191,7 @@ function toggleSidebar() {
 // One entry per tab, from the same route table and labels as the sidebar, so the palette cannot list old names or miss a page.
 // `words` are extra search terms (both languages); they are never shown.
 const CMD_PAGES = {
-  home: ['house', 'dashboard health'], windows: ['window', 'tweaks säädöt optimize'], qol: ['star', 'quality of life'], cpumem: ['microchip', 'cpu ram memory muisti'],
+  home: ['house', 'dashboard health'], windows: ['window', 'tweaks säädöt optimize quality of life elämänlaatu explorer'], cpumem: ['microchip', 'cpu ram memory muisti'],
   gpu: ['display', 'graphics näytönohjain nvidia amd'], power: ['bolt', 'power plan virta'], network: ['globe', 'ping dns internet verkko'],
   pulse: ['bolt', 'boost fps'], replay: ['clock', 'sessions'], latency: ['wave-square', 'dpc isr driver stutter'], games: ['gamepad', 'peli competitive'],
   apps: ['layer', 'discord browser obs'], fivem: ['car', 'gta server cache'], cleanup: ['broom', 'temp disk space tila'], debloat: ['trash', 'bloatware uninstall poista'],
@@ -2964,8 +2966,8 @@ async function quickCleanRam() {
 if (!window._activeTab) window._activeTab = {}
 
 // ─── Page: Windows Opti ───────────────────────────────────────────────────────
-// Windows + Quality of life tabs: js/windows/{pure,page,views}.js on the engine in lib/windows (catalog, detect, model, service; IPC win2-*).
-function buildWindowsOpti(c, mode) { JylliWindowsPage.mount(c, mode === 'qol' ? 'qol' : 'windows') }
+// Windows tab: js/windows/{pure,page,views}.js on the engine in lib/windows (catalog, detect, model, service; IPC win2-*).
+function buildWindowsOpti(c) { JylliWindowsPage.mount(c) }
 
 // ─── Shared batch tweak executor with live progress modal ─────────────────────
 // ids: array of tweak IDs to apply/restore

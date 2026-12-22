@@ -43,7 +43,7 @@
   }
 
   // ── preview before a batch ──
-  V.preview = function (ctx, { ids, action, titleKey }) {
+  V.preview = function (ctx, { ids, action, titleKey, notes: extra }) {
     const { T, esc, P, nameOf, model } = ctx
     const m = model(); if (!m) return Promise.resolve(null)
     const g = P.previewGroups(m, ids)
@@ -51,7 +51,7 @@
       const it = m.items.find(i => i.id === id)
       return `<label class="wn-pv-row"><input type="checkbox" data-pv="${esc(id)}" checked><span class="wn-pv-name">${esc(nameOf(id))}</span>${it.reboot ? `<span class="wn-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>` : ''}${it.tier >= 3 ? `<span class="wn-chip-s risk3">${esc(T('tagExpert'))}</span>` : ''}</label>`
     }).join('')}</div>`).join('')
-    const notes = []
+    const notes = (extra || []).map(n => ['circle-info', n])
     if (g.restorePoint) notes.push(['shield-halved', T('pvRp')])
     if (g.restart) notes.push(['rotate-right', T('pvRestart', { n: g.restart })])
     if (g.expert.length) notes.push(['triangle-exclamation', T('pvExpert', { n: g.expert.length })])

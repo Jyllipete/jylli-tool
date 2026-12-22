@@ -8,7 +8,6 @@
     { id: 'home', icon: 'house', page: 'dashboard', tabs: [{ id: 'home', page: 'dashboard' }] },
     { id: 'optimize', icon: 'gauge-high', tabs: [
       { id: 'windows', page: 'windows-opti' },
-      { id: 'qol', page: 'windows-opti' },
       { id: 'cpumem', page: 'hardware' },
       { id: 'gpu', page: 'hardware' },
       { id: 'power', page: 'hardware' },
@@ -47,6 +46,9 @@
     'privacy-cleanup': ['clean', 'cleanup'],
   }
 
+  // Tabs that were merged into another one: old links still land on the right page.
+  const TAB_ALIASES = { qol: 'windows' }
+
   const byPage = {}
   for (const s of SECTIONS) for (const t of s.tabs) if (!byPage[t.page]) byPage[t.page] = { section: s.id, tab: t.id }
   const section = id => SECTIONS.find(s => s.id === id) || null
@@ -56,6 +58,7 @@
     let hit = ALIASES[page] ? { section: ALIASES[page][0], tab: ALIASES[page][1] } : byPage[page]
     if (!hit) return null
     const s = section(hit.section)
+    tabId = TAB_ALIASES[tabId] || tabId
     if (tabId) {
       const t = s.tabs.find(x => x.id === tabId)
       if (t) hit = { section: s.id, tab: t.id }
@@ -72,7 +75,7 @@
     return { section: s.id, tab: t.id, page: t.page }
   }
 
-  const api = { SECTIONS, ALIASES, resolve, entry, section }
+  const api = { SECTIONS, ALIASES, TAB_ALIASES, resolve, entry, section }
   root.JylliRoutes = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

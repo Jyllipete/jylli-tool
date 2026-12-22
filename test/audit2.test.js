@@ -50,10 +50,10 @@ test('Windows tab: probes read what the tweak writes', () => {
   const p = id => JSON.stringify(winCatalog.byId[id].probe || [])
   assert.ok(p('explorer-perf').includes('StartupDelayInMSec') && !p('explorer-perf').includes('LaunchTo'))
   assert.ok(p('disable-background-apps').includes('GlobalUserDisabled'))
-  assert.ok(p('compat-scanner-off').includes('ProgramDataUpdater') && !p('compat-scanner-off').includes('PcaSvc'))
+  assert.ok(p('compat-scanner-off').includes('Microsoft Compatibility Appraiser Exp') && !p('compat-scanner-off').includes('PcaSvc'))
   assert.ok(p('diagnostics-off').includes('WdiServiceHost') && !p('diagnostics-off').includes('DPS'))
   assert.ok(!p('search-cloud-off').includes('BingSearchEnabled'))
-  assert.deepStrictEqual(winCatalog.byId['usb-suspend'].probe || [], [], 'powercfg setting: no registry probe, so the state stays honestly unknown')
+  assert.ok(winCatalog.byId['usb-suspend'].probe[0].pw, 'powercfg setting: read from the power plan, not from a registry value apply never writes')
 })
 
 test('fallback restores never turn protections off', () => {

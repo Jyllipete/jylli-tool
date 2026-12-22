@@ -431,6 +431,7 @@ app.on('web-contents-created', (_, contents) => {
 })
 const { createAuth } = require('./lib/auth')
 const TweakHealth = require('./lib/tweak-health')
+const EXCL = require('./js/tweak-flags').EXCLUSIVE
 const { createSnapshotStore } = require('./lib/snapshot')
 const { createJournalService } = require('./lib/journal-service')
 const { createRestorePointService } = require('./lib/restore-point')
@@ -3061,6 +3062,7 @@ function journalSvc() {
       createRestorePoint: async () => { const r = await createRestorePointInternal(() => {}); return { ...r, name: 'JylliTool_AutoOpti' } },
       emit: (ch, payload) => { if (ch === 'log') activityLog.add(payload); mainWindow?.webContents.send(ch, payload) },
       loadSettings, saveSettings, writeLog: debugLog,
+      afterUndo: async ids => { if (ids.some(id => winLive().NEEDS_SYNC.has(id))) await runPS(winLive().sync(), 20000) },
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
       handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
       manifest: (() => { try { return require('./lib/tweak-manifest.json') } catch { return {} } })(),
@@ -3930,6 +3932,7 @@ async function gameExePathsForGpu() {
 }
 
 const inputLive = () => require('./lib/auto-opti/input-live').script()
+const winLive = () => require('./lib/windows/live')
 
 const TWEAKS = {
   // ── Windows Optimizations ────────────────────────────────────────────────
@@ -3975,29 +3978,81 @@ const TWEAKS = {
     }
   },
   'visual-effects': {
-    name: 'Visual Effects → Best Performance',
+    name: 'Turn Off Windows Animations',
     category: 'cpu',
     safetyTier: 1,
-    gamerImpact: 'medium',
-    apply: async (s, ps, cmd) => {
-      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" -Name VisualFXSetting -Value 2 -Force')
-      await cmd('reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarAnimations /t REG_DWORD /d 0 /f')
-      // Keep smooth fonts, drag-full-windows, and thumbnails on despite Best Performance mode
-      await cmd('reg add "HKCU\\Control Panel\\Desktop" /v FontSmoothing /t REG_SZ /d 2 /f')
-      await cmd('reg add "HKCU\\Control Panel\\Desktop" /v FontSmoothingType /t REG_DWORD /d 2 /f')
-      await cmd('reg add "HKCU\\Control Panel\\Desktop" /v DragFullWindows /t REG_SZ /d 1 /f')
-      await cmd('reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v IconsOnly /t REG_DWORD /d 0 /f')
-      s('Visual effects → Best Performance (fonts, drag, thumbnails kept on).', 'ok')
+    gamerImpact: 'low',
+    // Takes effect at once (lib/windows/live.js). Fonts, thumbnails and window dragging are not touched.
+    apply: async (s, ps) => {
+      await ps(winLive().animationsOff(), 20000)
+      await ps('New-Item -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" -Name VisualFXSetting -Value 3 -Type DWord -Force')
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" -Name TaskbarAnimations -Value 0 -Type DWord -Force')
+      s('Windows animations are off.', 'ok')
     },
-    restore: async (s, ps, cmd) => {
-      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" -Name VisualFXSetting -Value 0 -Force')
-      await cmd('reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarAnimations /t REG_DWORD /d 1 /f')
-      // Deleting these values breaks ClearType / window dragging — put the Windows defaults back instead.
-      await cmd('reg add "HKCU\\Control Panel\\Desktop" /v FontSmoothing /t REG_SZ /d 2 /f')
-      await cmd('reg add "HKCU\\Control Panel\\Desktop" /v FontSmoothingType /t REG_DWORD /d 2 /f')
-      await cmd('reg add "HKCU\\Control Panel\\Desktop" /v DragFullWindows /t REG_SZ /d 1 /f')
-      await cmd('reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v IconsOnly /t REG_DWORD /d 0 /f')
-      s('Visual effects restored.', 'ok')
+    restore: async (s, ps) => {
+      await ps(winLive().animationsDefault(), 20000)
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects" -Name VisualFXSetting -Value 0 -Type DWord -Force -EA SilentlyContinue')
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" -Name TaskbarAnimations -Value 1 -Type DWord -Force')
+      s('Windows animations are on again.', 'ok')
+    }
+  },
+  'transparency-off': {
+    name: 'Turn Off Transparency Effects',
+    category: 'cpu',
+    safetyTier: 1,
+    gamerImpact: 'low',
+    apply: async (s, ps) => {
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" -Name EnableTransparency -Value 0 -Type DWord -Force')
+      await ps(winLive().sync(), 20000)
+      s('Transparency effects are off.', 'ok')
+    },
+    restore: async (s, ps) => {
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" -Name EnableTransparency -Value 1 -Type DWord -Force')
+      await ps(winLive().sync(), 20000)
+      s('Transparency effects are on again.', 'ok')
+    }
+  },
+  'widgets-off': {
+    name: 'Turn Off Widgets',
+    category: 'privacy',
+    safetyTier: 1,
+    gamerImpact: 'low',
+    // Microsoft documents this policy for Pro, Enterprise and Education (Policy CSP NewsAndInterests); not offered on Home.
+    apply: async (s, ps) => {
+      await ps('New-Item -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh" -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh" -Name AllowNewsAndInterests -Value 0 -Type DWord -Force')
+      s('Widgets are turned off. Restart to finish.', 'ok')
+    },
+    restore: async (s, ps) => {
+      await ps('Remove-ItemProperty -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh" -Name AllowNewsAndInterests -Force -EA SilentlyContinue')
+      s('Widgets are allowed again. Restart to finish.', 'ok')
+    }
+  },
+  'taskbar-end-task': {
+    name: 'End Task on the Taskbar',
+    category: 'cpu',
+    safetyTier: 1,
+    gamerImpact: 'low',
+    apply: async (s, ps) => {
+      await ps('New-Item -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings" -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings" -Name TaskbarEndTask -Value 1 -Type DWord -Force')
+      s('End task added to the taskbar right-click menu.', 'ok')
+    },
+    restore: async (s, ps) => {
+      await ps('Remove-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings" -Name TaskbarEndTask -Force -EA SilentlyContinue')
+      s('End task removed from the taskbar menu.', 'ok')
+    }
+  },
+  'show-file-extensions': {
+    name: 'Show File Extensions',
+    category: 'privacy',
+    safetyTier: 1,
+    gamerImpact: 'low',
+    apply: async (s, ps) => {
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" -Name HideFileExt -Value 0 -Type DWord -Force')
+      s('File extensions are shown. New Explorer windows use it.', 'ok')
+    },
+    restore: async (s, ps) => {
+      await ps('Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" -Name HideFileExt -Value 1 -Type DWord -Force')
+      s('File extensions are hidden again (Windows default).', 'ok')
     }
   },
   'mmcss': {
@@ -4993,7 +5048,7 @@ const TWEAKS = {
     safetyTier: 1,
     gamerImpact: 'low',
     apply: async (s, _, cmd) => { await cmd('sc config WinHttpAutoProxySvc start= disabled'); await cmd('sc stop WinHttpAutoProxySvc'); s('WPAD disabled.', 'ok') },
-    restore: async (s, _, cmd) => { await cmd('sc config WinHttpAutoProxySvc start= manual'); await cmd('sc start WinHttpAutoProxySvc'); s('WPAD restored.', 'ok') }
+    restore: async (s, _, cmd) => { await cmd('sc config WinHttpAutoProxySvc start= demand'); await cmd('sc start WinHttpAutoProxySvc'); s('WPAD restored.', 'ok') }
   },
   'disable-autoproxy': {
     name: 'Disable Auto-Proxy Detection',
@@ -6918,8 +6973,8 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
       s('Mixed Reality and Telephony API services disabled.', 'ok')
     },
     restore: async (s, _, cmd) => {
-      await cmd('sc config TapiSrv start= manual'); await cmd('sc start TapiSrv')
-      await cmd('sc config MixedRealityOpenXRSvc start= manual'); await cmd('sc config PhoneSvc start= manual')
+      await cmd('sc config TapiSrv start= demand'); await cmd('sc start TapiSrv')
+      await cmd('sc config MixedRealityOpenXRSvc start= demand'); await cmd('sc config PhoneSvc start= demand')
       s('Telephony service restored.', 'ok')
     }
   },
@@ -6941,7 +6996,7 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
     apply: async (s, ps) => {
       await ps('New-Item -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization" -Force -EA SilentlyContinue | Out-Null')
       await ps('Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization" -Name DODownloadMode -Value 1 -Force')
-      s('Delivery Optimization set to Microsoft-only (no peer-to-peer). Prevents LAN/WAN spikes.', 'ok')
+      s('Delivery Optimization limited to PCs on your own network (no internet peers).', 'ok')
     },
     restore: async (s, ps) => {
       await ps('Remove-ItemProperty -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization" -Name DODownloadMode -EA SilentlyContinue')
@@ -7116,9 +7171,12 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
   'menu-delay-short': {
     safetyTier: 1,
     // MenuShowDelay is a string value; Windows ships 400. 100 keeps menus from opening while the pointer is only passing over them.
+    // A delay that is already 100 or shorter is someone's own choice: it is left alone, never raised.
     apply: async (s, ps) => {
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Desktop" -Name MenuShowDelay -Value 100 -Type String -Force')
-      s('Menu delay set to 100 ms. Sign out to apply.', 'ok')
+      await ps(`$p = "HKCU:\\Control Panel\\Desktop"
+$v = (Get-ItemProperty -Path $p -Name MenuShowDelay -EA SilentlyContinue).MenuShowDelay
+if ($null -eq $v -or [int]$v -gt 100) { Set-ItemProperty -Path $p -Name MenuShowDelay -Value 100 -Type String -Force }`)
+      s('Menu delay is 100 ms or shorter. Sign out to apply.', 'ok')
     },
     restore: async (s, ps) => {
       await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Desktop" -Name MenuShowDelay -Value 400 -Type String -Force')
@@ -7295,8 +7353,8 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
       s('Sensor, location, and awareness services disabled. More stable CPU clocks while gaming.', 'ok')
     },
     restore: async (s, _, cmd) => {
-      await cmd('sc config SensorService start= manual'); await cmd('sc start SensorService')
-      await cmd('sc config SensrSvc start= manual'); await cmd('sc config SensorDataService start= manual'); await cmd('sc config lfsvc start= manual')
+      await cmd('sc config SensorService start= demand'); await cmd('sc start SensorService')
+      await cmd('sc config SensrSvc start= demand'); await cmd('sc config SensorDataService start= demand'); await cmd('sc config lfsvc start= demand')
       s('Sensor services restored.', 'ok')
     }
   },
@@ -7388,16 +7446,17 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
   },
   'compat-scanner-off': {
     safetyTier: 1,
+    // The task names differ between Windows builds (24H2 and later: "... Appraiser Exp"), so only the ones that exist are changed.
     apply: async (s, ps) => {
-      await ps('Disable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName "ProgramDataUpdater" -EA SilentlyContinue')
-      await ps('Disable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName "AitAgent" -EA SilentlyContinue')
-      await ps('Disable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName "Microsoft Compatibility Appraiser" -EA SilentlyContinue')
-      s('AppCompat inventory and UAR analytics tasks disabled. Prevents catalog scans that wake disks and CPU.', 'ok')
+      await ps(`foreach ($n in 'Microsoft Compatibility Appraiser Exp','Microsoft Compatibility Appraiser','ProgramDataUpdater','AitAgent') {
+  if (Get-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName $n -EA SilentlyContinue) { Disable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName $n -EA SilentlyContinue }
+}`)
+      s('Compatibility scanner tasks disabled. Prevents catalog scans that wake disks and CPU.', 'ok')
     },
     restore: async (s, ps) => {
-      await ps('Enable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName "ProgramDataUpdater" -EA SilentlyContinue')
-      await ps('Enable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName "AitAgent" -EA SilentlyContinue')
-      await ps('Enable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName "Microsoft Compatibility Appraiser" -EA SilentlyContinue')
+      await ps(`foreach ($n in 'Microsoft Compatibility Appraiser Exp','Microsoft Compatibility Appraiser','ProgramDataUpdater','AitAgent') {
+  if (Get-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName $n -EA SilentlyContinue) { Enable-ScheduledTask -TaskPath "\\Microsoft\\Windows\\Application Experience\\" -TaskName $n -EA SilentlyContinue }
+}`)
       s('AppCompat tasks re-enabled.', 'ok')
     }
   },
@@ -8760,6 +8819,9 @@ async function runPreflightBody() {
     const m = line.match(/^([a-z0-9-]+)=([01])$/)
     if (m) tweakStates[m[1]] = m[2] === '1'
   }
+  // The Windows tab's switches are read by its own probe, so the scan and the tab can never disagree.
+  const winStates = await require('./lib/windows/detect').states(runPS)
+  for (const [id, st] of Object.entries(winStates || {})) if (st === 'all' || st === 'some' || st === 'none') tweakStates[id] = st === 'all'
 
   send('Finalising results…', 90)
   // Section 6 — additional detection pushes
@@ -9812,7 +9874,12 @@ ipcMain.handle('get-whats-new', (_, lang) => {
 ipcMain.handle('run-tweak-health', () => tweakHealthCore())
 // Retired tweaks are never reported: nothing can apply them again. A value that could not be read is "unknown", not "reverted".
 async function tweakHealthCore() {
-  return TweakHealth.check(loadSettings(), s => runPS(s), id => Object.prototype.hasOwnProperty.call(RETIRED_TWEAKS, id))
+  const settings = loadSettings(), retired = id => Object.prototype.hasOwnProperty.call(RETIRED_TWEAKS, id)
+  // Applied Windows switches are judged by the Windows tab's probe (every value they write); the rest by their one representative value.
+  const winStates = await require('./lib/windows/detect').states((s, ms) => runPS(s, ms))
+  const mine = Object.keys(winStates || {}).filter(id => settings['tweak_' + id] === 'applied' && !retired(id) && winStates[id] !== 'na' && winStates[id] !== 'unread' && !(EXCL[id] && settings['tweak_' + EXCL[id]] === 'applied'))
+  const rest = await TweakHealth.check(settings, s => runPS(s), id => retired(id) || mine.includes(id))
+  return { checked: rest.checked + mine.length, reverted: [...rest.reverted, ...mine.filter(id => winStates[id] !== 'all')], unknown: rest.unknown }
 }
 
 ipcMain.handle('detect-av', async () => {
@@ -10715,7 +10782,7 @@ function devicesSvc() {
     windowsStatus: () => {
       const out = {}, c = windowsSvc().cached()
       const walk = v => { if (!v || typeof v !== 'object') return; if (Array.isArray(v.items)) for (const i of v.items) if (i && typeof i.id === 'string') out[i.id] = String(i.status || 'unknown'); for (const k of Object.keys(v)) if (v[k] && typeof v[k] === 'object' && k !== 'items') walk(v[k]) }
-      if (c) walk(c.models)
+      if (c) walk(c.model)
       return out
     },
     // true = Jylli can start it (an .exe file at a known path). A program that is installed in a folder but has no known launcher is left out, so the page never offers a button that cannot work.
@@ -11754,6 +11821,9 @@ function windowsSvc() {
       settings: () => loadSettings(),
       state: { read: () => cuRead('jt_windows.json', null), write: v => cuWrite('jt_windows.json', v) },
       bootMs: () => Date.now() - os.uptime() * 1000,
+      ownPids: () => app.getAppMetrics().map(m => m.pid),
+      gameRunning: () => !!_systemContext.gameRunning,
+      appVersion: APP_VERSION,
     })
   }
   return _windows
@@ -11782,6 +11852,27 @@ ipcMain.handle('win2-undo', async (_, req) => {
   for (const k of ['entryId', 'batchId']) if (typeof t[k] === 'string' && t[k].length < 64) target[k] = t[k]
   if (!Object.keys(target).length) return { ok: false, error: 'invalid_target' }
   try { return await windowsSvc().undo(target, { force: req && req.force === true }) } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) } }
+})
+ipcMain.handle('win2-changes-seen', () => { try { return windowsSvc().dismissChanges() } catch { return { ok: false } } })
+ipcMain.handle('win2-quiet', async () => { try { return await windowsSvc().quiet() } catch { return { ok: false, error: 'unread' } } })
+const WIN_SETUP_FILES = [{ name: 'JSON', extensions: ['json'] }]
+ipcMain.handle('win2-setup-save', async () => {
+  try {
+    const x = windowsSvc().exportSetup()
+    if (!x.ok) return x
+    const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), `jylli-windows-setup-${x.doc.exportedAt.slice(0, 10)}.json`), filters: WIN_SETUP_FILES })
+    if (r.canceled || !r.filePath) return { ok: false, canceled: true }
+    fs.writeFileSync(r.filePath, JSON.stringify(x.doc, null, 2), 'utf8')
+    return { ok: true, count: x.doc.set.length }
+  } catch { return { ok: false, error: 'write-failed' } }
+})
+ipcMain.handle('win2-setup-open', async () => {
+  try {
+    const r = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: WIN_SETUP_FILES })
+    if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, canceled: true }
+    if (fs.statSync(r.filePaths[0]).size > 64 * 1024) return { ok: false, error: 'too-large' }
+    return windowsSvc().importSetup(fs.readFileSync(r.filePaths[0], 'utf8'))
+  } catch { return { ok: false, error: 'unreadable' } }
 })
 
 // ─── CPU & Memory (lib/cpumem): one catalog, one read-only probe, journaled run + read-back, live sampling, Lab ────────────────

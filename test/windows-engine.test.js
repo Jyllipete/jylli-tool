@@ -32,8 +32,8 @@ test('catalog: nothing tier 3 is recommended, and every recommended id has a tie
   for (const i of catalog.ITEMS.filter(x => x.rec)) assert.ok(tier[i.id] < 3, i.id)
 })
 
-test('catalog: QoL ids are the quality-of-life tab, the rest the Windows tab', () => {
-  assert.deepStrictEqual(catalog.ids('qol').sort(), ['boot-sound-off', 'classic-context-menu', 'cloud-sync-off', 'cortana', 'cortana-blackout', 'cortana-remnant-off', 'cross-device-off', 'explorer-perf', 'explorer-this-pc', 'lockscreen-toasts-off', 'long-paths-on', 'menu-delay-short', 'nudge-blocker', 'search-box-local', 'search-cloud-off', 'search-highlights-off', 'security-quiet', 'security-toast-off', 'toasts-off', 'win-tips'])
+test('catalog: the everyday switches are the former Quality of Life ones', () => {
+  assert.deepStrictEqual(catalog.ids('qol').sort(), ['boot-sound-off', 'classic-context-menu', 'cloud-sync-off', 'cortana', 'cortana-blackout', 'cortana-remnant-off', 'cross-device-off', 'explorer-perf', 'explorer-this-pc', 'lockscreen-toasts-off', 'long-paths-on', 'menu-delay-short', 'nudge-blocker', 'search-box-local', 'search-cloud-off', 'search-highlights-off', 'security-quiet', 'security-toast-off', 'show-file-extensions', 'taskbar-end-task', 'toasts-off', 'win-tips'])
 })
 
 test('detect: the script only reads', () => {
@@ -87,6 +87,7 @@ test('model: status of a switch', () => {
   assert.strictEqual(S('default', { state: 'unread' }), 'unknown')
   assert.strictEqual(S('applied', null), 'unknown')
   assert.strictEqual(S('applied', { state: 'na' }), 'unknown')
+  assert.strictEqual(S('default', { state: 'na' }), 'absent')
 })
 
 function liveFor(overrides = {}) {
@@ -96,7 +97,7 @@ function liveFor(overrides = {}) {
 }
 
 test('model: one recommended rule (open, not retired, not tier 3, no restart, no caution)', () => {
-  const m = model.buildModel({ scope: 'windows', live: liveFor(), remembered: {}, meta: { 'disable-mouse-accel': { safetyTier: 1 }, 'game-dvr': { safetyTier: 1 }, 'defender-quiet': { safetyTier: 2 } },
+  const m = model.buildModel({ live: liveFor(), remembered: {}, meta: { 'disable-mouse-accel': { safetyTier: 1 }, 'game-dvr': { safetyTier: 1 }, 'defender-quiet': { safetyTier: 2 } },
     applic: { 'disable-fso': { show: true, state: 'caution', why: 'x' } } })
   assert.ok(m.recommendedIds.includes('game-dvr'))
   assert.ok(!m.recommendedIds.includes('disable-fso'), 'caution is never recommended')
@@ -104,15 +105,15 @@ test('model: one recommended rule (open, not retired, not tier 3, no restart, no
   assert.ok(!m.recommendedIds.includes('hibernate'), 'not in the recommended set')
   assert.deepStrictEqual(m.recommendedIds, m.items.filter(i => i.rec).map(i => i.id))
   // a switch that Windows already has is not offered again
-  const live = liveFor({ 'r|HKCU:\\System\\GameConfigStore|GameDVR_Enabled': '0' })
-  const m2 = model.buildModel({ scope: 'windows', live, remembered: {}, meta: {}, applic: {} })
+  const live = liveFor({ 'r|HKCU:\\System\\GameConfigStore|GameDVR_Enabled': '0', 'r|HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AppCaptureEnabled': '0' })
+  const m2 = model.buildModel({ live, remembered: {}, meta: {}, applic: {} })
   assert.strictEqual(m2.items.find(i => i.id === 'game-dvr').status, 'native')
   assert.ok(!m2.recommendedIds.includes('game-dvr'))
 })
 
 test('model: drift is found, restart is held back, retired shows only when applied', () => {
   const live = liveFor()
-  const m = model.buildModel({ scope: 'windows', live, remembered: { 'game-dvr': 'applied', 'sticky-keys-guard': 'applied', hpet: 'applied' }, restart: ['sticky-keys-guard'], meta: { hpet: { retired: 'because' } }, applic: {} })
+  const m = model.buildModel({ live, remembered: { 'game-dvr': 'applied', 'sticky-keys-guard': 'applied', hpet: 'applied' }, restart: ['sticky-keys-guard'], meta: { hpet: { retired: 'because' } }, applic: {} })
   assert.deepStrictEqual(m.drifted, ['game-dvr'])
   assert.deepStrictEqual(m.pendingRestart, ['sticky-keys-guard'])
   assert.ok(m.items.find(i => i.id === 'hpet' && i.retired && i.lane === 'retired' && i.retiredWhy === 'because'))
@@ -121,13 +122,42 @@ test('model: drift is found, restart is held back, retired shows only when appli
   assert.ok(!m.recommendedIds.includes('game-dvr'), 'a drifted switch is put back, not recommended')
 })
 
-test('model: applicability hides what does not apply, qol scope is separate, unread has no live verdict', () => {
-  const m = model.buildModel({ scope: 'windows', live: liveFor(), remembered: {}, meta: {}, applic: { 'compat-tasks-off': { show: false, state: 'hidden' } } })
+test('model: applicability hides what does not apply, everyday rows are marked, unread has no live verdict', () => {
+  const m = model.buildModel({ live: liveFor(), remembered: {}, meta: {}, applic: { 'compat-tasks-off': { show: false, state: 'hidden' } } })
   assert.ok(!m.items.some(i => i.id === 'compat-tasks-off'))
-  const q = model.buildModel({ scope: 'qol', live: liveFor(), remembered: {}, meta: {}, applic: {} })
-  assert.deepStrictEqual(q.lanes.map(l => l.id), ['qol-search', 'qol-quiet', 'qol-explorer'])
-  assert.ok(q.items.every(i => catalog.scopeOf(i.id) === 'qol'))
-  const u = model.buildModel({ scope: 'windows', live: null, remembered: { 'game-dvr': 'applied' }, meta: {}, applic: {} })
+  const q = model.buildModel({ live: liveFor(), remembered: {}, meta: {}, applic: {} })
+  assert.ok(['qol-search', 'qol-quiet', 'qol-explorer'].every(l => q.lanes.some(x => x.id === l)))
+  assert.ok(q.items.every(i => i.everyday === (catalog.scopeOf(i.id) === 'qol')))
+  const u = model.buildModel({ live: null, remembered: { 'game-dvr': 'applied' }, meta: {}, applic: {} })
   assert.strictEqual(u.verdict.kind, 'unread')
   assert.strictEqual(u.items.find(i => i.id === 'game-dvr').status, 'unknown')
+})
+
+test('detect: defaults, bits, one byte of a binary value, any-of, power plan and apps', () => {
+  const run = (id, readings) => detect.evaluate(readings, { [id]: catalog.byId[id].probe })[id].state
+  const all = (id, fn) => Object.fromEntries(detect.requests({ [id]: catalog.byId[id].probe }).map(q => [q.k, fn(q)]))
+  // Sticky Keys: only the shortcut bit counts, whatever the other choices are; an absent value is the Windows default (shortcut on)
+  assert.strictEqual(run('sticky-keys-guard', all('sticky-keys-guard', q => (q.p.includes('StickyKeys') ? '0' : q.p.includes('Toggle') ? '56' : '120'))), 'all')
+  assert.strictEqual(run('sticky-keys-guard', all('sticky-keys-guard', () => null)), 'none')
+  // a menu delay someone already set lower than 100 is done, not "not set"
+  assert.strictEqual(run('menu-delay-short', all('menu-delay-short', () => '1')), 'all')
+  assert.strictEqual(run('menu-delay-short', all('menu-delay-short', () => null)), 'none')
+  assert.strictEqual(run('game-mode-on', all('game-mode-on', () => null)), 'all', 'Game Mode is on by default')
+  assert.strictEqual(run('visual-effects', all('visual-effects', q => (q.n === 'UserPreferencesMask' ? '144 18 3 128 16 0 0 0' : '0'))), 'all')
+  assert.strictEqual(run('visual-effects', all('visual-effects', q => (q.n === 'UserPreferencesMask' ? '158 62 7 128 18 0 0 0' : '1'))), 'none')
+  assert.strictEqual(run('search-box-local', all('search-box-local', q => (q.n === 'DisableSearchBoxSuggestions' ? '1' : null))), 'all')
+  assert.strictEqual(run('usb-suspend', all('usb-suspend', () => '0,0')), 'all')
+  assert.strictEqual(run('usb-suspend', all('usb-suspend', () => '1,0')), 'none')
+  assert.strictEqual(run('usb-suspend', all('usb-suspend', () => null)), 'unread')
+  assert.strictEqual(run('cortana-remnant-off', all('cortana-remnant-off', () => 'MISSING')), 'all')
+  assert.strictEqual(run('compat-scanner-off', all('compat-scanner-off', q => (q.n === 'Microsoft Compatibility Appraiser Exp' ? 'Disabled' : 'MISSING'))), 'all', 'tasks that are not on this build do not count')
+})
+
+test('goals: met, pending and hidden members', () => {
+  const goal = (items, id) => require('../lib/windows/goals').buildGoals(items).find(g => g.id === id)
+  const row = (id, status, more) => ({ id, status, tier: 1, remembered: 'default', retired: false, ...more })
+  const g = goal([row('telemetry', 'off'), row('telemetry-zero', 'native'), row('activity-history-off', 'partial'), row('ceip-policy-off', 'absent'), row('capability-ruleset', 'off', { tier: 2, caution: 'x' })], 'private')
+  assert.deepStrictEqual([g.total, g.done, g.todo, g.state], [3, 1, ['activity-history-off'], 'part'])
+  assert.strictEqual(goal([row('game-dvr', 'on'), row('game-mode-on', 'native')], 'game').state, 'done')
+  assert.strictEqual(goal([], 'game'), undefined)
 })

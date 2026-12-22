@@ -43,7 +43,60 @@
    {
     "kind": "reg",
     "target": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects\\VisualFXSetting",
-    "after": "2"
+    "after": "3"
+   },
+   {
+    "kind": "reg",
+    "target": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarAnimations",
+    "after": "0"
+   }
+  ],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
+ "transparency-off": {
+  "touches": [
+   {
+    "kind": "reg",
+    "target": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\\EnableTransparency",
+    "after": "0"
+   }
+  ],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
+ "widgets-off": {
+  "touches": [
+   {
+    "kind": "reg",
+    "target": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh\\AllowNewsAndInterests",
+    "after": "0"
+   }
+  ],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
+ "taskbar-end-task": {
+  "touches": [
+   {
+    "kind": "reg",
+    "target": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings\\TaskbarEndTask",
+    "after": "1"
+   }
+  ],
+  "dynamic": false,
+  "untracked": 0,
+  "fidelity": "exact"
+ },
+ "show-file-extensions": {
+  "touches": [
+   {
+    "kind": "reg",
+    "target": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt",
+    "after": "0"
    }
   ],
   "dynamic": false,
@@ -1552,14 +1605,8 @@
   "fidelity": "exact"
  },
  "menu-delay-short": {
-  "touches": [
-   {
-    "kind": "reg",
-    "target": "HKCU:\\Control Panel\\Desktop\\MenuShowDelay",
-    "after": "100"
-   }
-  ],
-  "dynamic": false,
+  "touches": [],
+  "dynamic": true,
   "untracked": 0,
   "fidelity": "exact"
  },

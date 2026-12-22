@@ -10,10 +10,11 @@
     drifted: { glyph: 'rotate-left',        tone: 'warn' },
     restart: { glyph: 'rotate-right',       tone: 'info' },
     unknown: { glyph: 'circle-question',    tone: 'idle' },
+    absent:  { glyph: 'minus',              tone: 'idle' },
   }
   const LANE_ICON = { gaming: 'gamepad', input: 'computer-mouse', quiet: 'volume-xmark', graphics: 'display', memory: 'memory', privacy: 'user-shield', expert: 'triangle-exclamation', retired: 'box-archive',
     ai: 'camera-retro', updates: 'arrows-rotate', 'qol-search': 'magnifying-glass', 'qol-quiet': 'bell-slash', 'qol-explorer': 'folder-open' }
-  const CHIPS = ['all', 'rec', 'set', 'open', 'drifted', 'restart', 'risky']
+  const CHIPS = ['all', 'rec', 'everyday', 'set', 'open', 'drifted', 'restart', 'risky']
 
   const statusLook = s => STATUS[s] || STATUS.unknown
   /** Is the switch shown as on? native = Windows already has it (shown on, but locked: Jylli did not set it, so Jylli does not undo it). */
@@ -26,6 +27,7 @@
   function chipMatch(it, chip) {
     switch (chip) {
       case 'rec': return !!it.rec
+      case 'everyday': return !!it.everyday
       case 'set': return it.status === 'on' || it.status === 'native' || it.status === 'restart'
       case 'open': return it.status === 'off' || it.status === 'partial' || it.status === 'drifted'
       case 'drifted': return it.status === 'drifted'
@@ -47,19 +49,37 @@
     return { k: 'day', n: Math.round(m / 1440) }
   }
 
-  /** The stage verdict: which sentence, which tone, and the numbers. */
-  function verdict(model, stale) {
+  /** The one sentence at the top and its one action. Most urgent first. */
+  function headline(model, stale) {
     const v = model.verdict
-    if (!model.live) return { key: 'vUnread', tone: 'idle', vars: {} }
-    const base = { set: v.set, total: v.total, rec: v.rec, n: v.drifted, restart: v.restart }
-    if (v.drifted) return { key: 'vDrift', tone: 'warn', vars: base }
-    if (v.rec) return { key: 'vOpen', tone: stale ? 'idle' : 'accent', vars: base }
-    return { key: 'vClean', tone: stale ? 'idle' : 'ok', vars: base }
+    if (!model.live) return { key: 'Unread', tone: 'idle', n: 0, action: 'rescan' }
+    if (v.drifted) return { key: 'Drift', tone: 'warn', n: v.drifted, action: 'putback' }
+    if (v.restart) return { key: 'Restart', tone: 'info', n: v.restart, action: 'reboot' }
+    if (v.rec) return { key: 'Open', tone: stale ? 'idle' : 'accent', n: v.rec, action: 'recommended' }
+    return { key: 'Clean', tone: stale ? 'idle' : 'ok', n: 0, action: null }
   }
 
-  /** The switchboard: one column per lane, one cell per switch, in the model's order. */
-  function board(model) {
-    return model.lanes.map(l => ({ lane: l.id, icon: LANE_ICON[l.id] || 'circle', cells: l.ids.map(id => { const it = model.items.find(i => i.id === id); return { id, status: it.status, rec: it.rec, tier: it.tier } }) }))
+  const SET = ['on', 'native', 'restart']
+  const chosen = it => SET.includes(it.status) || (it.status === 'unknown' && it.remembered === 'applied')
+
+  /** Rows of one lane: switches that write one value (same group) become one choice, placed where the first of them sits. */
+  function entries(model, ids) {
+    const byId = Object.fromEntries(model.items.map(i => [i.id, i]))
+    const order = model.items.map(i => i.id)
+    const seen = new Set(), out = []
+    for (const id of ids) {
+      const it = byId[id]
+      if (!it) continue
+      const members = it.group && !it.retired ? model.items.filter(i => i.group === it.group && !i.retired && i.status !== 'absent') : []
+      if (members.length < 2) { out.push({ type: 'row', it }); continue }
+      if (seen.has(it.group)) continue
+      seen.add(it.group)
+      members.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id))
+      // the strongest one Windows has wins (the list runs from mild to strong)
+      const selected = members.slice().reverse().find(chosen) || null
+      out.push({ type: 'choice', group: it.group, members, selected })
+    }
+    return out
   }
 
   /** Preview before a batch: items grouped by lane, with what the batch will cost. */
@@ -89,7 +109,7 @@
     return { ok: c.ok || 0, failed: c.failed || 0, verified: c.verified || 0, mismatch: c.mismatch || 0, restart: c.restart || 0, total: (r.items || []).length }
   }
 
-  const api = { STATUS, LANE_ICON, CHIPS, statusLook, isOn, isLocked, flipAction, isExpert, chipMatch, chipCounts, matches, ago, verdict, board, previewGroups, warnsFor, receiptNumbers }
+  const api = { STATUS, LANE_ICON, CHIPS, statusLook, isOn, isLocked, flipAction, isExpert, chipMatch, chipCounts, matches, ago, headline, entries, previewGroups, warnsFor, receiptNumbers }
   root.JylliWindowsPure = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -78,3 +78,26 @@ Checked a rival tool's Network, Tweaks and Security pages against ours. Registry
 **Rejected:** Fast UDP Datagram Send, Nagle, TCP ACK frequency, QoS reserve, Network Throttling Index, TCP task offload (retired for lack of measurement, see TWEAK_EVIDENCE); Mouse Throttling (only background-window input); Text Input Service off (breaks typing/IMEs, CPU figure unsourced); Audio Enhancements off (per-endpoint writes, weak evidence); Network Data Usage off (old Killer-driver DPC reports, breaks metered limits); Safe Mode + Power Plans desktop menu (a safeboot flag can trap users); Vulnerable Driver Blocklist, SmartScreen, UAC, Control Flow Guard (security cost, no proven gain; `SHIELD_DENY` forbids UAC/SmartScreen/DeviceGuard); Kernel Paging Executive, NTFS last-access, Auto Maintenance, Foreground App Boost (already retired).
 
 **Not added yet:** Modern Standby fix (`PlatformAoAcOverride=0`). Only safe when S3 is offered by the firmware; needs a gate on `lib/power/sleep.js` output first.
+
+## Round 4 (2026-12-22): four switches, and probes that match reality
+
+Checked on a Windows 11 26H2 PC (build 26300, Home) with a read-only run of the probe; Learn pages read the same day.
+
+| Switch | What it writes | Basis |
+|---|---|---|
+| transparency-off | HKCU `…\Themes\Personalize\EnableTransparency = 0` | The Settings > Colors toggle. Microsoft's "Tips to improve PC performance" names visual effects; the gain is small and mostly on weak hardware, so it is not recommended automatically. |
+| widgets-off | HKLM `…\Policies\Microsoft\Dsh\AllowNewsAndInterests = 0` | Policy CSP NewsAndInterests: Pro, Enterprise, Education, Windows 11 21H2+. Hidden on Home. |
+| taskbar-end-task | HKCU `…\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask = 1` | The Settings "End task" toggle, Windows 11 23H2+. |
+| show-file-extensions | HKCU `…\Explorer\Advanced\HideFileExt = 0` | The Explorer folder option. |
+
+Left out: Click to Do policy (Learn lists it for Insider builds only) and the Copilot policy (not confirmed to work today).
+
+Changed:
+- **visual-effects** now really turns animations off (SystemParametersInfo, `lib/windows/live.js`). The old VisualFXSetting preset did not change what Windows does.
+- **Probes** check every value a switch writes; "value absent" uses the Windows default where that default is not "off" (Game Mode is on by default).
+- **sticky-keys-guard** reads only the shortcut bit of the three Flags values. **menu-delay-short** treats 100 ms or less as done and never raises it.
+- **compat-scanner-off**: 24H2+ names the task "Microsoft Compatibility Appraiser Exp"; missing tasks are ignored.
+- **usb-suspend** is read from the active power plan by value, not by label.
+- Windows support dates shown on the page are the Home and Pro dates from the Microsoft Lifecycle page (`lib/windows/facts.js`).
+
+Not verified on real hardware: applying the new animation switch and the four new switches.
