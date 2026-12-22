@@ -19,3 +19,13 @@ for (const [lang, ac, dc] of [['English', 'Current AC Power Setting Index', 'Cur
 test('output without two values is not turned into a number', () => {
   assert.deepStrictEqual(cp.parseReadBack({ kind: 'powercfg', ac: true }, 'The power scheme, subgroup or setting specified does not exist.', 0), { exists: false })
 })
+
+test('an unset (Default) value is read as absent in any language, and an old record of it is undone by deleting', () => {
+  const P = require('../lib/cmd-parse')
+  const d = { kind: 'reg', key: 'HKCU\\Software\\X', name: '' }
+  for (const note of ['(value not set)', '(arvoa ei ole määritetty)', '(Wert nicht festgelegt)']) {
+    assert.deepStrictEqual(P.parseReadBack(d, `HKEY_CURRENT_USER\\Software\\X\r\n    (Default)    REG_SZ    ${note}\r\n`, 0), { exists: false })
+  }
+  assert.strictEqual(P.parseReadBack(d, '    (Oletus)    REG_SZ    x\r\n', 0).value, 'x')
+  assert.strictEqual(P.parseReadBack({ ...d, name: 'N' }, '    N    REG_SZ    (kept)\r\n', 0).value, '(kept)')
+})
