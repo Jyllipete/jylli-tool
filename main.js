@@ -6041,8 +6041,9 @@ const TWEAKS = {
       `)
       const gtaPath = gtaPathR.out.trim()
       if (gtaPath) {
-        await ps(`Remove-Item "${gtaPath}\\commandline.txt" -Force -EA SilentlyContinue`)
-        s('commandline.txt removed.', 'ok')
+        // delete only the file the old version wrote; one with other lines is the user's own
+        const r = await ps(`$f = "${gtaPath}\\commandline.txt"; if (-not (Test-Path -LiteralPath $f)) { 'JJNONE' } elseif ((@(Get-Content -LiteralPath $f | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ' ') -eq '-dx11 -fullscreen -notexturebudget -high') { Remove-Item -LiteralPath $f -Force; 'JJGONE' } else { 'JJKEPT' }`)
+        s(/JJKEPT/.test(r.out) ? 'commandline.txt has your own lines: it was left as it is.' : 'commandline.txt removed.', /JJKEPT/.test(r.out) ? 'warn' : 'ok')
       }
     }
   },
