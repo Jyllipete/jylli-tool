@@ -42,7 +42,7 @@
 .ap-tools { align-items: center; }
 .ap-lib { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
 @media (min-width: 1100px) { .ap-lib { grid-template-columns: minmax(0, 1fr) 400px; } .ap-detail { position: sticky; top: 8px; max-height: calc(100vh - 24px); overflow: auto; } .ap-d-close { display: none; } }
-.ap-list-wrap { min-width: 0; }
+.ap-list-wrap { min-width: 0; container-type: inline-size; }
 
 /* ── program list ── */
 .ap-list { display: flex; flex-direction: column; border-radius: var(--r-xl); border: 1px solid var(--j-line-strong); background: var(--j-card); overflow: hidden; }
@@ -65,8 +65,9 @@
 .ap-c { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--j-t1); white-space: nowrap; }
 .ap-spark { width: 44px; height: 16px; color: var(--c-accent); flex: none; }
 .ap-rowsk { height: 56px; border-top: 1px solid var(--j-line); background: var(--j-raised); animation: ap-pulse calc(1000ms * var(--motion-scale, 1)) ease-in-out infinite alternate; } .ap-rowsk:first-child { border-top: 0; }
-@media (max-width: 899.98px) { .ap-th, .ap-row { grid-template-columns: 40px minmax(0, 1fr) 84px 72px 72px; } .ap-th-c, .ap-row .ap-chips { display: none; } .ap-spark { display: none; } }
-@media (max-width: 560px) { .ap-th, .ap-row { grid-template-columns: 40px minmax(0, 1fr) 70px 70px; } .ap-th span:nth-child(6), .ap-row .ap-c[data-m="vram"] { display: none; } }
+/* By the list's own width, not the window's: beside the detail panel a wide window still leaves a narrow list. */
+@container (max-width: 700px) { .ap-th, .ap-row { grid-template-columns: 40px minmax(0, 1fr) 84px 72px 72px; } .ap-th-c, .ap-row .ap-chips { display: none; } .ap-spark { display: none; } }
+@container (max-width: 440px) { .ap-th, .ap-row { grid-template-columns: 40px minmax(0, 1fr) 70px 70px; } .ap-th span:nth-child(6), .ap-row .ap-c[data-m="vram"] { display: none; } }
 
 /* ── detail ── */
 .ap-detail { border-radius: var(--r-xl); border: 1px solid var(--j-line-strong); background: var(--j-card); min-width: 0; overflow: hidden; }
