@@ -1,5 +1,5 @@
 'use strict'
-// GPU tab, the Display view: every monitor with its current mode, the refresh rates it offers at that resolution, and a safe way to change one.
+// GPU › Monitors: every monitor with its current mode, the refresh rates it offers at that resolution, and a safe way to change one.
 // A change is tested, applied for this session, then Jylli asks; Keep saves it (and journals it so History can undo it), no answer puts the old rate back
 // after 15 seconds (so a black screen fixes itself). Only modes Windows lists for this monitor are ever offered; the resolution never changes.
 ;(function (root) {
@@ -16,20 +16,20 @@
       const f = S.facts
       if (!f) { slot.innerHTML = `<div class="gp-sk"></div><div class="gp-sk"></div>`; return }
       const rows = P.displayRows(f.displays)
-      if (!rows.length) { slot.innerHTML = `<div class="nt-empty">${JylliIcons.svg('display')}<b>${esc(T('dispNoneT'))}</b><span>${esc(T('dispNoneS'))}</span></div>`; return }
-      const head = `<div class="nt-hist-h"><div><b>${esc(T('dispTitle'))}</b><span>${esc(T('dispSub'))}</span></div></div>`
+      if (!rows.length) { slot.innerHTML = `<div class="gp-empty">${JylliIcons.svg('display')}<b>${esc(T('dispNoneT'))}</b><span>${esc(T('dispNoneS'))}</span></div>`; return }
+      const head = `<div class="gp-sh"><h3 class="gp-h">${esc(T('dispTitle'))}</h3><span class="gp-muted">${esc(T('dispSub'))}</span></div>`
       const remote = f.remote ? `<div class="nt-banner" data-tone="info"><span class="nt-banner-ico">${JylliIcons.svg('network-wired')}</span><span class="nt-banner-t"><b>${esc(T('dispRemoteT'))}</b><span>${esc(T('dispRemoteS'))}</span></span></div>` : ''
       slot.innerHTML = head + remote + `<div class="gp-mons">${rows.map(r => card(r, !!f.remote)).join('')}</div>`
     }
     function card(r, remote) {
-      const chips = r.hzs.map(hz => `<button type="button" class="gp-hz${hz === r.hz ? ' on' : ''}${hz === r.best ? ' best' : ''}" data-hz="${hz}" data-dev="${esc(r.device)}" data-w="${r.w}" data-h="${r.h}"${hz === r.hz || busy || remote ? ' disabled' : ''} aria-pressed="${hz === r.hz}"><b class="mono">${hz}</b><small>Hz</small>${hz === r.best ? `<em>${esc(T('dispMax'))}</em>` : ''}</button>`).join('')
+      const chips = r.hzs.map(hz => `<button type="button" class="gp-hz${hz === r.hz ? ' on' : ''}${hz === r.best ? ' best' : ''}" data-hz="${hz}" data-dev="${esc(r.device)}" data-w="${r.w}" data-h="${r.h}"${hz === r.hz || busy || remote ? ' disabled' : ''} aria-pressed="${hz === r.hz}"><b>${hz}</b><small>Hz</small>${hz === r.best ? `<em>${esc(T('dispMax'))}</em>` : ''}</button>`).join('')
       const note = r.below
-        ? `<div class="gp-mon-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}<span>${esc(T('dispBelow', { cur: r.hz, max: r.best }))}</span>${remote ? '' : `<button type="button" class="nt-cta sm" data-hz="${r.best}" data-dev="${esc(r.device)}" data-w="${r.w}" data-h="${r.h}"${busy ? ' disabled' : ''}>${esc(T('dispUse', { hz: r.best }))}</button>`}</div>`
+        ? `<div class="gp-mon-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}<span>${esc(T('dispBelow', { cur: r.hz, max: r.best }))}</span>${remote ? '' : `<button type="button" class="gp-sec sm" data-hz="${r.best}" data-dev="${esc(r.device)}" data-w="${r.w}" data-h="${r.h}"${busy ? ' disabled' : ''}>${esc(T('dispUse', { hz: r.best }))}</button>`}</div>`
         : r.linkLimited
           ? `<div class="gp-mon-note" data-tone="warn">${JylliIcons.svg('plug-circle-exclamation')}<span>${esc(T('dispLink', { edid: r.edid, max: r.best }))}</span></div>`
           : `<div class="gp-mon-note" data-tone="ok">${JylliIcons.svg('circle-check')}<span>${esc(T('dispFine', { hz: r.hz }))}</span></div>`
-      return `<article class="gp-mon" data-dev="${esc(r.device)}"><header><span class="gp-mon-ico">${JylliIcons.svg('display')}</span><div><b>${esc(r.monitor || T('dispMonitor', { n: r.index || 1 }))}</b><span class="mono">${r.w} × ${r.h}</span></div>${r.primary ? `<span class="nt-chip-s">${esc(T('dispPrimary'))}</span>` : ''}<div class="gp-mon-hz mono"><b>${r.hz}</b><small>Hz</small></div></header>
-        <div class="gp-hzs" role="group" aria-label="${esc(T('dispRatesAria'))}">${chips || `<span class="gp-note">${esc(T('dispOneRate'))}</span>`}</div>${note}</article>`
+      return `<article class="gp-mon" data-dev="${esc(r.device)}"><header><span class="gp-mon-ico">${JylliIcons.svg('display')}</span><div><b>${esc(r.monitor || T('dispMonitor', { n: r.index || 1 }))}</b><span>${r.w} × ${r.h}</span></div>${r.primary ? `<span class="gp-tag">${esc(T('dispPrimary'))}</span>` : ''}<div class="gp-mon-hz"><b>${r.hz}</b><small>Hz</small></div></header>
+        <div class="gp-hzs" role="group" aria-label="${esc(T('dispRatesAria'))}">${chips || `<span class="gp-muted">${esc(T('dispOneRate'))}</span>`}</div>${note}</article>`
     }
 
     async function change(dev, w, h, hz) {
@@ -59,7 +59,7 @@
       const V = R.JylliNetworkViews; if (!V || !V.openSheet) return
       sheetOpen = true
       const { wrap, p } = V.openSheet(ctx, `<header class="nt-sheet-h"><h3>${esc(T('cfT', { hz: ev.to }))}</h3><p>${esc(T('cfS', { monitor: ev.monitor || ev.device, from: ev.from }))}</p></header>
-        <div class="gp-cf"><div class="gp-cf-bar" aria-hidden="true"><i data-bar></i></div><p class="mono" data-left></p></div>
+        <div class="gp-cf"><div class="gp-cf-bar" aria-hidden="true"><i data-bar></i></div><p data-left></p></div>
         <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cfRevert', { hz: ev.from }))}</button><button type="button" class="nt-cta" data-keep>${JylliIcons.svg('check')}${esc(T('cfKeep', { hz: ev.to }))}</button></footer>`, T('cfT', { hz: ev.to }))
       const bar = wrap.querySelector('[data-bar]'), left = wrap.querySelector('[data-left]'), total = Math.max(1000, ev.deadline - Date.now())
       const upd = () => { const ms = Math.max(0, ev.deadline - Date.now()); bar.style.setProperty('--p', ms / total * 100); left.textContent = T('cfLeft', { s: Math.ceil(ms / 1000) }) }

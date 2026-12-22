@@ -1,5 +1,5 @@
 'use strict'
-// GPU tab, the power card: live draw against the limit, and the one GPU write the app offers (NVIDIA desktop power limit). The rules live in
+// GPU › Speed & power, the power limit: live draw against the limit and the slider (NVIDIA desktop only). The rules live in
 // lib/gpu-power-limit.js and main.js (integer watts inside the driver's range, above-default needs a confirmation, read back after the write,
 // thermal guard, restored on quit unless "keep"). This card only shows them and asks. Free users see the numbers; changing the limit is Premium.
 ;(function (root) {
@@ -10,7 +10,8 @@
 
   const WHY = { laptop: 'plWhyLaptop', 'no-nvidia-gpu': 'plWhyNoNvidia', 'form-factor-unknown': 'plWhyForm', 'limits-unavailable': 'plWhyLimits', 'limits-inconsistent': 'plWhyLimits' }
 
-  function mount(card, ctx) {
+  /** onState(limit info) is called after each read, so the power finder below can use the same answer. */
+  function mount(card, ctx, onState) {
     const { T, esc, ui, S, root: R } = ctx
     let st = null, busy = false, msg = '', liveW = null, gone = false
 
@@ -22,22 +23,22 @@
       if (bar && liveW != null) bar.style.setProperty('--p', Math.max(0, Math.min(100, liveW / st.max * 100)))
     }
     function paint() {
-      const head = `<header class="nt-card-h"><div><b>${esc(ui('plTitle'))}</b><span>${esc(st && st.name ? st.name : T('pwrSub'))}</span></div>${st && st.supported ? `<span class="nt-chip-s${st.current !== st.default ? ' rec' : ''}">${esc(ui(st.current !== st.default ? 'plCustom' : 'plStock'))}</span>` : ''}</header>`
+      const head = `<div class="gp-sh"><h3 class="gp-h">${esc(ui('plTitle'))}</h3><span class="gp-muted">${esc(st && st.supported ? ui(st.current !== st.default ? 'plCustom' : 'plStock') : T('pwrSub'))}</span></div>`
       if (!st) { card.innerHTML = head + `<div class="gp-sk"></div>`; return }
-      if (st.error) { card.innerHTML = head + `<p class="gp-note">${esc(ui('plUnavailable'))}</p>`; return }
+      if (st.error) { card.innerHTML = head + `<p class="gp-muted">${esc(ui('plUnavailable'))}</p>`; return }
       if (!st.supported) { card.innerHTML = head + `<p class="gp-note">${JylliIcons.svg('circle-info')}${esc(ui(WHY[st.reason] || 'plUnsupported'))}</p>`; return }
       const cur = st.current
       const free = !S.premium
-      card.innerHTML = head + `<p class="gp-note">${esc(ui('plDesc'))}</p>
-        <div class="gp-pwr"><div class="gp-pwr-now"><span>${esc(T('pwrNow'))}</span><b class="mono" data-live>–</b></div><div class="gp-pwr-track" aria-hidden="true"><i data-pbar></i><u style="left:${Math.round((st.default - st.min) / (st.max - st.min) * 100)}%"></u></div></div>
-        <div class="gp-pl-row"><input type="range" data-range min="${st.min}" max="${st.max}" step="1" value="${cur}" aria-label="${esc(ui('plTitle'))}"${free || busy ? ' disabled' : ''}><output class="mono" data-out>${cur} W</output></div>
-        <div class="gp-pl-scale mono"><span>${st.min} W</span><span>${esc(ui('plDefault'))}: ${st.default} W</span><span>${st.max} W</span></div>
-        ${st.needsAdmin ? `<p class="gp-warn">${JylliIcons.svg('triangle-exclamation')}${esc(ui('plNeedsAdmin'))} <a href="#" data-admin>${esc(ui('dashRelaunchAdmin'))}</a></p>` : ''}
-        <div class="nt-actions">${free
-    ? `<button type="button" class="nt-sec" data-p="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
-    : `<button type="button" class="nt-cta" data-p="apply"${busy ? ' disabled' : ''}>${esc(ui('plApply'))}</button><button type="button" class="nt-sec" data-p="reset"${busy || cur === st.default ? ' disabled' : ''}>${esc(ui('plReset'))}</button>`}</div>
-        <div class="gp-pl-pol"><span>${esc(ui('plPolicy'))}</span><span class="j-seg">${['session', 'persist'].map(v => `<button type="button" data-pol="${v}" class="j-seg-item${(R.settings.gpuPowerLimitPolicy || 'session') === v ? ' j-seg-active' : ''}">${esc(ui('plPolicy_' + v))}</button>`).join('')}</span></div>
-        <p class="gp-note" data-msg aria-live="polite">${esc(msg)}</p>`
+      card.innerHTML = head + `<p class="gp-muted">${esc(ui('plDesc'))}</p>
+        <div class="gp-pwr"><div class="gp-pwr-now"><span>${esc(T('pwrNow'))}</span><b data-live>–</b></div><div class="gp-pwr-track" aria-hidden="true"><i data-pbar></i><u style="left:${Math.round((st.default - st.min) / (st.max - st.min) * 100)}%"></u></div></div>
+        <div class="gp-pl-row"><input type="range" data-range min="${st.min}" max="${st.max}" step="1" value="${cur}" aria-label="${esc(ui('plTitle'))}"${free || busy ? ' disabled' : ''}><output data-out>${cur} W</output></div>
+        <div class="gp-pl-scale"><span>${st.min} W</span><span>${esc(ui('plDefault'))}: ${st.default} W</span><span>${st.max} W</span></div>
+        ${st.needsAdmin ? `<p class="gp-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}${esc(ui('plNeedsAdmin'))} <button type="button" class="gp-sec sm" data-admin>${esc(ui('dashRelaunchAdmin'))}</button></p>` : ''}
+        <div class="gp-actions">${free
+    ? `<button type="button" class="gp-sec sm" data-p="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
+    : `<button type="button" class="gp-sec sm" data-p="apply"${busy ? ' disabled' : ''}>${esc(ui('plApply'))}</button><button type="button" class="gp-sec sm" data-p="reset"${busy || cur === st.default ? ' disabled' : ''}>${esc(ui('plReset'))}</button>`}</div>
+        <div class="gp-pl-pol"><span>${esc(ui('plPolicy'))}</span><div class="gp-toggle" role="group" aria-label="${esc(ui('plPolicy'))}">${['session', 'persist'].map(v => `<button type="button" data-pol="${v}" aria-pressed="${(R.settings.gpuPowerLimitPolicy || 'session') === v}">${esc(ui('plPolicy_' + v))}</button>`).join('')}</div></div>
+        <p class="gp-muted" data-msg role="status">${esc(msg)}</p>`
       const range = card.querySelector('[data-range]'), out = card.querySelector('[data-out]')
       if (range) range.oninput = () => { out.textContent = range.value + ' W' }
       paintLive()
@@ -48,6 +49,7 @@
       if (gone) return
       st = r || { error: true }
       paint()
+      if (onState) onState(st)
     }
     async function apply() {
       const range = card.querySelector('[data-range]'); if (!st || !range) return
@@ -72,12 +74,12 @@
     }
     card.addEventListener('click', e => {
       const a = e.target.closest('[data-p],[data-pol],[data-admin]'); if (!a) return
-      if (a.dataset.admin !== undefined) { e.preventDefault(); R.api.relaunchAdmin(); return }
-      if (a.dataset.pol) { R.settings.gpuPowerLimitPolicy = a.dataset.pol === 'persist' ? 'persist' : 'session'; R.api.saveSettings(R.settings); card.querySelectorAll('[data-pol]').forEach(b => b.classList.toggle('j-seg-active', b.dataset.pol === R.settings.gpuPowerLimitPolicy)); return }
+      if (a.dataset.admin !== undefined) { R.api.relaunchAdmin(); return }
+      if (a.dataset.pol) { R.settings.gpuPowerLimitPolicy = a.dataset.pol === 'persist' ? 'persist' : 'session'; R.api.saveSettings(R.settings); card.querySelectorAll('[data-pol]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pol === R.settings.gpuPowerLimitPolicy))); return }
       if (a.dataset.p === 'apply') apply(); else if (a.dataset.p === 'reset') reset(); else if (a.dataset.p === 'premium' && R.JylliPremium) R.JylliPremium.open()
     })
     paint(); refresh()
-    return { refresh, paint, update(frame) { liveW = frame && frame.smi && frame.smi.power != null ? frame.smi.power : frame && frame.sensor && frame.sensor.power != null ? frame.sensor.power : null; paintLive() }, destroy() { gone = true; card.innerHTML = '' } }
+    return { refresh, paint, state: () => (st && !st.error ? st : st ? { supported: false } : null), update(frame) { liveW = frame && frame.smi && frame.smi.power != null ? frame.smi.power : frame && frame.sensor && frame.sensor.power != null ? frame.sensor.power : null; paintLive() }, destroy() { gone = true; card.innerHTML = '' } }
   }
 
   api.mount = mount

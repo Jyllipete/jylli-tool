@@ -101,7 +101,7 @@
       case 'compete': { const s = g('compete', 'o_' + rest), title = g('compete', 'title'); out = s && title && `${title}: ${s}`; break }
       case 'gamecfg': { const n = g('gamecfg', 'n_' + rest), title = g('gamecfg', 'journal'); out = n && title && `${title}: ${n}`; break }
       case 'power2': out = ['plan', 'timeout', 'plan-tidy', 'wake', 'mode'].includes(parts[1]) ? h.t('c_power_' + parts[1]) : null; break
-      case 'gpu2': out = parts[1] === 'display' ? h.t('c_display') : null; break
+      case 'gpu2': out = { display: h.t('c_display'), card: h.t('c_gpuCard'), driver: h.t('c_gpuDriver'), hags: h.t('c_gpuHags') }[parts[1]] || null; break
       case 'gpu-power-limit': out = h.t('c_gpuLimit'); break
       case 'cpumem': out = parts[1] === 'priority' ? h.t('c_priority', { name: parts.slice(2).join(':') }) : null; break
       case 'devices': out = rest === 'kbd-repeat' ? h.t('c_kbd') : null; break

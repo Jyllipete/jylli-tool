@@ -11,8 +11,8 @@
   const Pl = () => root.JylliPowerPlans
   const fmtDate = ts => { try { return new Date(ts).toLocaleString(currentLang === 'fi' ? 'fi-FI' : undefined, { dateStyle: 'medium', timeStyle: 'short' }) } catch (e) { return '' } }
   const head = (ctx, title, sub, right) => `<header class="nt-card-h"><div><b>${ctx.esc(title)}</b>${sub ? `<span>${ctx.esc(sub)}</span>` : ''}</div>${right || ''}</header>`
-  const sk = () => '<div class="gp-sk"></div>'
-  const note = (ctx, icon, text) => `<p class="gp-note">${JylliIcons.svg(icon)}${ctx.esc(text)}</p>`
+  const sk = () => '<div class="pw-sk"></div>'
+  const note = (ctx, icon, text) => `<p class="pw-note">${JylliIcons.svg(icon)}${ctx.esc(text)}</p>`
   const tail = n => { const s = String(n || ''); const i = s.lastIndexOf('\\'); return i >= 0 && i < s.length - 1 ? s.slice(i + 1) : s }
   const unread = (ctx, key) => note(ctx, 'circle-question', ctx.T(key || 'unreadFact'))
   const spin = '' + JylliIcons.svg('circle-notch', { cls: 'j-spin' }) + ''
@@ -132,7 +132,7 @@
         const sel = `<select data-act="timeout" data-id="${id}" data-side="${side}" aria-label="${esc(T('an_' + id) + ' · ' + T(side === 'ac' ? 'sideAc' : 'sideDc'))}"${cur == null || S.busy ? ' disabled' : ''}>${cur == null ? `<option>–</option>` : list.map(s => `<option value="${s}"${s === cur ? ' selected' : ''}>${esc(txt(id, s))}</option>`).join('')}</select>`
         return `<label data-flash="${S.flash[key] || ''}">${f.laptop ? `<small>${esc(T(side === 'ac' ? 'sideAc' : 'sideDc'))}</small>` : ''}${sel}${JylliIcons.svg('circle-check', { cls: 'pw-saved' })}</label>`
       }).join('')}</span></div>`
-      return `<section class="nt-card pw-timeouts">${head(ctx, T('toT', { plan: f.activeName || '' }), T('toS'))}${row('display')}${row('sleep')}<p class="gp-note">${JylliIcons.svg('circle-info')}${esc(T('toNote'))}</p></section>`
+      return `<section class="nt-card pw-timeouts">${head(ctx, T('toT', { plan: f.activeName || '' }), T('toS'))}${row('display')}${row('sleep')}<p class="pw-note">${JylliIcons.svg('circle-info')}${esc(T('toNote'))}</p></section>`
     }
 
     function paint() {
@@ -184,14 +184,14 @@
     const HID = root.JylliPowerFindings ? root.JylliPowerFindings.HID : /keyboard|mouse/i
     function paint() {
       const f = S.facts
-      if (!f || !f.read) { slot.innerHTML = `<div class="gp-ov">${[1, 2].map(() => `<div class="gp-col"><section class="nt-card">${sk()}</section></div>`).join('')}</div>`; return }
+      if (!f || !f.read) { slot.innerHTML = `<div class="pw-ov">${[1, 2].map(() => `<div class="pw-col"><section class="nt-card">${sk()}</section></div>`).join('')}</div>`; return }
       const lastLines = (f.lastWake && f.lastWake.lines.join('\n')) || ''
       const rq = f.requests
       const awake = `<section class="nt-card">${head(ctx, T('awakeT'), T('awakeS'))}${
-        !rq ? unread(ctx, 'awakeUnread') : !rq.keepsAwake.length ? `<div class="gp-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(T('awakeNoneT'))}</b><span>${esc(T('awakeNoneS'))}</span></div></div>`
-          : `<ul class="pw-list">${rq.keepsAwake.map(i => `<li><span class="nt-chip-s">${esc(T('rq_' + i.section))}</span><span class="pw-li-n mono" title="${esc(i.name)}">${esc(tail(i.name))}</span><em>${esc(i.type)}</em></li>`).join('')}</ul><p class="gp-note">${JylliIcons.svg('circle-info')}${esc(T('awakeNote'))}</p>`}</section>`
+        !rq ? unread(ctx, 'awakeUnread') : !rq.keepsAwake.length ? `<div class="pw-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(T('awakeNoneT'))}</b><span>${esc(T('awakeNoneS'))}</span></div></div>`
+          : `<ul class="pw-list">${rq.keepsAwake.map(i => `<li><span class="nt-chip-s">${esc(T('rq_' + i.section))}</span><span class="pw-li-n mono" title="${esc(i.name)}">${esc(tail(i.name))}</span><em>${esc(i.type)}</em></li>`).join('')}</ul><p class="pw-note">${JylliIcons.svg('circle-info')}${esc(T('awakeNote'))}</p>`}</section>`
       const lw = f.lastWake
-      const last = `<section class="nt-card">${head(ctx, T('lastT'), T('lastS'))}${!lw ? unread(ctx, 'lastUnread') : lw.count === 0 ? note(ctx, 'circle-check', T('lastNone')) : `<p class="gp-note">${esc(ctx.Tn('lastCount', { n: lw.count }))}</p><pre class="pw-pre mono">${esc(lw.lines.join('\n'))}</pre>`}</section>`
+      const last = `<section class="nt-card">${head(ctx, T('lastT'), T('lastS'))}${!lw ? unread(ctx, 'lastUnread') : lw.count === 0 ? note(ctx, 'circle-check', T('lastNone')) : `<p class="pw-note">${esc(ctx.Tn('lastCount', { n: lw.count }))}</p><pre class="pw-pre mono">${esc(lw.lines.join('\n'))}</pre>`}</section>`
       const wd = f.wakeDevices
       const devs = `<section class="nt-card">${head(ctx, T('devT'), T('devS'))}${wd == null ? unread(ctx, 'devUnread') : !wd.length ? note(ctx, 'circle-check', T('devNone'))
         : `<ul class="pw-list">${wd.map(n => {
@@ -200,7 +200,7 @@
         }).join('')}</ul>`}</section>`
       const wt = f.wakeTimers
       const timers = `<section class="nt-card">${head(ctx, T('timersT'), T('timersS'))}${wt == null ? unread(ctx, 'timersUnread') : !wt.length ? note(ctx, 'circle-check', T('timersNone')) : `<ul class="pw-list">${wt.map(i => `<li><span class="nt-chip-s">${esc(i.type)}</span><span class="pw-li-n mono" title="${esc(i.name)}">${esc(tail(i.name))}</span></li>`).join('')}</ul>`}</section>`
-      slot.innerHTML = `<div class="gp-ov"><div class="gp-col">${devs}${timers}</div><div class="gp-col">${awake}${last}</div></div>`
+      slot.innerHTML = `<div class="pw-ov"><div class="pw-col">${devs}${timers}</div><div class="pw-col">${awake}${last}</div></div>`
     }
     slot.addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b || !slot.contains(b)) return
@@ -217,9 +217,9 @@
     const push = (k, v) => { trace[k].push(v == null ? null : v); if (trace[k].length > TR) trace[k].shift() }
     const spark = (values, w, h, floor) => { const d = P.areaPaths(values, w, h, floor); return d.line ? `<svg class="pw-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="pw-area-fill" d="${d.area}"/><path class="pw-area-line" d="${d.line}"/></svg>` : '<div class="pw-spark" data-empty="1"></div>' }
     function build() {
-      slot.innerHTML = `<div class="gp-ov"><div class="gp-col">
-        <section class="nt-card pw-meter">${head(ctx, T('meterT'), T('meterS'))}<div data-hero></div><div class="pw-meter-rows" data-rows></div><p class="gp-note" data-why></p></section>
-        </div><div class="gp-col">
+      slot.innerHTML = `<div class="pw-ov"><div class="pw-col">
+        <section class="nt-card pw-meter">${head(ctx, T('meterT'), T('meterS'))}<div data-hero></div><div class="pw-meter-rows" data-rows></div><p class="pw-note" data-why></p></section>
+        </div><div class="pw-col">
         <section class="nt-card pw-session">${head(ctx, T('sessT'), T('sessS'))}<div data-session></div></section>
         <section class="nt-card">${head(ctx, T('histT2'), T('histS2'), '<span data-clear></span>')}<div data-list></div></section>
         </div></div>`
@@ -248,10 +248,10 @@
       const priceRow = `<div class="pw-price"><label><span>${esc(T('priceK'))}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-price value="${price.perKwh == null ? '' : price.perKwh}" placeholder="0.00" aria-label="${esc(T('priceK'))}"></label><label><span>${esc(T('currencyK'))}</span><input type="text" maxlength="4" data-cur value="${esc(price.currency || 'EUR')}" aria-label="${esc(T('currencyK'))}"></label></div>`
       if (s) {
         const wh = s.whTotal, cost = wh != null && price.perKwh != null ? (wh / 1000) * price.perKwh : null
-        refs.session.innerHTML = `<div class="pw-sess-run"><div class="pw-sess-big"><b class="mono" data-s="wh">${esc(P.fmtWh(wh))}</b><span><i class="pw-rec" aria-hidden="true"></i>${esc(T('sessRecording'))}</span></div><dl class="pw-facts"><div><dt>${esc(T('sessTime'))}</dt><dd class="mono" data-s="t">${esc(P.fmtDur(s.ms))}</dd></div><div><dt>${esc(T('sessCost'))}</dt><dd class="mono" data-s="c">${esc(P.fmtCost(cost, price.currency))}</dd></div><div><dt>${esc(T('sessAvg'))}</dt><dd class="mono" data-s="a">${esc(s.cpu || s.gpu ? P.fmtW(((s.cpu ? s.cpu.avgW : 0) + (s.gpu ? s.gpu.avgW : 0))) + ' W' : '–')}</dd></div></dl>${s.game ? `<p class="gp-note">${JylliIcons.svg('gamepad')}${esc(T('sessGame', { game: s.game }))}</p>` : ''}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-stop">${JylliIcons.svg('stop')}${esc(T('sessStop'))}</button></div></div>`
+        refs.session.innerHTML = `<div class="pw-sess-run"><div class="pw-sess-big"><b class="mono" data-s="wh">${esc(P.fmtWh(wh))}</b><span><i class="pw-rec" aria-hidden="true"></i>${esc(T('sessRecording'))}</span></div><dl class="pw-facts"><div><dt>${esc(T('sessTime'))}</dt><dd class="mono" data-s="t">${esc(P.fmtDur(s.ms))}</dd></div><div><dt>${esc(T('sessCost'))}</dt><dd class="mono" data-s="c">${esc(P.fmtCost(cost, price.currency))}</dd></div><div><dt>${esc(T('sessAvg'))}</dt><dd class="mono" data-s="a">${esc(s.cpu || s.gpu ? P.fmtW(((s.cpu ? s.cpu.avgW : 0) + (s.gpu ? s.gpu.avgW : 0))) + ' W' : '–')}</dd></div></dl>${s.game ? `<p class="pw-note">${JylliIcons.svg('gamepad')}${esc(T('sessGame', { game: s.game }))}</p>` : ''}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-stop">${JylliIcons.svg('stop')}${esc(T('sessStop'))}</button></div></div>`
       } else {
         const can = S.live === 'on' || S.live === 'paused'
-        refs.session.innerHTML = `<p class="gp-note">${esc(T('sessIntro'))}</p>${priceRow}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-start"${can ? '' : ' disabled'}>${JylliIcons.svg('play')}${esc(T('sessStart'))}</button></div>${can ? '' : `<p class="gp-note">${esc(T('sessNeedLive'))}</p>`}`
+        refs.session.innerHTML = `<p class="pw-note">${esc(T('sessIntro'))}</p>${priceRow}<div class="nt-actions"><button type="button" class="nt-cta" data-act="session-start"${can ? '' : ' disabled'}>${JylliIcons.svg('play')}${esc(T('sessStart'))}</button></div>${can ? '' : `<p class="pw-note">${esc(T('sessNeedLive'))}</p>`}`
       }
     }
     function tickSession() {

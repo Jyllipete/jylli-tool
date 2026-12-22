@@ -3,7 +3,7 @@
 // Engine in lib/power (main.js `// ─── Power`), pure helpers in js/power/pure.js, stage in flow.js, views in views.js.
 // Every number comes from Windows, the battery, nvidia-smi or the sensor bridge; every change is journaled, read back and can be undone.
 // Shared pieces (sheets, receipt, row details) come from js/network/views.js and its `net2` strings: T() asks `power2` first, then `net2`.
-// Root carries `jk nt gp pw`: .jk keeps the legacy #page-content resets out, .nt/.gp reuse the shared stage / row / card / finding styles.
+// Root carries `jk nt pw`: .jk keeps the legacy #page-content resets out, .nt reuses the shared stage / row / card styles (the finding cards are in css/power.css).
 ;(function (root) {
   const P = root.JylliPowerPure || (typeof require === 'function' ? require('./pure') : null)
   const api = { mount() {}, sync() {}, reveal() {} }
@@ -30,7 +30,7 @@
 
   function mount(c) {
     if (current) current.destroy()
-    const host = el('div', 'jk nt gp pw')
+    const host = el('div', 'jk nt pw')
     c.appendChild(host)
     const S = { model: null, facts: null, premium: false, stale: false, when: null, read: false, phase: 'scan', reading: true, q: '', chip: 'all',
       open: new Set(), receipt: null, history: null, lastBatch: null, progress: null, runIds: new Set(), flash: {}, disposed: false, view: 'overview', failed: false,
@@ -48,7 +48,7 @@
     const views = {}
     for (const k of P.VIEWS) { views[k] = el('div', 'nt-view'); views[k].hidden = k !== S.view }
     const bannerSlot = el('div', 'nt-banner-slot')
-    const stage = el('section', 'nt-stage gp-stage pw-stage'); stage.dataset.tour = 'pw-stage'
+    const stage = el('section', 'nt-stage pw-stage'); stage.dataset.tour = 'pw-stage'
     stage.setAttribute('aria-live', 'off')
     const top = el('div', 'pw-top'), meterSlot = el('div', 'pw-meter-slot'), flowSlot = el('div', 'pw-flow-slot')
     const verdictEl = el('div', 'nt-verdict')
@@ -59,14 +59,14 @@
     flow = root.JylliPowerFlow.mount(meterSlot, flowSlot, { T, P, esc })
 
     // overview
-    const ovGrid = el('div', 'gp-ov')
-    const findCard = el('section', 'nt-card gp-finds'); findCard.dataset.tour = 'pw-finds'
+    const ovGrid = el('div', 'pw-ov')
+    const findCard = el('section', 'nt-card pw-finds'); findCard.dataset.tour = 'pw-finds'
     const factsCard = el('section', 'nt-card'); factsCard.dataset.tour = 'pw-facts'
     const batCard = el('section', 'nt-card')
     const modeCard = el('section', 'nt-card'); modeCard.hidden = true
     const drvCard = el('section', 'nt-card')
-    const leftCol = el('div', 'gp-col'); leftCol.append(findCard, factsCard)
-    const rightCol = el('div', 'gp-col'); rightCol.append(batCard, modeCard, drvCard)
+    const leftCol = el('div', 'pw-col'); leftCol.append(findCard, factsCard)
+    const rightCol = el('div', 'pw-col'); rightCol.append(batCard, modeCard, drvCard)
     ovGrid.append(leftCol, rightCol)
     views.overview.appendChild(ovGrid)
     let drvDone = false
@@ -158,18 +158,18 @@
       const lap = !S.facts || !S.facts.read || S.facts.laptop
       batCard.hidden = !lap; if (lap) V.battery(batCard, ctx)
       V.mode(modeCard, ctx)
-      if (S.facts && S.facts.read && !drvDone) { drvDone = true; V.drives(drvCard, ctx) } else if (!drvDone) drvCard.innerHTML = '<div class="gp-sk"></div>'
+      if (S.facts && S.facts.read && !drvDone) { drvDone = true; V.drives(drvCard, ctx) } else if (!drvDone) drvCard.innerHTML = '<div class="pw-sk"></div>'
     }
 
     function paintFinds() {
       const list = finds()
-      const head = `<header class="nt-card-h"><div><b>${esc(T('findTitle'))}</b><span>${esc(S.live === 'on' ? T('findSubLive') : T('findSub'))}</span></div><span class="gp-count" data-n="${list.length}">${list.length}</span></header>`
-      if (!S.facts) { findCard.innerHTML = head + `<div class="gp-sk"></div>`; return }
-      if (!list.length) { findCard.innerHTML = head + `<div class="gp-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(T('findNoneT'))}</b><span>${esc(T('findNoneS'))}</span></div></div>`; return }
-      findCard.innerHTML = head + `<ul class="gp-find-list">${list.map(f => {
+      const head = `<header class="nt-card-h"><div><b>${esc(T('findTitle'))}</b><span>${esc(S.live === 'on' ? T('findSubLive') : T('findSub'))}</span></div><span class="pw-count" data-n="${list.length}">${list.length}</span></header>`
+      if (!S.facts) { findCard.innerHTML = head + `<div class="pw-sk"></div>`; return }
+      if (!list.length) { findCard.innerHTML = head + `<div class="pw-clear">${JylliIcons.svg('circle-check')}<div><b>${esc(T('findNoneT'))}</b><span>${esc(T('findNoneS'))}</span></div></div>`; return }
+      findCard.innerHTML = head + `<ul class="pw-find-list">${list.map(f => {
         const a = P.actionOf(f)
         const act = a ? `<button type="button" class="nt-sec sm" data-act="find" data-fid="${esc(f.id)}">${esc(T(a.label))}</button>` : ''
-        return `<li class="gp-find" data-tone="${f.tone}" data-kind="${f.kind}"><span class="gp-find-ico">${JylliIcons.svg(f.tone === 'bad' ? 'circle-exclamation' : f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span><div class="gp-find-t"><b>${esc(Tn('fT_' + fk(f.id), f.vars))}</b><span>${esc(Tn('fS_' + fk(f.id), f.vars))}</span></div>${act}</li>`
+        return `<li class="pw-find" data-tone="${f.tone}" data-kind="${f.kind}"><span class="pw-find-ico">${JylliIcons.svg(f.tone === 'bad' ? 'circle-exclamation' : f.tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}</span><div class="pw-find-t"><b>${esc(Tn('fT_' + fk(f.id), f.vars))}</b><span>${esc(Tn('fS_' + fk(f.id), f.vars))}</span></div>${act}</li>`
       }).join('')}</ul>`
     }
 

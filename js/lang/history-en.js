@@ -37,7 +37,7 @@ LANG.en.hist2 = {
   olderClear: 'Clear older log', olderClearT: 'Clear the older log?', olderClearB: 'Only this simple list is emptied. The change journal above, with its Undo, is not touched.', olderCleared: 'Older log cleared', olderClearFail: 'Could not clear the log',
 
   unknownChange: 'Unnamed change', c_shell: 'Right-click menu entry', c_pulseMouse: 'Pointer precision turned off', c_power_plan: 'Active power plan', c_power_timeout: 'Screen and sleep timeout', 'c_power_plan-tidy': 'Power plans tidied up', c_power_wake: 'Wake permissions', c_power_mode: 'Windows power mode',
-  c_display: 'Display refresh rate', c_gpuLimit: 'GPU power limit', c_priority: 'CPU priority for {name}', c_kbd: 'Keyboard repeat',
+  c_display: 'Display refresh rate', c_gpuLimit: 'GPU power limit', c_gpuCard: 'Graphics card for a game', c_gpuDriver: 'NVIDIA driver setting', c_gpuHags: 'Hardware GPU scheduling', c_priority: 'CPU priority for {name}', c_kbd: 'Keyboard repeat',
   'c_diag_enable-trim': 'Repair: TRIM turned on', 'c_diag_enable-firewall': 'Repair: firewall turned on', 'c_diag_enable-wu': 'Repair: Windows Update turned on', 'c_diag_launcher-priority': 'Repair: launcher priority', 'c_diag_restore-pagefile': 'Repair: page file managed by Windows', c_diag_memdiag: 'Repair: memory test scheduled', 'c_diag_dism-sfc': 'Repair: Windows system files', c_diag_restart: 'Restart', c_diag_runtimes: 'Repair: runtimes installed',
 }
 

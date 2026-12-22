@@ -182,3 +182,20 @@
 @media (max-width: 640px) {
   .pw-modes { grid-template-columns: 1fr; } .pw-mh-v b { font-size: 44px; } .pw-hero-prof { grid-template-columns: 1fr; gap: 8px; } .pw-hero { padding: 18px; }
 }
+
+/* ───────── two columns, finding cards, notes ───────── */
+.pw-ov { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pw-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@container (max-width: 880px) { .pw-ov { grid-template-columns: minmax(0, 1fr); } }
+.pw-note { margin: 0; font-size: var(--font-size-sm, 12px); line-height: 1.55; color: var(--j-t2); } .pw-note i, .pw-note svg.j-ic { margin-right: 8px; color: var(--j-t3); }
+.pw-count { min-width: 26px; height: 26px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; color: var(--j-t2); background: var(--j-hover); }
+.pw-count:not([data-n="0"]) { color: var(--j-warn); background: var(--j-warn-soft); }
+.pw-find-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.pw-find { --f: var(--c-text-tertiary-rgb, 140, 148, 160); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: var(--r-md); background: rgba(var(--f), .08); border: 1px solid rgba(var(--f), .3); animation: nt-enter calc(260ms * var(--motion-scale, 1)) ease-out both; }
+.pw-find[data-tone="bad"] { --f: var(--c-danger-rgb); } .pw-find[data-tone="warn"] { --f: var(--c-warning-rgb); } .pw-find[data-tone="info"] { --f: var(--c-info-rgb); }
+.pw-find-ico { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; color: rgb(var(--f)); background: rgba(var(--f), .14); }
+.pw-find-t { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .pw-find-t b { font-size: 14px; color: var(--j-t1); } .pw-find-t span { font-size: 12px; line-height: 1.5; color: var(--j-t2); }
+.pw-clear { display: flex; align-items: center; gap: 14px; color: var(--j-ok); } .pw-clear i, .pw-clear svg.j-ic { font-size: 22px; } .pw-clear div { display: flex; flex-direction: column; gap: 2px; } .pw-clear b { font-size: 14px; color: var(--j-t1); } .pw-clear span { font-size: 12px; color: var(--j-t2); }
+.pw-sk { height: 64px; border-radius: var(--r-md); background: var(--j-hover); animation: nt-shimmer calc(1100ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
+.pw-stage[data-live="1"] .nt-dot { animation: nt-shimmer calc(1400ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
+.motion-reduced .pw-stage .nt-dot, .motion-reduced .pw-find, .motion-reduced .pw-sk, .game-live .pw-stage .nt-dot { animation: none; }
