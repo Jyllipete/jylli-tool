@@ -5,7 +5,7 @@
 // Pure helpers are exported for node tests (test/auto-opti-ui.test.js); the DOM part is guarded by `typeof document`.
 ;(function (root) {
   const PROBE_ORDER = ['hw', 'cpu2', 'display', 'power', 'gpu', 'gpu2', 'storage', 'storage2', 'windows', 'sys2', 'startup', 'security', 'net', 'net2']
-  const MODULE_ORDER = ['display', 'power', 'gpu', 'input', 'windows', 'network', 'startup', 'storage', 'fivem', 'cleanup']
+  const MODULE_ORDER = ['display', 'power', 'gpu', 'input', 'windows', 'network', 'startup', 'storage', 'games', 'fivem', 'cleanup']
   const TRAIL = ['scan', 'diagnosis', 'plan', 'run', 'result']
   const IMPACT_RANK = { high: 3, medium: 2, low: 1 }
 
@@ -563,7 +563,7 @@
 
   function chgLabel(c) {
     const base = c.labelKey ? gx('chg_' + c.labelKey, c.label || c.labelKey) : (c.label || '')
-    if (c.label && ['startupItem', 'task', 'service', 'adapter'].includes(c.labelKey)) return `${base}: ${c.label}`
+    if (c.label && ['startupItem', 'task', 'service', 'adapter', 'gameSetting'].includes(c.labelKey)) return `${base}: ${c.label}`
     return c.labelKey === 'refreshRate' || !c.labelKey ? (c.labelKey === 'refreshRate' ? base : c.label) : base
   }
 

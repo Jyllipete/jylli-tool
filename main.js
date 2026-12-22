@@ -3838,7 +3838,7 @@ function aoRunner() {
     appendChangelog: entry => { const log = loadChangelog(); log.unshift({ ...entry, ts: new Date().toISOString() }); if (log.length > 200) log.splice(200); saveChangelog(log) },
     log: (msg, level, source) => aoSend('log', { msg, level, ts: new Date().toLocaleTimeString(), source }),
     confirmMs: 15000,
-    controlDeps: { env: process.env, fivem: {
+    controlDeps: { gameconfig: { apply: (id, changes, meta) => gamecfgSvc().apply(id, changes, meta) }, env: process.env, fivem: {
       read: async () => { const p = fivemSettingsPath(); try { const raw = fs.readFileSync(p, 'utf8'); const g = FvGfx.read(raw); return g.structure ? { ok: true, vals: g.values, path: p, size: Buffer.byteLength(raw) } : { ok: false } } catch { return { ok: false } } },
       write: changes => fivemWriteSettingsCore(changes),
       backup: () => AoUndo.backupFile({ fs, path, file: fivemSettingsPath(), dir: aoBackupDir(), name: 'gta5_settings' }),
@@ -3865,7 +3865,7 @@ ipcMain.handle('auto-opti-scan', async (_, req) => {
     let gameCount = 0
     try { gameCount = (await getGamesRegistry(false)).games.length } catch {}
     const context = { apps: { fivem: fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app')) && fs.existsSync(fivemSettingsPath()), games: gameCount } }
-    const profile = await AutoOpti.detect.detect({ runPS, folderSizes: () => require('./lib/auto-opti/sizes').folderSizes(), emit: ev => aoSend('auto-opti-scan-progress', ev) }, { admin, scanId, context })
+    const profile = await AutoOpti.detect.detect({ runPS, folderSizes: () => require('./lib/auto-opti/sizes').folderSizes(), games: aoGameFacts, emit: ev => aoSend('auto-opti-scan-progress', ev) }, { admin, scanId, context })
     _aoScan = { scanId, profile, at: Date.now() }
     _capsProfile = profile; _capsAt = Date.now()
     const c = aoFindingCtx(req)
@@ -3917,6 +3917,20 @@ ipcMain.handle('auto-opti-plan', (_, req) => {
   const findings = AutoOpti.findings.findings(sc.profile, fc)
   return { ok: true, findings, plan: AutoOpti.plan.plan(findings, aoPlanCtx(req)), useCase: fc.useCase, intensity: fc.intensity }
 })
+
+/** Each installed game's own settings, and the average FPS recorded for it, for the fitting rules in lib/gameconfig/fit.js. */
+async function aoGameFacts() {
+  const svc = gamecfgSvc(), gameConfigs = []
+  for (const g of (await svc.list()).games) {
+    if (!g.found) continue
+    const r = await svc.read(g.id)
+    if (r.ok) gameConfigs.push({ id: r.id, name: r.name, rows: r.rows, running: r.running })
+  }
+  const list = SessionRec.list(SESSIONS_DIR(), fs, path) || []
+  const ids = [...new Set(list.map(x => x && x.game && x.game.id).filter(Boolean))]
+  const by = require('./lib/games/stats').byGame(ids.map(id => ({ id })), list)
+  return { gameConfigs, gameFps: Object.fromEntries(Object.entries(by).filter(([, v]) => v.avgFps).map(([id, v]) => [id, v.avgFps])) }
+}
 
 // ── the proof test (js/auto-opti/bench.js runs it, lib/auto-opti/bench.js reads it) ──
 let _aoBench = { samples: [], cpu: null }
