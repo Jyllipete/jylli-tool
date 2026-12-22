@@ -3299,7 +3299,7 @@ function journalSvc() {
       emit: (ch, payload) => { if (ch === 'log') activityLog.add(payload); mainWindow?.webContents.send(ch, payload) },
       loadSettings, saveSettings, writeLog: debugLog,
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
-      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
+      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
       manifest: (() => { try { return require('./lib/tweak-manifest.json') } catch { return {} } })(),
     })
     try { _journalSvc.journal.rotate() } catch {}
@@ -3779,10 +3779,11 @@ const AoControls = require('./lib/auto-opti/controls')
 const AoRunLib = require('./lib/auto-opti/run')
 const AoMetrics = require('./lib/auto-opti/metrics')
 const AoVerify = require('./lib/auto-opti/verify')
+const AoNic = require('./lib/auto-opti/nic')
 const AoUndo = require('./lib/auto-opti/undo-handlers')
 const AO_SCAN_TTL_MS = 10 * 60 * 1000
 let _aoScan = null          // { scanId, profile, at }
-let _aoScanning = false
+let _aoScanRun = null       // the scan in progress; a second caller (window closed and reopened) waits for it
 let _aoRunner = null
 const aoNewId = () => require('crypto').randomBytes(6).toString('hex')
 const aoSend = (ch, payload) => { try { mainWindow?.webContents.send(ch, payload) } catch {} }
@@ -3797,7 +3798,7 @@ function aoIntensity(req, s) {
 function aoFindingCtx(req) {
   const s = loadSettings()
   const useCase = AutoOpti.catalog.USE_CASES.includes(req && req.useCase) ? req.useCase : (AutoOpti.catalog.USE_CASES.includes(s.aom_use_case) ? s.aom_use_case : 'mix')
-  const answers = { ...(s.aom_saved_answers || {}), ...((req && typeof req.answers === 'object' && req.answers) || {}) }
+  const answers = (req && typeof req.answers === 'object' && req.answers) || {}
   const applied = new Set(Object.keys(TWEAKS).filter(id => s[`tweak_${id}`] === 'applied'))
   return { useCase, answers, applied, intensity: aoIntensity(req, s) }
 }
@@ -3850,12 +3851,13 @@ function aoRunner() {
 ipcMain.handle('auto-opti-scan', async (_, req) => {
   if (aoRunner().active) return { ok: false, reason: 'run-active' }
   if (_systemContext.gameRunning) return { ok: false, reason: 'game-running' }
-  if (_aoScanning) return { ok: false, reason: 'scan-active' }
+  if (_aoScanRun) await _aoScanRun.catch(() => {})
   if (!(req && req.force) && _aoScan && Date.now() - _aoScan.at < AO_SCAN_TTL_MS) {
     const c = aoFindingCtx(req)
     return { ok: true, cached: true, scanId: _aoScan.scanId, profile: _aoScan.profile, findings: AutoOpti.findings.findings(_aoScan.profile, c), useCase: c.useCase, intensity: c.intensity, maxExtra: aoMaxExtra(_aoScan.profile, c), ms: 0 }
   }
-  _aoScanning = true
+  let done
+  _aoScanRun = new Promise(r => { done = r })
   try {
     const scanId = aoNewId()
     const admin = await checkAdmin()
@@ -3867,7 +3869,7 @@ ipcMain.handle('auto-opti-scan', async (_, req) => {
     _capsProfile = profile; _capsAt = Date.now()
     const c = aoFindingCtx(req)
     return { ok: true, scanId, profile, findings: AutoOpti.findings.findings(profile, c), useCase: c.useCase, intensity: c.intensity, maxExtra: aoMaxExtra(profile, c), ms: profile.scanMs }
-  } catch (e) { return { ok: false, reason: 'scan-failed', error: String(e && e.message || e).slice(0, 200) } } finally { _aoScanning = false }
+  } catch (e) { return { ok: false, reason: 'scan-failed', error: String(e && e.message || e).slice(0, 200) } } finally { _aoScanRun = null; done() }
 })
 
 ipcMain.handle('auto-opti-allowed', () => [...AutoOpti.catalog.allowedTweaks()])
@@ -3924,7 +3926,11 @@ ipcMain.handle('auto-opti-run', async (_, req) => {
   const plan = AutoOpti.plan.plan(findings, aoPlanCtx(req))
   const needsYou = findings.filter(f => f.kind === 'manual').map(f => f.id)
   const dTask = discordTaskBegin('auto-opti')
-  try { return await aoRunner().run({ plan, profile: sc.profile, needsYou }) } finally { discordTaskEnd(dTask); _aoScan = null }
+  try {
+    const r = await aoRunner().run({ plan, profile: sc.profile, needsYou })
+    if (!r.aborted) { _aoScan = null; _capsProfile = null }   // the PC changed; a refused run keeps the scan so "Try again" works
+    return r
+  } finally { discordTaskEnd(dTask) }
 })
 ipcMain.handle('auto-opti-confirm', (_, req) => aoRunner().confirm(aoStr(req && req.stepId, 80), !!(req && req.keep)))
 ipcMain.handle('auto-opti-stop', () => aoRunner().stop())
@@ -3933,6 +3939,8 @@ ipcMain.handle('auto-opti-undo', async (_, req) => {
   if (!batchId) return { ok: false, reason: 'bad-request' }
   const r = await journalSvc().undo({ batchId }, { force: !!(req && req.force) })
   if (r && r.ok) {
+    _aoScan = null; _capsProfile = null
+    await runPS(inputLive(), 20000)          // mouse and accessibility values count at once, not from the next sign-in
     const s = loadSettings(); delete s.aom_pending_verify; saveSettings(s)
     const log = loadChangelog(); log.unshift({ type: 'aom-undo', batchId, ts: new Date().toISOString() }); saveChangelog(log.slice(0, 200))
   }
@@ -3949,7 +3957,7 @@ ipcMain.handle('auto-opti-verify', async () => {
   const drift = { total: 0, same: 0, drifted: [] }
   for (const e of journalSvc().list({ batchId: pv.batchId, limit: 500 })) {
     if (e.action !== 'apply' || !e.changes.length || e.undoneBy) continue
-    const v = await verifyEntry(e, { ps: runPS, cmd: runCmd, handlers: { ...autoOptiUndoHandlers } })
+    const v = await verifyEntry(e, { ps: runPS, cmd: runCmd, handlers: { ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }) } })
     drift.total += v.same.length + v.drifted.length; drift.same += v.same.length
     if (v.drifted.length) drift.drifted.push({ tweakId: e.tweakId, control: e.control, label: (e.tweakId && TWEAKS[e.tweakId]?.name) || ({ 'auto-opti:startup-cleanup': 'Startup apps', 'auto-opti:display-refresh': 'Refresh rate' })[e.control] || null, items: v.drifted.map(d => d.name).slice(0, 6) })
   }
@@ -3994,6 +4002,8 @@ async function gameExePathsForGpu() {
   return [...out].slice(0, 60)
 }
 
+const inputLive = () => require('./lib/auto-opti/input-live').script()
+
 const TWEAKS = {
   // ── Windows Optimizations ────────────────────────────────────────────────
   'game-dvr': {
@@ -4002,8 +4012,8 @@ const TWEAKS = {
     safetyTier: 1,
     gamerImpact: 'high',
     check: async (ps) => {
-      const r = await ps('(Get-ItemProperty -Path "HKCU:\\System\\GameConfigStore" -Name GameDVR_Enabled -EA SilentlyContinue).GameDVR_Enabled', 3000)
-      return r.ok && r.out.trim() === '0'
+      const r = await ps('$a=(Get-ItemProperty -Path "HKCU:\\System\\GameConfigStore" -EA SilentlyContinue).GameDVR_Enabled; $b=(Get-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR" -EA SilentlyContinue).AppCaptureEnabled; "$a|$b"', 3000)
+      return r.ok && r.out.trim() === '0|0'     // the recording switch is AppCaptureEnabled; both must be off
     },
     // Background capture only. Game Bar itself stays: Windows' Game Mode and AMD dual-CCD core parking depend on it.
     apply: async (s, ps) => {
@@ -4595,6 +4605,7 @@ const TWEAKS = {
       await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Mouse" -Name MouseSpeed -Value "0" -Force')
       await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Mouse" -Name MouseThreshold1 -Value "0" -Force')
       await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Mouse" -Name MouseThreshold2 -Value "0" -Force')
+      await ps(inputLive())
       s('Mouse acceleration (Enhance Pointer Precision) disabled.', 'ok')
     },
     restore: async (s, ps) => {
@@ -7366,16 +7377,23 @@ if ($r.Count -eq 0) { Write-Output "NONE_FOUND" } else { foreach ($x in $r) { Wr
     category: 'input',
     gamerImpact: 'low',
     safetyTier: 1,
+    // Only the keyboard shortcut (flag bit 4) is removed. Whether the feature is on, and every other choice, stays as it is.
     apply: async (s, ps) => {
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Accessibility\\StickyKeys" -Name Flags -Value "506" -Force -EA SilentlyContinue')
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Accessibility\\ToggleKeys" -Name Flags -Value "58" -Force -EA SilentlyContinue')
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Accessibility\\Keyboard Response" -Name Flags -Value "122" -Force -EA SilentlyContinue')
-      s('StickyKeys popup disabled — won\'t interrupt tournaments with focus-steal dialogs.', 'ok')
+      await ps(`foreach ($k in 'StickyKeys','ToggleKeys','Keyboard Response') {
+  $p = "HKCU:\\Control Panel\\Accessibility\\$k"
+  $f = (Get-ItemProperty -Path $p -Name Flags -EA SilentlyContinue).Flags
+  if ($null -ne $f) { $n = [int]$f -band (-bnot 4); if ($n -ne [int]$f) { Set-ItemProperty -Path $p -Name Flags -Value "$n" -Force } }
+}`)
+      await ps(inputLive())
+      s('Sticky, Toggle and Filter Keys shortcuts turned off.', 'ok')
     },
     restore: async (s, ps) => {
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Accessibility\\StickyKeys" -Name Flags -Value "510" -Force -EA SilentlyContinue')
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Accessibility\\ToggleKeys" -Name Flags -Value "62" -Force -EA SilentlyContinue')
-      await ps('Set-ItemProperty -Path "HKCU:\\Control Panel\\Accessibility\\Keyboard Response" -Name Flags -Value "126" -Force -EA SilentlyContinue')
+      await ps(`foreach ($k in 'StickyKeys','ToggleKeys','Keyboard Response') {
+  $p = "HKCU:\\Control Panel\\Accessibility\\$k"
+  $f = (Get-ItemProperty -Path $p -Name Flags -EA SilentlyContinue).Flags
+  if ($null -ne $f) { Set-ItemProperty -Path $p -Name Flags -Value "$([int]$f -bor 4)" -Force }
+}`)
+      await ps(inputLive())
       s('StickyKeys, ToggleKeys and FilterKeys restored to Windows defaults.', 'ok')
     }
   },

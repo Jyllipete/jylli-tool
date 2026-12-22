@@ -39,7 +39,7 @@ const planOf = (...steps) => ({ steps, modules: [], estSeconds: 0, rebootRequire
 test('a failed restore point applies nothing', async () => {
   const h = harness({ createRestorePoint: async () => ({ ok: false, reason: 'not_admin' }) })
   const r = await createRunner(h.deps).run({ plan: planOf(stepT('game-dvr')), profile: P.healthy() })
-  assert.strictEqual(r.ok, false); assert.strictEqual(r.aborted, true); assert.strictEqual(r.reason, 'not_admin')
+  assert.strictEqual(r.ok, false); assert.strictEqual(r.aborted, true); assert.strictEqual(r.reason, 'not-admin')
   assert.deepStrictEqual(h.invoked, [])
   assert.strictEqual(h.events.at(-1).phase, 'done')
 })
@@ -210,7 +210,9 @@ test('controlChanges has nothing to say about unknown or empty results', () => {
 test('reboot flag follows the steps that really ran', async () => {
   const h = harness({ isApplied: async () => true })
   const r = await createRunner(h.deps).run({ plan: planOf(stepT('gpu-hwsch', { reboot: true })), profile: P.healthy() })
-  assert.strictEqual(r.rebootRequired, true)
+  assert.strictEqual(r.rebootRequired, false)   // nothing was changed, so no restart is asked for
+  const h1 = harness()
+  assert.strictEqual((await createRunner(h1.deps).run({ plan: planOf(stepT('gpu-hwsch', { reboot: true })), profile: P.healthy() })).rebootRequired, true)
   const h2 = harness(); h2.fail = 'gpu-hwsch'
   const r2 = await createRunner(h2.deps).run({ plan: planOf(stepT('gpu-hwsch', { reboot: true })), profile: P.healthy() })
   assert.strictEqual(r2.rebootRequired, false)

@@ -108,10 +108,12 @@
   /** Close is allowed everywhere except while changes are being applied. */
   const canClose = (scene, run) => !(scene === 'run' && run && run.phase !== 'done')
   const trailState = (scene, i) => { const cur = TRAIL.indexOf(scene === 'welcome' ? 'result' : scene); return i < cur ? 'done' : i === cur ? 'active' : 'todo' }
+  /** How many settings Undo refused to overwrite because they were changed again since. */
+  const conflictCount = res => ((res && res.results) || []).reduce((n, r) => n + ((r.conflicts && r.conflicts.length) || 0), 0)
   /** Failure copy key for a scan/run refusal. */
   const reasonKey = r => ({ 'game-running': 'rGame', 'run-active': 'rBusy', 'scan-active': 'rBusy', 'not-admin': 'rAdmin', 'scan-expired': 'rExpired', 'already-running': 'rBusy', 'empty-plan': 'rEmpty', 'scan-failed': 'rScan', 'restore-point-failed': 'rRestore', 'not_admin': 'rAdmin', 'rRestore': 'rRestore' }[r] || 'rGeneric')
 
-  const pure = { PROBE_ORDER, MODULE_ORDER, TRAIL, IMPACT_RANK, groupFindings, headline, initialOn, selection, moduleViews, expertViews, newRun, applyEvent, progress, fmtBytes, fmtDuration, canClose, trailState, reasonKey }
+  const pure = { PROBE_ORDER, MODULE_ORDER, TRAIL, IMPACT_RANK, groupFindings, headline, initialOn, selection, moduleViews, expertViews, newRun, applyEvent, progress, fmtBytes, fmtDuration, canClose, trailState, reasonKey, conflictCount }
   if (typeof module !== 'undefined' && module.exports) module.exports = pure
   if (typeof document === 'undefined') return
 
@@ -344,7 +346,7 @@
     if (A.scene === 'plan') { await refreshPlan(); if (A && A.scene === 'plan') renderPlan() } else if (then) then()
   }
   const riskLabel = f => (f.risk >= 2 ? `<span class="ao-badge" data-k="risk${f.risk}">${esc(g('risk_' + f.risk))}</span>` : '')
-  const riskBlock = f => { const id = f.steps && f.steps[0] && f.steps[0].id; const h = id && root.tRisk ? root.tRisk(id) : ''; return h ? `<div class="ao-risk">${h}</div>` : '' }
+  const riskBlock = f => { const id = f.riskOf || (f.steps && f.steps[0] && f.steps[0].id); const h = id && root.tRisk ? root.tRisk(id) : ''; return h ? `<div class="ao-risk">${h}</div>` : '' }
   function modeSwitchHtml() {
     const b = (id, k, locked) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.intensity === id}" data-intensity="${id}"><b>${esc(g(k))}${locked ? ' ' + JylliIcons.svg('lock') + '' : ''}</b><span>${esc(g(k + 'S'))}</span></button>`
     return `<div class="ao-tiles ao-modes" role="radiogroup" aria-label="${esc(g('modeLabel'))}">${b('safe', 'modeSafe', false)}${b('max', 'modeMax', !premiumOn())}</div>`
@@ -560,7 +562,7 @@
 
   function chgLabel(c) {
     const base = c.labelKey ? gx('chg_' + c.labelKey, c.label || c.labelKey) : (c.label || '')
-    if (c.label && ['startupItem', 'task', 'service'].includes(c.labelKey)) return `${base}: ${c.label}`
+    if (c.label && ['startupItem', 'task', 'service', 'adapter'].includes(c.labelKey)) return `${base}: ${c.label}`
     return c.labelKey === 'refreshRate' || !c.labelKey ? (c.labelKey === 'refreshRate' ? base : c.label) : base
   }
 
@@ -637,8 +639,8 @@
     const res = await root.api.aoUndo({ batchId, force: !!force }).catch(e => ({ ok: false, error: String(e) }))
     A.undoBusy = false
     if (res && res.ok) { root.toast(g('undoneT'), g('undoneM'), 'ok'); try { root.settings = await root.api.loadSettings() } catch {} close(true); return }
-    if (res && res.conflicts && res.conflicts.length && !force) {
-      const f = await root.showConfirm({ title: g('undoConflictT'), body: g('undoConflictB', { n: res.conflicts.length }), okText: g('undoForce'), okStyle: 'warning', icon: 'triangle-exclamation' })
+    if (res && res.conflict && !force) {
+      const f = await root.showConfirm({ title: g('undoConflictT'), body: g('undoConflictB', { n: conflictCount(res) }), okText: g('undoForce'), okStyle: 'warning', icon: 'triangle-exclamation' })
       if (f) { A.undoBusy = false; return undoRunForce(batchId) }
       return
     }

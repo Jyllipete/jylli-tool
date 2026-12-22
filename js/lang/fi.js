@@ -3225,6 +3225,7 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       chg_powerSetting: 'Virta-asetus',
       chg_startupItem: 'Käynnistys',
       chg_junk: 'Väliaikaistiedostot',
+      chg_adapter: 'Verkkosovitin',
       wbEyebrow: 'Tervetuloa takaisin',
       wbTitle: 'Muutoksesi säilyivät uudelleenkäynnistyksessä',
       wbTitleDrift: 'Pääosin voimassa',

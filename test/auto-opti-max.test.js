@@ -28,7 +28,7 @@ test('Safe output is identical with or without the intensity argument', () => {
 })
 
 test('the Safe allowlist is unchanged by Maximum rows; Maximum and expert sets are disjoint from forever-banned', () => {
-  assert.equal(cat.allowedTweaks().size, 27)   // fivem-priority left: it was retired and could never run
+  assert.equal(cat.allowedTweaks().size, 26)   // the adapter power-saving step is a control now (exact undo, any Windows language)
   for (const id of [...cat.MAX_TWEAKS, ...cat.EXPERT_TWEAKS]) assert.ok(!cat.FOREVER_BANNED.has(id), id)
   for (const id of cat.MAX_TWEAKS) assert.ok(!cat.EXPERT_TWEAKS.has(id), id)
 })
@@ -176,9 +176,9 @@ test('every Maximum row has a risk block: structured entry plus text in both lan
   vm.runInNewContext(['en', 'fi'].map(c => fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', c + '.js'), 'utf8')).join('\n') + '\n;globalThis.__L = LANG', ctx)
   for (const [fid, row] of Object.entries(cat.CATALOG)) {
     if (row.intensity !== 'max') continue
-    for (const st of row.steps) {
-      assert.ok(RISK[st.id], fid + ': ' + st.id + ' has no lib/tweak-risk.js entry')
-      for (const l of ['en', 'fi']) assert.ok(ctx.__L[l].tweakRisk[st.id] && ctx.__L[l].tweakRisk[st.id].length, fid + ': ' + l + ' tweakRisk ' + st.id)
+    for (const id of row.riskOf ? [row.riskOf] : row.steps.map(s => s.id)) {
+      assert.ok(RISK[id], fid + ': ' + id + ' has no lib/tweak-risk.js entry')
+      for (const l of ['en', 'fi']) assert.ok(ctx.__L[l].tweakRisk[id] && ctx.__L[l].tweakRisk[id].length, fid + ': ' + l + ' tweakRisk ' + id)
     }
   }
 })
