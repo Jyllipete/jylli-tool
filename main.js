@@ -1358,6 +1358,7 @@ app.whenReady().then(async () => {
     await step(() => pulseRecover())
     await step(() => appsSvc().recover())
     await step(() => competeSvc().recover())
+    await step(() => tunerSvc().recover())
     await step(() => { try { const o = JSON.parse(fs.readFileSync(path.join(userData, 'auto-pulse-overrides.json'), 'utf8')); gameAutoSvc().migrateLegacy(Object.keys(o || {}).length) } catch { /* no old overrides */ } })
     await step(() => silentModeRecover())
     await step(() => gameAutoSvc().recover())
@@ -1459,7 +1460,7 @@ app.on('will-quit', (e) => {
   const sessionEndPromise = duration > 10000
     ? webhookSessionEnd(duration, sessionPageVisits, sessionTweaksCount)
     : Promise.resolve()
-  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null),
+  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null), (_tuner ? _tuner.stop().catch(() => {}) : null),
     // a game in progress: the session ends the normal way (Game Shield programs restart, Windows Update is released, an automatic boost stops), then a boost the user started is put back
     (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => (_pulseOwner ? _pulseOwner.idle() : null)).then(() => (pulseActivePreset ? pulseRestoreAll(() => {}).catch(() => {}) : null)).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
   const timeout = new Promise(resolve => setTimeout(resolve, 6500))
@@ -2292,7 +2293,7 @@ ipcMain.handle('get-tweak-states', async () => {
 // read tokens nor write a premium flag.
 const PROTECTED_SETTINGS = ['authToken', 'hmacSecret', 'discordUserId', 'authExpiry', 'isPremium', 'settingsHmac']
 // Written by the main process itself; a stale copy held by the renderer must never overwrite them.
-const MAIN_OWNED_SETTINGS = ['aom_bench', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
+const MAIN_OWNED_SETTINGS = ['aom_bench', 'aom_tuner', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
 ipcMain.handle('load-settings', () => {
   startupTrace('IPC load-settings handler called')
   const s = { ...loadSettings() }
@@ -3984,6 +3985,60 @@ ipcMain.handle('auto-opti-bench-save', async (_, req) => {
   saveSettings(s)
   return aoBenchView()
 })
+
+// ── the live tuner (lib/auto-opti/tuner*.js): Premium, offered once; settings.aom_tuner = 'on' | 'off' ──
+let _tuner = null, _tunerTimer = null, _tunerEnv = { driver: null }
+function tunerSvc() {
+  if (_tuner) return _tuner
+  const file = () => path.join(app.getPath('userData'), 'jt_tuner.json')
+  _tuner = require('./lib/auto-opti/tuner-service').create({
+    now: () => Date.now(), rng: () => Math.random(),
+    store: {
+      load: () => { try { return JSON.parse(fs.readFileSync(file(), 'utf8')) } catch { return null } },
+      save: v => { try { fs.writeFileSync(file() + '.tmp', JSON.stringify(v)); fs.renameSync(file() + '.tmp', file()) } catch (e) { writeLog(`[tuner] save failed: ${e.message}`) } },
+    },
+    actions: require('./lib/auto-opti/tuner-actions').create({
+      runPS, runCmd,
+      onBattery: () => require('electron').powerMonitor.isOnBatteryPower(),
+      corePlans: () => cpumemSvc().corePlans(),
+      pinnedRule: exe => { const r = (cpumemSvc().cached() || {}).rules || {}, k = String(exe).toLowerCase(); return !!((r.rules || {})[k] || (r.pinned || {})[k]) },   // the player's own pinning wins
+      pin: a => cpumemSvc().pin(a), unpin: a => cpumemSvc().unpin(a),
+    }),
+    busy: () => (pulseActivePreset ? 'pulse' : competeActive() ? 'compete' : null),
+    hot: () => _sensorValues.gpu_core_temp >= AoBench.HOT_CORE_C || _sensorValues.cpu_package_temp >= 95,
+    env: () => ({ driver: _tunerEnv.driver, build: os.release(), hz: require('electron').screen.getPrimaryDisplay().displayFrequency || null }),
+    emit: st => { try { mainWindow?.webContents.send('auto-opti-tuner', st) } catch {} },
+  })
+  return _tuner
+}
+const tunerOn = () => loadSettings().aom_tuner === 'on' && !!(auth && auth.isPremium())
+async function tunerGameStarted(game) {
+  if (!tunerOn()) return
+  try {
+    // A stable driver version, so learned results are kept until the driver really changes.
+    const info = await app.getGPUInfo('basic').catch(() => null)
+    _tunerEnv.driver = ((info && info.gpuDevice) || []).map(d => d.driverVersion).filter(Boolean).join('/') || null
+    await tunerSvc().gameStarted({ id: game.id, name: game.name, exe: game.exe })
+    clearInterval(_tunerTimer)
+    _tunerTimer = setInterval(() => tunerSvc().tick(), 1000)
+  } catch (e) { writeLog(`[tuner] start failed: ${e.message}`) }
+}
+async function tunerGameEnded() {
+  clearInterval(_tunerTimer); _tunerTimer = null
+  if (_tuner) await _tuner.gameEnded()
+}
+const tunerView = () => ({ ok: true, choice: loadSettings().aom_tuner || null, premium: !!(auth && auth.isPremium()), framesAvailable: presentMonAvailable(), ...tunerSvc().status() })
+ipcMain.handle('auto-opti-tuner-status', () => tunerView())
+ipcMain.handle('auto-opti-tuner-set', async (_, req) => {
+  const on = !!(req && req.on)
+  if (on && !requiresPremium('auto-opti-tuner-set')) return { ok: false, reason: 'premium_required' }
+  const s = loadSettings(); s.aom_tuner = on ? 'on' : 'off'; saveSettings(s)
+  // The tuner works inside game sessions, which the game watcher opens.
+  if (on) await gameAutoSvc().set({ watcher: true }).catch(() => {})
+  else { clearInterval(_tunerTimer); _tunerTimer = null; if (_tuner) await _tuner.stop() }
+  return tunerView()
+})
+ipcMain.handle('auto-opti-tuner-forget', (_, req) => { tunerSvc().forget(String((req && req.id) || '').slice(0, 80)); return tunerView() })
 
 ipcMain.handle('auto-opti-run', async (_, req) => {
   const sc = aoCached(aoStr(req && req.scanId, 24))
@@ -11652,6 +11707,7 @@ async function gameSessionStart(game) {
   _appsGameP = appsSvc().gameStart(appsGameOf(game.id)).catch(e => ({ ok: false, error: String((e && e.message) || e) }))   // Game time: programs step back while the game runs (result awaited below)
   presenceRefresh()   // Discord shows the game
   silentModeSync()    // Settings > Silent mode
+  tunerGameStarted(game)
   gwLog(`🎮 Game detected: ${game.name} — applying optimizations…`, 'head')
 
   // Not here any more: a per-session FiveM compatibility-flag write and a per-session MMCSS (SystemResponsiveness / GPU Priority) write.
@@ -11723,6 +11779,7 @@ async function gameSessionProfile(game) {
 /** Per-game effects at the end of a session (game closed, another game started, or the watcher was stopped). Returns ledger events. */
 async function gameSessionEnd(game, reason) {
   const ev = []
+  await tunerGameEnded().catch(() => {})
   const prev = game.id
   activeGameProfile = null; activeGameName = null; activeGameExe = null
   liveGameReason('session', false)
@@ -14002,6 +14059,7 @@ function spawnPresentMon(outputFile, gamePid) {
         if (v > 0 && (proc._pulseTap || (_sessionRec && _sessionRec.active))) {
           if (_sessionRec && _sessionRec.active) { _sessionRec.onFrame(v); if (_pmFrames.modeIdx >= 0) _sessionRec.onPresentMode(_pmFrames.lastMode) }
           if (proc._pulseTap && _pulse2) _pulse2.onFrame(v)
+          if (proc._pulseTap && _tuner) _tuner.frame(v)
         }
       }
     })
