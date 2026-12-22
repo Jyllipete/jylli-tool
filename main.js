@@ -8282,7 +8282,7 @@ async function runWindowsHealth(dTask) {
   discordTaskProgress(dTask, { key: 'sfc' })
   send('Running SFC /verifyonly — scanning protected system files… (this takes 1–2 min)', 'info', 30)
   const sfcOut = await runPS('sfc /verifyonly 2>&1', 180000)
-  const sfcText = sfcOut.out || ''
+  const sfcText = String(sfcOut.out || '').replace(/\0/g, '')   // sfc writes UTF-16: without this every phrase below is split by NUL characters
   if (/did not find any integrity violations/i.test(sfcText) || /Windows Resource Protection did not find any/i.test(sfcText)) {
     results.sfc = 'clean'
     send('✓ SFC: No integrity violations found', 'ok', 70)

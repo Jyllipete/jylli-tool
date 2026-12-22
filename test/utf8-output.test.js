@@ -38,3 +38,7 @@ test('the spawn counter still names the real program', () => {
   assert.strictEqual(ledger.exeName(CMD_UTF8 + 'reg query HKCU\\X'), 'reg')
   assert.strictEqual(ledger.cmdLabel(CMD_UTF8 + 'reg query HKCU\\X'), 'reg: query HKCU\\X')
 })
+
+test('the system file check reads sfc, which writes UTF-16', () => {
+  assert.match(main, /const sfcText = String\(sfcOut\.out \|\| ''\)\.replace\(\/\\0\/g, ''\)/)
+})
