@@ -103,13 +103,14 @@ test('monitors: maker and model from EDID, size and year, no fake connection', (
   assert.strictEqual(by(snap, d => /Odyssey/.test(d.title)).facts.vendor.value, 'Samsung')
 })
 
-test('a Windows problem state is shown (the Bluetooth radio on this PC is code 32)', () => {
+test('a switched-off device is shown as turned off, not as a problem (the Bluetooth radio on this PC is code 32)', () => {
   const snap = snapOf(PROBE)
   const bt = by(snap, d => d.category === 'bluetooth')
   assert.strictEqual(bt.problem.code, 32)
-  assert.strictEqual(snap.problems, 1)
-  const f = findings.compute(snap).find(x => x.id === 'device_problem')
-  assert.ok(f && f.level === 'warn')
+  assert.strictEqual(bt.problem.off, true)
+  assert.strictEqual(snap.problems, 0)
+  const f = findings.compute(snap).find(x => x.id === 'device_off')
+  assert.ok(f && f.level === 'info')
   assert.strictEqual(bt.facts.connection.value, 'usb', 'an internal USB radio is not a "receiver" just because its description says wireless')
 })
 
@@ -238,4 +239,16 @@ test('vendor table: well-formed and every companion app exists in the apps list'
   assert.strictEqual(vendors.idsOf('ROOT\\MEDIA\\0001').vid, '')
   assert.strictEqual(vendors.normVid('vid_046d'), '046D')
   assert.strictEqual(vendors.normVid('zz'), '')
+})
+
+test('a device that was switched off on purpose raises no problem warning', () => {
+  const { compute } = require('../lib/devices/findings')
+  const snap = off => ({ devices: [{ id: 'x', title: 'BT', problem: { code: off ? 32 : 43, off } }], sections: {} })
+  const ids = s => { try { return compute(s).map(f => f.id) } catch (e) { return e.message } }
+  assert.ok(!ids(snap(true)).includes('device_problem'))
+  assert.ok(ids(snap(false)).includes('device_problem'))
+})
+test('Windows update installers and the driver host cannot be ended from the Processes tab', () => {
+  const P = require('../lib/processes/protect')
+  for (const n of ['TrustedInstaller', 'TiWorker.exe', 'WUDFHost', 'ShellHost', 'MidiSrv']) assert.strictEqual(P.reasonFor(n, 999), 'system', n)
 })

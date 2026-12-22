@@ -78,7 +78,7 @@ test('scan: devices, software devices, core parts, controls and findings in one 
   assert.strictEqual(kb.controls.app.name, 'Logitech G HUB')
   assert.strictEqual(kb.controls.app.installed, true)
   assert.strictEqual(snap.devices.find(d => d.category === 'mouse').controls.link[0].status, 'on')
-  assert.ok(snap.findings.some(f => f.id === 'device_problem'))
+  assert.ok(snap.findings.some(f => f.id === 'device_off'))
   assert.ok(JSON.stringify(snap).indexOf('instanceIds') === -1, 'full instance ids never reach the page')
 })
 

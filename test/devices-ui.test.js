@@ -46,7 +46,7 @@ test('every family the page builds with a prefix has all its members', () => {
   for (const s of sources.SECTIONS) need.push('sec_' + s)
   for (const k of P.INFO) need.push('info_' + k)
   for (const c of controls.CONTROLS.filter(x => x.kind === 'link')) need.push('lk_' + c.id, 'lkS_' + c.id)
-  for (const f of ['device_problem', 'polling_low', 'section_failed', 'many_unknown']) need.push('fT_' + f, 'fS_' + f)
+  for (const f of ['device_off', 'device_problem', 'polling_low', 'section_failed', 'many_unknown']) need.push('fT_' + f, 'fS_' + f)
   for (const k of ['now', 'min', 'h', 'd']) need.push('ago_' + k)
   for (const k of ['few', 'none']) need.push('pollRes_' + k)
   for (const k of ['input', 'output']) need.push('flow_' + k)
@@ -99,7 +99,8 @@ test('search matches title, maker, ids and category words', () => {
 test('tone and summary', () => {
   const s = snapOf()
   assert.strictEqual(P.tone(null), 'idle'); assert.strictEqual(P.tone({ read: false }), 'idle')
-  assert.strictEqual(P.tone(s), 'warn', 'this capture has a Bluetooth radio with a problem')
+  assert.strictEqual(P.tone(s), 'ok', 'a switched-off Bluetooth radio is not a problem')
+  assert.strictEqual(P.tone(Object.assign({}, s, { problems: 1 })), 'warn')
   assert.strictEqual(P.tone(Object.assign({}, s, { problems: 0 })), 'ok')
   assert.strictEqual(P.tone(Object.assign({}, s, { problems: 0, sections: { hid: { ok: false } } })), 'warn')
   assert.deepStrictEqual(P.summary(s).slice(0, 3), [{ cat: 'mouse', n: 2 }, { cat: 'keyboard', n: 1 }, { cat: 'display', n: 2 }])
