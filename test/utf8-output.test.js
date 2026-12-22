@@ -85,3 +85,15 @@ test('Pulse never lowers the parts of FiveM, game input or the driver host', () 
   for (const n of ['FiveM_ChromeBrowser', 'FiveM_ROSService', 'GameInputRedistService', 'gamingservices', 'WUDFHost', 'MidiSrv', 'atk-hub-service']) assert.ok(P.isProtected(n), n)
   assert.ok(!P.isProtected('chrome'))
 })
+
+test('boot settings are read by element name, so a translated Yes still counts and Windows defaults do not', () => {
+  const Bcd = require('../lib/bcd')
+  const re = src => new RegExp(src.replace('(?m)', ''), 'm')
+  for (const v of ['Yes', 'Kyllä', 'Ja']) assert.ok(re(Bcd.on('useplatformtick')).test(`useplatformtick         ${v}\r\n`), v)
+  for (const v of ['No', 'Ei', 'Nein']) assert.ok(!re(Bcd.on('useplatformtick')).test(`useplatformtick         ${v}\r\n`), v)
+  assert.ok(!re(Bcd.on('useplatformtick')).test('timeout                 30\r\n'))
+  const stock = 'timeout                 30\r\nbootmenupolicy          Standard\r\n'
+  assert.ok(!re(Bcd.is('timeout', '0')).test(stock))
+  assert.ok(re(Bcd.is('timeout', '0')).test('timeout                 0\r\n'))
+  assert.ok(!/bootmenupolicy\.\*Standard/.test(main))
+})

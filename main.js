@@ -517,6 +517,7 @@ function saveAnalytics(data) {
 
 const { scrubPaths } = require('./lib/privacy')
 const { sfcScript } = require('./lib/sfc')
+const Bcd = require('./lib/bcd')
 
 // Telemetry is opt-in (settings.analyticsConsent === true). Bug reports are an explicit user action and are
 // always sent, but only with the fields shown in the bug-report dialog.
@@ -8463,8 +8464,8 @@ async function runPreflightBody() {
   const bcdR = await runPS(`
     try {
       $bcd = bcdedit /enum | Out-String
-      Write-Output "DYNAMICTICK=$(if ($bcd -match 'disabledynamictick.*Yes') { 'yes' } else { 'no' })"
-      Write-Output "PLATFORMTICK=$(if ($bcd -match 'useplatformtick.*Yes') { 'yes' } else { 'no' })"
+      Write-Output "DYNAMICTICK=$(if ($bcd -match '${Bcd.on('disabledynamictick')}') { 'yes' } else { 'no' })"
+      Write-Output "PLATFORMTICK=$(if ($bcd -match '${Bcd.on('useplatformtick')}') { 'yes' } else { 'no' })"
       Write-Output "TSCSYNC=$(if ($bcd -match 'tscsyncpolicy.*enhanced') { 'yes' } else { 'no' })"
     } catch { Write-Output 'BCD_FAIL' }
   `, 10000)
@@ -8526,9 +8527,9 @@ async function runPreflightBody() {
     $r['mmcss']                  = (gp 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' 'Scheduling Category') -eq 'High'
     $r['sysmain']                = (svc 'SysMain') -eq 'Disabled'
     $r['power-throttling']       = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' 'PowerThrottlingOff') -eq 1
-    $r['hpet']                   = $bcd -match 'useplatformtick.*Yes'
+    $r['hpet']                   = $bcd -match '${Bcd.on('useplatformtick')}'
     $r['tsc-sync']               = $bcd -match 'tscsyncpolicy.*enhanced'
-    $r['bcd-tweaks']             = $bcd -match 'bootmenupolicy.*Standard'
+    $r['bcd-tweaks']             = $bcd -match '${Bcd.is('timeout', '0')}'
     $r['gpu-hwsch']              = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' 'HwSchMode') -eq 2
     $r['ntfs']                   = (gp 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' 'NtfsDisable8dot3NameCreation') -eq 1
     $mc = Get-MMAgent -EA SilentlyContinue
