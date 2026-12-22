@@ -245,3 +245,13 @@ test('journal entries become tweak changes, undone ones do not', () => {
   const c = model.collectChanges({ takenAt: NOW, data: {}, journal: [{ id: 'a', ts: NOW - H, action: 'apply', tweakId: 'hpet' }, { id: 'b', ts: NOW - H, action: 'apply', tweakId: 'x', undoneBy: 'u' }, { id: 'c', ts: NOW - H, action: 'restore', tweakId: 'y' }] })
   assert.deepStrictEqual(c.map(x => x.id), ['hpet'])
 })
+
+test('a driver that was switched off (code 32) is a note, not a broken device', () => {
+  const eva = list => findings.evaluate({ takenAt: NOW, data: { devices: { list } }, profile: {} }).findings
+  const off = { n: 'Microsoft Hypervisor Service', code: 32, cls: 'System' }
+  const only = eva([off, off, off, off])
+  assert.ok(!only.some(f => f.id === 'device-problem'))
+  const note = only.find(f => f.id === 'driver-off')
+  assert.deepStrictEqual([note.severity, note.penalty, note.vars.n], ['info', 0, 4])
+  assert.strictEqual(eva([off, { n: 'Unknown device', code: 43, cls: 'USB' }]).find(f => f.id === 'device-problem').vars.n, 1)
+})
