@@ -2488,6 +2488,40 @@ function tweakState(id) { return settings[`tweak_${id}`] || 'default' }
 function badgeClass(id) { const s = tweakState(id); return s === 'applied' ? 'applied' : s === 'restored' ? 'restored' : '' }
 function badgeText(id) { const s = tweakState(id); return s === 'applied' ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-checkmark"/></svg> ${tUI('statusApplied')}` : s === 'restored' ? `<svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-arrow_undo"/></svg> ${tUI('statusRestored')}` : tUI('statusDefault') }
 
+// Hardware conflicts: what Settings > Compatibility warns about and what Home never suggests on this PC.
+// (Deleted by mistake in the redesign while both still used it, so both failed silently.)
+const TWEAK_CONFLICTS = {
+  'gpu-hwsch':           { conflictsWith: [],
+                           warnIf: si => { const g = (si.gpu||'').toLowerCase(); return !(/nvidia|geforce|rtx|gtx|rx 6|rx 7|rx 9|arc/.test(g)) },
+                           warnMsg: 'conflictHwSchGpu' },
+  'sysmain':             { warnIf: si => si.ramGB > 0 && si.ramGB < 16, warnMsg: 'conflictSysMainRam' },
+  'power-throttling':    { warnIf: si => si.isLaptop, warnMsg: 'conflictLaptopPower' },
+  'usb-suspend':         { warnIf: si => si.isLaptop, warnMsg: 'conflictLaptopPower' },
+  'pcie-power':          { warnIf: si => si.isLaptop, warnMsg: 'conflictLaptopPower' },
+  'cortana':             { conflictsWith: ['cortana-blackout'] },
+  'cortana-blackout':    { conflictsWith: ['cortana'] },
+  'telemetry':           { conflictsWith: ['telemetry-zero'] },
+  'telemetry-zero':      { conflictsWith: ['telemetry'] },
+  'intel-power-plan':    { conflictsWith: ['amd-power-plan'],
+                           warnIf: si => { const c = (si.cpu||'').toLowerCase(); return !c.includes('intel') },
+                           warnMsg: 'conflictPowerPlan' },
+  'amd-power-plan':      { conflictsWith: ['intel-power-plan'],
+                           warnIf: si => { const c = (si.cpu||'').toLowerCase(); return !c.includes('amd') && !c.includes('ryzen') },
+                           warnMsg: 'conflictPowerPlan' },
+  'nic-interrupt-mod':   { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
+  'nic-flow-control':    { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
+  'nic-energy-efficient':{ warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
+  'nic-offloads':        { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi', ethernetSpike: true },
+  'nic-rss-affinity':    { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi' },
+  'nic-ndis-poll':       { warnIf: si => si.isWifi, warnMsg: 'conflictNicWifi' },
+  'dns-cloudflare':      { conflictsWith: ['dns-google','dns-quad9','dns-adguard','dns-custom'] },
+  'dns-google':          { conflictsWith: ['dns-cloudflare','dns-quad9','dns-adguard','dns-custom'] },
+  'dns-quad9':           { conflictsWith: ['dns-cloudflare','dns-google','dns-adguard','dns-custom'] },
+  'dns-adguard':         { conflictsWith: ['dns-cloudflare','dns-google','dns-quad9','dns-custom'] },
+  'dns-custom':          { conflictsWith: ['dns-cloudflare','dns-google','dns-quad9','dns-adguard'] },
+  'dns-doh':             { warnIf: () => tweakState('dns-cloudflare') !== 'applied', warnMsg: 'conflictDohNeedsCloudflare' },
+}
+
 // ─── Tweak Fingerprint — hardware mismatch scan ────────────────────────────
 function scanFingerprintMismatches() {
   const mismatches = []
@@ -2598,7 +2632,7 @@ function syncTweakFlags() {
 
 function genRefreshAllCounters() {
   syncTweakFlags()
-  if (!_genSections) { if (typeof hwRefreshCounters === 'function') hwRefreshCounters(); return }
+  if (!_genSections) return
   let totalApplied = 0, totalCards = 0
   _genSections.forEach(sec => {
     const secId = sec.id || ''
@@ -2619,7 +2653,6 @@ function genRefreshAllCounters() {
     }
   })
   genUpdateRebootBar()
-  if (typeof hwRefreshCounters === 'function') hwRefreshCounters()
 }
 
 // ─── Metrics ──────────────────────────────────────────────────────────────────

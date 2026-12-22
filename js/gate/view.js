@@ -35,7 +35,6 @@
     el.id = 'lock-screen'
     el.className = 'gt'
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Jylli Tool')
-    const appVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''
     const g = k => html`<span data-g="${k}">${T(k)}</span>`
 
     el.innerHTML = String(html`
@@ -89,8 +88,9 @@
           <div class="gt-actions" id="gt-actions"></div>
         </section>
       </div>
-      <div class="gt-ver">${appVer ? 'v' + appVer : ''}</div>`)
+      <div class="gt-ver"></div>`)
     document.body.appendChild(el)
+    Promise.resolve(window.api.getAppVersion()).then(v => { if (v) el.querySelector('.gt-ver').textContent = 'v' + v }).catch(() => {})
 
     const $ = id => el.querySelector('#' + id)
     const status = $('gt-status'), substatus = $('gt-substatus'), actions = $('gt-actions'), count = $('gt-count')

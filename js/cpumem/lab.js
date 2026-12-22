@@ -83,8 +83,7 @@
       st.finding = true; paint()
       try {
         const procs = await ctx.api.getProcesses()
-        const known = typeof GAME_DATABASE !== 'undefined' ? new Set(GAME_DATABASE.map(g => g.exe.toLowerCase())) : new Set()
-        st.games = [...new Set((procs || []).map(p => String(p.name || p.Name || p.exe || '')).map(n => (n && !/\.exe$/i.test(n) ? n + '.exe' : n)).filter(n => known.has(n.toLowerCase())))]
+        st.games = [...new Set((procs || []).filter(p => p.game).map(p => String(p.name || p.Name || p.exe || '')).map(n => (n && !/\.exe$/i.test(n) ? n + '.exe' : n)))]
         if (!st.games.length) ctx.toast(T('findGames'), T('noGamesRunning'), 'info')
         else if (!st.exe) st.exe = st.games[0]
       } catch (e) { ctx.toast(T('findGames'), T('runFailS'), 'err') }

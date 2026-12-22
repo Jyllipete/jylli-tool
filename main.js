@@ -1169,8 +1169,6 @@ function unloadMainPage() {
   // A route trace (FiveM / Network tab) is a PowerShell ping loop plus a timer that only its page could stop; with the page gone nobody sees it.
   try { if (_fivem) _fivem.routeStop() } catch {}
   try { if (_network) _network.routeStop() } catch {}
-  try { if (_ortSession && _ortSession.release) _ortSession.release() } catch {}
-  _ortSession = null; _ortProvider = 'none'; _ortTried = false
   mainWindow = null
   try { w.destroy() } catch {}
   bgNeedsUpdate()
@@ -3840,7 +3838,7 @@ function tunerSvc() {
     now: () => Date.now(), rng: () => Math.random(),
     store: {
       load: () => { try { return JSON.parse(fs.readFileSync(file(), 'utf8')) } catch { return null } },
-      save: v => { try { fs.writeFileSync(file() + '.tmp', JSON.stringify(v)); fs.renameSync(file() + '.tmp', file()) } catch (e) { writeLog(`[tuner] save failed: ${e.message}`) } },
+      save: v => { try { fs.writeFileSync(file() + '.tmp', JSON.stringify(v)); fs.renameSync(file() + '.tmp', file()) } catch (e) { debugLog(`[tuner] save failed: ${e.message}`) } },
     },
     actions: require('./lib/auto-opti/tuner-actions').create({
       runPS, runCmd,
@@ -3866,7 +3864,7 @@ async function tunerGameStarted(game) {
     await tunerSvc().gameStarted({ id: game.id, name: game.name, exe: game.exe })
     clearInterval(_tunerTimer)
     _tunerTimer = setInterval(() => tunerSvc().tick(), 1000)
-  } catch (e) { writeLog(`[tuner] start failed: ${e.message}`) }
+  } catch (e) { debugLog(`[tuner] start failed: ${e.message}`) }
 }
 async function tunerGameEnded() {
   clearInterval(_tunerTimer); _tunerTimer = null
@@ -10131,7 +10129,11 @@ ipcMain.handle('proc2-kill', (_, targets) => processesSvc().kill(targets))
 ipcMain.handle('proc2-freeze', (_, targets) => { if (!requiresPremium('proc2-freeze')) return { ok: false, done: 0, total: 0, results: [], reason: 'premium_required' }; return processesSvc().freeze(targets) })
 ipcMain.handle('proc2-thaw', (_, pids) => processesSvc().thaw(Array.isArray(pids) ? pids : null))
 // Older callers (Pulse Cockpit, CPU & Memory lab) keep their shapes.
-ipcMain.handle('get-processes', () => processesSvc().legacyList())
+// `game` marks a known game executable, for the pickers that only offer running games (CPU & Memory lab).
+ipcMain.handle('get-processes', async () => {
+  const known = new Set(GAME_DATABASE.map(g => g.exe.toLowerCase()))
+  return (await processesSvc().legacyList()).map(p => ({ ...p, game: known.has(String(p.name || '').replace(/(\.exe)?$/i, '.exe').toLowerCase()) }))
+})
 ipcMain.handle('kill-process', async (_, pid, who) => {
   const n = assertPositiveInt(pid, 'pid')
   const r = await processesSvc().kill([{ pid: n, name: who && who.name, st: who && who.st }])
