@@ -2564,17 +2564,17 @@ function ariaInitPanel() {
 
   // Show the journal immediately
   // Register anomaly listener (safe to call multiple times — deduplicated by ID)
+  // Each listener is added once for the life of the window: resetting these flags on leaving Home added another copy every visit.
   if (!window._ariaListenerAttached) {
     window._ariaListenerAttached = true
     api.onAriaTick(ariaOnTick)
-    api.onAriaFpsTick(ariaOnFpsTick)
     api.ariaStart().catch(() => {})
   }
-  // Register page cleanup: stop anomaly listener animation on navigate away
+  if (!window._ariaFpsListenerAttached) {       // separate: the start-up restore adds only the tick listener
+    window._ariaFpsListenerAttached = true
+    api.onAriaFpsTick(ariaOnFpsTick)
+  }
   registerPageCleanup('dashboard', () => {
-    window._ariaListenerAttached = false
-    window._frameSessionListenerAttached = false
-    window._ariaSessionListenerAttached = false
     clearInterval(window._dashUptimeTick)
     window._dashUptimeBase = null
     window._dashUptimeStart = null
