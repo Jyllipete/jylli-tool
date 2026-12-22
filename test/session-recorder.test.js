@@ -81,3 +81,12 @@ test('the session card gets the whole recording, not only what the live ring sti
   assert.strictEqual(R.frameStats(null), null)
   assert.strictEqual(R.frameStats({ summary: { frames: 200, avgFps: 60, low1Fps: null, low01Fps: null } }), null)
 })
+
+test('advice: per-frame busy times decide what limits the frame rate, and a capped game gets no claim', () => {
+  const ids = summary => R.advice({ summary }).map(a => a.id)
+  assert.deepStrictEqual(ids({ avgFps: 176, cpuBusyMs: 4.15, gpuBusyMs: 3.35 }), ['frame-cpu'])
+  assert.deepStrictEqual(ids({ avgFps: 100, cpuBusyMs: 4, gpuBusyMs: 9.5 }), ['frame-gpu'])
+  assert.deepStrictEqual(ids({ avgFps: 60, cpuBusyMs: 5, gpuBusyMs: 6 }), [])
+  const both = { summary: { avgFps: 100, cpuBusyMs: 8, gpuBusyMs: 3 }, series: { 'gpu0.load': [99, 99], 'cpu.load': [30, 30] } }
+  assert.deepStrictEqual(R.advice(both).map(a => a.id), ['frame-cpu'])   // the frame data wins over the load percentages
+})
