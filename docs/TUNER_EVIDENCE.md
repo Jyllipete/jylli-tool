@@ -2,13 +2,18 @@
 
 Back to [[Home]]. Rules: [[AUTO_OPTI_EVIDENCE]].
 
-**State (2026-12-22): tests, browser preview, and a desktop check on one PC (Ryzen 9700X, RTX 5070). Nothing here has run against a real game.** Treat the feature as unproven until the list at the end is done.
+**State (2026-12-22): tests, browser preview, and a desktop check on one PC (Ryzen 9700X, RTX 5070). One short FiveM session has run since (below).** Treat the feature as unproven until the list at the end is done.
 
 ## Desktop check, 2026-12-22 (no game running)
 - Bundled PresentMon, both formats recorded at the same time for 20 s: both headers match the fixtures exactly.
 - Parsed with `lib/pm-frames.js`, the four busiest programs gave frame counts within 2 rows between the formats. Mean frame time was within 1.2 % for the three with over 100 frames (not for one with 24). Delay and busy values were read. These were desktop programs, without frame generation.
 - Power plan, background efficiency mode (4 programs) and Windows Search were applied by the real lever code, the process exited without restoring, and `recover()` in a new process put the plan and Search back and left nothing marked dirty. Efficiency mode was not read back.
 - The GPU power lever did nothing, as designed: the card was already at 300 W against a default of 250 W.
+
+## FiveM, 2026-12-22 (same PC, installer built from this branch)
+- 5 min recorded, FPS not capped: 53,618 frames, average 176 FPS, PC delay 10.8 ms. Driver, Windows build, game version, resolution and refresh rate were saved with the session.
+- The tuner ran 4 on/off pairs of the power plan lever, too few for a verdict. The pairs were saved, nothing was left marked dirty, and the power plan was back to the user's own after the game closed. Windows Search was running.
+- The first pair was far from the other three (average +57 %, slowest frames -49 % in ratio terms). Likely loading or a menu: the "not playing" filter needs two accepted blocks before it has a usual frame rate. Not fixed.
 
 ## Frame data (`lib/pm-frames.js`)
 - PresentMon 2.4.1 runs in its default column format (no `--v1_metrics`), for the delay and busy columns. It writes one row per displayed frame, so generated frames repeat a present; rows with the same swap chain and time are counted once, which keeps FPS meaning what it meant before.
@@ -60,7 +65,7 @@ Results from the older tuner: "kept" and "no effect" stay, the rest are tested a
 Saved on the PC with the CPU, GPU, driver and Windows build, without names, paths or ids, so they could be shared later. **Nothing is sent.**
 
 ## Still to check on a real PC
-- [ ] Delay appears for a capped and an uncapped game.
+- [ ] Delay appears for a capped game too (uncapped FiveM passed on 2026-12-22).
 - [ ] FPS matches the old `--v1_metrics` reading of the same game, with and without frame generation (desktop programs matched).
 - [ ] Levers are restored when a game closes and after Jylli itself is force-closed (the lever code's crash recovery passed on 2026-12-22 for three levers).
 - [ ] Windows Search and GPU power levers, on and off, more than once in one session; GPU power from the default limit.
