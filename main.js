@@ -13111,38 +13111,28 @@ ipcMain.handle('latency-budget-start', async () => {
     try {
       const header = _pmRows[0].split(',').map(h => h.trim())
       const idxBetween  = header.findIndex(h => /MsBetweenPresents/i.test(h))
-      const idxInApi    = header.findIndex(h => /MsInPresentAPI/i.test(h))
-      const idxRender   = header.findIndex(h => /MsUntilRenderComplete/i.test(h))
-      const idxDisplayed= header.findIndex(h => /MsUntilDisplayed/i.test(h))
+      const idxCpu      = header.indexOf('MsCPUBusy')
+      const idxGpu      = header.indexOf('MsGPUBusy')
+      const idxShown    = header.indexOf('MsUntilDisplayed')
+      const idxRender   = header.indexOf('MsRenderPresentLatency')
       if (idxBetween === -1) return
-      const tail = _pmRows.slice(1)
-      const frames = tail.map(row => {
+      const num = (cols, i) => (i !== -1 ? parseFloat(cols[i]) : NaN)      // "NA" and a missing column are not a reading
+      const frames = _pmRows.slice(1).map(row => {
         const cols = row.split(',')
-        return {
-          between:   parseFloat(cols[idxBetween]   || '0'),
-          inApi:     idxInApi    !== -1 ? parseFloat(cols[idxInApi]    || '0') : 0,
-          render:    idxRender   !== -1 ? parseFloat(cols[idxRender]   || '0') : 0,
-          displayed: idxDisplayed !== -1 ? parseFloat(cols[idxDisplayed] || '0') : 0,
-        }
+        return { between: num(cols, idxBetween), cpu: num(cols, idxCpu), gpu: num(cols, idxGpu), shown: num(cols, idxShown), render: num(cols, idxRender) }
       }).filter(f => f.between > 0 && f.between < 200)
       if (frames.length < 5) return
       const n = frames.length
       const avgFrame = frames.reduce((s, f) => s + f.between, 0) / n
       const sorted = frames.map(f => f.between).sort((a, b) => a - b)
       const p99Frame = sorted[Math.floor(n * 0.99)] ?? sorted[n - 1]
-      const hasStages = idxRender !== -1 && idxDisplayed !== -1 && frames.some(f => f.render > 0)
-      let cpuMs, gpuMs, dispMs, bottleneck
-      if (hasStages) {
-        const validStages = frames.filter(f => f.render > 0 && f.displayed > 0)
-        if (validStages.length < 3) return
-        const m = validStages.length
-        cpuMs  = Math.round(validStages.reduce((s, f) => s + f.inApi, 0)                         / m * 10) / 10
-        gpuMs  = Math.round(validStages.reduce((s, f) => s + Math.max(0, f.render - f.inApi), 0) / m * 10) / 10
-        dispMs = Math.round(validStages.reduce((s, f) => s + Math.max(0, f.displayed - f.render), 0) / m * 10) / 10
-        bottleneck = gpuMs > cpuMs ? 'gpu' : 'cpu'
-      } else {
-        cpuMs = null; gpuMs = null; dispMs = null; bottleneck = null
-      }
+      const mean = a => Math.round(a.reduce((s, v) => s + v, 0) / a.length * 10) / 10
+      const cpu = frames.map(f => f.cpu).filter(v => v > 0), gpu = frames.map(f => f.gpu).filter(v => v > 0)
+      const disp = frames.filter(f => f.shown > 0 && f.render >= 0).map(f => Math.max(0, f.shown - f.render))
+      const measured = cpu.length >= 3 && gpu.length >= 3
+      const cpuMs = measured ? mean(cpu) : null, gpuMs = measured ? mean(gpu) : null
+      const dispMs = measured && disp.length ? mean(disp) : null
+      const bottleneck = measured ? (gpuMs > cpuMs ? 'gpu' : 'cpu') : null
       mainWindow?.webContents.send('latency-budget-tick', {
         frameMs:    Math.round(avgFrame * 10) / 10,
         frameP99:   Math.round(p99Frame * 10) / 10,
@@ -13299,7 +13289,8 @@ function parsePresentMonBuffer(buf, maxLines) {
 
 function spawnPresentMon(outputFile, gamePid) {
   if (!presentMonAvailable()) return null
-  const args = ['--output_stdout', '--no_console_stats', '--v1_metrics', '--stop_existing_session']
+  // Default (2.x) metrics: the delay and busy columns lib/pm-frames.js reads. docs/TUNER_EVIDENCE.md
+  const args = ['--output_stdout', '--no_console_stats', '--stop_existing_session']
   if (gamePid) args.push('--process_id', String(gamePid), '--terminate_on_proc_exit')
   try {
     const proc = require('child_process').spawn(PRESENTMON_EXE, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], detached: false })
@@ -13312,6 +13303,11 @@ function spawnPresentMon(outputFile, gamePid) {
       for (const line of parts) {
         // O(1) per frame: the ring keeps the frame time, the present mode (flip / composed: shown in the FiveM session view) and a short raw tail
         const v = _pmFrames.pushLine(line)
+        const x = _pmFrames.sample
+        if (x) {
+          if (_sessionRec && _sessionRec.active) _sessionRec.onSample(x)
+          if (proc._pulseTap && _pulse2) _pulse2.onSample(x)
+        }
         if (v > 0 && (proc._pulseTap || (_sessionRec && _sessionRec.active))) {
           if (_sessionRec && _sessionRec.active) { _sessionRec.onFrame(v); if (_pmFrames.modeIdx >= 0) _sessionRec.onPresentMode(_pmFrames.lastMode) }
           if (proc._pulseTap && _pulse2) _pulse2.onFrame(v)

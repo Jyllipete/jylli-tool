@@ -30,6 +30,7 @@ LANG.fi.pulse2 = {
   lim_background: 'Taustasovellus kilpailee kanssasi', limw_background: 'Se käyttää {bg} % suorittimesta pelatessasi.',
   lim_gpu: 'GPU rajoittaa', limw_gpu: 'GPU {gpu} %, CPU {cpu} %. Näytönohjain on raja, mikä on terveellisin tapa olla rajoitettu.',
   lim_cpu: 'CPU rajoittaa', limw_cpu: 'CPU {cpu} %, GPU {gpu} %. Suoritin ei ehdi valmistella ruutuja riittävän nopeasti.',
+  lim_cpuframe: 'CPU rajoittaa', limw_cpuframe: 'Ruutua kohden suoritin on varattuna {cpu} % ajasta ja näytönohjain {gpu} %. Suoritin on raja, yleensä yksi täyteen kuormitettu ydin.',
   lim_clock: 'GPU:n kello laski', limw_clock: 'Käy {mhz} MHz:llä, aiemmin {baseMhz} MHz.',
   lim_capped: 'Ruudunnopeus on rajattu', limw_capped: 'Ruudut saapuvat tasaisesti {capHz} FPS:llä, joten rajoitin tai V-Sync on raja.',
   lim_balanced: 'Tasapainossa', limw_balanced: 'Mikään ei ole täysillä (GPU {gpu} %, CPU {cpu} %). Varaa on.',
@@ -140,7 +141,7 @@ LANG.fi.pulse2 = {
 
   // HUD
   hud_low1: '1 % alin {n}', hud_wait: 'Odotetaan peliä', hud_cpu: 'CPU', hud_gpu: 'GPU',
-  hud_lim_thermal: 'Lämpö', hud_lim_vram: 'VRAM täynnä', hud_lim_ram: 'RAM täynnä', hud_lim_background: 'Taustasovellus', hud_lim_gpu: 'GPU rajoittaa', hud_lim_cpu: 'CPU rajoittaa', hud_lim_clock: 'Kellon lasku', hud_lim_capped: 'FPS-raja', hud_lim_balanced: 'Varaa on',
+  hud_lim_thermal: 'Lämpö', hud_lim_vram: 'VRAM täynnä', hud_lim_ram: 'RAM täynnä', hud_lim_background: 'Taustasovellus', hud_lim_gpu: 'GPU rajoittaa', hud_lim_cpu: 'CPU rajoittaa', hud_lim_cpuframe: 'CPU rajoittaa', hud_lim_clock: 'Kellon lasku', hud_lim_capped: 'FPS-raja', hud_lim_balanced: 'Varaa on',
 }
 
 // Singular forms (used when the count is 1).

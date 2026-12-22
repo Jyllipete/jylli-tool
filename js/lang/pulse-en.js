@@ -31,6 +31,7 @@ LANG.en.pulse2 = {
   lim_background: 'A background app is competing', limw_background: 'It uses {bg}% of the CPU while you play.',
   lim_gpu: 'GPU-bound', limw_gpu: 'GPU at {gpu}%, CPU at {cpu}%. The graphics card is the limit, which is the healthy way to be limited.',
   lim_cpu: 'CPU-bound', limw_cpu: 'CPU at {cpu}%, GPU at {gpu}%. The processor cannot prepare frames fast enough.',
+  lim_cpuframe: 'CPU-bound', limw_cpuframe: 'Each frame keeps the processor busy {cpu}% of the time and the graphics card {gpu}%. The processor is the limit, usually one busy core.',
   lim_clock: 'GPU clock dropped', limw_clock: 'Running at {mhz} MHz, down from {baseMhz} MHz.',
   lim_capped: 'Held at a frame cap', limw_capped: 'Frames arrive evenly at {capHz} FPS, so a frame limiter or V-Sync is the limit.',
   lim_balanced: 'Balanced', limw_balanced: 'Nothing is maxed out (GPU {gpu}%, CPU {cpu}%). There is headroom.',
@@ -141,7 +142,7 @@ LANG.en.pulse2 = {
 
   // HUD
   hud_low1: '1% low {n}', hud_wait: 'Waiting for a game', hud_cpu: 'CPU', hud_gpu: 'GPU',
-  hud_lim_thermal: 'Heat', hud_lim_vram: 'VRAM full', hud_lim_ram: 'RAM full', hud_lim_background: 'Background app', hud_lim_gpu: 'GPU-bound', hud_lim_cpu: 'CPU-bound', hud_lim_clock: 'Clock drop', hud_lim_capped: 'Frame cap', hud_lim_balanced: 'Headroom',
+  hud_lim_thermal: 'Heat', hud_lim_vram: 'VRAM full', hud_lim_ram: 'RAM full', hud_lim_background: 'Background app', hud_lim_gpu: 'GPU-bound', hud_lim_cpu: 'CPU-bound', hud_lim_cpuframe: 'CPU-bound', hud_lim_clock: 'Clock drop', hud_lim_capped: 'Frame cap', hud_lim_balanced: 'Headroom',
 }
 
 // Singular forms (used when the count is 1).
