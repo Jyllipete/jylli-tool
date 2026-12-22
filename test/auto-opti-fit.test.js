@@ -73,3 +73,20 @@ test('FiveM: invisible fixes are free, graphics are lowered only when asked', as
   assert.deepStrictEqual(Object.keys(written[0]), ['MotionBlurStrength'])
   assert.deepStrictEqual(Object.keys(written[1]).sort(), ['MotionBlurStrength', 'ShadowQuality'])
 })
+
+test('the power limit: Maximum only, never ticked, journaled with the run', async () => {
+  const ao = require('../lib/auto-opti')
+  const { P } = require('./fixtures/auto-opti/profiles')
+  const p = P.cluttered(); p.gpuPower = { supported: true, active: false, current: 200, default: 200, max: 240, min: 100 }
+  const max = ao.findings.findings(p, { useCase: 'fps', intensity: 'max' })
+  const f = max.find(x => x.id === 'gpu-power')
+  assert.ok(f && f.premium && !f.defaultOn)
+  assert.ok(!ao.findings.findings(p, { useCase: 'fps' }).some(x => x.id === 'gpu-power'))
+  const plan = ao.plan.plan(max, { premium: true, intensity: 'max', include: ['gpu-power'] })
+  assert.deepStrictEqual(plan.steps.find(s => s.findingId === 'gpu-power').params, { watts: 240 })
+  const noted = []
+  const r = await require('../lib/auto-opti/controls').gpuPower({ params: { watts: 240 }, rec: { note: c => noted.push(c) },
+    powerLimit: { set: async q => { q.record({ changes: [{ kind: 'gpu-power-limit' }] }); return { ok: true, before: 200, after: q.watts } } } })
+  assert.strictEqual(r.status, 'ok')
+  assert.deepStrictEqual([noted.length, r.changed[0].to], [1, 240])
+})

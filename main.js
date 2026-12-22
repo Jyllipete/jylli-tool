@@ -3840,7 +3840,7 @@ function aoRunner() {
     appendChangelog: entry => { const log = loadChangelog(); log.unshift({ ...entry, ts: new Date().toISOString() }); if (log.length > 200) log.splice(200); saveChangelog(log) },
     log: (msg, level, source) => aoSend('log', { msg, level, ts: new Date().toLocaleTimeString(), source }),
     confirmMs: 15000,
-    controlDeps: { gameconfig: { apply: (id, changes, meta) => gamecfgSvc().apply(id, changes, meta) }, env: process.env, fivem: {
+    controlDeps: { powerLimit: { set: req => powerLimitSvc().set(req) }, gameconfig: { apply: (id, changes, meta) => gamecfgSvc().apply(id, changes, meta) }, env: process.env, fivem: {
       read: async () => { const p = fivemSettingsPath(); try { const raw = fs.readFileSync(p, 'utf8'); const g = FvGfx.read(raw); return g.structure ? { ok: true, vals: g.values, path: p, size: Buffer.byteLength(raw) } : { ok: false } } catch { return { ok: false } } },
       write: changes => fivemWriteSettingsCore(changes),
       backup: () => AoUndo.backupFile({ fs, path, file: fivemSettingsPath(), dir: aoBackupDir(), name: 'gta5_settings' }),
@@ -3933,7 +3933,9 @@ async function aoGameFacts() {
   const list = SessionRec.list(SESSIONS_DIR(), fs, path) || []
   const ids = [...new Set(list.map(x => x && x.game && x.game.id).filter(Boolean))]
   const by = require('./lib/games/stats').byGame(ids.map(id => ({ id })), list)
-  return { gameConfigs, gameFps: Object.fromEntries(Object.entries(by).filter(([, v]) => v.avgFps).map(([id, v]) => [id, v.avgFps])) }
+  const gpuPower = await powerLimitSvc().get().catch(() => null)
+  if (gpuPower && gpuPower.default) _plDefaultW = gpuPower.default   // arms the thermal guard
+  return { gameConfigs, gpuPower, gameFps: Object.fromEntries(Object.entries(by).filter(([, v]) => v.avgFps).map(([id, v]) => [id, v.avgFps])) }
 }
 
 // ── the proof test (js/auto-opti/bench.js runs it, lib/auto-opti/bench.js reads it) ──
@@ -4083,6 +4085,7 @@ ipcMain.handle('auto-opti-verify', async () => {
   const drift = { total: 0, same: 0, drifted: [] }
   for (const e of journalSvc().list({ batchId: pv.batchId, limit: 500 })) {
     if (e.action !== 'apply' || !e.changes.length || e.undoneBy) continue
+    if (e.control === 'auto-opti:gpu-power' && loadSettings().gpuPowerLimitPolicy !== 'persist') continue   // goes back on quit by design
     const v = await verifyEntry(e, { ps: runPS, cmd: runCmd, handlers: { ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }) } })
     drift.total += v.same.length + v.drifted.length; drift.same += v.same.length
     if (v.drifted.length) drift.drifted.push({ tweakId: e.tweakId, control: e.control, label: (e.tweakId && TWEAKS[e.tweakId]?.name) || ({ 'auto-opti:startup-cleanup': 'Startup apps', 'auto-opti:display-refresh': 'Refresh rate' })[e.control] || null, items: v.drifted.map(d => d.name).slice(0, 6) })

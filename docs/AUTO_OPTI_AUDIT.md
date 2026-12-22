@@ -39,6 +39,9 @@ Method: all feature code read, saved screenshots viewed, one real read-only scan
 ## The rebuild
 Scan, then one sentence naming the biggest problem and one button. A synthetic test runs before and after (after the restart when one is needed). A Premium live tuner is offered once. Mode, goal and the item list are under Customize.
 
+## GPU power limit
+Maximum, Premium, never ticked by default. Uses `lib/gpu-power-limit.js`: NVIDIA desktop cards only, read back, thermal guard, restored when the app quits unless the user chose to keep it. Undo with the run.
+
 ## Not proven
 - Apply and undo on a real PC, and the restart flow.
 - The benchmark on real hardware (it has not been run).

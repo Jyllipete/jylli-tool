@@ -2534,6 +2534,7 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       'cstates':['Pitää suoritinytimet täydessä kellossa ja pois syvästä lepotilasta: suurempi virrankulutus, lämpö ja tuulettimien ääni.'],
       'winsock-reset':['Nollaa Windowsin verkkokatalogin. VPN:t, palomuurit ja jotkin verkkotyökalut voivat vaatia uudelleenasetuksen.','Tätä ei voi kumota.'],
       'disable-ipv6':['Saa Windowsin suosimaan IPv4:ää. Palvelut jotka tarjoavat vain IPv6:ta voivat yhdistää hitaammin.'],
+      'gpu-power':['Enemmän lämpöä, ääntä ja virrankulutusta. Vaatii virtalähteen ja kotelon jäähdytyksen, jotka kestävät sen.'],
       'nic-offloads':['Poistaa tarkistussumman, large-send- ja receive-coalescing-kuormansiirron käytöstä: pienempi viive joillakin sovittimilla, mutta enemmän prosessorin käyttöä ja pienempi huippunopeus.'],
       'nic-interrupt-mod':['Poistaa keskeytysten yhdistämisen käytöstä: pienempi viive, mutta enemmän prosessorikuormaa raskaassa liikenteessä.'],
       'nic-rss-affinity':['Kiinnittää verkkovastaanoton käsittelyn tiettyihin ytimiin. Väärä valinta suorittimilla joissa on vähän ytimiä.'],
@@ -3042,6 +3043,9 @@ launchRuleFailed:'Asetusta ei voitu muuttaa', tkUgOn:'Update Guard päällä', t
       card_memprofile_d: "Ajaa muistin sen nimellisnopeudella. Tulee voimaan uudelleenkäynnistyksen jälkeen.",
     },
     autoOpti: {
+      'fT_gpu-power': 'Näytönohjaimesi voi käyttää enemmän tehoa ({cur}/{max} W)',
+      'fW_gpu-power': 'Korkeampi raja antaa sen pitää kellotaajuudet pidempään raskaissa peleissä, mutta lämpöä ja ääntä tulee enemmän. Raja palautuu, kun Jylli Tool suljetaan tai jos kortti kuumenee liikaa.',
+      'chg_powerLimit': 'Tehoraja',
       tidyDone: 'Lisäksi {n} siivousta.',
       bnAfterRestart: 'Testin toinen puoli ajetaan uudelleenkäynnistyksen jälkeen, jotta näet todellisen eron.',
       trail_verdict: 'Arvio',
