@@ -3824,7 +3824,11 @@ ipcMain.handle('auto-opti-tuner-set', async (_, req) => {
   if (on && !requiresPremium('auto-opti-tuner-set')) return { ok: false, reason: 'premium_required' }
   const s = loadSettings(); s.aom_tuner = on ? 'on' : 'off'; saveSettings(s)
   // The tuner works inside game sessions, which the game watcher opens.
-  if (on) await gameAutoSvc().set({ watcher: true }).catch(() => {})
+  if (on) {
+    const playing = activeGameProfile ? { id: activeGameProfile, name: activeGameName, exe: activeGameExe } : null
+    await gameAutoSvc().set({ watcher: true }).catch(() => {})
+    if (playing) tunerGameStarted(playing)          // turned on mid-game: start now, not at the next launch
+  }
   else { clearInterval(_tunerTimer); _tunerTimer = null; if (_tuner) await _tuner.stop() }
   return tunerView()
 })
