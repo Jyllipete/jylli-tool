@@ -2710,6 +2710,7 @@ $apps | ConvertTo-Json -Depth 2
   } catch { return [] }
 })
 
+const UNINSTALL_OK = new Set([0, 1641, 3010])
 ipcMain.handle('uninstall-win32-apps', async (_, items) => {
   const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
   if (!Array.isArray(items) || items.length === 0 || items.length > 500) return []
@@ -2737,7 +2738,8 @@ try {
 }
 $exit
 `, 120000)
-    const ok = r.ok
+    // the uninstaller's own exit code is the last line: 0, or "done, restart needed" (3010 / 1641)
+    const ok = r.ok && UNINSTALL_OK.has(Number(String(r.out || '').trim().split(/\r?\n/).pop()))
     send(`  [${i+1}/${items.length}] ${name}: ${ok ? 'uninstalled' : 'failed or requires manual uninstall'}`, ok ? 'ok' : 'warn')
     results.push({ name, ok })
   }
