@@ -516,6 +516,7 @@ function saveAnalytics(data) {
 }
 
 const { scrubPaths } = require('./lib/privacy')
+const { sfcScript } = require('./lib/sfc')
 
 // Telemetry is opt-in (settings.analyticsConsent === true). Bug reports are an explicit user action and are
 // always sent, but only with the fields shown in the bug-report dialog.
@@ -8286,22 +8287,19 @@ async function runWindowsHealth(dTask) {
   // 2. SFC /verifyonly (read-only scan, ~60-120s — does not modify files)
   discordTaskProgress(dTask, { key: 'sfc' })
   send('Running SFC /verifyonly — scanning protected system files… (this takes 1–2 min)', 'info', 30)
-  const sfcOut = await runPS('sfc /verifyonly 2>&1', 180000)
-  const sfcText = String(sfcOut.out || '').replace(/\0/g, '')   // sfc writes UTF-16: without this every phrase below is split by NUL characters
-  if (/did not find any integrity violations/i.test(sfcText) || /Windows Resource Protection did not find any/i.test(sfcText)) {
-    results.sfc = 'clean'
+  const sfcOut = await runPS(sfcScript('/verifyonly') + '\n"JJSFC:$sfc"', 180000)
+  const sfcState = (/JJSFC:(clean|corrupt|pending)/.exec(String(sfcOut.out || '')) || [])[1] || 'unknown'
+  results.sfc = sfcState
+  if (sfcState === 'clean') {
     send('✓ SFC: No integrity violations found', 'ok', 70)
-  } else if (/found corrupt files/i.test(sfcText) || /found integrity violations/i.test(sfcText)) {
-    results.sfc = 'corrupt'
+  } else if (sfcState === 'corrupt') {
     results.ok = false
     results.issues.push('SFC found corrupt system files — run SFC /scannow to repair')
     send('✗ SFC: Corrupt system files detected — SFC /scannow repair recommended', 'err', 70)
-  } else if (/could not perform the requested operation/i.test(sfcText)) {
-    results.sfc = 'pending'
+  } else if (sfcState === 'pending') {
     results.issues.push('SFC pending reboot — a previous repair is awaiting restart')
     send('⚠ SFC: Pending reboot from previous repair', 'warn', 70)
   } else {
-    results.sfc = 'unknown'
     send('→ SFC: Scan completed, but its result could not be read', 'info', 70)
   }
 

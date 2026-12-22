@@ -39,8 +39,16 @@ test('the spawn counter still names the real program', () => {
   assert.strictEqual(ledger.cmdLabel(CMD_UTF8 + 'reg query HKCU\\X'), 'reg: query HKCU\\X')
 })
 
-test('the system file check reads sfc, which writes UTF-16', () => {
-  assert.match(main, /const sfcText = String\(sfcOut\.out \|\| ''\)\.replace\(\/\\0\/g, ''\)/)
+test('the system file check works in any Windows language: sfc is read as UTF-16 and matched by message number', () => {
+  const { sfcScript, MESSAGES } = require('../lib/sfc')
+  const s = sfcScript('/verifyonly')
+  assert.match(s, /OutputEncoding=\[Text\.Encoding\]::Unicode/)
+  assert.match(s, /sfc\.exe\.mui/)
+  assert.deepStrictEqual([...new Set(MESSAGES.map(m => m[0]))].sort(), ['clean', 'corrupt', 'pending'])
+  for (const [, id] of MESSAGES) assert.ok(s.includes(',' + id + ')'), String(id))
+  assert.match(main, /sfcScript\('\/verifyonly'\)/)
+  const probe = require('../lib/diagnostics/probes').PROBES.find(p => p.id === 'health')
+  assert.ok(probe.script.includes(s), 'Diagnostics runs the same check')
 })
 
 test('the 32-bit Program Files folder is written so PowerShell expands it with its space', () => {
