@@ -73,3 +73,6 @@ Object.assign(LANG.en.home2, { "trTitle": "Timeline", "trLead": "Live from your 
 Object.assign(LANG.en.home2, {
   notesChip_1: "1 note for this PC",
 })
+
+// Proof ledger: live tuning results
+Object.assign(LANG.en.home2, {"tileTuner": "Settings proven while you played", "tileTuner_fps": "{game}: {pct} % more FPS", "tileTuner_delay": "{game}: {pct} % less delay", "tileTuner_low": "{game}: slowest frames {pct} % better"})

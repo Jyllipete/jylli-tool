@@ -114,6 +114,10 @@
     if (t.tweaks) {
       tiles.push(tile(T, 'tweaks', String(t.tweaks.holding), '', T('tileTweaks'), t.tweaks.drifted ? T('tileTweaksDrift', { n: t.tweaks.drifted }) : T(t.tweaks.checked ? 'tileTweaksSub' : 'tileTweaksUnchecked', { n: t.tweaks.inPlace }), t.tweaks.drifted ? 'warn' : t.tweaks.checked ? 'ok' : 'idle'))
     }
+    if (t.tuner) {
+      const x = t.tuner.best
+      tiles.push(tile(T, 'tuner', String(t.tuner.kept), '', T('tileTuner'), T('tileTuner_' + x.kind, { game: x.game, pct: x.pct }), 'ok'))
+    }
     const w = L.week
     const week = w.batches ? `<p class="hm-week">${ic('calendar-week')} ${esc(T('weekLine', { b: w.batches, c: w.changes }))}${w.undone ? ' · ' + esc(T('weekUndone', { n: w.undone })) : ''}${w.failed ? ' · ' + esc(T('weekFailed', { n: w.failed })) : ''}</p>` : ''
     const undo = canUndo ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" data-act="undo-last">${ic('rotate-left')}<span>${esc(T('undoLast'))}</span></button>` : ''

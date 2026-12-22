@@ -3786,6 +3786,7 @@ function tunerSvc() {
     hot: () => _sensorValues.gpu_core_temp >= AoBench.HOT_CORE_C || _sensorValues.cpu_package_temp >= 95,
     env: () => ({ driver: _tunerEnv.driver, cpu: _tunerEnv.cpu, gpu: _tunerEnv.gpu, build: os.release(), hz: require('electron').screen.getPrimaryDisplay().displayFrequency || null }),
     emit: st => { try { mainWindow?.webContents.send('auto-opti-tuner', st) } catch {} },
+    log: (game, lever, r) => gwLog(`Live tuning (${game}): ${lever} -> ${r.verdict}${r.verdict === 'keep' ? `, average ${r.avgPct} %, slowest frames ${r.lowPct} %` + (r.latPct != null ? `, delay ${r.latPct} %` : '') : ''}`, r.verdict === 'keep' ? 'ok' : 'info'),
   })
   return _tuner
 }
@@ -12884,6 +12885,7 @@ function homeSvc() {
       cleanupScans: () => cuRead('jt_cleanup_scans.json', []),
       cleanupLane: id => { const t = Cleanup2.targets.get(id); return t ? t.lane : null },
       debloatSummary: () => debloatSvc().summary(),
+      tunerGames: () => tunerSvc().status().games,
       regressions: () => regressFindings(),
       journal: n => journalSvc().list({ limit: n }),
       game: () => (_systemContext.gameRunning ? { running: true, name: _systemContext.gameName || '' } : null),

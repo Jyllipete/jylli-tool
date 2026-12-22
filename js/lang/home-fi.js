@@ -72,3 +72,6 @@ Object.assign(LANG.fi.home2, { "trTitle": "Aikajana", "trLead": "Livenä anturei
 Object.assign(LANG.fi.home2, {
   notesChip_1: "1 huomio tästä koneesta",
 })
+
+// Proof ledger: live tuning results
+Object.assign(LANG.fi.home2, {"tileTuner": "Pelatessa todistettuja asetuksia", "tileTuner_fps": "{game}: {pct} % enemmän FPS:ää", "tileTuner_delay": "{game}: {pct} % vähemmän viivettä", "tileTuner_low": "{game}: hitaimmat ruudut {pct} % paremmat"})
