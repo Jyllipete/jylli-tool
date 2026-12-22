@@ -3103,6 +3103,7 @@ function powerLimitSvc() {
 ipcMain.handle('gpu-power-limit-get', async () => { const r = await powerLimitSvc().get(); if (r.default) _plDefaultW = r.default; return r })
 ipcMain.handle('gpu-power-limit-set', async (_, req) => {
   if (!requiresPremium('gpu-power-limit-set')) return { ok: false, reason: 'premium_required' }
+  if (_gpu && _gpu.sweeping()) return { ok: false, reason: 'busy' }      // the power finder is changing it right now
   const w = Number(req && req.watts)
   return powerLimitSvc().set({ watts: Number.isInteger(w) ? w : NaN, confirmAboveDefault: req && req.confirmAboveDefault === true, via: 'manual' })
 })
@@ -3112,7 +3113,11 @@ ipcMain.handle('gpu-power-limit-reset', async () => {
 })
 // Thermal guard + crash recovery. Both only act when the app itself changed the limit (the sentinel file exists).
 app.whenReady().then(() => {
-  setTimeout(() => powerLimitSvc().recover().then(r => { if (r.recovered) sendLog({ msg: 'GPU power limit was restored to its original value after the last session ended unexpectedly.', level: 'warn', ts: new Date().toLocaleTimeString() }) }).catch(() => {}), 8000)
+  // A power finder run cut short is put back first: it restores the limit found before the run, which the recovery below may then revert.
+  setTimeout(() => gpuSvc().recoverSweep().catch(() => ({})).then(f => {
+    if (f && f.recovered) sendLog({ msg: 'GPU power limit was put back after a power finder run that did not finish.', level: 'warn', ts: new Date().toLocaleTimeString() })
+    return powerLimitSvc().recover()
+  }).then(r => { if (r.recovered) sendLog({ msg: 'GPU power limit was restored to its original value after the last session ended unexpectedly.', level: 'warn', ts: new Date().toLocaleTimeString() }) }).catch(() => {}), 8000)
   setInterval(async () => {
     if (!fs.existsSync(PL_SENTINEL())) return
     if (_plDefaultW == null) _plDefaultW = (await powerLimitSvc().get().catch(() => null))?.default ?? null
@@ -12097,6 +12102,17 @@ const GmExes = require('./lib/games/exes')
 let _gpu = null, _gpApplic = {}, _gpCaps = null, _gpNv = null, _gpGames = null
 // NVIDIA driver settings (the store NVIDIA Control Panel edits). Undo goes through the journal kind 'nvidia-drs'.
 const gpNv = () => _gpNv || (_gpNv = GpNvdrs.create({ runPS: (s, ms) => runPS(s, ms) }))
+// The power finder's crash marker: the limit the card had before the run. Present = it still has to be put back.
+const GP_SWEEP_MARK = () => path.join(app.getPath('userData'), 'jt_gpu_sweep.json')
+/** Quitting mid-run cannot wait for an async restore, so the old limit is written before the process ends. */
+function gpSweepRestoreNow() {
+  try {
+    const m = JSON.parse(fs.readFileSync(GP_SWEEP_MARK(), 'utf8'))
+    if (!/^GPU-[0-9a-fA-F-]+$/.test(m.uuid) || !Number.isInteger(m.original)) return
+    require('child_process').execFileSync(Smi.exePath(), ['-i', m.uuid, '-pl', String(m.original)], { windowsHide: true, timeout: 8000, stdio: 'ignore' })
+    fs.unlinkSync(GP_SWEEP_MARK())
+  } catch { /* no run was active, or the next start repairs it */ }
+}
 function gpuGames() {
   if (_gpGames) return _gpGames
   _gpGames = GpGames.create({
@@ -12140,6 +12156,12 @@ function gpuSvc() {
       cards: () => { const s = _gpGames && _gpGames.last(); return s ? s.totals : null },
       hub: keys => Object.fromEntries(keys.map(k => [k, _hub.value(k)])),
       power: () => powerLimitSvc().get(),
+      sweepPower: { get: () => powerLimitSvc().get(), trial: w => powerLimitSvc().trial(w), put: (u, w) => powerLimitSvc().put(u, w) },
+      sweepMarker: {
+        read: async () => { try { return JSON.parse(fs.readFileSync(GP_SWEEP_MARK(), 'utf8')) } catch { return null } },
+        write: async m => { writeFileAtomic(GP_SWEEP_MARK(), JSON.stringify(m)) },
+        clear: async () => { try { fs.unlinkSync(GP_SWEEP_MARK()) } catch {} },
+      },
       emit: cuSend,
       spawnLive: ({ script, onLine, onExit }) => spawnTool('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { onLine, onExit }),
       spawnSmi: ({ args, onLine, onExit }) => (fs.existsSync(Smi.exePath()) ? spawnTool(Smi.exePath(), args, { onLine, onExit }) : { kill() {} }),
@@ -12189,7 +12211,7 @@ ipcMain.handle('gpu2-live-beat', () => { try { return gpuSvc().heartbeat() } cat
 ipcMain.handle('gpu2-live-stop', () => { try { gpuSvc().liveStop(); return { ok: true } } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-display-set', async (_, req) => { try { return await gpuSvc().displaySet({ device: String((req && req.device) || ''), w: gpInt(req && req.w), h: gpInt(req && req.h), hz: gpInt(req && req.hz) }) } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-display-answer', (_, req) => { try { return gpuSvc().displayAnswer({ keep: !!(req && req.keep) }) } catch (e) { return gpFail(e) } })
-ipcMain.handle('gpu2-test-start', () => { try { return gpuSvc().testStart() } catch (e) { return gpFail(e) } })
+ipcMain.handle('gpu2-test-start', (_, req) => { try { return gpuSvc().testStart({ sweep: !!(req && req.sweep) }) } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-test-stop', () => { try { return gpuSvc().testStop('stopped') } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-test-finish', (_, req) => {
   const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : null)
@@ -12199,7 +12221,14 @@ ipcMain.handle('gpu2-test-finish', (_, req) => {
 ipcMain.handle('gpu2-test-compare', (_, req) => { try { return gpuSvc().testCompare({ at: gpInt(req && req.at), with: gpInt(req && req.with) }) } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-hags-default', async () => { try { return await gpuSvc().hagsDefault() } catch (e) { return gpFail(e) } })
 ipcMain.handle('gpu2-tests', () => { try { return gpuSvc().tests() } catch (e) { return gpFail(e) } })
-app.on('will-quit', () => { try { _gpu && _gpu.shutdown() } catch {} })
+app.on('will-quit', () => { try { _gpu && _gpu.shutdown() } catch {} gpSweepRestoreNow() })
+ipcMain.handle('gpu2-sweep-start', async () => { try { return await gpuSvc().sweepStart() } catch (e) { return gpFail(e) } })
+ipcMain.handle('gpu2-sweep-step', async (_, req) => {
+  const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+  const slices = Array.isArray(req && req.slices) ? req.slices.slice(0, 600).map(p => (Array.isArray(p) ? [n(p[0]), n(p[1])] : [0, 0])) : []
+  try { return await gpuSvc().sweepStep({ slices, renderer: typeof (req && req.renderer) === 'string' ? req.renderer.slice(0, 160) : null }) } catch (e) { return gpFail(e) }
+})
+ipcMain.handle('gpu2-sweep-stop', async () => { try { return await gpuSvc().sweepStop() } catch (e) { return gpFail(e) } })
 
 // ─── Power (lib/power): one catalog, one read-only probe, journaled switches + plan switch/tidy/timeouts/wake/mode, live draw, energy sessions ────────
 // docs/POWER_EVIDENCE.md. State lives in jt_power.json; switches go through journalSvc().applyBatch (label 'power'); everything else through journalSvc().runRecorded ('power2:*').

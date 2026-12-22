@@ -49,6 +49,7 @@ function harness(o = {}) {
     bootMs: () => 1000, now: () => now, gameRunning: () => game,
     emit: (c, p) => calls.emitted.push([c, p]),
     schedule: (fn, ms) => { calls.scheduled.push(ms); const t = { fn }; timers.push(t); return t }, clearSchedule: t => { timers = timers.filter(x => x !== t) },
+    sweepPower: o.sweepPower, sweepMarker: (() => { let m = null; return { read: async () => m, write: async v => { m = v }, clear: async () => { m = null } } })(),
     hub: keys => Object.fromEntries(keys.map(k => [k, k === 'gpu0.temp.core' ? 60 : null])),
     power: async () => ({ supported: true, current: 200, default: 200 }),
     spawnLive: ({ script, onLine, onExit }) => { const h = { script, onLine, onExit, kill() { calls.killed++ } }; calls.spawned.push(h); return h },
@@ -179,4 +180,31 @@ test('test: a game starting stops it, the time cap stops it, hiding the tab (liv
   h.svc.testStart(); h.svc.gameStarted(); assert.ok(h.calls.emitted.some(([c, p]) => p.reason === 'game')); assert.strictEqual(h.svc.testing(), false)
   h.svc.gameEnded(); h.svc.testStart(); h.fireTimers(); assert.ok(h.calls.emitted.some(([c, p]) => p.reason === 'timeout')); assert.strictEqual(h.svc.testing(), false)
   h.svc.testStart(); h.svc.liveStop(); assert.strictEqual(h.svc.testing(), false)
+})
+
+test('power finder through the service: Premium only, each result moves to the next limit, hiding the tab restores it', async () => {
+  const card = { limit: 250, writes: [] }
+  const sweepPower = {
+    get: async () => ({ supported: true, current: card.limit, default: 250, min: 175, max: 300, uuid: 'GPU-1' }),
+    trial: async w => { card.limit = w; card.writes.push(w); return { ok: true } }, put: async (u, w) => { card.limit = w; card.writes.push(w); return { ok: true } },
+  }
+  assert.strictEqual((await harness({ premium: false, sweepPower }).svc.sweepStart()).error, 'premium_required')
+  const h = harness({ sweepPower }); await h.svc.scan()
+  const r = await h.svc.sweepStart(); assert.ok(r.ok); assert.strictEqual(r.total, 6)
+  assert.strictEqual(h.svc.testStart().error, 'busy', 'a normal speed check cannot run over it')
+  const step = async () => {
+    const t = h.svc.testStart({ sweep: true }); assert.ok(t.ok); assert.strictEqual(t.durationMs, speedtest.durationOf(speedtest.SWEEP))
+    for (let i = 0; i < 10; i++) { h.calls.smi[0].onLine(smiLine({ power: card.limit })); h.calls.spawned[0].onLine(frame(h)) }
+    return h.svc.sweepStep({ slices: Array.from({ length: 23 }, () => [40e6, 1]), renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4070)' })
+  }
+  const one = await step(); assert.strictEqual(one.done, false); assert.strictEqual(card.limit, 231)
+  h.svc.liveStop(); await new Promise(x => setImmediate(x)); await new Promise(x => setImmediate(x))
+  assert.strictEqual(card.limit, 250); assert.strictEqual(h.svc.sweeping(), false)
+  await h.svc.sweepStart()
+  let last
+  for (let i = 0; i < 6; i++) last = await step()
+  assert.ok(last.done); assert.strictEqual(last.result.verdict, 'save'); assert.strictEqual(last.result.watts, 175); assert.strictEqual(card.limit, 250)
+  assert.strictEqual(h.svc.tests().sweep.watts, 175); assert.strictEqual(h.svc.tests().tests.length, 0, 'finder steps are not speed-check history')
+  await h.svc.sweepStart(); h.svc.testStart({ sweep: true }); h.svc.gameStarted(); await new Promise(x => setImmediate(x)); await new Promise(x => setImmediate(x))
+  assert.strictEqual(card.limit, 250); assert.strictEqual(h.svc.sweeping(), false)
 })
