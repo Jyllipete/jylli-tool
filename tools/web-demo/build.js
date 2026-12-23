@@ -48,6 +48,9 @@ async function main_ () {
   fs.writeFileSync(path.join(OUT, '_files.js'), preload)
   await esbuild.build({ entryPoints: [entry], outfile: path.join(OUT, 'demo-api.js'), bundle: true, platform: 'browser', format: 'iife', target: 'es2022', minify: true, legalComments: 'none',
     define: { __API_KEYS__: JSON.stringify(apiKeys), global: 'globalThis' }, inject: [shim('globals.js')], plugins: [node], logLevel: 'warning' })
+  // the sample data is written with a real first name: the public demo shows a neutral one
+  const bundle = path.join(OUT, 'demo-api.js')
+  fs.writeFileSync(bundle, fs.readFileSync(bundle, 'utf8').replace(/(Users(?:\\+|\/))Pete\b/g, '$1Pelaaja').replace(/\bPete J\b/g, 'Pelaaja'))
   fs.rmSync(entry); fs.rmSync(path.join(OUT, '_files.js'))
 
   copy('css'); copy('js')
