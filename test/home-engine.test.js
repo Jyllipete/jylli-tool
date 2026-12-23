@@ -250,3 +250,13 @@ test('serious checkup findings stop "great shape" and cap the tone at warn', () 
   assert.strictEqual(bad.tone, 'warn')
   assert.strictEqual(bad.score, clean.score)
 })
+
+test('the monitor check: raised only on a clear reading, and never a catch-up step', () => {
+  const M = require('../lib/home/moves'), Q = require('../lib/home/queue')
+  const base = { now: 2, diag: { findings: [] }, autoOpti: { lastAt: 1 } }
+  assert.deepStrictEqual(M.candidates({ ...base, igpuDisplay: null }), [])
+  const all = M.rank({ ...base, igpuDisplay: { monitor: 'G5' } }).all
+  assert.deepStrictEqual(all.map(m => [m.id, m.reversible]), [['igpuDisplay', false]])
+  const plan = Q.plan({ moves: all, facts: base })
+  assert.deepStrictEqual([plan.steps.length, plan.needs.length], [0, 1])
+})

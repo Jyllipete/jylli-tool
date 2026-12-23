@@ -88,6 +88,14 @@ Second pass over all 191 tweak ids (51 were already retired). "Measured" = a ben
 - **HAGS and Game Mode as default-on:** independent results are small and mixed, mostly frame-time consistency, so they stay opt-in with hedged copy.
 - **NIC interrupt moderation off:** Intel documents low-latency use cases for it and warns of higher CPU use, but nothing is gaming-specific ([Intel](https://www.intel.com/content/www/us/en/support/articles/000005783/ethernet-products.html)); it stays Maximum-mode only.
 
+### Home checks (2026-12-23)
+| Item | Verdict |
+|---|---|
+| Main monitor plugged into the motherboard | Shipped as a finding, writes nothing |
+| Search indexing respects power settings | Not shipped: the key is read-only to administrators and the Settings toggle was missing on the test desktop (build 26300); the Game Mode behaviour rests on third-party guides only |
+| Windows Low Latency Profile | Not shipped: reporting says no effect in games, and no documented switch was found |
+| BypassIO | Not shipped: only matters for DirectStorage games, and the blocker is often wanted (BitLocker); `fsutil bypassio state` also needs elevation |
+
 ### Known limits
 - The NIC tweaks (`nic-*`) go through `Set-NetAdapter*`, which the journal cannot read, so their Restore still writes the driver default ("Enabled") when no snapshot exists. Snapshotting per adapter is not done yet.
 - Several fallback restores for old tweaks still write defaults when no journal entry exists (for example an install that applied them before the journal). They are no longer destructive (TRIM, page file).

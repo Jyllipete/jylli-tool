@@ -147,8 +147,7 @@
       "migrated": true,
       "files": [
         "js/games/**",
-        "css/games.css",
-        "js/pages/games-carousel.js"
+        "css/games.css"
       ]
     },
     "gate": {

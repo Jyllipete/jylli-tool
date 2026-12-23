@@ -1,20 +1,21 @@
 const test = require('node:test')
 const assert = require('node:assert')
 const P = require('../js/home/pure')
-const M = require('../lib/home/model')
 
 const NOW = Date.UTC(2026, 10, 12, 12)
 
-test('dial: three bands, an unmeasured one is empty and flagged, never a full ring', () => {
-  const idx = M.buildIndex({ now: NOW, diag: { score: 90, takenAt: NOW } })
-  const d = P.dial(idx)
-  assert.deepStrictEqual(d.map(b => b.key), ['health', 'tuned', 'protected'])
-  assert.deepStrictEqual(d.map(b => b.measured), [true, false, false])
-  assert.strictEqual(d[0].dash, '90 100')
-  assert.strictEqual(d[1].dash, '0 100')
-  assert.strictEqual(d[0].tone, 'ok')
-  assert.strictEqual(P.dial(null).length, 3)
-  assert.ok(P.dial(null).every(b => !b.measured))
+test('score line: steps between readings, change marks on their day, nothing drawn without a reading', () => {
+  const D = 86400000
+  assert.strictEqual(P.scoreLine([], [], NOW, 100, 50), null)
+  const l = P.scoreLine([{ ts: NOW - 28 * D, score: 60 }, { ts: NOW - 14 * D, score: 80 }], [{ ts: NOW - 14 * D, n: 3 }], NOW, 100, 50)
+  assert.deepStrictEqual(l.points.map(p => [p.x, p.score, p.changes]), [[0, 60, 0], [50, 80, 3]])
+  assert.match(l.path, /^M 0 [\d.]+ H 50 V [\d.]+ H 100$/)
+  assert.deepStrictEqual(l.marks, [{ x: 50, ts: NOW - 14 * D, n: 3 }])
+  assert.ok(l.lo <= 60 && l.hi >= 80 && l.lo >= 0 && l.hi <= 100)
+  const one = P.scoreLine([{ ts: NOW, score: 100 }], null, NOW, 100, 50)
+  assert.ok(one.hi - one.lo >= 20, 'a single reading is not blown up to the whole box')
+  assert.deepStrictEqual(P.duration(130), { h: 2, m: 10 })
+  assert.strictEqual(P.duration(null), null)
 })
 
 test('bytes: binary units, one decimal under 10', () => {
@@ -79,18 +80,26 @@ test('copy: EN and FI have exactly the same keys and the same {placeholders}', (
 
 test('copy: every key the Home code asks for exists', () => {
   const { en } = loadLang()
-  const src = ['page.js', 'views.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'home', f), 'utf8')).join('\n')
+  const src = fs.readdirSync(path.join(__dirname, '..', 'js', 'home')).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(__dirname, '..', 'js', 'home', f), 'utf8')).join('\n')
   const used = new Set()
   for (const m of src.matchAll(/\bT\('([A-Za-z0-9_-]+)'/g)) if (!m[1].endsWith('_')) used.add(m[1])   // 'p_' + key style prefixes are covered by the loops below
   for (const k of ['p_', 'pd_', 'sub_']) for (const s of (k === 'sub_' ? ['stability', 'storage', 'memory', 'cpu', 'gpu', 'drivers', 'windows', 'security', 'network', 'config'] : ['health', 'tuned', 'protected'])) used.add(k + s)
-  used.add('chipRam'); used.add('chipScanned')
-  for (const s of ['restore', 'autoOpti', 'tab', 'batch', 'drift', 'admin', 'ai']) used.add('btn_' + s)
+  // keys built at run time
+  for (const s of ['restore', 'checkup', 'drift', 'cleanup']) { used.add('cu_' + s); used.add('cu_name_' + s) }
+  for (const s of ['adds', 'reads', 'undo', 'permanent']) used.add('fx_' + s)
+  for (const s of ['waiting', 'running', 'ok', 'partial', 'failed', 'skipped', 'stopped']) used.add('rs_' + s)
+  for (const s of ['not_admin', 'protection_off', 'no_restore_point', 'game', 'not_applied', 'busy', 'other']) used.add('rsn_' + s)
+  for (const s of ['played', 'playedMany', 'scoreUp', 'scoreDown', 'drift', 'driver', 'windows', 'slower', 'auto', 'restore']) used.add('sn_' + s)
+  for (const s of ['cpu', 'gpu', 'ram', 'temp', 'fps']) used.add('v_' + s)
+  for (const s of ['game', 'busy', 'nothing', 'run']) used.add('err_' + s)
+  for (const s of ['trendUp', 'trendDown', 'trendFlat', 'cuDone', 'cuDoneParts', 'cuStopped', 'cuInterrupted', 'playLaunch', 'playStarting', 'nowMore', 'nowLess']) used.add(s)
+  for (const s of ['restore', 'autoOpti', 'tab', 'batch', 'drift', 'admin']) used.add('btn_' + s)
   for (const s of ['fresh', 'stale', 'never', 'unknown']) used.add('rp_' + s)
   for (const s of ['manual', 'stage', 'auto-opti', 'spw', 'ai', 'game-watcher', 'scheduler', 'safety-revert', 'undo']) used.add('via_' + s)
   for (const s of ['agoNow', 'agoMin', 'agoHour', 'agoDay']) used.add(s)
   for (const s of ['verdictNone', 'verdictStrong', 'verdictFair', 'verdictWeak_health', 'verdictWeak_tuned', 'verdictWeak_protected']) used.add(s)
   const Moves = require('../lib/home/moves')
-  const ids = new Set(Moves.candidates({ restore: { level: 'never' }, diag: null, drift: { count: 1 }, autoOpti: null, cleanup: { reclaimableBytes: 9e9 }, debloat: { safe: 5 }, isAdmin: false, game: { running: true }, now: 1 }).map(m => m.id))
+  const ids = new Set(Moves.candidates({ restore: { level: 'never' }, diag: null, drift: { count: 1 }, autoOpti: null, cleanup: { reclaimableBytes: 9e9 }, debloat: { safe: 5 }, isAdmin: false, game: { running: true }, igpuDisplay: { monitor: 'x' }, now: 1 }).map(m => m.id))
   for (const lvl of ['stale']) for (const m of Moves.candidates({ restore: { level: lvl }, diag: { findings: [{ severity: 'high', id: 'x' }] }, autoOpti: { lastAt: 1 }, now: 1e12 })) ids.add(m.id)
   for (const id of ids) if (!id.startsWith('ai-')) { used.add('m_' + id + 'Title'); used.add('m_' + id + 'Why') }
   for (const metric of ['low1', 'avg', 'display']) for (const changed of [['driver'], ['build'], ['gameVersion'], ['res'], ['hz'], ['tweaks'], ['driver', 'build']]) {

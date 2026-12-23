@@ -1,5 +1,5 @@
 'use strict'
-// Home HTML builders (strings only; js/home/page.js owns the data flow and the events). Copy: LANG group `home2` via T.
+// Home HTML builders (strings only; the section files own the data flow and the events). Copy: LANG group `home2` via T.
 // Everything user- or machine-derived goes through esc(). Colour comes from css/home.css (data-tone), never from here.
 ;(function (root) {
   const P = () => root.JylliHomePure
@@ -9,153 +9,166 @@
   const SUBS = ['stability', 'storage', 'memory', 'cpu', 'gpu', 'drivers', 'windows', 'security', 'network', 'config']
   const PILLARS = ['health', 'tuned', 'protected']
   const PILLAR_ICON = { health: 'heart-pulse', tuned: 'sliders', protected: 'shield-halved' }
-  const BTN_ICON = { restore: 'shield-halved', autoOpti: 'rocket', tab: 'arrow-right', batch: 'bolt', drift: 'rotate-left', admin: 'lock', ai: 'wand-magic-sparkles' }
+  const BTN_ICON = { restore: 'shield-halved', autoOpti: 'rocket', tab: 'arrow-right', batch: 'bolt', drift: 'rotate-left', admin: 'lock' }
+  const STEP_ICON = { restore: 'shield-halved', checkup: 'stethoscope', drift: 'rotate-left', cleanup: 'broom' }
+  const STATUS_ICON = { waiting: 'circle', running: 'spinner spin', ok: 'circle-check', partial: 'triangle-exclamation', failed: 'circle-xmark', skipped: 'minus', stopped: 'minus' }
+  const STATUS_TONE = { ok: 'ok', partial: 'warn', failed: 'danger' }
+  const SINCE_ICON = { played: 'gamepad', playedMany: 'gamepad', scoreUp: 'arrow-up', scoreDown: 'arrow-down', drift: 'rotate-left', driver: 'microchip', windows: 'desktop', slower: 'triangle-exclamation', auto: 'clock', restore: 'shield-halved' }
 
-  /** The three-band dial. Arcs start empty; page.js sets the real dash so the CSS transition draws them in. */
-  function dialSvg() {
-    const bands = P().BANDS
-    return `<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-      <g class="hm-ticks">${Array.from({ length: 60 }, (_, i) => {
-    const a = (i * 6 - 90) * Math.PI / 180, r0 = i % 5 === 0 ? 94.5 : 96, r1 = 99
-    return `<line x1="${(100 + r0 * Math.cos(a)).toFixed(1)}" y1="${(100 + r0 * Math.sin(a)).toFixed(1)}" x2="${(100 + r1 * Math.cos(a)).toFixed(1)}" y2="${(100 + r1 * Math.sin(a)).toFixed(1)}"/>`
-  }).join('')}</g>
-      ${bands.map(b => `<circle class="hm-track" data-pillar="${b.key}" cx="100" cy="100" r="${b.r - 5.5}"/>`).join('')}
-      ${bands.map(b => `<circle class="hm-arc" data-pillar="${b.key}" data-tone="idle" cx="100" cy="100" r="${b.r - 5.5}" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"/>`).join('')}
+  const btn = (act, label, o = {}) => `<button type="button" class="j-btn ${o.cls || ''}" data-act="${act}"${o.data ? Object.entries(o.data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('') : ''}${o.disabled ? ' disabled' : ''}${o.key ? ` data-key="${esc(o.key)}"` : ''}>${o.icon ? ic(o.icon) : ''}<span>${esc(label)}</span></button>`
+
+  // ── Status ───────────────────────────────────────────────────────────────────────
+  function pillarButton(T, key, index, open) {
+    const p = index.pillars[key]
+    return `<button type="button" class="hm-pillar" data-act="why" data-pillar="${key}" data-key="p-${key}" data-tone="${p.tone}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="hm-why">
+      ${ic(PILLAR_ICON[key])}<span>${esc(T('p_' + key))}</span><b>${p.pct == null ? esc(T('notMeasuredShort')) : p.pct}</b></button>`
+  }
+
+  /** line = JylliHomePure.scoreLine() or null. The box is 300 x 64 and stretches sideways; strokes do not. */
+  function scoreSvg(T, line) {
+    if (!line) return `<div class="hm-line-empty">${esc(T('lineEmpty'))}</div>`
+    const last = line.points[line.points.length - 1]
+    return `<svg viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <line class="hm-line-base" x1="0" y1="66" x2="300" y2="66" vector-effect="non-scaling-stroke"/>
+      <path class="hm-line-area" d="${line.area}"/>
+      <path class="hm-line-path" d="${line.path}" vector-effect="non-scaling-stroke"/>
+      ${line.marks.map(m => `<line class="hm-line-mark" x1="${m.x}" y1="67" x2="${m.x}" y2="72" vector-effect="non-scaling-stroke"/>`).join('')}
+      <line class="hm-line-cursor" x1="${last.x}" y1="0" x2="${last.x}" y2="66" vector-effect="non-scaling-stroke"/>
     </svg>`
   }
 
-  function pillarRow(T, key, index, detail) {
-    const p = index.pillars[key]
-    const val = p.pct == null ? `<span class="hm-na">${esc(T('notMeasured'))}</span>` : `<b class="hm-num">${p.pct}</b><small>/100</small>`
-    return `<li><button type="button" class="hm-pillar" data-pillar="${key}" data-tone="${p.tone}" aria-expanded="false" aria-controls="hm-why" title="${esc(T('whyOpen'))}">
-      <span class="hm-pillar-i">${ic(PILLAR_ICON[key])}</span>
-      <span class="hm-pillar-t"><span class="hm-pillar-n">${esc(T('p_' + key))}</span><span class="hm-pillar-d">${esc(detail || '')}</span></span>
-      <span class="hm-pillar-v">${val}</span>
-      <span class="hm-bar" aria-hidden="true"><i style="width:${p.pct == null ? 0 : p.pct}%"></i></span>
-    </button></li>`
-  }
-
-  function chips(T, m) {
-    const facts = (m.facts || []).map(f => {
-      if (f.k === 'ram') { const b = P().bytes(f.bytes); return b ? `<span class="hm-chip">${ic('memory')} ${esc(T('chipRam', { size: b.n + ' ' + b.u }))}</span>` : '' }
-      if (f.k === 'scanned') { const a = P().ago(f.ts, Date.now()); return a ? `<span class="hm-chip">${ic('clock')} ${esc(T('chipScanned', { ago: T(a.key, { n: a.n }) }))}</span>` : '' }
-      return ''
-    }).join('')
-    const rev = m.reversible ? `<span class="hm-chip" data-ok="1">${ic('rotate-left')} ${esc(T('reversible'))}</span>` : ''
-    return facts + rev
-  }
-
-  /** copy = { title, why } already translated. */
-  function moveCard(T, m, copy, busy) {
-    const label = T('btn_' + m.action.type)
-    return `<article class="hm-move-c" data-id="${esc(m.id)}" data-blocking="${m.blocking ? 1 : 0}"${busy ? ' aria-busy="true"' : ''}>
-      <div class="hm-eyebrow"><span class="hm-dot"></span>${esc(T(m.blocking ? 'moveFirst' : 'moveNext'))}</div>
-      <h3 class="hm-move-t">${esc(copy.title)}</h3>
-      ${copy.why ? `<p class="hm-move-w">${esc(copy.why)}</p>` : ''}
-      <div class="hm-move-m">${chips(T, m)}</div>
-      <div class="hm-move-a">
-        <button type="button" class="j-btn j-btn-primary j-btn-lg" data-act="run" data-move="${esc(m.id)}">${ic(BTN_ICON[m.action.type] || 'arrow-right')}<span>${esc(label)}</span></button>
-        <button type="button" class="j-btn j-btn-ghost" data-act="later" data-move="${esc(m.id)}">${esc(T('notNow'))}</button>
-      </div>
-    </article>`
-  }
-
-  function allClear(T, line) {
-    return `<article class="hm-move-c hm-clear">
-      <div class="hm-eyebrow"><span class="hm-dot" data-tone="ok"></span>${esc(T('clearEyebrow'))}</div>
-      <h3 class="hm-move-t">${esc(T('clearTitle'))}</h3>
-      <p class="hm-move-w">${esc(line || T('clearWhy'))}</p>
-      <div class="hm-move-a"><button type="button" class="j-btn j-btn-ghost" data-act="checkup">${ic('stethoscope')}<span>${esc(T('btn_checkup'))}</span></button><button type="button" class="j-btn j-btn-ghost" data-act="optimize">${ic('rocket')}<span>${esc(T('btn_autoOpti'))}</span></button></div>
-    </article>`
-  }
-
-  function nextRow(T, m, copy) {
-    return `<li><button type="button" class="hm-next-r" data-act="run" data-move="${esc(m.id)}">
-      <span class="hm-next-i">${ic(BTN_ICON[m.action.type] || 'arrow-right')}</span>
-      <span class="hm-next-t">${esc(copy.title)}</span>${ic('chevron-right', 'hm-next-c')}
-    </button></li>`
-  }
-
   // ── Why this number ──────────────────────────────────────────────────────────────
-  /** rows: [{ key, label, value, note }] per pillar; page.js fills the numbers from the snapshot. */
+  /** rows: { health: { items: [{ label, value, state }], extra, action }, ... }; status.js fills them from the snapshot. */
   function whyDrawer(T, index, rows, trendText) {
     const w = index.pillars
-    return `<div class="hm-why-h"><h3>${esc(T('whyTitle'))}</h3><p>${esc(T('whyLead'))}</p>
-      <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-act="why-close">${esc(T('close'))}</button></div>
+    return `<div class="hm-why-h"><div><h3>${esc(T('whyTitle'))}</h3><p>${esc(T('whyLead'))}</p></div>
+      ${btn('why-close', T('close'), { cls: 'j-btn-ghost j-btn-sm', key: 'why-close' })}</div>
       <div class="hm-why-g">${PILLARS.map(k => {
     const r = rows[k] || { items: [] }
-    return `<section class="hm-why-p" data-tone="${w[k].tone}" id="hm-why-${k}"><header>${ic(PILLAR_ICON[k])}<h4>${esc(T('p_' + k))}</h4><span class="hm-why-w">${esc(T('weight', { n: w[k].weight }))}</span></header>
-        <p class="hm-why-s">${esc(T('pd_' + k))}</p>
+    return `<section class="hm-why-p" data-tone="${w[k].tone}" id="hm-why-${k}"><header>${ic(PILLAR_ICON[k])}<h4>${esc(T('p_' + k))}</h4><span>${esc(T('weight', { n: w[k].weight }))}</span></header>
+        <p>${esc(T('pd_' + k))}</p>
         <ul>${r.items.map(i => `<li data-state="${i.state}"><span>${esc(i.label)}</span><b>${esc(i.value)}</b></li>`).join('')}</ul>
-        ${r.extra || ''}${r.action ? `<button type="button" class="j-btn j-btn-sm" data-act="${r.action.act}">${esc(r.action.label)}</button>` : ''}</section>`
+        ${r.extra || ''}${r.action ? btn(r.action.act, r.action.label, { cls: 'j-btn-sm', key: r.action.act }) : ''}</section>`
   }).join('')}</div>${trendText ? `<p class="hm-why-t">${esc(trendText)}</p>` : ''}`
   }
 
-  // ── Proof Ledger ─────────────────────────────────────────────────────────────────
-  function tile(T, id, big, unit, label, sub, tone) {
-    return `<li class="hm-tile" data-tile="${id}" data-tone="${tone || 'ok'}"><span class="hm-tile-l">${esc(label)}</span>
-      <span class="hm-tile-v"><b class="hm-num">${esc(big)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>${sub ? `<span class="hm-tile-s">${esc(sub)}</span>` : ''}</li>`
-  }
-
-  function ledger(T, L, now, canUndo) {
-    const t = L.tiles, p = P(), tiles = []
-    if (t.boot) {
-      const s = p.seconds(t.boot.deltaMs)
-      tiles.push(tile(T, 'boot', (t.boot.faster ? '−' : '+') + s, 's', T(t.boot.faster ? 'tileBootFaster' : 'tileBootSlower'), T('tileBootSub', { a: p.seconds(t.boot.beforeMs), b: p.seconds(t.boot.afterMs) }), t.boot.faster ? 'ok' : 'warn'))
-    }
-    if (t.reclaimed) {
-      const b = p.bytes(t.reclaimed.bytes)
-      tiles.push(tile(T, 'reclaimed', b.n, b.u, T('tileReclaimed'), T('tileReclaimedSub', { n: t.reclaimed.runs }), 'ok'))
-    }
-    if (t.removed) {
-      const n = t.removed.startup + t.removed.tasks + t.removed.apps
-      tiles.push(tile(T, 'removed', String(n), '', T('tileRemoved'), T('tileRemovedSub', { s: t.removed.startup, k: t.removed.tasks, a: t.removed.apps }), 'ok'))
-    }
-    if (t.tweaks) {
-      tiles.push(tile(T, 'tweaks', String(t.tweaks.holding), '', T('tileTweaks'), t.tweaks.drifted ? T('tileTweaksDrift', { n: t.tweaks.drifted }) : T(t.tweaks.checked ? 'tileTweaksSub' : 'tileTweaksUnchecked', { n: t.tweaks.inPlace }), t.tweaks.drifted ? 'warn' : t.tweaks.checked ? 'ok' : 'idle'))
-    }
-    if (t.tuner) {
-      const x = t.tuner.best
-      tiles.push(tile(T, 'tuner', String(t.tuner.kept), '', T('tileTuner'), T('tileTuner_' + x.kind, { game: x.game, pct: x.pct }), 'ok'))
-    }
-    const w = L.week
-    const week = w.batches ? `<p class="hm-week">${ic('calendar-week')} ${esc(T('weekLine', { b: w.batches, c: w.changes }))}${w.undone ? ' · ' + esc(T('weekUndone', { n: w.undone })) : ''}${w.failed ? ' · ' + esc(T('weekFailed', { n: w.failed })) : ''}</p>` : ''
-    const undo = canUndo ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" data-act="undo-last">${ic('rotate-left')}<span>${esc(T('undoLast'))}</span></button>` : ''
-    if (!tiles.length && !week) return ''
-    return `<ul class="hm-tiles">${tiles.join('')}</ul><div class="hm-ledger-f">${week}${undo}</div>`
-  }
-
-  function ledgerEmpty(T) {
-    return `<div class="hm-empty">${ic('flask-vial')}<div><b>${esc(T('proofEmptyT'))}</b><p>${esc(T('proofEmptyB'))}</p></div></div>`
-  }
-
-  // ── Subsystem grades: a compact list inside the Health column of the Why drawer (they are what Health is made of) ──
   function gradesMini(T, g, takenText) {
     return `<div class="hm-gm"><div class="hm-gm-h"><span>${esc(T('gradesTitle'))}</span><span>${esc(takenText || '')}</span></div>
-      <ul class="hm-gm-l">${SUBS.map(s => {
+      <ul>${SUBS.map(s => {
       const v = g && typeof g[s] === 'number' ? g[s] : null
-      return `<li data-tone="${P().tone(v)}"><span>${esc(T('sub_' + s))}</span><b class="hm-num">${v == null ? '–' : v}</b><span class="hm-bar" aria-hidden="true"><i style="width:${v == null ? 0 : v}%"></i></span></li>`
+      return `<li data-tone="${P().tone(v)}"><span>${esc(T('sub_' + s))}</span><b>${v == null ? '–' : v}</b><span class="hm-bar" aria-hidden="true"><i style="width:${v == null ? 0 : v}%"></i></span></li>`
     }).join('')}</ul></div>`
   }
 
-  // ── Timeline ─────────────────────────────────────────────────────────────────────
+  // ── Catch up ─────────────────────────────────────────────────────────────────────
+  /** A step still to be chosen. s = { id, effect, block, title, why, checked, names? } */
+  function stepRow(T, s) {
+    const id = 'hm-step-' + s.id
+    const names = s.names && s.names.length ? `<details class="hm-names"><summary>${esc(T('cuShowNames'))}</summary><ul>${s.names.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''
+    const block = s.block === 'admin' ? `<span class="hm-row-block">${ic('lock')} ${esc(T('cuNeedsAdmin'))}</span>` : ''
+    return `<li class="hm-row" data-step="${s.id}" data-off="${s.block || !s.checked ? 1 : 0}">
+      <label class="hm-hit"><input type="checkbox" id="${id}" class="hm-check" data-act="tick" data-step="${s.id}" data-key="${id}"${s.checked && !s.block ? ' checked' : ''}${s.block ? ' disabled' : ''}></label>
+      <span class="hm-row-i">${ic(STEP_ICON[s.id])}</span>
+      <div class="hm-row-t"><label for="${id}">${esc(s.title)}</label><span>${esc(s.why)}</span>${block}${names}</div>
+      <span class="hm-tag" data-effect="${s.effect}">${esc(T('fx_' + s.effect))}</span></li>`
+  }
+
+  /** A step of a run, while it happens and afterwards. */
+  function runRow(T, r) {
+    return `<li class="hm-row" data-status="${r.status}"${STATUS_TONE[r.status] ? ` data-tone="${STATUS_TONE[r.status]}"` : ''}>
+      <span class="hm-row-s">${ic(STATUS_ICON[r.status] || 'circle')}</span>
+      <span class="hm-row-i">${ic(STEP_ICON[r.id])}</span>
+      <div class="hm-row-t"><b>${esc(r.title)}</b><span>${esc(r.text)}</span>${r.pct != null ? `<span class="hm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.pct}"><i style="width:${r.pct}%"></i></span>` : ''}</div>
+      ${r.action || ''}</li>`
+  }
+
+  /** A move that needs the user's own choice. m = { id, title, why, label, icon, blocking, choosing } */
+  function needRow(T, m) {
+    const later = m.choosing
+      ? `${btn('later', T('later3'), { cls: 'j-btn-sm', data: { move: m.id, days: 3 }, key: 'l3-' + m.id })}${btn('later', T('later30'), { cls: 'j-btn-sm', data: { move: m.id, days: 30 }, key: 'l30-' + m.id })}${btn('later-cancel', T('cancel'), { cls: 'j-btn-ghost j-btn-sm', key: 'lc-' + m.id })}`
+      : `${btn('run-move', m.label, { cls: 'j-btn-sm', data: { move: m.id }, key: 'm-' + m.id })}${btn('later-ask', T('notNow'), { cls: 'j-btn-ghost j-btn-sm', data: { move: m.id }, key: 'la-' + m.id })}`
+    return `<li class="hm-row hm-need"${m.blocking ? ' data-tone="danger"' : ''}>
+      <span class="hm-row-i">${ic(BTN_ICON[m.icon] || 'arrow-right')}</span>
+      <div class="hm-row-t"><b>${esc(m.title)}</b>${m.why ? `<span>${esc(m.why)}</span>` : ''}</div>
+      <div class="hm-row-a">${later}</div></li>`
+  }
+
+  // ── Play ─────────────────────────────────────────────────────────────────────────
+  /** g = a lib/home/play.js row plus { when, fps, hue } texts. */
+  function gameCard(T, g, o) {
+    const spark = g.trend.length > 1 ? (() => {
+      const max = Math.max(...g.trend) || 1
+      return `<svg class="hm-spark" viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><path d="${P().spark(g.trend.map(v => (v / max) * 100), 60, 20)}" vector-effect="non-scaling-stroke"/></svg>`
+    })() : ''
+    return `<li class="hm-game" data-game="${esc(g.id)}"${g.running ? ' data-running="1"' : ''}>
+      <div class="hm-cover" style="--gh:${g.hue}" data-cover="${esc(g.id)}" aria-hidden="true"><span>${esc(g.name.slice(0, 2))}</span></div>
+      <div class="hm-game-t"><b title="${esc(g.name)}">${g.fav ? ic('star', 'hm-fav') : ''}${esc(g.name)}</b><span>${esc(g.running ? T('playRunning') : g.when)}</span><span class="hm-fps">${esc(g.fps)}</span></div>
+      ${spark}
+      <div class="hm-game-a">
+        ${g.canLaunch && !g.running ? btn('launch', o.starting === g.id ? T('playStarting') : T('playLaunch'), { cls: 'j-btn-sm', icon: 'play', data: { game: g.id }, key: 'go-' + g.id, disabled: o.starting === g.id }) : ''}
+        ${btn('game', T('playDetails'), { cls: 'j-btn-sm j-btn-ghost', data: { game: g.id }, key: 'gd-' + g.id })}
+        ${o.premium && g.canLaunch && !g.running ? `<button type="button" class="j-btn j-btn-sm j-btn-ghost j-btn-icon" data-act="compete" data-game="${esc(g.id)}" data-key="gc-${esc(g.id)}" title="${esc(T('playCompete'))}" aria-label="${esc(T('playCompete') + ': ' + g.name)}">${ic('trophy')}</button>` : ''}
+      </div></li>`
+  }
+
+  // ── Right now ────────────────────────────────────────────────────────────────────
+  function vital(T, v) {
+    return `<li class="hm-vital" data-vital="${v.id}"><span class="hm-vital-l">${esc(T('v_' + v.id))}</span><b data-v>${esc(T('noReading'))}</b><svg viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><path data-spark d="" vector-effect="non-scaling-stroke"/></svg></li>`
+  }
+
   const TL_TABS = ['cpu', 'gpu', 'ram', 'disk', 'net']
   const TL_WINS = ['1m', '10m', '7d']
   function timelineHead(T) {
     return `<div class="hm-tl-bar"><div class="hm-tabs" role="tablist" aria-label="${esc(T('trTitle'))}">${TL_TABS.map(id => `<button type="button" role="tab" class="hm-tab" data-act="tl-tab" data-tab="${id}" aria-selected="false">
-        <span class="hm-tab-n">${esc(T('trTab_' + id))}</span><span class="hm-tab-v hm-num" data-tab-v="${id}">–</span><span class="hm-tab-s hm-num" data-tab-s="${id}"></span></button>`).join('')}</div>
+        <span class="hm-tab-n">${esc(T('trTab_' + id))}</span><span class="hm-tab-v" data-tab-v="${id}">–</span><span class="hm-tab-s" data-tab-s="${id}"></span></button>`).join('')}</div>
       <div class="hm-seg" role="group" aria-label="${esc(T('trTitle'))}">${TL_WINS.map(w => `<button type="button" class="hm-seg-b" data-act="tl-win" data-win="${w}" aria-pressed="false">${esc(T('trWin_' + w))}</button>`).join('')}</div></div>`
   }
 
-  // ── Quick actions ────────────────────────────────────────────────────────────────
-  function dock(T, isAdmin) {   // borderless chips; the page adds the Ctrl K hint
-    const b = (act, icon, label, extra) => `<button type="button" class="hm-dock-b" data-act="${act}"${extra || ''}>${ic(icon)}<span>${esc(label)}</span></button>`
+  // ── Recent changes ───────────────────────────────────────────────────────────────
+  function tile(id, big, unit, label, sub, tone) {
+    return `<li class="hm-tile" data-tile="${id}" data-tone="${tone || 'ok'}"><span class="hm-tile-l">${esc(label)}</span>
+      <span class="hm-tile-v"><b>${esc(big)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>${sub ? `<span class="hm-tile-s">${esc(sub)}</span>` : ''}</li>`
+  }
+
+  function ledger(T, L, canUndo) {
+    const t = L.tiles, p = P(), tiles = []
+    if (t.boot) {
+      const s = p.seconds(t.boot.deltaMs)
+      tiles.push(tile('boot', (t.boot.faster ? '−' : '+') + s, 's', T(t.boot.faster ? 'tileBootFaster' : 'tileBootSlower'), T('tileBootSub', { a: p.seconds(t.boot.beforeMs), b: p.seconds(t.boot.afterMs) }), t.boot.faster ? 'ok' : 'warn'))
+    }
+    if (t.reclaimed) {
+      const b = p.bytes(t.reclaimed.bytes)
+      tiles.push(tile('reclaimed', b.n, b.u, T('tileReclaimed'), T('tileReclaimedSub', { n: t.reclaimed.runs }), 'ok'))
+    }
+    if (t.removed) {
+      const n = t.removed.startup + t.removed.tasks + t.removed.apps
+      tiles.push(tile('removed', String(n), '', T('tileRemoved'), T('tileRemovedSub', { s: t.removed.startup, k: t.removed.tasks, a: t.removed.apps }), 'ok'))
+    }
+    if (t.tweaks) {
+      tiles.push(tile('tweaks', String(t.tweaks.holding), '', T('tileTweaks'), t.tweaks.drifted ? T('tileTweaksDrift', { n: t.tweaks.drifted }) : T(t.tweaks.checked ? 'tileTweaksSub' : 'tileTweaksUnchecked', { n: t.tweaks.inPlace }), t.tweaks.drifted ? 'warn' : t.tweaks.checked ? 'ok' : 'idle'))
+    }
+    if (t.tuner) {
+      const x = t.tuner.best
+      tiles.push(tile('tuner', String(t.tuner.kept), '', T('tileTuner'), T('tileTuner_' + x.kind, { game: x.game, pct: x.pct }), 'ok'))
+    }
+    const w = L.week
+    const week = w.batches ? `<p class="hm-week">${ic('clock')} ${esc(T('weekLine', { b: w.batches, c: w.changes }))}${w.undone ? ' · ' + esc(T('weekUndone', { n: w.undone })) : ''}${w.failed ? ' · ' + esc(T('weekFailed', { n: w.failed })) : ''}</p>` : ''
+    const undo = canUndo ? btn('undo-last', T('undoLast'), { cls: 'j-btn-ghost j-btn-sm', icon: 'rotate-left', key: 'undo-last' }) : ''
+    if (!tiles.length && !week) return ''
+    return `${tiles.length ? `<ul class="hm-tiles">${tiles.join('')}</ul>` : ''}<div class="hm-ledger-f">${week}${undo}</div>`
+  }
+
+  function empty(icon, title, body) {
+    return `<div class="hm-empty">${ic(icon)}<div><b>${esc(title)}</b><p>${esc(body)}</p></div></div>`
+  }
+
+  function dock(T, isAdmin) {
+    const b = (act, icon, label, extra) => `<button type="button" class="j-btn j-btn-sm hm-dock-b" data-act="${act}" data-key="d-${act}"${extra || ''}>${ic(icon)}<span>${esc(label)}</span></button>`
     return [
-      b('dns', 'trash', T('dockDns')), b('temp', 'broom', T('dockTemp')), b('ram', 'memory', T('dockRam'), ' id="btn-ram-clean"'),
-      b('games', 'gamepad', T('dockGames')), b('fivem', 'car-side', T('dockFivem')), b('specs', 'arrows-rotate', T('dockSpecs')),
-      isAdmin === false ? b('admin', 'lock', T('dockAdmin'), ' id="btn-relaunch-admin" data-urgent="1"') : '',
+      b('rp', 'shield-halved', T('btn_restore')), b('ram', 'memory', T('dockRam'), ' id="btn-ram-clean"'), b('dns', 'trash', T('dockDns')), b('temp', 'broom', T('dockTemp')),
+      b('specs', 'arrows-rotate', T('dockSpecs')), isAdmin === false ? b('admin', 'lock', T('dockAdmin'), ' id="btn-relaunch-admin" data-urgent="1"') : '',
     ].join('')
   }
 
-  root.JylliHomeViews = { esc, ic, SUBS, PILLARS, dialSvg, pillarRow, moveCard, allClear, nextRow, whyDrawer, ledger, ledgerEmpty, gradesMini, timelineHead, TL_TABS, TL_WINS, dock, chips }
+  root.JylliHomeViews = { esc, ic, btn, SUBS, PILLARS, SINCE_ICON, pillarButton, scoreSvg, whyDrawer, gradesMini, stepRow, runRow, needRow, gameCard, vital, timelineHead, TL_TABS, TL_WINS, ledger, empty, dock }
 })(typeof window !== 'undefined' ? window : globalThis)

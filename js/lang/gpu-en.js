@@ -440,6 +440,7 @@ LANG.en.gpu2 = {
   // findings
   fT_no_driver: 'No graphics driver is installed', fS_no_driver: '{name} is the basic Windows driver. It cannot use the card\'s speed, and most graphics settings do nothing. Install the maker\'s driver.',
   fT_driver_old: 'The graphics driver is {months} months old', fS_driver_old: 'Its build date is {days} days back. New games often need a newer driver. Update it from the maker, not from a third-party tool.',
+  fT_display_on_igpu: 'The main monitor is plugged into the motherboard', fS_display_on_igpu: 'The main monitor is driven by {adapter}, not by {name}. Every frame then has to be copied between the two, which costs speed. Move the monitor\'s cable to a port on the graphics card. If you did this on purpose, leave it.',
   fT_refresh_below_max: 'A monitor runs below its best refresh rate', fS_refresh_below_max: '{monitor} runs at {cur} Hz but can do {max} Hz at this resolution. A higher rate makes everything feel smoother. Change it under Monitors.',
   fT_link_limited: 'The monitor can do more than the connection allows', fS_link_limited: '{monitor} reports up to {max} Hz in its own data, but Windows offers {cur} Hz. A cable, port or monitor setting is the usual cause.',
   fT_rebar_off: 'Resizable BAR is off', fS_rebar_off: 'It lets the CPU use all of the card\'s memory at once and helps in some games. It is a firmware setting: enable Above 4G Decoding and Resizable BAR in the BIOS.',

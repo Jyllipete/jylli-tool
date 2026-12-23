@@ -1,17 +1,19 @@
 'use strict'
-// Preview fixtures for Home: the REAL lib/home service (index maths, facts, Proof Ledger) on a synthetic PC, so the page shows real engine output.
-// --hm-state attention (default: stale restore point, drift, open findings) | healthy (all clear, full ledger) | first (nothing measured yet) | fail (snapshot fails)
+// Preview fixtures for Home: the REAL lib/home service and Catch up runner (index maths, facts, queue, receipts) on a synthetic PC.
+// --hm-state attention (default: stale restore point, changed-back settings, open findings) | healthy (all clear) | first (nothing measured yet)
+//            noadmin | game (a game is running) | runfail (the restore point cannot be made) | slowrun (long steps, to try Stop) | nogames | fail
 const Home = require('../../lib/home')
 
 const H = 3600000, DAY = 24 * H
 const MB = 1048576, GB = 1073741824
+const wait = ms => new Promise(r => setTimeout(r, ms))
 
 function world(state) {
   const now = Date.now()
   const first = state === 'first', healthy = state === 'healthy'
   const finding = (id, severity, penalty) => ({ id, subsystem: 'storage', severity, penalty, vars: {} })
   const report = first ? null : {
-    score: healthy ? 91 : 72, takenAt: now - (healthy ? 2 * H : 3 * DAY), tone: healthy ? 'ok' : 'warn', stats: { findings: healthy ? 1 : 4, urgent: healthy ? 0 : 1 },
+    score: healthy ? 91 : 72, takenAt: now - (healthy ? 2 * H : 20 * DAY), tone: healthy ? 'ok' : 'warn', stats: { findings: healthy ? 1 : 4, urgent: healthy ? 0 : 1 },
     grades: healthy ? { stability: 98, storage: 92, memory: 95, cpu: 97, gpu: 90, drivers: 84, windows: 88, security: 93, network: 96, config: 81 }
       : { stability: 90, storage: 58, memory: 88, cpu: 94, gpu: 86, drivers: 71, windows: 64, security: 79, network: 91, config: 47 },
     findings: healthy ? [finding('low-1', 'low', 3)] : [finding('ssd-wear', 'high', 34), finding('drivers-old', 'medium', 12), finding('pending-reboot', 'low', 4), finding('config-x', 'low', 3)],
@@ -30,36 +32,97 @@ function world(state) {
     ...(healthy ? [{ id: 21, batchId: 'b-home-4', ts: now - 3 * DAY, via: 'manual', result: 'ok', action: 'apply', control: 'debloat:app:Microsoft.YourPhone', changes: [{}] }, { id: 22, batchId: 'b-home-4', ts: now - 3 * DAY, via: 'manual', result: 'ok', action: 'apply', control: 'debloat:app:Microsoft.BingNews', changes: [{}] }] : []),
     { id: 14, batchId: 'b-home-3', ts: now - 4 * DAY, via: 'manual', result: 'ok', action: 'apply', tweakId: 'disable-netbios', changes: [{}], undoneBy: 'u1' },
   ]
-  return { now, report, settings, map: first ? null : map, journal, healthy, first }
+  const sess = (gameId, name, ago, min, avg, low) => ({ id: 's' + Math.round(ago), game: { id: gameId, name }, startedAt: now - ago, durationSec: min * 60, summary: { frames: avg * min * 60, avgFps: avg, low1Fps: low } })
+  const sessions = first ? [] : [
+    sess('steam:730', 'Counter-Strike 2', 3 * H, 52, 312, 198), sess('steam:730', 'Counter-Strike 2', 2 * DAY, 41, 305, 191), sess('steam:730', 'Counter-Strike 2', 4 * DAY, 60, 334, 221), sess('steam:730', 'Counter-Strike 2', 6 * DAY, 33, 329, 216),
+    sess('fivem', 'FiveM', 5 * H, 96, 118, 74), sess('fivem', 'FiveM', 3 * DAY, 130, 109, 68),
+    sess('valorant', 'Valorant', 9 * DAY, 42, 238, 171),
+  ]
+  const games = [
+    { id: 'steam:730', name: 'Counter-Strike 2', source: 'steam' }, { id: 'fivem', name: 'FiveM', source: 'fivem' }, { id: 'valorant', name: 'Valorant', source: 'riot' },
+    { id: 'steam:1172470', name: 'Apex Legends', source: 'steam' }, { id: 'epic:Fortnite', name: 'Fortnite', source: 'epic' }, { id: 'steam:271590', name: 'Grand Theft Auto V', source: 'steam' }, { id: 'steam:252490', name: 'Rust', source: 'steam' },
+  ]
+  return {
+    state, now, report, settings, map: first ? null : map, journal, healthy, first, sessions, games,
+    restoreAt: first ? null : now - (healthy ? DAY : 12 * DAY), cleanupBytes: first ? 0 : healthy ? 90 * MB : 4.2 * GB,
+    reverted: healthy || first ? [] : ['disable-fso', 'gpu-hwsch'], admin: state !== 'noadmin', game: state === 'game' ? { running: true, name: 'Counter-Strike 2' } : null,
+  }
 }
 
 const insts = new Map()
 function svc(ctx) {
-  const key = ctx.hm || 'attention'
+  const key = (ctx.hm || 'attention') + (ctx.lang === 'fi' ? ':fi' : '')
   let o = insts.get(key)
   if (o) return o
-  const w = world(key)
-  let disk = null
+  const state = ctx.hm || 'attention'
+  const w = world(state)
+  const past = w.first ? [] : Array.from({ length: 34 }, (_, i) => {
+    const ago = 34 - i, v = w.healthy ? 72 + Math.round(i * 0.55 + 3 * Math.sin(i / 2)) : 61 + (i < 12 ? i : i < 22 ? 12 + Math.round((i - 12) / 2) : 17 - Math.round((i - 22) / 3))
+    return { ts: w.now - ago * DAY, score: Math.min(96, v), h: null, t: null, p: null }
+  })
+  let disk = w.first ? null : { history: past, visit: { seenAt: w.now - 20 * H, since: null }, env: { driver: '32.0.15.6614', build: '10.0.26300.1' } }
   const service = Home.create({
     now: () => Date.now(),
     state: { read: () => disk, write: v => { disk = JSON.parse(JSON.stringify(v)) } },
     settings: () => w.settings,
     applicability: () => w.map,
-    restore: () => ({ newestAt: w.first ? null : Date.now() - (w.healthy ? 1 * DAY : 12 * DAY), lastCreatedAt: null }),
+    restore: () => ({ newestAt: w.restoreAt, lastCreatedAt: null }),
     diagCached: () => ({ report: w.report }),
-    isAdmin: () => w.healthy || w.first ? true : false,
+    isAdmin: () => w.admin,
     cleanupHistory: () => (w.first ? [] : [{ ts: Date.now() - 6 * DAY, freedBytes: 3.4 * GB, itemCount: 12 }, { ts: Date.now() - 41 * DAY, freedBytes: 1.1 * GB, itemCount: 7 }]),
-    cleanupScans: () => (w.first ? [] : [{ ts: Date.now() - 2 * H, sizes: { 'clean-temp': w.healthy ? 90 * MB : 4.2 * GB } }]),
+    cleanupScans: () => (w.first ? [] : [{ ts: Date.now() - 2 * H, sizes: { 'clean-temp': w.cleanupBytes } }]),
     cleanupLane: () => 'safe',
-    regressions: () => (w.healthy || w.first ? [] : [{ gameId: 'cs2', name: 'Counter-Strike 2', since: Date.now() - 4 * DAY, sessions: { before: 5, after: 4 }, changed: ['driver'], drops: [{ metric: 'low1', pct: -11.4 }] }]),
+    regressions: () => (w.healthy || w.first ? [] : [{ gameId: 'cs2', name: 'Counter-Strike 2', since: Date.now() - 10 * H, sessions: { before: 5, after: 4 }, changed: ['driver'], drops: [{ metric: 'low1', pct: -11.4 }] }]),
     tunerGames: () => (w.healthy ? [{ name: 'FiveM', levers: [{ lever: 'powerplan', verdict: 'keep', avgPct: 3.1, lowPct: 4.4, latPct: null }] }] : []),
     debloatSummary: () => (w.first ? null : { count: w.healthy ? 14 : 3, safe: w.healthy ? 0 : 42, safeRam: 640 * MB, ts: Date.now() - 5 * DAY, ram: 900 * MB, disk: null }),
     journal: () => w.journal,
-    game: () => null,
-    driftCheck: async () => ({ checked: 6, reverted: w.healthy ? [] : ['disable-fso', 'gpu-hwsch'] }),
+    game: () => w.game,
+    driftCheck: async () => ({ checked: 6, reverted: w.reverted.slice() }),
+    env: async () => ({ driver: w.healthy ? '32.0.15.6614' : '32.0.16.2147', build: '10.0.26300.1' }),
+    sessions: () => w.sessions,
+    checks: async () => (w.healthy || w.first ? { igpuDisplay: null } : { igpuDisplay: { monitor: 'MAG 244F', adapter: 'AMD Radeon(TM) Graphics' } }),
   })
-  o = { service, w }
-  if (!w.healthy && !w.first) service.drift()
+
+  let stopped = false, send = () => {}
+  let runDisk = null
+  const slow = state === 'slowrun' ? 5 : 1
+  const steps = async (n, onProgress, ms) => { for (let i = 1; i <= n; i++) { if (stopped) return false; await wait(ms * slow); onProgress({ done: i, total: n }) } return true }
+  const plan = async () => {
+    const snap = await service.snapshot()
+    const snooze = w.settings.homeSnooze || {}
+    const moves = Home.moves.rank({ ...snap.facts, now: Date.now(), dismissed: Object.keys(snooze).filter(id => snooze[id] > Date.now()) }).all
+    return Home.queue.plan({ moves, facts: snap.facts })
+  }
+  const runner = Home.runner.create({
+    state: { read: () => runDisk, write: v => { runDisk = JSON.parse(JSON.stringify(v)) } },
+    emit: run => send('onHome2RunProgress', run),
+    plan, game: () => !!w.game,
+    restorePoint: async () => { await wait(900 * slow); if (state === 'runfail') return { ok: false, code: 'protection_off' }; w.restoreAt = Date.now(); return { ok: true } },
+    checkup: async onProgress => {
+      stopped = false
+      if (!(await steps(14, onProgress, 110))) return { ok: false, aborted: true }
+      w.report = { ...(w.report || { grades: {}, stats: {}, tone: 'ok' }), score: 79, takenAt: Date.now(), findings: [finding('drivers-old', 'medium', 12), finding('config-x', 'low', 3)], stats: { findings: 2, urgent: 0 } }
+      return { ok: true, report: w.report }
+    },
+    stopCheckup: () => { stopped = true },
+    drift: () => service.drift(),
+    applyTweaks: async ids => {
+      await wait(1100 * slow)
+      w.reverted = w.reverted.filter(x => !ids.includes(x))
+      return { ok: true, batchId: 'b-run-1', items: ids.map(id => ({ id, status: 'ok' })) }
+    },
+    cleanup: async onProgress => {
+      stopped = false
+      const done = await steps(8, onProgress, 160)
+      const bytes = done ? w.cleanupBytes : w.cleanupBytes * 0.4
+      w.cleanupBytes = done ? 0 : w.cleanupBytes - bytes
+      return { ok: true, receipt: { total: bytes, aborted: !done, rows: Array.from({ length: 8 }, (_, i) => ({ id: 'c' + i })) }, skipped: 2 }
+    },
+    stopCleanup: () => { stopped = true },
+  })
+  const finding = (id, severity, penalty) => ({ id, subsystem: 'storage', severity, penalty, vars: {} })
+  o = { service, runner, w, plan, setSend: f => { send = f } }
+  o.ready = w.reverted.length ? service.drift() : Promise.resolve()
   if (w.healthy) service.noteVerify({ rebooted: true, boot: { beforeMs: 41800, afterMs: 29600 }, runAt: Date.now() - 2 * DAY })
   insts.set(key, o)
   return o
@@ -98,11 +161,23 @@ async function handle(name, args, sender, ctx) {
   const st = ctx.hm || 'attention'
   if (/^home2/.test(name)) {
     if (st === 'fail') return { ok: false, error: 'snapshot-failed' }
-    const { service } = svc(ctx)
+    const o = svc(ctx)
+    const { service, runner, w, plan } = o
+    await o.ready
+    o.setSend((n, d) => { try { sender.send('mock-event', n, d) } catch {} })
     if (name === 'home2Cached') return service.cached()
     if (name === 'home2Snapshot') return service.snapshot()
     if (name === 'home2Drift') return service.drift()
     if (name === 'home2Legacy') return { ok: true }
+    if (name === 'home2Plan') return { ok: true, plan: await plan(), run: runner.status() }
+    if (name === 'home2Run') return runner.start(args[0])
+    if (name === 'home2Stop') return runner.stop()
+    if (name === 'home2RunStatus') return { ok: true, ...runner.status() }
+    if (name === 'home2Visit') return service.visit(false)
+    if (name === 'home2Games') {
+      const b = { games: st === 'nogames' ? [] : w.first ? w.games.slice(0, 2) : w.games, stats: require('../../lib/games/stats').byGame(w.games.map(g => ({ id: g.id })), w.sessions), fav: w.first ? [] : ['fivem'], lastPlayed: {} }
+      return { ok: true, premium: ctx.premium !== false, ...Home.play.pick({ ...b, running: w.game ? ['steam:730'] : [], canLaunch: g => g.source !== 'riot' }) }
+    }
   }
   if (!ctx.hm) return undefined            // the other mocks only change when a Home state is asked for
   const { w } = svc(ctx)

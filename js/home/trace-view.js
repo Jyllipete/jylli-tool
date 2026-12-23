@@ -193,28 +193,38 @@
       return Math.abs(best.t - t) <= 2500 ? best.v : null
     }
 
+    // reading custom properties forces a style calculation, so the colours are read once per theme
+    function colours() {
+      const h = document.documentElement, key = h.dataset.theme + '/' + h.dataset.scheme
+      if (S.colourKey === key && S.colours) return S.colours
+      S.colourKey = key
+      S.colours = {
+        line: css(canvas, '--hairline', 'rgba(255,255,255,.08)'), text: css(canvas, '--c-text-tertiary', '#888'), text1: css(canvas, '--c-text-primary', '#fff'),
+        accent: css(canvas, '--j-accent', 'rgb(139,124,246)'), rgb: css(canvas, '--c-accent-rgb', '139,124,246'), warn: css(canvas, '--j-warn', 'rgb(245,165,36)'),
+        ok: css(canvas, '--j-ok', 'rgb(74,222,128)'), info: css(canvas, '--j-info', 'rgb(96,165,250)'), surface: css(canvas, '--j-layer', 'rgb(17,17,17)'), font: css(canvas, '--font', 'sans-serif'),
+      }
+      return S.colours
+    }
+
     function draw() {
       if (S.dead || !S.tab) return
       S.dirty = false
       const g = canvas.getContext('2d')
       g.clearRect(0, 0, S.w, S.h)
       const L = S.lay = layout()
-      const c = {
-        line: css(canvas, '--hairline', 'rgba(255,255,255,.08)'), text: css(canvas, '--c-text-tertiary', '#888'), text1: css(canvas, '--c-text-primary', '#fff'),
-        accent: css(canvas, '--j-accent', 'rgb(139,124,246)'), rgb: css(canvas, '--c-accent-rgb', '139,124,246'), warn: css(canvas, '--j-warn', 'rgb(245,165,36)'),
-        ok: css(canvas, '--j-ok', 'rgb(74,222,128)'), info: css(canvas, '--j-info', 'rgb(96,165,250)'), surface: css(canvas, '--j-layer', 'rgb(17,17,17)'), font: css(canvas, '--font', 'sans-serif'),
-      }
+      const c = colours()
       drawGrid(g, L, c)
       if (S.win === '7d') draw7d(g, L, c); else drawLive(g, L, c)
       drawPins(g, L, c)
       drawCross(g, L, c)
     }
 
-    // 4 fps, the fastest the readings arrive; only while on screen and something changed (hover draws at once)
-    S.timer = setInterval(() => {
-      if (S.dead || document.hidden || !canvas.isConnected) return
-      if (S.dirty || (S.win !== '7d' && S.tab)) draw()
-    }, 250)
+    // Drawn only when something changed (a new sample, another tab, a resize) and only while it is on screen. No timer of its own.
+    function invalidate() {
+      S.dirty = true
+      if (S.pending || S.dead) return
+      S.pending = requestAnimationFrame(() => { S.pending = 0; if (!S.dead && !document.hidden && canvas.offsetParent) draw() })
+    }
 
     // ── pointer / keyboard ──
     const frac = e => { const r = canvas.getBoundingClientRect(), L = S.lay || layout(); return Math.max(0, Math.min(1, (e.clientX - r.left - L.left) / Math.max(1, L.pw))) }
@@ -240,19 +250,19 @@
     })
     function release() { S.pinned = false; S.x = null; S.dirty = true; draw(); report() }
 
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(size) }) : null
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(() => { size(); if (!S.dead) draw() }) }) : null   // resizing clears the canvas
     if (ro) ro.observe(host)
     size()
     return {
       setTab(tab) { S.tab = tab; S.x = null; S.pinned = false; S.dirty = true; draw(); report() },
       setWindow(id) { S.win = id; S.x = null; S.pinned = false; S.dirty = true; draw(); report() },
-      setRings(r) { S.rings = r; S.dirty = true },
-      setStrip(st) { S.strip = st; S.dirty = true },
-      setBand(b) { S.band = b; S.dirty = true },
-      setPins(p) { S.pins = p || []; S.dirty = true },
-      invalidate() { S.dirty = true },
+      setRings(r) { S.rings = r; invalidate() },
+      setStrip(st) { S.strip = st; invalidate() },
+      setBand(b) { S.band = b; invalidate() },
+      setPins(p) { S.pins = p || []; invalidate() },
+      invalidate,
       release,
-      destroy() { S.dead = true; clearInterval(S.timer); if (ro) ro.disconnect(); cancelAnimationFrame(S.raf); canvas.remove() },
+      destroy() { S.dead = true; cancelAnimationFrame(S.pending); if (ro) ro.disconnect(); cancelAnimationFrame(S.raf); canvas.remove() },
     }
   }
   root.JylliHomeTraceView = { mount }

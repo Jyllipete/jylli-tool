@@ -90,3 +90,10 @@ test('recover() undoes every step after a crash and clears the marker', async ()
   assert.strictEqual(r.saved['compete-active'], undefined)
   assert.deepStrictEqual(await r.svc.recover(), { ok: true, recovered: false })
 })
+
+test('a store link becomes a shortcut file for Explorer, and nothing but a link gets in', () => {
+  const { urlFile } = require('../lib/compete/launch')
+  assert.strictEqual(urlFile('steam://rungameid/322170'), '[InternetShortcut]\r\nURL=steam://rungameid/322170\r\n')
+  assert.ok(urlFile('com.epicgames.launcher://apps/x?action=launch&silent=true').includes('&silent=true'))
+  for (const bad of ['', 'C:\\a.exe', 'steam://a b', 'steam://a\r\nIconFile=x', 'notaurl']) assert.throws(() => urlFile(bad))
+})

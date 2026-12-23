@@ -172,10 +172,25 @@
       choose(id)
       try { sec.scrollIntoView({ block: 'start', behavior: 'smooth' }) } catch {}
     }
-    return { destroy() { offs.forEach(f => { try { typeof f === 'function' && f() } catch {} }) }, select }
+    const panel = { destroy() { offs.forEach(f => { try { typeof f === 'function' && f() } catch {} }); if (mounted === panel) mounted = null }, select }
+    mounted = panel
+    return panel
   }
 
-  const api2 = { mount }
+  // Home asks for a game before the panel exists or before its game list has loaded: remember it until both are there.
+  let mounted = null, wanted = null
+  function request(id) {
+    wanted = id
+    const tryNow = left => {
+      if (wanted !== id) return
+      if (mounted) mounted.select(id)
+      if (left) setTimeout(() => tryNow(left - 1), 500)
+      else wanted = null
+    }
+    setTimeout(() => tryNow(3), 250)
+  }
+
+  const api2 = { mount, request }
   root.JylliCompetePage = api2
   if (typeof module !== 'undefined' && module.exports) module.exports = api2
 })(typeof window !== 'undefined' ? window : globalThis)

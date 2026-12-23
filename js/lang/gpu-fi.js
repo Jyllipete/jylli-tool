@@ -440,6 +440,7 @@ LANG.fi.gpu2 = {
   // findings
   fT_no_driver: 'Näytönohjaimen ajuria ei ole asennettu', fS_no_driver: '{name} on Windowsin perusajuri. Se ei hyödynnä kortin nopeutta, eikä useimmilla grafiikka-asetuksilla ole vaikutusta. Asenna valmistajan ajuri.',
   fT_driver_old: 'Näytönohjaimen ajuri on {months} kuukautta vanha', fS_driver_old: 'Sen koontipäivä on {days} päivän takana. Uudet pelit tarvitsevat usein uudemman ajurin. Päivitä se valmistajalta, älä kolmannen osapuolen työkalulla.',
+  fT_display_on_igpu: 'Päänäyttö on kiinni emolevyssä', fS_display_on_igpu: 'Päänäyttöä ohjaa {adapter} eikä {name}. Jokainen kuva on silloin kopioitava näiden välillä, mikä syö nopeutta. Siirrä näytön johto näytönohjaimen liittimeen. Jos teit näin tarkoituksella, anna olla.',
   fT_refresh_below_max: 'Näyttö toimii parasta virkistystaajuuttaan hitaammin', fS_refresh_below_max: '{monitor} toimii {cur} Hz:llä mutta osaa {max} Hz tällä tarkkuudella. Korkeampi taajuus tekee kaikesta sulavamman. Vaihda se Näytöt-näkymässä.',
   fT_link_limited: 'Näyttö osaa enemmän kuin yhteys sallii', fS_link_limited: '{monitor} ilmoittaa omissa tiedoissaan jopa {max} Hz, mutta Windows tarjoaa {cur} Hz. Yleensä syynä on kaapeli, liitin tai näytön asetus.',
   fT_rebar_off: 'Resizable BAR on pois päältä', fS_rebar_off: 'Sen avulla suoritin voi käyttää kaikkea kortin muistia kerralla, ja se auttaa joissakin peleissä. Se on laiteohjelmiston asetus: ota Above 4G Decoding ja Resizable BAR käyttöön BIOSissa.',

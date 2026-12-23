@@ -1,21 +1,36 @@
 'use strict'
-// Home page helpers that need no DOM: dial geometry, number words, move copy keys. UMD; unit-tested in test/home-ui.test.js.
+// Home page helpers that need no DOM: score line geometry, number words, move copy keys. UMD; unit-tested in test/home-ui.test.js.
 ;(function (root) {
   const DAY = 86400000
   const num = n => typeof n === 'number' && Number.isFinite(n)
 
-  // Three concentric bands, outermost first. Each is a circle drawn with pathLength=100, so a pillar value is its dash length.
-  const BANDS = [{ key: 'health', r: 88 }, { key: 'tuned', r: 75 }, { key: 'protected', r: 62 }]
-  const CIRC = r => 2 * Math.PI * r
-
-  /** index (JylliHomeModel.buildIndex) -> [{ key, r, pct: 0..100, tone, dash: 'len 100', measured }]. An unmeasured band is empty, not zero. */
-  function dial(index) {
-    return BANDS.map(b => {
-      const p = index && index.pillars && index.pillars[b.key]
-      const pct = p && num(p.pct) ? p.pct : null
-      return { key: b.key, r: b.r, pct: pct == null ? 0 : pct, tone: p ? p.tone : 'idle', dash: (pct == null ? 0 : pct) + ' 100', measured: pct != null }
-    })
+  /**
+   * The score line: the recorded daily scores as steps (a reading holds until the next one), with one mark per day something was changed.
+   * history: [{ ts, score }], changes: [{ ts, n }] -> null when there is no reading, else
+   * { path, area, points: [{ x, y, ts, score, changes }], marks: [{ x, ts, n }], from, to, lo, hi } in a w x h box. The scale is padded, never stretched flat.
+   */
+  function scoreLine(history, changes, now, w, h) {
+    const list = (history || []).filter(e => e && num(e.ts) && num(e.score)).sort((a, b) => a.ts - b.ts)
+    if (!list.length) return null
+    const to = Math.max(num(now) ? now : 0, list[list.length - 1].ts)
+    const from = Math.min(list[0].ts, to - 14 * DAY)
+    const scores = list.map(e => e.score)
+    let lo = Math.max(0, Math.floor((Math.min(...scores) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...scores) + 6) / 10) * 10)
+    if (hi - lo < 20) { lo = Math.max(0, hi - 20); hi = Math.min(100, lo + 20) }
+    const r1 = v => Math.round(v * 10) / 10
+    const x = t => r1(((t - from) / (to - from)) * w), y = v => r1(h - ((v - lo) / (hi - lo)) * h)
+    const byDay = new Map((changes || []).filter(c => c && num(c.ts)).map(c => [Math.floor(c.ts / DAY), c.n]))
+    const points = list.map(e => ({ x: x(e.ts), y: y(e.score), ts: e.ts, score: e.score, changes: byDay.get(Math.floor(e.ts / DAY)) || 0 }))
+    let path = 'M ' + points[0].x + ' ' + points[0].y
+    for (let i = 1; i < points.length; i++) path += ' H ' + points[i].x + ' V ' + points[i].y
+    path += ' H ' + x(to)
+    const area = path + ' V ' + h + ' H ' + points[0].x + ' Z'
+    const marks = (changes || []).filter(c => c && num(c.ts) && c.ts >= from && c.ts <= to).map(c => ({ x: x(c.ts), ts: c.ts, n: c.n }))
+    return { path, area, points, marks, from, to, lo, hi }
   }
+
+  /** Minutes -> { h, m } for "2 h 10 min". */
+  const duration = min => (num(min) && min >= 0 ? { h: Math.floor(min / 60), m: Math.round(min % 60) } : null)
 
   /** Bytes -> { n: '2.4', u: 'GB' } (binary units, one decimal under 10). */
   function bytes(v) {
@@ -71,7 +86,7 @@
     return d
   }
 
-  const api = { BANDS, CIRC, dial, bytes, seconds, ago, moveCopy, moveVars, tone, spark }
+  const api = { scoreLine, duration, bytes, seconds, ago, moveCopy, moveVars, tone, spark }
   root.JylliHomePure = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

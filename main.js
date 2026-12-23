@@ -11270,7 +11270,7 @@ function competeSvc() {
     lookup: async exe => { const s = CompeteAct.lookupScript(exe); return s ? CompeteAct.parseLookup((await runPS(s, 10000)).out) : null },
     alive: async g => { const a = CompeteAct.aliveArgs(g); if (!a) return false; const r = await runFile('tasklist', a, { timeout: 8000 }); return r.ok ? CompeteAct.parseAliveTasklist(r.out, g) : true },   // a failed tasklist never ends the session
     launch: async spec => {
-      if (spec.kind === 'url') { await shell.openExternal(spec.url); return }
+      if (spec.kind === 'url') { openStoreLink(spec.url); return }
       if (spec.kind === 'shell') { spawn('explorer.exe', [spec.target], { detached: true, stdio: 'ignore' }).unref(); return }
       spawn(spec.exe, [], { cwd: spec.cwd, detached: true, stdio: 'ignore' }).unref()
     },
@@ -11454,7 +11454,7 @@ function gamesSvc() {
     listLines: async () => String((await runPS(CompeteAct.listScript(), 15000)).out || '').split(/\r?\n/),
     sessions: () => SessionRec.list(SESSIONS_DIR(), fs, path),
     launch: async spec => {
-      if (spec.kind === 'url') { await shell.openExternal(spec.url); return }
+      if (spec.kind === 'url') { openStoreLink(spec.url); return }
       if (spec.kind === 'shell') { spawn('explorer.exe', [spec.target], { detached: true, stdio: 'ignore' }).unref(); return }
       spawn(spec.exe, [], { cwd: spec.cwd, detached: true, stdio: 'ignore' }).unref()
     },
@@ -11920,16 +11920,20 @@ ipcMain.handle('cleanup2-scan', async (_, opts = {}) => {
   } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) } }
 })
 
-ipcMain.handle('cleanup2-run', async (_, opts = {}) => {
-  const ids = Array.isArray(opts.ids) ? opts.ids.filter(x => typeof x === 'string').slice(0, 64) : []
-  const confirmed = Array.isArray(opts.confirmed) ? opts.confirmed.filter(x => typeof x === 'string').slice(0, 8) : []
-  const out = await cleanupSvc.run({ ids, confirmed, onProgress: p => cuSend('cleanup2-progress', { kind: 'run', ...p }) })
+/** One cleanup run with its history entry: the Cleanup tab and Home's Catch up both go through here. */
+async function runCleanup(ids, confirmed, onProgress) {
+  const out = await cleanupSvc.run({ ids, confirmed, onProgress })
   if (out.ok) {
     const entries = cuRead('jt_cleanup_history.json', [])
     entries.unshift(Cleanup2.receipt.historyEntry(out.receipt))
     cuWrite('jt_cleanup_history.json', entries.slice(0, 60))
   }
   return out
+}
+ipcMain.handle('cleanup2-run', async (_, opts = {}) => {
+  const ids = Array.isArray(opts.ids) ? opts.ids.filter(x => typeof x === 'string').slice(0, 64) : []
+  const confirmed = Array.isArray(opts.confirmed) ? opts.confirmed.filter(x => typeof x === 'string').slice(0, 8) : []
+  return runCleanup(ids, confirmed, p => cuSend('cleanup2-progress', { kind: 'run', ...p }))
 })
 ipcMain.handle('cleanup2-abort', () => ({ ok: cleanupSvc.abort() }))
 
@@ -13256,10 +13260,86 @@ function homeSvc() {
       journal: n => journalSvc().list({ limit: n }),
       game: () => (_systemContext.gameRunning ? { running: true, name: _systemContext.gameName || '' } : null),
       driftCheck: () => tweakHealthCore(),
+      sessions: () => SessionRec.list(SESSIONS_DIR(), fs, path),
+      env: homeEnv,
+      checks: homeChecks,
     })
   }
   return _home
 }
+/** The graphics driver and the Windows build, for "since your last visit" (one read-only query per visit). */
+async function homeEnv() {
+  const r = await runPS(GameEnv.script(null), 10000)
+  if (!r.ok) return null
+  const e = GameEnv.parse(r.out)
+  return { driver: e.driver, build: e.ubr ? `${require('os').release()}.${e.ubr}` : null }
+}
+/** Opens a game's store link with the user's own rights, not this app's (see urlFile in lib/compete/launch.js). */
+function openStoreLink(url) {
+  const file = path.join(app.getPath('userData'), 'launch.url')
+  fs.writeFileSync(file, require('./lib/compete/launch').urlFile(url))
+  spawn('explorer.exe', [file], { detached: true, stdio: 'ignore' }).unref()
+}
+/** For Home: the GPU tab's recorded scan (never probed here) says whether the main monitor is on the integrated graphics. */
+async function homeChecks() {
+  try { return { igpuDisplay: gpuSvc().recordedIgpu() } } catch { return { igpuDisplay: null } }
+}
+// "Catch up": lib/home/queue.js decides what may run, lib/home/run.js runs it through the engines that own each step.
+async function homePlan() {
+  const snap = await homeSvc().snapshot()
+  const snooze = loadSettings().homeSnooze || {}, t = Date.now()
+  const moves = Home2.moves.rank({ ...snap.facts, now: t, dismissed: Object.keys(snooze).filter(id => snooze[id] > t) }).all
+  return Home2.queue.plan({ moves, facts: snap.facts })
+}
+let _homeRun = null
+function homeRunner() {
+  if (!_homeRun) {
+    _homeRun = Home2.runner.create({
+      state: { read: () => cuRead('jt_home_run.json', null), write: v => cuWrite('jt_home_run.json', v) },
+      emit: run => cuSend('home2-run-progress', run),
+      plan: homePlan,
+      game: () => !!_systemContext.gameRunning,
+      restorePoint: () => restoreSvc().createNow({ label: 'Home catch up' }),
+      checkup: async onProgress => {
+        _diagAdmin = await checkAdmin().catch(() => false)
+        return diagSvc().scan({ mode: 'quick', skip: [], onProgress: p => { if (p && p.total) onProgress({ done: p.done, total: p.total }) } })
+      },
+      stopCheckup: () => diagSvc().abort(),
+      drift: () => homeSvc().drift(),
+      applyTweaks: ids => journalSvc().applyBatch({ items: ids.map(tweakId => ({ tweakId, action: 'apply' })), via: 'manual', label: 'home' }),
+      // One click never does anything you would notice: the safe lane only, without open apps' caches and without targets that restart Explorer.
+      cleanup: async onProgress => {
+        const model = await cleanupSvc.scan({})
+        const safe = model.items.filter(i => i.lane === 'safe' && i.bytes > 0)
+        const ids = safe.filter(i => !i.lockedBy.length && !(Cleanup2.targets.get(i.id) || {}).needsExplorerRestart).map(i => i.id)
+        if (!ids.length) return { ok: true, receipt: { total: 0, rows: [], aborted: false }, skipped: safe.length }
+        const out = await runCleanup(ids, [], p => onProgress({ done: p.index + (p.phase === 'done' ? 1 : 0), total: p.count, bytes: p.total }))
+        return out.ok ? { ...out, skipped: safe.length - ids.length } : out
+      },
+      stopCleanup: () => cleanupSvc.abort(),
+    })
+  }
+  return _homeRun
+}
+ipcMain.handle('home2-plan', async () => { try { return { ok: true, plan: await homePlan(), run: homeRunner().status() } } catch { return { ok: false, error: 'plan-failed' } } })
+ipcMain.handle('home2-run', async (_, req) => {
+  const ids = Array.isArray(req && req.ids) ? req.ids.filter(x => typeof x === 'string' && x.length < 24).slice(0, 8) : []
+  try { return await homeRunner().start({ ids }) } catch { return { ok: false, error: 'run-failed' } }
+})
+ipcMain.handle('home2-stop', () => homeRunner().stop())
+ipcMain.handle('home2-run-status', () => { try { return { ok: true, ...homeRunner().status() } } catch { return { ok: false } } })
+let _homeVisited = false
+ipcMain.handle('home2-visit', async () => {
+  try { const fresh = !_homeVisited; _homeVisited = true; return await homeSvc().visit(fresh) } catch { return { ok: false, items: [] } }
+})
+ipcMain.handle('home2-games', async () => {
+  try {
+    const b = await gamesSvc().brief()
+    const live = _systemContext.gameRunning ? String(_systemContext.gameName || '').toLowerCase() : ''
+    const running = live ? b.games.filter(g => g.name.toLowerCase() === live).map(g => g.id) : []
+    return { ok: true, ...Home2.play.pick({ ...b, running, canLaunch: g => g.canLaunch }), premium: !!auth && auth.isPremium() }
+  } catch { return { ok: false, error: 'games-failed' } }
+})
 ipcMain.handle('home2-cached', () => { try { return homeSvc().cached() } catch { return { ok: false, last: null } } })
 ipcMain.handle('home2-snapshot', async () => { try { return await homeSvc().snapshot() } catch { return { ok: false, error: 'snapshot-failed' } } })
 ipcMain.handle('home2-drift', async () => { try { return await homeSvc().drift() } catch { return { ok: false, error: 'check-failed' } } })

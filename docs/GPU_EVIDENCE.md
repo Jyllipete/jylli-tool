@@ -95,7 +95,7 @@ What limited the card each second comes from NVML clock-event reason bits (`lib/
 
 ## Findings (`lib/gpu/findings.js` is the only list)
 
-Every threshold is a named constant there. New in this rebuild: `driver-resets`, `record-background`, `recording-now`, `idle-clocks`. Left out on purpose: a static "PCIe width too low" (width drops at idle) and anything about overclocking.
+Every threshold is a named constant there. New in this rebuild: `driver-resets`, `record-background`, `recording-now`, `idle-clocks`. Left out on purpose: a static "PCIe width too low" (width drops at idle) and anything about overclocking. Added 2026-12-23: `display-on-igpu` (main monitor driven by the integrated graphics on a desktop with a card; rules in `igpuDisplay`, never on a laptop or over remote desktop). Seen only with a synthetic PC.
 
 ## Display refresh
 

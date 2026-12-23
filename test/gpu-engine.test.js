@@ -220,3 +220,20 @@ test('hardware scheduling: the running state decides both rows, and a change wai
   assert.strictEqual(model.hagsPending({ supported: true, running: true, byDefault: false, set: 'default' }), true)
   assert.strictEqual(model.hagsPending({ supported: true, running: false, byDefault: false, set: 'default' }), false)
 })
+
+test('main monitor on the integrated graphics: desktop with a card only, never a laptop, remote or a second monitor', () => {
+  const { classifyGpu } = require('../lib/gpu-arch')
+  const gpus = [{ name: 'NVIDIA GeForce RTX 5070' }, { name: 'AMD Radeon(TM) Graphics' }]
+  const mon = (primary, adapter, name) => ({ device: '\\\\.\\DISPLAY1', monitor: name || 'G5', primary, adapter })
+  const on = o => findings.igpuDisplay({ displays: [mon(true, 'AMD Radeon(TM) Graphics')], gpus, remote: false, laptop: false, ...o }, classifyGpu)
+  assert.deepStrictEqual(on({}), { monitor: 'G5', adapter: 'AMD Radeon(TM) Graphics' })
+  assert.strictEqual(on({ laptop: true }), null)
+  assert.strictEqual(on({ laptop: undefined }), null, 'unknown form factor says nothing')
+  assert.strictEqual(on({ remote: true }), null)
+  assert.strictEqual(on({ gpus: [gpus[1]] }), null, 'no graphics card: nothing to move the cable to')
+  assert.strictEqual(on({ displays: [mon(true, 'NVIDIA GeForce RTX 5070'), mon(false, 'AMD Radeon(TM) Graphics', 'MAG')] }), null, 'a second monitor on the motherboard is a choice')
+  assert.strictEqual(on({ displays: [mon(true, null)] }), null)
+  const list = findings.statics({ name: gpus[0].name, discrete: true, igpuDisplay: on({}) })
+  assert.deepStrictEqual(list.map(f => f.id), ['display-on-igpu'])
+  assert.ok(findings.IDS.includes('display-on-igpu'))
+})

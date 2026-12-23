@@ -7,11 +7,11 @@
   const T = (name, en, fi) => ({ sel: `[data-tour="${name}"]`, en: { t: en[0], b: en[1] }, fi: { t: fi[0], b: fi[1] } })
 
   root.JylliTours = {
-    home: { v: 1, stops: [
+    home: { v: 2, stops: [
       { sel: '#j-nav', en: { t: 'Everything in five places', b: 'Optimize, Gaming, Clean and System sit in the sidebar. Press Ctrl K from anywhere to search for a page or a tweak.' }, fi: { t: 'Kaikki viidessä paikassa', b: 'Optimointi, Pelaaminen, Siivous ja Järjestelmä löytyvät sivupalkista. Ctrl K hakee mistä tahansa sivun tai säädön.' } },
-      T('home-ring', ['The Jylli Index', 'Three bands: health, tuning and protection. Click one to see exactly what the number is made of. Anything that could not be measured is left out, never guessed.'], ['Jylli-indeksi', 'Kolme kaistaa: terveys, viritys ja suojaus. Napsauta yhtä nähdäksesi tarkasti, mistä luku koostuu. Mitä ei voitu mitata, jätetään pois eikä arvata.']),
-      T('home-rig', ['This PC at a glance', 'The hardware we detected on this machine. Nothing here changes your system.'], ['Tämä PC yhdellä silmäyksellä', 'Tältä koneelta tunnistettu laitteisto. Tämä näkymä ei muuta järjestelmää.']),
-      T('home-moves', ['Your next best move', 'One recommendation, picked from what is really going on with this PC. Nothing is applied until you press the button, and each change can be undone.'], ['Paras seuraava siirtosi', 'Yksi suositus, valittu sen perusteella mitä koneella oikeasti tapahtuu. Mitään ei oteta käyttöön ennen kuin painat nappia, ja jokaisen muutoksen voi kumota.']),
+      T('home-rig', ['How your PC is doing', 'One sentence about this PC right now, and why. Nothing here changes your system.'], ['Miten koneesi voi', 'Yksi lause koneen tilasta juuri nyt ja miksi. Mikään tässä ei muuta järjestelmää.']),
+      T('home-ring', ['The score and its history', 'The line is your recorded score, with a mark on each day something changed. Press Health, Tuned or Protected to see what the number is made of. Anything that could not be measured is left out.'], ['Pisteet ja niiden historia', 'Viiva on tallennettu pistemääräsi, ja merkit ovat päiviä, joina jotain muuttui. Paina Terveys, Viritys tai Suojaus nähdäksesi, mistä luku koostuu. Mitä ei voitu mitata, jätetään pois.']),
+      T('home-moves', ['Catch up', 'Everything Jylli can do right now, listed before anything happens. Untick what you want to leave alone. Things that need your own choice are listed below it.'], ['Ajan tasalle', 'Kaikki, mitä Jylli voi tehdä juuri nyt, lueteltuna ennen kuin mitään tapahtuu. Poista rasti kohdasta, jonka haluat jättää rauhaan. Omaa valintaasi vaativat asiat ovat sen alla.']),
     ] },
     windows: { v: 3, stops: [
       T('windows-goals', ['Start from what you want', 'Each goal shows what is already in place, what a review would change and what you give up for it. Nothing changes before you approve the list.'], ['Aloita siitä, mitä haluat', 'Jokainen tavoite näyttää, mikä on jo kunnossa, mitä tarkistus muuttaisi ja mistä luovut. Mikään ei muutu ennen kuin hyväksyt listan.']),
