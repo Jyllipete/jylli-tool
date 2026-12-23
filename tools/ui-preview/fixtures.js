@@ -166,7 +166,7 @@ function respond(name, args, ctx) {
       : ctx.fx === 'fail' ? { ok: false, error: 'The command could not be started.' } : { ok: true }
     case 'gameRegressions': case 'listSessions': case 'getSession': case 'replayDelete': case 'replayExport': case 'replayOpenFolder': return require('./replay-fixture').respond(name, args, ctx)
     case 'support2Build': case 'support2Save': case 'support2Send': return require('./support-fixture').respond(name, args, ctx)
-    case 'detectGames': return [{ id: 'valorant', installed: true }, { id: 'fortnite', installed: true, isRunning: false, installPath: 'C:/Games/Fortnite', lastPlayed: '10/24/2026' }, { id: 'cs2', installed: true, isRunning: false, installPath: 'D:/Steam/cs2', lastPlayed: '10/25/2026' }]
+    case 'detectGames': return [{ id: 'apex', name: 'Apex Legends', installed: false }, { id: 'rust', name: 'Rust', installed: false }, ...ctx.arrival === 'nogames' ? [] : [{ id: 'valorant', name: 'Valorant', installed: true }, { id: 'fivem', name: 'FiveM', installed: true, isRunning: false }, { id: 'fortnite', name: 'Fortnite', installed: true, isRunning: false, installPath: 'C:/Games/Fortnite', lastPlayed: '10/24/2026' }, { id: 'cs2', name: 'Counter-Strike 2', installed: true, isRunning: false, installPath: 'D:/Steam/cs2', lastPlayed: '10/25/2026' }]]
     case 'listGameBundles': return { 'Comp CS2': { name: 'Comp CS2', gameId: 'cs2', tweakProfileName: 'Gaming Mode', pulsePreset: 'cs2' } }
     case 'getGameWatcherStatus': return { running: false }
     case 'pulseGetPresets': return [{ id: 'fivem', name: 'FiveM', exe: 'FiveM_GTAProcess' }, { id: 'valorant', name: 'Valorant', exe: 'VALORANT-Win64-Shipping' }, { id: 'fortnite', name: 'Fortnite', exe: 'FortniteClient' }]

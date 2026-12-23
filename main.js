@@ -107,7 +107,6 @@ const GAME_DATABASE = [
   { exe: 'pubg.exe',                   name: 'PUBG',                     genre: 'competitive' },
   { exe: 'gta5.exe',                   name: 'GTA V',                    genre: 'casual'      },
   { exe: 'fivem.exe',                  name: 'FiveM',                    genre: 'casual'      },
-  { exe: 'fivem_b3095_gtaprocess.exe', name: 'FiveM (GTA Process)',      genre: 'casual'      },
   { exe: 'citizenfx.exe',              name: 'FiveM',                    genre: 'casual'      },
   { exe: 'cyberpunk2077.exe',          name: 'Cyberpunk 2077',           genre: 'singleplayer' },
   { exe: 'rdr2.exe',                   name: 'Red Dead Redemption 2',    genre: 'singleplayer' },
@@ -265,8 +264,10 @@ async function _updateSystemContext() {
         if (entry.videoCall)    videoCall     = true
         if (entry.mediaRender)  mediaRendering = true
       }
-      // FiveM's game process carries the build number (FiveM_b3258_GTAProcess.exe); the list above only knows one build.
-      if (!foundGame) { for (const e of currentExes) { if (/^fivem_b\d+_gtaprocess\.exe$/.test(e)) { foundGame = GAME_DATABASE.find(g => g.exe === 'fivem.exe') || null; break } } }
+      // FiveM's game process carries the build number (FiveM_b3258_GTAProcess.exe), so no list can name it; the list above only has its launcher.
+      // The game's own file is what per-program settings and recordings need, so it replaces the launcher as soon as it runs.
+      const fvExe = [...currentExes].find(FvLoc.isGameExe)
+      if (fvExe && (!foundGame || foundGame.name === 'FiveM')) foundGame = { ...GAME_DATABASE.find(g => g.exe === 'fivem.exe'), exe: fvExe }
       for (const launcher of ['steam.exe','epicgameslauncher.exe','battlenet.exe','origin.exe','eadesktop.exe','galaxyclient.exe','gog galaxy.exe']) {
         if (currentExes.has(launcher)) { launcherActive = true; break }
       }
@@ -299,6 +300,8 @@ async function _updateSystemContext() {
         }
         // FiveM only (not single-player GTA V): record the network track to the pinned server for this session
         if (gName.startsWith('fivem') && requiresPremium('fivem2-session')) { try { fivemSvc().gameStarted() } catch {} }
+      } else if (wasRunning && _systemContext.gameRunning) {
+        liveGameReason('context', true, foundGame && foundGame.exe)   // FiveM: the launcher was seen first, now its game runs (or another game build)
       } else if (wasRunning && !_systemContext.gameRunning) {
         try { if (_fivem) _fivem.gameEnded() } catch {}
         liveGameReason('context', false)
@@ -336,12 +339,17 @@ async function _updateSystemContext() {
 // lib/gameauto), so each is a "reason" and the services hear about it once: a game only the session recognises (library or custom games) now
 // pauses them too, and the first reason to end never un-pauses them while the other still holds.
 const _liveGameReasons = new Set()
+let _liveFivemExe = null   // the FiveM game file the CPU & Memory service was last told about
 // The running game as a recording is labelled: the session's own name when it knows the game, else the context detector's.
-const latGame = exe => (activeGameName ? { id: String(activeGameProfile || exe), name: activeGameName } : { id: String(exe || _systemContext.gameName || 'game'), name: _systemContext.gameName || String(exe || 'game') })
+const latGame = exe => (activeGameName ? { id: String(activeGameProfile || exe), name: activeGameName } : FvLoc.isFivemExe(exe) ? { id: 'fivem', name: 'FiveM' } : { id: String(exe || _systemContext.gameName || 'game'), name: _systemContext.gameName || String(exe || 'game') })
 function liveGameReason(reason, on, exe) {
   const before = _liveGameReasons.size > 0
   if (on) _liveGameReasons.add(reason); else _liveGameReasons.delete(reason)
   const after = _liveGameReasons.size > 0
+  const name = String(exe || '').toLowerCase()
+  if (!after) _liveFivemExe = null
+  else if (before && on && FvLoc.isGameExe(name) && name !== _liveFivemExe) { try { cpumemSvc().gameStarted(name) } catch {} }   // its core plan belongs to this file
+  if (on && FvLoc.isGameExe(name)) _liveFivemExe = name
   if (!before && after) {
     try { cpumemSvc().gameStarted(exe) } catch {}
     try { gpuSvc().gameStarted() } catch {}
@@ -450,6 +458,27 @@ const SpeedTransport = require('./lib/speedtest-transport')
 const Ssdp = require('./lib/ssdp')
 const GamesRegistry = require('./lib/games-registry')
 const GamesKnown = require('./lib/games/known')
+// Where FiveM is (lib/fivem/locate.js): every feature asks here, so a FiveM outside %LOCALAPPDATA% is found by all of them or none.
+const FvLoc = require('./lib/fivem/locate')
+let _fvLastRun = null, _fvLastRunAt = 0
+const fivemRoot = () => FvLoc.rootOf({ fs, path, env: process.env, lastRun: _fvLastRun })
+const fivemAppDir = () => path.join(fivemRoot(), 'FiveM.app')
+const fivemInstalled = () => { try { return fs.existsSync(fivemAppDir()) } catch { return false } }
+const fivemExes = () => FvLoc.exesIn({ fs, path, root: fivemRoot() })
+/** Asks the registry where FiveM last ran from, only when it is not where it usually is (no PowerShell for everyone else). */
+async function fivemFind() {
+  if (!fivemInstalled() && Date.now() - _fvLastRunAt > 5 * 60 * 1000) {
+    _fvLastRunAt = Date.now()
+    try { _fvLastRun = FvLoc.parseLastRun((await runPS(FvLoc.LAST_RUN_SCRIPT, 8000)).out) || _fvLastRun } catch {}
+  }
+  return fivemInstalled()
+}
+/** Every program name that is a game: the built-in list plus FiveM's own files, on disk and running (their names carry the game build). */
+let _fvNames = { t: 0, v: [] }
+function gameExeNames() {
+  if (Date.now() - _fvNames.t > 60000) _fvNames = { t: Date.now(), v: fivemExes().map(p => path.basename(p).toLowerCase()) }
+  return [...new Set([...GAME_DATABASE.map(g => g.exe), ..._fvNames.v, ...[..._lastProcessList].filter(FvLoc.isGameExe)])]
+}
 const SessionRec = require('./lib/session-recorder')
 const Regress = require('./lib/games/regress')
 const FrameStats = require('./lib/frame-stats')
@@ -563,7 +592,7 @@ function getSystemFields() {
     const ram    = `${Math.round(osMod.totalmem() / 1073741824)} GB`
     const cpus   = osMod.cpus()
     const cpu    = cpus?.length ? cpus[0].model.replace(/\s+/g, ' ').trim() : 'Unknown'
-    const hasFiveM = fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app'))
+    const hasFiveM = fivemInstalled()
     const uptimeHours = Math.round(osMod.uptime() / 3600 * 10) / 10
     // GPU — cached from last detectSystemInfo run if available, otherwise skip
     const gpu    = getSystemFields._cachedGpu || null
@@ -1961,7 +1990,7 @@ Write-Output "OS_BUILD=$($o.BuildNumber)"
     await new Promise(r => setTimeout(r, 50))
   }
 
-  info.fivemInstalled = fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app'))
+  info.fivemInstalled = await fivemFind()
 
   startupTrace(`detectSystemInfo complete: cpu="${info.cpu}" gpu="${info.gpu}" vramMB=${info.vramMB} isAdmin=${info.isAdmin}`)
   return info
@@ -2975,7 +3004,7 @@ async function fivemWriteSettingsCore(changes) {
 // ─── CitizenFX.ini batch read/write helper ────────────────────────────────────
 // All CitizenFX.ini tweaks share one read→mutate→write cycle to avoid spawning
 // multiple PowerShell processes for a single file.
-const CITIZENFX_INI_PATH = () => path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app', 'CitizenFX.ini')
+const CITIZENFX_INI_PATH = () => path.join(fivemAppDir(), 'CitizenFX.ini')
 
 function readCitizenFXIni() {
   const p = CITIZENFX_INI_PATH()
@@ -3189,7 +3218,7 @@ ipcMain.handle('run-speed-test', async () => {
 })
 ipcMain.handle('get-speed-history', () => { try { return JSON.parse(fs.readFileSync(SPEED_HISTORY(), 'utf8')) } catch { return [] } })
 
-// ─── Games registry (Steam + Epic), covers and session replay ───────────────────────────────────────────
+// ─── Games registry (Steam, Epic, Xbox, FiveM), covers and session replay ───────────────────────────────────────────
 let _gamesCache = null
 async function steamRoot() {
   const r = await runCmd('reg query "HKCU\\Software\\Valve\\Steam" /v SteamPath')
@@ -3211,7 +3240,7 @@ async function getGamesRegistry(refresh) {
     const parsed = JSON.parse(String(r.out || '[]').trim() || '[]')
     if (Array.isArray(parsed)) xbox = parsed
   } catch {}
-  _gamesCache = { t: Date.now(), steamRoot: root, games: GamesRegistry.scan({ steamRoot: root, epicDir, io: GAMES_IO, presets, xbox }) }
+  _gamesCache = { t: Date.now(), steamRoot: root, games: GamesRegistry.scan({ steamRoot: root, epicDir, io: GAMES_IO, presets, xbox, fivem: (await fivemFind()) ? fivemRoot() : null }) }
   return _gamesCache
 }
 ipcMain.handle('get-games-registry', async (_, opts) => { const g = await getGamesRegistry(!!(opts && opts.refresh)); return { ok: true, games: g.games.map(x => ({ id: x.id, source: x.source, name: x.name, aliases: x.aliases })) } })
@@ -3248,7 +3277,8 @@ function sessionRecStart(gameId) {
   try {
     _sessionRec = SessionRec.createRecorder()
     _sessionRec.start({ gameId, gameName: (PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].name) || (gameId === activeGameProfile && activeGameName) || gameId })
-    _puGameExe = String((PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].exe) || (gameId === activeGameProfile && activeGameExe) || '').replace(/\*$/, '').replace(/\.exe$/i, '') || null
+    // FiveM: every FiveM_* process is the game (the build is in the file name, and its menus and HUD run beside it), so none is "background"
+    _puGameExe = gameId === 'fivem' ? 'FiveM' : String((PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].exe) || (gameId === activeGameProfile && activeGameExe) || '').replace(/\*$/, '').replace(/\.exe$/i, '') || null
     pulseSvc().gameStarted(gameId, (PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].name) || (gameId === activeGameProfile && activeGameName) || undefined)
     puBgEnsure()
     clearInterval(_sessionTimer)
@@ -3644,7 +3674,7 @@ ipcMain.handle('auto-opti-scan', async (_, req) => {
     try { gameCount = (await getGamesRegistry(false)).games.length } catch {}
     const obs = [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].some(d => d && fs.existsSync(path.join(d, 'obs-studio', 'bin', '64bit', 'obs64.exe')))
     _aoGoal = obs ? 'stream' : gameCount ? 'fps' : 'mix'
-    const context = { apps: { fivem: fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app')) && fs.existsSync(fivemSettingsPath()), games: gameCount } }
+    const context = { apps: { fivem: (await fivemFind()) && fs.existsSync(fivemSettingsPath()), games: gameCount } }
     const profile = await AutoOpti.detect.detect({ runPS, folderSizes: () => require('./lib/auto-opti/sizes').folderSizes(), games: aoGameFacts, emit: ev => aoSend('auto-opti-scan-progress', ev) }, { admin, scanId, context })
     _aoScan = { scanId, profile, at: Date.now() }
     _capsProfile = profile; _capsAt = Date.now()
@@ -3930,10 +3960,9 @@ async function gameExePathsForGpu() {
       else if (/\.exe$/i.test(e.name) && !skipName.test(e.name)) { try { if (fs.statSync(p).size >= 2 * 1024 * 1024) out.add(p) } catch {} }
     }
   }
-  try { const reg = await getGamesRegistry(false); for (const g of reg.games) if (g.install) walk(g.install, 0) } catch {}
-  const fivem = path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.exe')
-  try { if (fs.existsSync(fivem)) out.add(fivem) } catch {}
-  return [...out].slice(0, 60)
+  try { const reg = await getGamesRegistry(false); for (const g of reg.games) if (g.install && g.id !== 'fivem') walk(g.install, 0) } catch {}
+  // FiveM by name, first (the cap must not drop it): its launcher and the game file of every build, which are too small for the size rule above
+  return [...new Set([...fivemExes(), ...out])].slice(0, 60)
 }
 
 const inputLive = () => require('./lib/auto-opti/input-live').script()
@@ -5822,7 +5851,7 @@ const TWEAKS = {
     gamerImpact: 'medium',
     apply: async (s) => {
       const lad = process.env.LOCALAPPDATA || ''
-      const fivemBase = path.join(lad, 'FiveM', 'FiveM.app')
+      const fivemBase = fivemAppDir()
       const paths = [
         // Never the whole cache / server-cache folders: their game subfolders hold multi-GB assets (docs/FIVEM_EVIDENCE.md). Cleanup's target list is the real owner.
         path.join(fivemBase, 'data', 'cache', 'browser'),
@@ -10274,8 +10303,8 @@ ipcMain.handle('proc2-thaw', (_, pids) => processesSvc().thaw(Array.isArray(pids
 // Older callers (Pulse Cockpit, CPU & Memory lab) keep their shapes.
 // `game` marks a known game executable, for the pickers that only offer running games (CPU & Memory lab).
 ipcMain.handle('get-processes', async () => {
-  const known = new Set(GAME_DATABASE.map(g => g.exe.toLowerCase()))
-  return (await processesSvc().legacyList()).map(p => ({ ...p, game: known.has(String(p.name || '').replace(/(\.exe)?$/i, '.exe').toLowerCase()) }))
+  const known = new Set(gameExeNames())
+  return (await processesSvc().legacyList()).map(p => { const exe = String(p.name || '').replace(/(\.exe)?$/i, '.exe').toLowerCase(); return { ...p, game: known.has(exe) || FvLoc.isGameExe(exe) } })
 })
 ipcMain.handle('kill-process', async (_, pid, who) => {
   const n = assertPositiveInt(pid, 'pid')
@@ -11137,6 +11166,9 @@ ipcMain.handle('detect-games', async () => {
     const i = line.indexOf('|')
     if (i > 0) regMap[line.slice(0, i)] = line.slice(i + 1).trim()
   }
+  // What the stores themselves say is installed: every Steam library drive, Epic, Xbox. The folder names above miss a second drive and renamed folders ("Call of Duty HQ").
+  const stores = {}
+  try { for (const g of (await getGamesRegistry()).games) { const k = GamesKnown.matchName(g.name); if (k && !stores[k.id]) stores[k.id] = g } } catch {}
   const found = []
   for (const game of GAME_DEFINITIONS) {
     let installPath = null
@@ -11163,17 +11195,25 @@ ipcMain.handle('detect-games', async () => {
     if (!installPath) {
       for (const n of game.searchNames) { if (regMap[n]) { installPath = regMap[n]; break } }
     }
+    if (!installPath && stores[game.id]) installPath = stores[game.id].install || null
 
     // Check if exe is currently in process list (game is running)
     const isRunning = { out: runningSet.has(game.exe.replace(/\.exe$/i, '').toLowerCase()) ? 'yes' : 'no' }
 
     found.push({
       ...game,
-      installed: !!installPath,
+      installed: !!(installPath || stores[game.id]),
       installPath: installPath || null,
       lastPlayed: lastPlayed || 'Unknown',
       isRunning: isRunning.out.trim() === 'yes'
     })
+  }
+
+  // FiveM has no store folder and no store registry key; it is listed only when it is really here.
+  if (await fivemFind()) {
+    let lastPlayed = 'Unknown'
+    try { lastPlayed = fs.statSync(fivemAppDir()).mtime.toLocaleDateString() } catch {}
+    found.push({ id: 'fivem', name: 'FiveM', exe: 'FiveM.exe', searchNames: ['FiveM'], installed: true, installPath: fivemRoot(), lastPlayed, isRunning: [...runningSet].some(n => FvLoc.isGameExe(n + '.exe')) })
   }
 
   const installedCount = found.filter(g => g.installed).length
@@ -11213,7 +11253,7 @@ function competeResolveGame(id) {
     return CompeteLaunch.validExePath(p) ? { id, name: path.win32.basename(p).replace(/\.exe$/i, ''), customExe: p, source: 'custom' } : null
   }
   const g = _gamesCache && _gamesCache.games.find(x => x.id === id)
-  return g ? { id: g.id, name: g.name, install: g.install || null, aumid: g.aumid || null, source: g.source } : null
+  return g ? { id: g.id, name: g.name, install: g.install || null, aumid: g.aumid || null, source: g.source, only: g.id === 'fivem' ? FvLoc.isGameExe : null } : null
 }
 
 function competeSvc() {
@@ -11372,6 +11412,10 @@ function gamesBases() {
 }
 function gamesWalk(dir) {
   const out = []
+  if (path.resolve(dir).toLowerCase() === path.resolve(fivemRoot()).toLowerCase()) {   // its cache holds tens of thousands of files and its programs are always in the same places
+    for (const p of fivemExes()) { try { out.push({ path: p, size: fs.statSync(p).size }) } catch {} }
+    return out
+  }
   const skipDir = require('./lib/games/exes').SKIP_DIR
   const walk = (d, depth) => {
     if (depth > 6 || out.length >= 600) return   // Riot / Epic keep the game exe five folders down
@@ -11422,6 +11466,8 @@ function gamesSvc() {
 }
 /** `gameProfile_<id>` for a Pulse preset id the watcher detected: the id itself, its curated id, or any library id that means the same game. */
 function gameProfileFor(settings, presetId) {
+  // Until 1.6.6 FiveM shared GTA V's card, so its setup was chosen there. It keeps applying until FiveM's own card says something, "none" included.
+  if (presetId === 'fivem' && settings.gameProfile_fivem === undefined) presetId = 'gtav'
   const cand = new Set([presetId, GamesKnown.knownIdOf(presetId)])
   try { const s = gamesSvc().state().snapshot; if (s) for (const g of s.games) if (g.aliases.includes(presetId)) cand.add(g.id) } catch {}
   for (const c of cand) if (c && settings['gameProfile_' + c]) return settings['gameProfile_' + c]
@@ -11714,7 +11760,7 @@ let _scheduler = null
 /** Programs a routine treats as "a game is running": the curated list first, then FiveM and the library games whose executable is trusted. */
 function schedulerGameExes() {
   const out = GamesKnown.KNOWN.flatMap(g => g.exes)
-  out.push('FiveM.exe', 'FiveM_GTAProcess.exe')
+  out.push('FiveM.exe')
   try { for (const t of gamesSvc().watchTargets()) out.push(...t.exes) } catch { /* the library has not been scanned: the curated list still applies */ }
   return out
 }
@@ -11817,17 +11863,19 @@ const cuWrite = (n, v) => {
 }
 let _cuHas = null
 const cleanupSvc = Cleanup2.create({
-  env: process.env,
+  env: new Proxy(process.env, { get: (t, k) => (k === 'JYLLI_FIVEM_ROOT' ? fivemRoot() : t[k]) }),   // the FiveM cache is cleaned where FiveM is
   runPS: (s, ms) => runPS(s, ms),
   running: async () => {
     const r = await runPS('(Get-Process | Select-Object -ExpandProperty Name | Sort-Object -Unique) -join ","', 8000)
-    return new Set(String(r.out || '').split(/[,\r\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean).map(n => n + '.exe'))
+    const set = new Set(String(r.out || '').split(/[,\r\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean).map(n => n + '.exe'))
+    if ([...set].some(FvLoc.isGameExe)) set.add('fivem.exe')   // the game file has the build in its name; the target list only knows the launcher
+    return set
   },
   has: async () => {
     if (_cuHas) return _cuHas
     const r = await runPS('(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join "|"', 8000)
     const g = String(r.out || '').toLowerCase()
-    _cuHas = { nvidia: /nvidia|geforce|quadro/.test(g), amd: /\bamd\b|radeon/.test(g), fivem: fs.existsSync(path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app')) }
+    _cuHas = { nvidia: /nvidia|geforce|quadro/.test(g), amd: /\bamd\b|radeon/.test(g), fivem: await fivemFind() }
     return _cuHas
   },
   wuPending: async () => /True/i.test((await runPS(`Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired'`, 6000)).out || ''),
@@ -12016,7 +12064,7 @@ function cpumemSvc() {
       state: { read: () => cuRead('jt_cpumem.json', null), write: v => cuWrite('jt_cpumem.json', v) },
       bootMs: () => Date.now() - os.uptime() * 1000,
       gameRunning: () => !!_systemContext.gameRunning,
-      gameNames: () => GAME_DATABASE.map(g => g.exe),
+      gameNames: gameExeNames,
       emit: cuSend,
       spawnLive: ({ script, onLine, onExit }) => {
         const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
@@ -12186,11 +12234,11 @@ function gpuGames() {
     library: async () => {
       const svc = gamesSvc()
       const snap = svc.state().snapshot || await svc.scan()
-      const installed = ((snap && snap.games) || []).map(g => { const e = GmExes.trusted((g.model && g.model.exes) || [])[0]; return { id: g.id, name: g.name, exe: e ? e.path : null, running: !!g.running } })
-      // FiveM is not in the Games tab's list: its game runs from a file FiveM downloads itself
-      const dir = path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app', 'data', 'cache', 'subprocess')
+      const installed = ((snap && snap.games) || []).filter(g => g.id !== 'fivem').map(g => { const e = GmExes.trusted((g.model && g.model.exes) || [])[0]; return { id: g.id, name: g.name, exe: e ? e.path : null, running: !!g.running } })
+      // FiveM gets one row per game build instead of its one entry in the Games tab
+      const dir = path.join(fivemAppDir(), 'data', 'cache', 'subprocess')
       let names = []; try { names = fs.readdirSync(dir) } catch { names = [] }
-      return [...GpGames.fivemRows(dir, names), ...installed]
+      return [...GpGames.fivemRows(dir, names).map(r => ({ ...r, running: _lastProcessList.has(path.basename(r.exe).toLowerCase()) })), ...installed]
     },
   })
   return _gpGames
@@ -12852,7 +12900,7 @@ let _fvAdmin = false
 function fivemSvc() {
   if (!_fivem) {
     _fivem = Fivem2.create({
-      fs, path, env: process.env,
+      fs, path, env: process.env, root: fivemRoot,
       runPS: (s, ms) => runPS(s, ms),
       runRecorded: (...a) => journalSvc().runRecorded(...a),
       undoControl: c => journalSvc().undoControl(c),
@@ -12894,7 +12942,7 @@ function fvHandle(name, fn) {
     try { return await fn(a && typeof a === 'object' ? a : {}, fivemSvc()) } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 160) } }
   })
 }
-fvHandle('fivem2-scan', async (a, s) => { _fvAdmin = await checkAdmin(); return s.scan() })
+fvHandle('fivem2-scan', async (a, s) => { _fvAdmin = await checkAdmin(); await fivemFind(); return s.scan() })
 fvHandle('fivem2-servers', (a, s) => s.servers())
 fvHandle('fivem2-server-add', (a, s) => s.serverAdd(fvStr(a.input, 300)))
 fvHandle('fivem2-server-remove', (a, s) => s.serverRemove(fvStr(a.id, 16)))

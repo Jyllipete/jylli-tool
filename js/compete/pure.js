@@ -2,7 +2,7 @@
 // Competitive Mode: the parts of the panel that need no DOM (what rows exist, what the status line says, game search, custom core presets).
 // Unit-tested (test/compete-ui.test.js). Copy lives in LANG group `compete`.
 ;(function (root) {
-  const STORES = { steam: 'Steam', epic: 'Epic Games', xbox: 'Xbox', custom: 'Custom' }
+  const STORES = { steam: 'Steam', epic: 'Epic Games', xbox: 'Xbox', cfx: 'Cfx.re', custom: 'Custom' }
   // id, kind, premium. `kind`: select | check. Order = order on screen.
   const GROUPS = [
     { id: 'process', rows: [{ id: 'priority', kind: 'select' }, { id: 'eco', kind: 'check' }, { id: 'cores', kind: 'select', premium: true }] },

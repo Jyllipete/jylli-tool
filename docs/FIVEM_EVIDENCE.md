@@ -32,6 +32,10 @@ invented defaults. `UpdateChannel=canary` is no longer recommended.
   the client supports, not builds the PC has run, so they are never counted.
 - The game process is `FiveM_b<build>_GTAProcess.exe` in `FiveM.app\data\cache\subprocess\` (**community**; on that PC the folder
   existed and was still empty because the game had never been started). FiveM.app itself is still searched for older layouts.
+  **Measured** on a second PC, 2026-12-23: `FiveM_b3889_GTAProcess.exe` (811 KB) is there; the helpers beside it (`FiveM_ChromeBrowser`,
+  `FiveM_DumpServer`, `FiveM_ROSLauncher`, `FiveM_ROSService`) have no extension.
+- `HKCU\Software\CitizenFX\FiveM` "Last Run Location" is `...\FiveM\FiveM.app\` (**measured**, same PC). It is used only when the usual
+  folder has no FiveM.
 - Names seen in the running process list are remembered (**measured**), because the cache clear removes the file. A path is trusted
   only inside `%LOCALAPPDATA%\FiveM`; without one, the priority settings (by name) work and the compatibility flag (by path) waits.
 - Until a game process is known, the per-program changes are blocked ("needs one game start"). Setting only the launcher would change

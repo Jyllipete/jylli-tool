@@ -34,6 +34,7 @@ Engine: `lib/compete/` (`plan.js` is the only list of steps; `services.js` the o
 
 - One session at a time; the Auto-Pulse / Game Shield / per-game profile watcher stands aside while Competitive Mode owns the game.
 - The game is found by its process under the game's install folder (`match` in `launch.js`), never by name alone; custom games by their own exe.
+- FiveM: started through Explorer (it refuses to run elevated); only its game file counts, never the launcher. A server on another game build restarts that file under a new name, so the session waits up to 60 s, takes the new process and applies the per-process steps again. It ends at once when nothing of FiveM is running any more.
 - If no game process appears within three minutes the session ends and nothing was changed.
 - Premium steps are decided in the main process (`isPremium()` inside `plan()`), not in the page.
 - A session that was running when the app or PC went down is undone at next start (`recover()`, marker `compete-active`).

@@ -67,14 +67,17 @@
 
     add({ id: 'cleanup', tab: 'cleanup', base: 30, impact: 'low', risk: 1, minutes: 3, action: { type: 'tab', page: 'cleanup', tab: 'cleanup' } })
 
-    const games = prof.games && prof.games.length ? prof.games : (input.games || [])
+    // Picks saved by an older setup may name games that are not installed; they count only while the scan has not answered
+    const picked = pickedGames(prof.games || [], input.games)
+    const games = picked.length ? picked : installedGames(input.games)
     if (games.length && prof.useCase !== 'work') {
       if (input.isPremium) add({ id: 'game', tab: 'games', base: 50, vars: { n: games.length }, impact: 'high', risk: 1, minutes: 3, action: { type: 'tab', page: 'game-opti', tab: 'games' } })
       else add({ id: 'gamePulse', tab: 'pulse', base: 45, impact: 'medium', risk: 1, minutes: 2, action: { type: 'tab', page: 'pulse', tab: 'pulse' } })
     }
     if (si.isWifi) add({ id: 'network', tab: 'network', base: 35, impact: 'medium', risk: 2, minutes: 3, action: { type: 'tab', page: 'network', tab: 'network' } })
 
-    if (games.some(g => /fivem|gta/.test(norm(typeof g === 'string' ? g : g.name || g.id)))) {
+    // The system scan knows whether FiveM is installed; the game list only decides when it has not said
+    if (typeof si.fivemInstalled === 'boolean' ? si.fivemInstalled : games.some(g => /fivem|gta/.test(norm(typeof g === 'string' ? g : g.name || g.id)))) {
       add({ id: 'fivem', tab: 'fivem', base: 48, impact: 'high', risk: 2, minutes: 4, action: { type: 'tab', page: 'fivem', tab: 'fivem' } })
     }
     if (!si.isLaptop && input.isPremium) add({ id: 'power', tab: 'power', base: 25, impact: 'medium', risk: 2, minutes: 2, action: { type: 'tab', page: 'hardware', tab: 'power' } })
@@ -91,6 +94,15 @@
     for (const p of (prof.priorities || []).slice(0, 2)) s += (PRIO[p] || {})[k] || 0
     if (m.id === 'essentials' && deps.tier && deps.tier.tier === 'low') s += 6        // low-end hardware gains most from the basics
     return s - RISK_PENALTY[comfort][m.risk]
+  }
+
+  /** The games that are on this PC, from a `detectGames` answer: it lists every curated title and says `installed: false` for the ones that are not. */
+  const listOf = r => (Array.isArray(r) ? r : (r && r.games) || [])
+  const installedGames = r => listOf(r).filter(x => x && x.installed !== false)
+  /** Saved picks (ids) without the games the scan says are not here; an empty answer means the scan failed, so the picks stay. */
+  function pickedGames(saved, r) {
+    const ids = new Set(installedGames(r).map(x => x.id || x.name))
+    return saved == null ? [...ids] : listOf(r).length ? saved.filter(id => ids.has(id)) : saved
   }
 
   /** Ranked first moves: blocking first, at most one per tab, at most MAX_MOVES, deterministic (score desc, then id). */
@@ -119,7 +131,7 @@
     return (moves || []).find(m => m.tab === tab && !isDone(m, settings) && !(c.dismissed || []).includes(m.id)) || null
   }
 
-  const api = { recommend, isDone, hintFor, MAX_MOVES }
+  const api = { recommend, isDone, hintFor, installedGames, pickedGames, MAX_MOVES }
   root.JylliConcierge = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

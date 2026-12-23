@@ -57,7 +57,7 @@
       ])
       if (S.disposed) return
       const info = typeof sysInfo !== 'undefined' && sysInfo ? sysInfo : {}
-      S.hints = { gpu: info.gpu, isWifi: !!info.isWifi, usbTweakApplied: !!settings && settings['tweak_usb-suspend'] === 'applied', games: (Array.isArray(games) ? games : []).filter(g => g.installed).map(g => g.id) }
+      S.hints = { gpu: info.gpu, isWifi: !!info.isWifi, usbTweakApplied: !!settings && settings['tweak_usb-suspend'] === 'applied', games: root.JylliConcierge.installedGames(games).map(g => g.id) }
       for (const m of Array.isArray(meta) ? meta : []) S.tiers[m.id] = m.safetyTier
       S.lghub = !!(lghub && lghub.present)
       await within(checking, 6000, null)

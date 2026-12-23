@@ -114,7 +114,7 @@
     el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)))
     if (wantGames && root.api && root.api.detectGames) {
       root.api.detectGames().then(r => {
-        const n = (Array.isArray(r) ? r : (r && r.games) || []).length
+        const n = root.JylliConcierge.installedGames(r).length
         const slot = el.querySelector('#jp-games-slot')
         if (!slot || !el.isConnected || !(n > 0)) { const box = el.querySelector('.jp-pc'); if (box && !el.querySelector('.jp-fact')) box.hidden = true; return }
         slot.outerHTML = `<span class="jp-fact"><em>${factLabel('games')}</em>${factValue({ k: 'games', v: n })}</span>`

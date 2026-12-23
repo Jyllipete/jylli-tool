@@ -68,6 +68,7 @@ LANG.en.games2 = {
   fStore: 'Store', fPath: 'Folder', fId: 'Id', fExes: 'Program files',
   tip_generic: 'Close overlays and launchers you do not need while you play, and keep the game on an SSD if you can.',
   tip_fortnite: 'In NVIDIA Control Panel set Low Latency Mode to Ultra for the Fortnite program. Performance mode in the game\'s video settings gives the biggest frame-rate gain.',
+  tip_fivem: 'The FiveM tab has more: graphics presets, the route to your server, mods and repairs. In busy cities, lower Pedestrian density and Level of detail first.',
   tip_gtav: 'Adding -dx11 to the Rockstar Launcher launch arguments can help older CPUs.',
   tip_valorant: 'Turn off Multithreaded Rendering if you get stutters on an older CPU.',
   tip_arma_reforger: 'Use exclusive fullscreen and turn V-Sync off in the game\'s settings for the best frame rate.',

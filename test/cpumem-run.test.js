@@ -154,6 +154,11 @@ test('pin: a remembered plan is applied twice after a game starts, only for Prem
   const free = harness({ premium: true }); await free.svc.scan(); await free.svc.pin({ exe: 'game.exe', kind: 'vcache', remember: true }); free.setPremium(false)
   assert.strictEqual(free.svc.gameStarted('game.exe').applying, false); assert.strictEqual(h.svc.gameStarted('other.exe').applying, false)
 })
+test('pin: a plan saved for one FiveM game build is used for the next one, and for no other program', async () => {
+  const h = harness(); await h.svc.scan(); await h.svc.pin({ exe: 'FiveM_b3258_GTAProcess.exe', kind: 'vcache', remember: true })
+  assert.strictEqual(h.svc.gameStarted('fivem_b3889_gtaprocess.exe').kind, 'vcache')
+  assert.strictEqual(h.svc.gameStarted('fivem.exe').applying, false); assert.strictEqual(h.svc.gameStarted('gta5.exe').applying, false)
+})
 test('priority: journaled IFEO write for a validated program; the real value is read back; Realtime is refused', async () => {
   const h = harness(); await h.svc.scan()
   assert.strictEqual((await h.svc.priority({ exe: 'game.exe', level: 'realtime' })).error, 'bad-input'); assert.strictEqual((await h.svc.priority({ exe: 'lsass.exe', level: 'high' })).error, 'bad-input')

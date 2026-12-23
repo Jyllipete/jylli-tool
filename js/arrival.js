@@ -115,7 +115,7 @@
         if (!state.active) { try { root.conciergeRefresh && root.conciergeRefresh(); root.toast(g(r && r.ok ? 'healthOk' : 'healthLate'), '', r && r.ok ? 'ok' : 'warn') } catch {} }
         return { state: r && r.ok ? 'done' : 'attention' }
       },
-      games: async () => { const r = await api_.detectGames().catch(() => []); A.data.games = Array.isArray(r) ? r : (r && r.games) || []; if (A.profile.games == null) A.profile.games = A.data.games.map(x => x.id || x.name); return { state: 'done' } },
+      games: async () => { const r = await api_.detectGames().catch(() => []); A.data.games = root.JylliConcierge.installedGames(r); A.profile.games = root.JylliConcierge.pickedGames(A.profile.games, r); return { state: 'done' } },
       profile: async () => {
         A.data.aom = await api_.autodetectAomAnswers().catch(() => ({}))
         const av = await api_.detectAv().catch(() => null)

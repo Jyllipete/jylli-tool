@@ -1,4 +1,4 @@
-// Games tab "Library" answers for the browser preview: the REAL lib/games service on a synthetic PC (nine games, one of them a guess, one custom).
+// Games tab "Library" answers for the browser preview: the REAL lib/games service on a synthetic PC (ten games, one of them a guess, one custom).
 // State comes from ?ga=full|first|empty|legacy|running|fail on /app (serve.js passes it as ctx.ga). The fake PC keeps its registry values in memory,
 // so Tune / Undo really round-trip through detect -> run -> read back like on a real machine.
 const Games = require('../../lib/games')
@@ -10,6 +10,7 @@ const REG = [
   { id: 'steam:1091500', source: 'steam', name: 'Cyberpunk 2077', install: 'D:\\Steam\\steamapps\\common\\Cyberpunk 2077' },
   { id: 'steam:271590', source: 'steam', name: 'Grand Theft Auto V', install: 'D:\\Steam\\steamapps\\common\\Grand Theft Auto V' },
   { id: 'steam:1086940', source: 'steam', name: 'Baldur\'s Gate 3', install: 'D:\\Steam\\steamapps\\common\\Baldurs Gate 3' },
+  { id: 'fivem', source: 'cfx', name: 'FiveM', install: 'C:\\Users\\You\\AppData\\Local\\FiveM', exe: 'FiveM.exe' },
   { id: 'epic:Fortnite', source: 'epic', name: 'Fortnite', install: 'C:\\Program Files\\Epic Games\\Fortnite' },
   { id: 'epic:Sugar', source: 'epic', name: 'Rocket League', install: 'C:\\Program Files\\Epic Games\\rocketleague' },
   { id: 'xbox:Playground.ForzaHorizon5_x', source: 'xbox', name: 'Forza Horizon 5', install: 'C:\\XboxGames\\Forza Horizon 5\\Content', aumid: 'Playground.ForzaHorizon5_x!App' },
@@ -22,6 +23,7 @@ const FILES = {
   'C:\\Program Files\\Epic Games\\Fortnite': ['FortniteGame\\Binaries\\Win64\\FortniteClient-Win64-Shipping.exe'],
   'C:\\Program Files\\Epic Games\\rocketleague': ['Binaries\\Win64\\RocketLeague.exe'],
   'C:\\XboxGames\\Forza Horizon 5\\Content': ['ForzaHorizon5.exe'],
+  'C:\\Users\\You\\AppData\\Local\\FiveM': ['FiveM.exe', 'FiveM.app\\data\\cache\\subprocess\\FiveM_b3258_GTAProcess.exe'],
   'D:\\Games\\Tiny': ['tiny.exe'],
 }
 const sessions = (gid, name, n, base, step, t0) => Array.from({ length: n }, (_, i) => ({ id: gid + i, game: { id: gid, name }, startedAt: t0 + i * 20 * H, durationSec: 1800 + i * 600, summary: { frames: 90000, avgFps: base + step * i, low1Fps: Math.round((base + step * i) * 0.62) } }))

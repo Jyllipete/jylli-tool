@@ -1,10 +1,11 @@
-// Competitive Mode answers for the browser preview: a synthetic PC with six games. State changes are pushed from the page with
+// Competitive Mode answers for the browser preview: a synthetic PC with seven games. State changes are pushed from the page with
 // window.__pushEvent('onCompeteState', {...}) (see the comments in docs/COMPETE_EVIDENCE.md for the scenes).
 const GAMES = [
   { id: 'steam:2807960', source: 'steam', name: 'Battlefield™ 6' },
   { id: 'steam:1938090', source: 'steam', name: 'Call of Duty®' },
   { id: 'xbox:Activision.CODBO6_x', source: 'xbox', name: 'Call of Duty® Black Ops 6' },
   { id: 'epic:Fortnite', source: 'epic', name: 'Fortnite' },
+  { id: 'fivem', source: 'cfx', name: 'FiveM' },
   { id: 'steam:271590', source: 'steam', name: 'Grand Theft Auto V Legacy' },
   { id: 'steam:2073850', source: 'steam', name: 'THE FINALS' },
 ]

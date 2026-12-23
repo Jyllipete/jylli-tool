@@ -62,6 +62,7 @@ LANG.fi.games2 = {
   fStore: 'Kauppa', fPath: 'Kansio', fId: 'Tunniste', fExes: 'Ohjelmatiedostot',
   tip_generic: 'Sulje tarpeettomat overlayt ja pelikäynnistimet pelatessasi ja pidä peli SSD:llä, jos mahdollista.',
   tip_fortnite: 'Aseta NVIDIAn ohjauspaneelissa Low Latency Mode -tilaksi Ultra Fortnite-ohjelmalle. Pelin videoasetusten Performance-tila antaa suurimman FPS-hyödyn.',
+  tip_fivem: 'FiveM-välilehdellä on lisää: grafiikkaesiasetukset, reitti palvelimellesi, modit ja korjaukset. Vilkkaissa kaupungeissa laske ensin jalankulkijoiden tiheyttä ja yksityiskohtien tasoa.',
   tip_gtav: 'Argumentin -dx11 lisääminen Rockstar Launcherin käynnistysargumentteihin voi auttaa vanhoilla suorittimilla.',
   tip_valorant: 'Poista Multithreaded Rendering käytöstä, jos vanhalla suorittimella esiintyy nykimistä.',
   tip_arma_reforger: 'Käytä yksinomaista koko näyttöä ja poista V-Sync käytöstä pelin asetuksista parhaan FPS:n saamiseksi.',
