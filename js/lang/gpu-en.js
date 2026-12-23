@@ -394,6 +394,7 @@ LANG.en.gpu2 = {
   card_low: 'Power saving',
   gmNoExe: 'Jylli has not found this game’s program yet. Start it once, or add it in Games.',
   gmRunning: 'Running',
+  gmFivem: 'FiveM downloads a new file for a new game build, and that file starts without these settings.',
   gmCount: '{n} installed games',
   gmCount_1: '1 installed game',
   gmNoneT: 'No installed games found',

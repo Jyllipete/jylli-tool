@@ -394,6 +394,7 @@ LANG.fi.gpu2 = {
   card_low: 'Virransäästö',
   gmNoExe: 'Jylli ei ole vielä löytänyt pelin ohjelmaa. Käynnistä se kerran tai lisää se Pelit-välilehdellä.',
   gmRunning: 'Käynnissä',
+  gmFivem: 'FiveM lataa uudelle peliversiolle uuden tiedoston, ja se alkaa ilman näitä asetuksia.',
   gmCount: '{n} asennettua peliä',
   gmCount_1: '1 asennettu peli',
   gmNoneT: 'Asennettuja pelejä ei löytynyt',

@@ -12123,7 +12123,11 @@ function gpuGames() {
     library: async () => {
       const svc = gamesSvc()
       const snap = svc.state().snapshot || await svc.scan()
-      return ((snap && snap.games) || []).map(g => { const e = GmExes.trusted((g.model && g.model.exes) || [])[0]; return { id: g.id, name: g.name, exe: e ? e.path : null, running: !!g.running } })
+      const installed = ((snap && snap.games) || []).map(g => { const e = GmExes.trusted((g.model && g.model.exes) || [])[0]; return { id: g.id, name: g.name, exe: e ? e.path : null, running: !!g.running } })
+      // FiveM is not in the Games tab's list: its game runs from a file FiveM downloads itself
+      const dir = path.join(process.env.LOCALAPPDATA || '', 'FiveM', 'FiveM.app', 'data', 'cache', 'subprocess')
+      let names = []; try { names = fs.readdirSync(dir) } catch { names = [] }
+      return [...GpGames.fivemRows(dir, names), ...installed]
     },
   })
   return _gpGames

@@ -54,6 +54,7 @@ NVAPI's profile store (DRS), the store NVIDIA Control Panel edits. Function ids,
 - A write is: read, write, save, read back in a new session. A value that does not read back is reported as not verified.
 - Journal kind `nvidia-drs`: undo puts the old value back, or removes the setting if there was none. A game profile is removed only if Jylli created it and it is empty.
 - A program is used only when `lib/games` picked, learned or knows the executable. No guessing.
+- FiveM is added by `fivemRows`: one row per `FiveM_b<build>_GTAProcess.exe` in `FiveM.app\data\cache\subprocess`. FiveM keeps its own NVIDIA profile per file ("Cfx.re: <path>"), separate from GTA V's (read on the test PC).
 - Not offered: low latency mode, Smooth Motion and per-game Resizable BAR are not in the public header. No overclocking, fan curves or voltage.
 - AMD and Intel: no driver settings; the page says why. Everything else works.
 
@@ -118,7 +119,7 @@ RTX 5070, driver 621.24, Windows 11, power limit 300 W (card default 250, range 
 
 ## Open: not verified on real hardware
 - Texture filtering "high performance" was not read in the panel this round (it was the PC's own value, and was restored). Driver default for each setting was only read back through NVAPI.
-- Per game lists what the Games tab found. FiveM is not in it, so it has no per-game card or driver choice.
+- FiveM: whether it keeps Jylli's values in its own profile across a game start is not checked (no game was run).
 - Monitors offers only the modes Windows lists normally. A 165 Hz monitor mode that Windows lists only as a raw mode is not offered, and the view calls 144 Hz its best rate.
 - AMD, Intel and laptops with two graphics chips.
 - The effect of any setting inside a game.

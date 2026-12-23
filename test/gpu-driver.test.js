@@ -156,3 +156,10 @@ test('driver: writing what is already there records nothing to undo', async () =
   assert.ok((await h.svc.setDriver({ scope: 'all', key: 'powerMode', choice: 'max' })).ok)
   assert.strictEqual(h.journal.length, 0)
 })
+test('per game: FiveM gets one row per downloaded game build, newest first, helpers left out', () => {
+  const dir = 'C:\\Users\\x\\AppData\\Local\\FiveM\\FiveM.app\\data\\cache\\subprocess'
+  const names = ['FiveM_ChromeBrowser', 'FiveM_DumpServer', 'FiveM_b3258_GTAProcess.exe', 'FiveM_b3889_GTAProcess.exe']
+  assert.deepStrictEqual(games.fivemRows(dir, names).map(r => [r.id, r.name]), [['fivem-b3889', 'FiveM (build 3889)'], ['fivem-b3258', 'FiveM (build 3258)']])
+  assert.deepStrictEqual(games.fivemRows(dir, names.slice(3)), [{ id: 'fivem-b3889', name: 'FiveM', exe: dir + '\\FiveM_b3889_GTAProcess.exe', running: false }])
+  assert.deepStrictEqual(games.fivemRows(dir, []), [])
+})
