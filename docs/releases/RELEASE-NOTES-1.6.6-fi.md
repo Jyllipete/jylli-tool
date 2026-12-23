@@ -41,4 +41,4 @@ Kuusi osa-aluetta rakennettu uudelleen, paljon osaavampi Auto-optimointi, syöte
 - Puuttuvat tekstit, Sovellukset-välilehden ahtaat sarakkeet, desimaalipilkku sähkön hinnassa, heittomerkki käyttäjänimessä ja hidas sulkeminen
 
 ### Poistettu
-- Lisäasetukset-tila, vanha profiilien hallinta, Arma Reforgerin asetusikkuna, Session Coach, Tweak Insights ja muita käyttämättömiä toimintoja
+- Lisäasetukset-tila, vanha profiilien hallinta, Session Coach, Tweak Insights ja muuta käyttämätöntä
