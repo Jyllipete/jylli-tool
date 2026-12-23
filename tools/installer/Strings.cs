@@ -1,4 +1,4 @@
-// All text, English and Finnish. Sentence case, verb-first buttons, no exclamation marks (DESIGN_SYSTEM.md, Voice).
+// All text, English and Finnish. Sentence case, verb-first buttons, no exclamation marks.
 using System.Collections.Generic;
 
 namespace JylliSetup
