@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Jylli Tool README pictures</title>
+<style>
+  :root { --bg: #0B0A10; --card: #141419; --text: #F0EFF6; --dim: #A3A1B5; --accent: #8B7CF6; --line: rgba(255,255,255,.11);
+          --glow: rgba(139,124,246,.30); --shadow: 0 34px 70px rgba(0,0,0,.55); }
+  :root[data-scheme=light] { --bg: #EFEFF5; --card: #FFFFFF; --text: #17161F; --dim: #585668; --accent: #6F56E1; --line: rgba(20,16,50,.12);
+          --glow: rgba(111,86,225,.22); --shadow: 0 30px 60px rgba(40,30,90,.20); }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { background: transparent; overflow: hidden; font-family: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', sans-serif; color: var(--text) }
+  .stage { position: relative; overflow: hidden; transform-origin: 0 0; border-radius: 34px; border: 1.5px solid var(--line);
+    background: radial-gradient(90% 60% at 50% 0%, var(--glow), transparent 68%), var(--bg) }
+  .win { position: absolute; overflow: hidden; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow), 0 0 110px var(--glow) }
+  .win img { position: absolute; display: block; max-width: none }
+
+  .brand { display: flex; align-items: center; justify-content: center; gap: 18px }
+  .brand i { width: 58px; height: 58px; background: var(--accent); -webkit-mask: url(/assets/transparent.png) center / contain no-repeat }
+  .brand b { font-size: 36px; font-weight: 650; letter-spacing: -.015em }
+
+  /* hero: 1600 x 1300 */
+  .hero .head { position: absolute; left: 0; right: 0; top: 58px; text-align: center }
+  .hero h1 { margin-top: 30px; font-size: 104px; line-height: 1; font-weight: 700; letter-spacing: -.038em }
+  .hero h1 em { font-style: normal; color: var(--accent) }
+  .hero p { margin-top: 24px; font-size: 33px; color: var(--dim) }
+  .hero .win { left: 80px; top: 376px; width: 1440px; height: 922px; border-radius: 18px 18px 0 0 }
+
+  /* social preview: 1280 x 640 */
+  .social { border-radius: 0; border: 0 }
+  .social .head { position: absolute; left: 70px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; gap: 26px }
+  .social .brand { justify-content: flex-start }
+  .social h1 { font-size: 82px; line-height: 1.02; letter-spacing: -.035em }
+  .social h1 em { font-style: normal; color: var(--accent); display: block }
+  .social p { font-size: 27px; line-height: 1.4; color: var(--dim) }
+  .social .win { left: 626px; top: 96px; width: 900px; height: 576px }
+
+  /* loop: 1600 x 470 */
+  .loop .steps { position: absolute; inset: 44px 44px 92px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 38px }
+  .step { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 30px 28px }
+  .step svg { width: 56px; height: 56px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+  .step h2 { margin-top: 22px; font-size: 44px; font-weight: 700; letter-spacing: -.025em }
+  .step p { margin-top: 10px; font-size: 26px; line-height: 1.36; color: var(--dim) }
+  .step:not(:last-child)::after { content: ''; position: absolute; right: -29px; top: 50%; width: 14px; height: 14px; border-top: 3px solid var(--accent); border-right: 3px solid var(--accent); transform: translateY(-50%) rotate(45deg) }
+  .loop .back { position: absolute; left: 215px; right: 215px; top: 378px; height: 40px; border: 3px solid var(--accent); border-top: 0; border-radius: 0 0 22px 22px; opacity: .55 }
+  .loop .back::before { content: ''; position: absolute; left: -9px; top: -2px; width: 14px; height: 14px; border-top: 3px solid var(--accent); border-left: 3px solid var(--accent); transform: rotate(45deg) }
+  .loop .again { position: absolute; left: 0; right: 0; top: 402px; text-align: center; font-size: 25px; color: var(--dim) }
+  .loop .again span { background: var(--bg); padding: 2px 22px }
+</style>
+<div class="stage" id="stage"></div>
+<script>
+  const d = JSON.parse(new URLSearchParams(location.search).get('d'))
+  document.documentElement.dataset.scheme = d.scheme
+  const stage = document.getElementById('stage')
+  stage.style.width = d.w + 'px'; stage.style.height = d.h + 'px'
+  stage.style.transform = `scale(${innerWidth / d.w})`
+  stage.className = 'stage ' + d.kind
+  const el = (tag, cls, parent, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; parent.appendChild(n); return n }
+
+  const imgs = []
+  // A window showing a crop of a screenshot. crop = { x, y, w } as fractions of the screenshot; the height follows the box.
+  function windowBox(parent, box, sources, crop) {
+    const win = el('div', 'win', parent)
+    if (box) Object.assign(win.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' })
+    sources.forEach((src, i) => {
+      const im = el('img', '', win); im.src = src; im.style.opacity = i ? 0 : 1; imgs.push(im)
+    })
+    return win
+  }
+  function place(crop) {
+    for (const im of imgs) {
+      const boxW = im.parentElement.clientWidth, w = boxW / crop.w, h = w * im.naturalHeight / im.naturalWidth
+      Object.assign(im.style, { width: w + 'px', left: -crop.x * w + 'px', top: -crop.y * h + 'px' })
+    }
+  }
+
+  function brand(parent) { const b = el('div', 'brand', parent); el('i', '', b); el('b', '', b, 'Jylli Tool') }
+  if (d.kind === 'hero' || d.kind === 'social') {
+    const head = el('div', 'head', stage); brand(head)
+    const h = el('h1', '', head); h.append(d.copy.head1 + ' '); el('em', '', h, d.copy.head2)
+    el('p', '', head, d.copy.sub)
+    windowBox(stage, null, d.images)
+  } else if (d.kind === 'shot') {
+    windowBox(stage, d.box, d.images)
+  } else if (d.kind === 'loop') {
+    const icons = [
+      '<path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4.5-6"/><path d="M5.5 17h1M17.5 17h1M12 8v1"/>',
+      '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+      '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.8"/>',
+      '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-4"/>',
+    ]
+    const grid = el('div', 'steps', stage)
+    d.copy.steps.forEach(([title, text], i) => {
+      const s = el('div', 'step', grid)
+      s.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24">${icons[i]}</svg>`)
+      el('h2', '', s, title); el('p', '', s, text)
+    })
+    el('div', 'back', stage)
+    el('span', '', el('div', 'again', stage), d.copy.again)
+  }
+
+  // crossfade between source a and source b (t = 0 shows a, 1 shows b)
+  window.setFrame = (a, b, t) => new Promise(done => {
+    imgs.forEach((im, i) => { im.style.opacity = i === a ? 1 : i === b ? t : 0; im.style.zIndex = i === b ? 2 : 1 })
+    requestAnimationFrame(() => requestAnimationFrame(() => done(true)))
+  })
+  const mask = new Image(); mask.src = '/assets/transparent.png'
+  Promise.all([document.fonts.ready, mask.decode().catch(() => {}), ...imgs.map(i => i.decode())])
+    .then(() => { if (d.crop) place(d.crop); else if (imgs.length) place({ x: 0, y: 0, w: 1 }); window.__ready = true })
+    .catch(e => { window.__error = String(e) })
+</script>
