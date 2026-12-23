@@ -19,7 +19,7 @@
   function visit(ctx, v) {
     const { T, esc, fmtDate } = ctx
     const items = v.items.map(i => `<small>${esc(T('n_' + i.id))}: ${esc(T('res_' + i.result))}</small>`).join('')
-    const speed = P.speedRows(v.speed).filter(r => r.dir !== 'same').map(r => `<small>${esc(T('sp_' + r.id))}: ${esc(T(r.dir === 'better' ? 'speedBetter' : 'speedWorse', { p: r.pct }))}</small>`).join('')
+    const speed = P.speedRows(v.speed).filter(r => r.dir === 'better' || r.dir === 'worse').map(r => `<small>${esc(T('sp_' + r.id))}: ${esc(T(r.dir === 'better' ? 'speedBetter' : 'speedWorse', { p: r.pct }))}</small>`).join('')
     const mem = v.mem ? `<small>${esc(T('memResult', { errors: v.mem.errors, mb: v.mem.mb }))}</small>` : ''
     return `<li><span>${esc(fmtDate(v.closed))}</span><span data-tone="${v.verdict === 'all' ? 'ok' : 'warn'}">${esc(T('verdict_' + v.verdict))}</span><div class="bs-sub">${items}${speed}${mem}</div></li>`
   }

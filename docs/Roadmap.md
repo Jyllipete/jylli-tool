@@ -6,7 +6,7 @@ Built from the evidence docs. Rule: unverified = not shipped.
 - Run the real-PC list for the tuner, delay readings and the "got slower" warning before any release. See [[TUNER_EVIDENCE]].
 - Run the real-PC list for the GPU tab before any release: apply and undo every NVIDIA driver setting with NVIDIA Control Panel open, speed check noise floor, one power finder run. See [[GPU_EVIDENCE]].
 - NVIDIA V-Sync and G-SYNC per game (in the public NVAPI header, not offered yet). Low-latency mode, Smooth Motion and per-game ReBAR are not in the header. See [[COMPETITOR_LUMIN]].
-- BIOS tab: one real restart into the BIOS and back (`[[BIOS_EVIDENCE]]`), and HP writing through the new page on the ProBook.
+- BIOS tab: HP writing through the new page on the ProBook.
 
 ## Blocked / needs verification
 - **BIOS setting names:** aliases and option labels are verified only on the HP ProBook 440 G8. Other boards need real dumps, and the brand menu hints are worded "usually". See [[BIOS_EVIDENCE]].

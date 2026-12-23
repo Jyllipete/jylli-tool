@@ -93,11 +93,20 @@
       <div class="bs-actions"><button type="button" class="nt-sec" data-act="speed" data-id="${phase}">${JylliIcons.svg('stopwatch')}${esc(T(have ? 'a_speedAgain' : phase === 'before' ? 'a_speedBefore' : 'a_speedAfter'))}</button></div>${err}`
   }
 
+  // what the reader must know before trusting the figures
+  function speedNotes(ctx) {
+    const { T, esc } = ctx
+    const v = ctx.S.model.visit
+    if (!v.speedBefore) return ''
+    const notes = [!v.speedRelevant && 'speedNotThis', v.speedCaveat === 'early' && 'speedEarly', v.speedCaveat === 'noisy' && 'speedNoisy', v.settling && 'speedWait']
+    return notes.filter(Boolean).map(k => `<p class="bs-muted" role="status">${esc(T(k))}</p>`).join('')
+  }
+
   function speedTable(ctx) {
     const { T, esc } = ctx
     const rows = P.speedRows(ctx.S.model.visit.speed)
     if (!rows.length) return ''
-    return `<table class="bs-table"><tbody>${rows.map(r => `<tr><th scope="row">${esc(T('sp_' + r.id))}</th><td class="mono">${esc(r.before)} → ${esc(r.after)}</td><td data-dir="${r.dir}">${esc(r.dir === 'same' ? T('speedSame') : T(r.dir === 'better' ? 'speedBetter' : 'speedWorse', { p: r.pct }))}</td></tr>`).join('')}</tbody></table>`
+    return `<table class="bs-table"><tbody>${rows.map(r => `<tr><th scope="row">${esc(T('sp_' + r.id))}</th><td class="mono">${esc(r.before)} → ${esc(r.after)}</td><td data-dir="${r.dir}">${esc(r.dir === 'unsure' ? T('speedUnsure') : r.dir === 'same' ? T('speedSame') : T(r.dir === 'better' ? 'speedBetter' : 'speedWorse', { p: r.pct }))}</td></tr>`).join('')}</tbody></table>`
   }
 
   // ── steps 2-4 ──
@@ -127,7 +136,7 @@
     }).join('')
     const since = s.since === undefined ? '' : s.since === null ? T('sinceFail') : s.since.count ? T('sinceSome', { n: s.since.count, hw: s.since.hardware }) : T('sinceNone')
     return `<div class="bs-block"><ul class="bs-results">${res}</ul></div>
-      <div class="bs-block"><h3 class="bs-h">${esc(T('speedH'))}</h3>${speedTable(ctx)}${v.speedBefore ? speedControls(ctx, 'after') : `<p class="bs-muted">${esc(T('speedNone'))}</p>`}</div>
+      <div class="bs-block"><h3 class="bs-h">${esc(T('speedH'))}</h3>${speedNotes(ctx)}${speedTable(ctx)}${v.speedBefore ? speedControls(ctx, 'after') : `<p class="bs-muted">${esc(T('speedNone'))}</p>`}</div>
       ${v.memory ? `<div class="bs-block"><h3 class="bs-h">${esc(T('memH'))}</h3><p>${esc(v.mem ? T('memResult', { errors: v.mem.errors, mb: v.mem.mb }) : T('memL'))}</p><div class="bs-actions"><button type="button" class="nt-sec" data-act="memory">${JylliIcons.svg('memory')}${esc(T('a_memory'))}</button></div></div>` : ''}
       <div class="bs-block"><h3 class="bs-h">${esc(T('sinceH'))}</h3>${since ? `<p role="status"${s.since && s.since.count ? ' class="bs-bad"' : ''}>${esc(since)}</p>` : ''}<div class="bs-actions"><button type="button" class="nt-sec" data-act="since"${s.sinceBusy ? ' disabled' : ''}>${JylliIcons.svg(s.sinceBusy ? 'spinner' : 'magnifying-glass')}${esc(T('a_since'))}</button></div></div>
       <div class="bs-block"><div class="bs-actions"><button type="button" class="nt-cta" data-act="done">${JylliIcons.svg('check')}${esc(T('a_done'))}</button></div></div>`

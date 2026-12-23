@@ -19,7 +19,7 @@ Jylli Tool has been redesigned from the ground up for a calmer, cleaner, more Wi
 
 - **Processes, History, Fixes and Replay** were rebuilt to report actual events rather than guesses.
 
-## BIOS tab, rebuilt (do one real restart into the BIOS before release, see docs/BIOS_EVIDENCE.md)
+## BIOS tab, rebuilt
 
 - **Works on every PC.** A board map of your processor, memory and slots, BIOS version and start time, and what your BIOS is set to. Free.
 - **BIOS visit** (Premium): pick the changes, take the list with you on your phone, restart into the BIOS, then see what actually took effect.

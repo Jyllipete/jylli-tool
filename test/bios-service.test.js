@@ -156,3 +156,14 @@ test('IPC: every Premium handler refuses a free account before anything runs', a
   for (const n of gated) assert.equal((await handlers[n]({}, { action: 'plan', engine: 'hp-wmi', confirm: true, changes: [] })).reason, 'premium_required', n)
   assert.deepEqual(ran, [])
 })
+
+test('speed figures get no verdict when the after run is early or noisy, and a graphics change is marked as not measured', () => {
+  const run = (noise, sinceBoot) => ({ m: { copy: { value: 1, noise } }, sinceBoot })
+  const v = (after, id = 'rebar') => ({ items: [{ id }], speedBefore: run(1), speedAfter: after })
+  assert.equal(visit.speedCaveat(v(run(1, 60000))), 'early')
+  assert.equal(visit.speedCaveat(v(run(17, 3600000))), 'noisy')
+  assert.equal(visit.speedCaveat(v(run(2, 3600000))), null)
+  assert.equal(visit.judged(v(run(17)), [{ key: 'copy', verdict: 'worse' }])[0].verdict, 'unsure')
+  assert.equal(visit.touchesSpeed(v(null)), false)
+  assert.equal(visit.touchesSpeed(v(null, 'memory-profile')), true)
+})

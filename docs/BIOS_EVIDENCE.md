@@ -11,7 +11,7 @@ A row is good, do, check, info or unknown. No reading means "not measured", neve
 - Menu paths (`guide.js`) exist only where a vendor page confirms them, each with its source; other boards get the setting names to look for. BIOS search keys are left out (not confirmed).
 
 ## The visit (`visit.js`)
-Planned from rows on screen. It counts as "back" only when Windows has started again since the plan (more than two minutes apart). A result comes only from a fresh reading: took effect, did not, or cannot be read. A speed check figure is kept only if it was run for this visit.
+Planned from rows on screen. It counts as "back" only when Windows has started again since the plan (more than two minutes apart). A result comes only from a fresh reading: took effect, did not, or cannot be read. A speed check figure is kept only if it was run for this visit. No better/worse verdict is given when the after run was taken within 10 minutes of Windows starting, or when a run's own samples differ by more than 10 % (seen on the first real visit: 99 s after boot, memory copy read 23 % worse for a Resizable BAR change). The page also says when the change cannot move these figures (graphics, security).
 
 ## Reset watch (`watch.js`, Premium)
 Remembers that memory profile, Resizable BAR, virtualization, SMT and Secure Boot were good. If one stops being good, the tab and Home say so, with the previous BIOS version if it changed. "That was on purpose" forgets it.
@@ -74,8 +74,10 @@ CSM off is recommended, and its control offered, only on a UEFI boot (turning CS
 ## Verified
 2026-12-23, ASUS TUF B650-E, BIOS 4004, not elevated: the scan and every row matched the known hardware in the real app, and a 2 GB memory check ran end to end.
 
+2026-12-23, same PC, as administrator: one full visit by the user (Resizable BAR switched off by hand, noticed by Jylli, restart into the BIOS from the app, switched on, reported as took effect).
+
 ## Not yet verified
-A real restart into the BIOS and back; HP writing through the new page; setting-name aliases on boards other than the HP ProBook 440 G8; menu paths on real boards; the Lenovo and Dell readers; SCEWIN on any AMI board; the scan on OEM, laptop, Intel, legacy-boot and VM systems.
+HP writing through the new page; setting-name aliases on boards other than the HP ProBook 440 G8; menu paths on real boards; the Lenovo and Dell readers; SCEWIN on any AMI board; the scan on OEM, laptop, Intel, legacy-boot and VM systems.
 
 ## Remaining gaps
 Lenovo, Dell and SCEWIN writes; Insyde/Phoenix/Award engines; Intel Arc and AMD Resizable BAR detection (read through nvidia-smi, so non-NVIDIA cards show "not measured").
