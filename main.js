@@ -458,6 +458,7 @@ const SpeedTransport = require('./lib/speedtest-transport')
 const Ssdp = require('./lib/ssdp')
 const GamesRegistry = require('./lib/games-registry')
 const GamesKnown = require('./lib/games/known')
+const GamesLibrary = require('./lib/games/library')
 // Where FiveM is (lib/fivem/locate.js): every feature asks here, so a FiveM outside %LOCALAPPDATA% is found by all of them or none.
 const FvLoc = require('./lib/fivem/locate')
 let _fvLastRun = null, _fvLastRunAt = 0
@@ -10304,7 +10305,7 @@ ipcMain.handle('proc2-thaw', (_, pids) => processesSvc().thaw(Array.isArray(pids
 // `game` marks a known game executable, for the pickers that only offer running games (CPU & Memory lab).
 ipcMain.handle('get-processes', async () => {
   const known = new Set(gameExeNames())
-  return (await processesSvc().legacyList()).map(p => { const exe = String(p.name || '').replace(/(\.exe)?$/i, '.exe').toLowerCase(); return { ...p, game: known.has(exe) || FvLoc.isGameExe(exe) } })
+  return (await processesSvc().legacyList()).map(p => { const exe = String(p.Name || '').replace(/(\.exe)?$/i, '.exe').toLowerCase(); return { ...p, game: (known.has(exe) && exe !== 'fivem.exe') || FvLoc.isGameExe(exe) } })   // FiveM's launcher is not the game
 })
 ipcMain.handle('kill-process', async (_, pid, who) => {
   const n = assertPositiveInt(pid, 'pid')
@@ -11169,6 +11170,9 @@ ipcMain.handle('detect-games', async () => {
   // What the stores themselves say is installed: every Steam library drive, Epic, Xbox. The folder names above miss a second drive and renamed folders ("Call of Duty HQ").
   const stores = {}
   try { for (const g of (await getGamesRegistry()).games) { const k = GamesKnown.matchName(g.name); if (k && !stores[k.id]) stores[k.id] = g } } catch {}
+  // A missing folder is not an install; one that may not be read cannot be ruled out
+  const listDir = d => { try { return fs.readdirSync(d, { withFileTypes: true }).map(e => ({ name: e.name, dir: e.isDirectory() })) } catch (e) { return e.code === 'ENOENT' ? [] : null } }
+  const hasGame = dir => GamesLibrary.hasProgram(dir, listDir)
   const found = []
   for (const game of GAME_DEFINITIONS) {
     let installPath = null
@@ -11179,7 +11183,7 @@ ipcMain.handle('detect-games', async () => {
       if (!base || !fs.existsSync(base)) continue
       for (const name of game.searchNames) {
         const candidate = path.join(base, name)
-        if (fs.existsSync(candidate)) {
+        if (fs.existsSync(candidate) && hasGame(candidate)) {
           installPath = candidate
           try {
             const stats = fs.statSync(candidate)
@@ -11193,7 +11197,7 @@ ipcMain.handle('detect-games', async () => {
 
     // Registry fallback (looked up in one batch above)
     if (!installPath) {
-      for (const n of game.searchNames) { if (regMap[n]) { installPath = regMap[n]; break } }
+      for (const n of game.searchNames) { if (regMap[n] && hasGame(regMap[n])) { installPath = regMap[n]; break } }
     }
     if (!installPath && stores[game.id]) installPath = stores[game.id].install || null
 

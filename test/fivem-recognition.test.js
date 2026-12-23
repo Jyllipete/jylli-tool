@@ -147,6 +147,9 @@ test('main.js: FiveM is looked up in one place, and no live list depends on one 
   assert.strictEqual((main.match(/'FiveM\.app'/g) || []).length, 1, 'fivemAppDir() is the only path')
   assert.match(main, /GamesRegistry\.scan\(\{[^\n]*fivem: \(await fivemFind\(\)\) \? fivemRoot\(\) : null/)
   assert.match(main, /gameNames: gameExeNames,/); assert.match(main, /const known = new Set\(gameExeNames\(\)\)/)
+  // the process list calls the field Name: reading `name` marked no game at all
+  const row = require('../lib/processes/model').legacy([{ pid: 1, name: 'FiveM_b3889_GTAProcess', ws: 1e9, cpu: 5 }])[0]
+  assert.ok(row && 'Name' in row && !('name' in row)); assert.match(main, /const exe = String\(p\.Name \|\| ''\)[^\n]*exe !== 'fivem\.exe'/)
   assert.match(main, /find\(FvLoc\.isGameExe\)[\s\S]{0,200}exe: fvExe/, 'the detector hands on the real game file')
   assert.match(main, /_puGameExe = gameId === 'fivem' \? 'FiveM'/, 'Pulse never names FiveM as the background program')
   assert.match(main, /found\.push\(\{ id: 'fivem'/); assert.match(main, /only: g\.id === 'fivem' \? FvLoc\.isGameExe/)

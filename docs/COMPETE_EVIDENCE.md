@@ -44,5 +44,8 @@ Engine: `lib/compete/` (`plan.js` is the only list of steps; `services.js` the o
 Launching from Steam / Epic / Xbox, the UAC prompt from the shortcut, a real game exit, anti-cheat behaviour and the Xbox package scan
 (`Get-AppxPackage` plus `MicrosoftGame.config`) have only been exercised against fixtures and fakes. Test the built app before relying on them.
 
+Checked on a real PC with FiveM (2026-12-23, elevated app, b3889): started through Explorer without administrator rights, the game file found after 15 s, priority
+and EcoQoS applied and put back after FiveM closed. Not checked: a server that switches the game build.
+
 Preview: `node tools/ui-preview/serve.js`, open `/app` (add `?tier=free` for a free account), go to Gaming > Games. The fixture is
 `tools/ui-preview/compete-fixture.js`; push a state from the console with `window.__pushEvent('onCompeteState', { state: 'running', ... })`.

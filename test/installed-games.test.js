@@ -33,6 +33,16 @@ test('first moves: the game count is the installed games, also with picks saved 
 test('every page that uses the list goes through the shared rule', () => {
   for (const f of ['js/arrival.js', 'js/premium.js', 'js/fixes/page.js']) assert.match(read(f), /JylliConcierge\.installedGames\(/, f)
 })
+test('a leftover folder is not an install: a program has to be in it', () => {
+  const { hasProgram } = require('../lib/games/library')
+  const tree = files => dir => { const at = dir + '\\', out = new Map(); for (const f of files) if (f.startsWith(at)) { const [name, ...rest] = f.slice(at.length).split('\\'); out.set(name, { name, dir: rest.length > 0 }) } return [...out.values()] }
+  const has = (...files) => hasProgram('D:\\G', tree(files.map(f => 'D:\\G\\' + f)))
+  assert.strictEqual(has('Discovery\\.sentry-native\\8db5.run\\session.json', 'Discovery\\.sentry-native\\8db5.run.lock'), false, 'what THE FINALS leaves behind')
+  assert.strictEqual(has(), false)
+  assert.strictEqual(has('cs2.EXE'), true)
+  assert.strictEqual(has('readme.txt', 'Discovery\\Binaries\\Win64\\Discovery.exe'), true)
+  assert.strictEqual(hasProgram('D:\\G', () => null), true, 'unreadable: not ruled out')
+})
 test('main.js: a game a store says is installed counts, wherever its folder is', () => {
   const main = read('main.js'), body = main.slice(main.indexOf("ipcMain.handle('detect-games'"), main.indexOf('// ─── Competitive Mode ──'))
   assert.match(body, /getGamesRegistry\(\)\)\.games\) \{ const k = GamesKnown\.matchName\(g\.name\)/)
