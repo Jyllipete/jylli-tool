@@ -138,6 +138,10 @@
 .bs-set-h i[data-tier="critical"], .bs-changes i[data-tier="critical"] { color: var(--j-danger, var(--j-warn)); }
 .bs-set-c { grid-column: 3; justify-self: end; max-width: 100%; } .bs-set-c .bs-input { width: 100%; }
 .bs-set-b { display: flex; flex-direction: column; gap: 6px; padding: 0 6px 14px 26px; }
+.bs-import { display: flex; flex-direction: column; gap: 8px; }
+.bs-import b { color: var(--j-t1); }
+.bs p.bs-warnline { color: var(--j-warn); }
+.bs-steplist { text-align: left; max-width: 64ch; }
 .bs-dock { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px; padding: 12px 14px; border: 1px solid var(--j-line-strong); border-radius: var(--r-lg); background: var(--j-raised); color: var(--j-t1); }
 .bs-dock b { margin-right: auto; }
 .bs-changes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }

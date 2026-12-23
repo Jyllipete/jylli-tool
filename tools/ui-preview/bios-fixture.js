@@ -2,6 +2,8 @@
 // Preview fixtures for the BIOS tab: the REAL lib/bios service (readings, advice, visit, watch, memory check) on a synthetic PC.
 // --bs-state (/app?bs=) full (healthy AM5 desktop) | do (memory profile off, ReBAR off) | hp (writable HP laptop) | vm | legacy | noadmin |
 //   fail (scan fails) | ready (a visit planned) | back | backpart | backnone (visit checked after a restart) | lost (a BIOS update reset settings)
+// asus (empty import) | asusimp (imported) | asusold (file from an older BIOS) | asusboard (file from another board) | asusbad (a refused file).
+// The asus* settings are SYNTHETIC and read by a stand-in parser: the real export format is not known yet.
 // The memory check is replayed; nothing is allocated. Add &tier=free for the free account.
 const path = require('path')
 const service = require('../../lib/bios')
@@ -43,6 +45,15 @@ const HP_ROWS = (() => {
   return rows
 })()
 
+const standIn = { ready: true, parse: b => ({ ok: true, ...JSON.parse(b) }) }
+const sample = (biosVersion, board, date, changed) => JSON.stringify({ header: { board, biosVersion, date }, settings: [
+  { path: ['Ai Tweaker'], name: 'Ai Overclock Tuner', value: changed ? 'Auto' : 'EXPO I' },
+  { path: ['Advanced', 'PCI Subsystem Settings'], name: 'Resize BAR Support', value: changed ? 'Disabled' : 'Auto' },
+  { path: ['Advanced', 'CPU Configuration'], name: 'SVM Mode', value: 'Enabled' },
+  { path: ['Boot'], name: 'Fast Boot', value: 'Enabled' },
+  ...Array.from({ length: 140 }, (_, i) => ({ path: ['Advanced'], name: 'Sample option ' + (i + 1), value: 'Auto' })),
+] })
+
 const insts = new Map()
 function get(sender, ctx) {
   const state = ctx.bs || 'full'
@@ -53,7 +64,10 @@ function get(sender, ctx) {
   let store = null
   let scanState = state === 'ready' || /^back/.test(state) ? 'do' : state === 'lost' ? 'full' : state
   let boot = Date.now() - 3 * 3600000
+  let imported = null
   const svc = service.create({
+    ...(state.startsWith('asus') ? { asusParser: standIn } : {}),
+    importStore: { read: () => imported, write: v => { imported = clone(v) }, remove: () => { imported = null } },
     runPS: async script => {
       if (script === hp.READ_SCRIPT) return { out: JSON.stringify({ ok: true, rows: HP_ROWS }) }
       if (/JJSINCE/.test(script)) return { out: 'JJSINCE:[]' }
@@ -82,6 +96,15 @@ function get(sender, ctx) {
   insts.set(key, o)
   // the states that start with history: a list made before the restart, or settings that were on before
   o.ready = (async () => {
+    if (/^asus(imp|old|board)$/.test(state)) {
+      const board = state === 'asusboard' ? 'PRIME X670-P' : BASE.cim.board
+      const save = (version, date, changed) => { const bytes = sample(version, board, date, changed); return svc.importSave({ name: 'sample.txt', size: bytes.length, bytes, fileTime: Date.parse(date) }) }
+      const wasPremium = ctx.premium
+      ctx.premium = true
+      save(state === 'asusold' ? '3602' : BASE.cim.biosVersion, '2026-12-01T18:00:00Z', true)
+      save(state === 'asusold' ? '3602' : BASE.cim.biosVersion, '2026-12-22T18:00:00Z', false)
+      ctx.premium = wasPremium
+    }
     if (state === 'lost') { await svc.scan(true); scanState = 'do'; svc.invalidate(); await svc.scan(true) }
     if (state === 'ready' || /^back/.test(state)) {
       await svc.visitPlan({ items: ['memory-profile', 'rebar'] })
@@ -110,6 +133,15 @@ async function handle(name, args, sender, ctx) {
     case 'bios2Commit': return gated({ ok: true, applied: (a.changes || []).length, restartNeeded: true })
     case 'bios2Restore': return gated({ ok: true, applied: 1 })
     case 'bios2Read': return gated(await svc.readSettings('hp-wmi').then(settings => ({ ok: true, engine: 'hp-wmi', settings }), e => ({ ok: false, error: e.message })))
+    case 'bios2Import': {
+      if (a.action === 'read') return svc.importRead()
+      if (a.action === 'remove') return svc.importRemove()
+      if (a.action === 'compare') return svc.importCompare()
+      if (!ctx.premium) return { ok: false, reason: 'premium_required' }
+      if (ctx.bs === 'asusbad') return { ok: false, error: 'asus_not_export' }
+      const bytes = sample(BASE.cim.biosVersion, BASE.cim.board, new Date().toISOString(), false)
+      return svc.importSave({ name: 'sample.txt', size: bytes.length, bytes, fileTime: Date.now() })
+    }
     case 'bios2ScewinImport': return { ok: false, error: 'cancelled' }
     default: return undefined
   }

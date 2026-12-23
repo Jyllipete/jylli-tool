@@ -68,6 +68,11 @@ Every commit saves a snapshot first (SHA-256, written atomically, tagged with th
 ## SCEWIN licensing and signature rule
 SCEWIN is AMI's tool and is not redistributable, so it is never bundled: the user imports their own copy. The import is refused unless every file (`SCEWIN_64.exe` and both drivers) has a Valid Authenticode signature and the executable is signed by American Megatrends. The signature status is stored in the manifest and re-required before every run.
 
+## ASUS settings text export (unfinished: no parser yet)
+ASUS boards can save the settings to a text file: BIOS > Advanced Mode > Tool > ASUS User Profile > Load/Save Profile from/to USB Drive > Ctrl+F2 (.txt; F2 saves .CMO, which only the BIOS reads), FAT16/32 MBR stick ([ASUS FAQ 1053878](https://www.asus.com/support/faq/1053878/)). On the TUF GAMING B650-E WIFI (BIOS 4004) that page refuses an internal FAT32 partition and asks for a USB flash drive (seen 2026-12-23).
+
+The parser (`lib/bios/asus-export.js`) is not written: the format is taken from a real export only. Until `ready` is true the app does not offer the import. What is built and tested with a stand-in parser: refusing .CMO / empty / too large / unreadable files, storing the current and previous import (`jt_bios_import.json`, parsed settings only), board and BIOS version warnings, comparison, removal, Premium. Imported values are read-only and never count as current readings (rows, advice, visit results). Nothing from the file is logged. Other ASUS boards are untested.
+
 ## Recommendations that depend on the PC
 CSM off is recommended, and its control offered, only on a UEFI boot (turning CSM off on a legacy install can make Windows unbootable). ReBAR and Above 4G are recommended only for a discrete GPU that supports it (RTX 30 and newer, RDNA2 and newer, Intel Arc) on UEFI. Cards carry a level: default, system (depends on this PC) or expert.
 

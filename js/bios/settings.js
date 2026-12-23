@@ -1,22 +1,58 @@
 'use strict'
 // All settings: the firmware's own list, on PCs where Windows can read one (HP, Lenovo, Dell, AMI with the user's SCEWIN).
 // Search, groups, staged changes; writing only where lib/bios/policy.js allows it (the service checks again). Premium.
+// On ASUS boards the list can also come from the BIOS's own text export (imported.js): dated, read-only, never staged.
 ;(function (root) {
   const CAT = root.JylliBiosCategory
   const PAGE = 100
 
   const st = ctx => {
     const s = ctx.S.settings
-    if (!s.staged) Object.assign(s, { list: null, engine: null, loading: false, error: null, q: '', cat: 'all', changed: false, open: null, limit: PAGE, staged: new Map() })
+    if (!s.staged) Object.assign(s, { list: null, engine: null, loading: false, error: null, q: '', cat: 'all', changed: false, open: null, limit: PAGE, staged: new Map(), source: 'engine', file: null, fileAt: null, fileLoading: false, impError: null })
     return s
   }
   const labelOf = (s, v) => ((s.options || []).find(o => o.value === v) || {}).label || v
   const writable = ctx => !!ctx.S.model.writable && st(ctx).engine === ctx.S.model.engine
 
-  function visible(ctx) {
+  function visible(ctx, list, changedOnly) {
     const s = st(ctx), q = s.q.trim().toLowerCase()
-    return (s.list || []).filter(x => (s.cat === 'all' || CAT.categoryOf(x) === s.cat) && (!s.changed || s.staged.has(x.key)) &&
+    return list.filter(x => (s.cat === 'all' || CAT.categoryOf(x) === s.cat) && (!changedOnly || s.staged.has(x.key)) &&
       (!q || x.name.toLowerCase().includes(q) || (x.path || []).join(' ').toLowerCase().includes(q)))
+  }
+
+  /** Search, groups and pages, shared by the firmware's list and an imported file. */
+  function listHtml(ctx, list, rowFn, staging) {
+    const { T, esc } = ctx
+    const s = st(ctx)
+    const all = visible(ctx, list, staging && s.changed), shown = all.slice(0, s.limit)
+    const counts = new Map()
+    for (const x of list) { const c = CAT.categoryOf(x); counts.set(c, (counts.get(c) || 0) + 1) }
+    const chip = (id, label, n) => `<button type="button" class="nt-chip" data-act="cat" data-id="${id}" aria-pressed="${s.cat === id}">${esc(label)} <span class="mono">${n}</span></button>`
+    return `<div class="bs-tools"><input type="search" class="bs-input bs-search" data-field="q" value="${esc(s.q)}" placeholder="${esc(T('setSearch', { n: list.length }))}" aria-label="${esc(T('setSearch', { n: list.length }))}">
+        ${staging ? `<label class="bs-check"><input type="checkbox" data-field="changed"${s.changed ? ' checked' : ''}> ${esc(T('setChangedOnly'))}</label>` : ''}</div>
+      <div class="bs-chips">${chip('all', T('setAll'), list.length)}${CAT.ORDER.filter(c => counts.has(c)).map(c => chip(c, T('cat_' + c), counts.get(c))).join('')}</div>
+      ${shown.length ? `<ul class="bs-sets">${shown.map(rowFn).join('')}</ul>` : `<p class="nt-empty">${esc(T('setNoMatch'))}</p>`}
+      ${all.length > shown.length ? `<div class="bs-actions"><button type="button" class="nt-sec" data-act="more">${esc(T('setMore', { n: Math.min(PAGE, all.length - shown.length) }))}</button></div>` : ''}`
+  }
+
+  const scewinOffered = ctx => (ctx.S.model.findings || []).some(f => /^scewin_/.test(f.id))
+
+  /** The two places a list can come from, when this PC has both. */
+  function sourceHtml(ctx) {
+    const { T, esc } = ctx
+    const s = st(ctx)
+    const chip = (id, label) => `<button type="button" class="nt-chip" data-act="source" data-id="${id}" aria-pressed="${s.source === id}">${esc(T(label))}</button>`
+    return `<div class="bs-chips">${chip('engine', 'imSourcePc')}${chip('file', 'imSourceFile')}</div>`
+  }
+
+  function renderFile(slot, ctx) {
+    const { T, esc, S } = ctx
+    const s = st(ctx), m = S.model, I = root.JylliBiosImported
+    const head = m.engine ? sourceHtml(ctx) : ''
+    if (!m.imported) { slot.innerHTML = head + I.emptyHtml(ctx, !m.engine && scewinOffered(ctx)); return }
+    const ready = s.file && s.fileAt === m.imported.at
+    slot.innerHTML = `<div class="bs-block">${head}${I.stripHtml(ctx)}${ready ? listHtml(ctx, s.file, x => I.rowHtml(ctx, x, s.open === x.key), false) : `<p class="nt-empty" role="status">${esc(T('setLoading'))}</p>`}</div>`
+    I.load(ctx)
   }
 
   async function load(ctx, confirmUnverified) {
@@ -45,7 +81,7 @@
 
   function none(ctx) {
     const { T, esc, S } = ctx
-    const canImport = (S.model.findings || []).some(f => /^scewin_/.test(f.id))
+    const canImport = scewinOffered(ctx)
     const list = (S.model.findings || []).filter(f => ctx.has('doctor_' + f.id + '_title') && f.level !== 'ok')
     return `<div class="bs-block bs-empty">${JylliIcons.svg('sliders')}<h3 class="bs-h">${esc(T('setNoneT'))}</h3><p>${esc(T('setNoneS'))}</p>
       ${list.length ? `<ul class="bs-why">${list.map(f => `<li><b>${esc(T('doctor_' + f.id + '_title'))}</b> ${esc(T('doctor_' + f.id + '_fix'))}</li>`).join('')}</ul>` : ''}
@@ -79,27 +115,22 @@
     const m = S.model
     if (!m || !m.ok || m.isVM) { slot.innerHTML = m && m.isVM ? `<div class="bs-block"><p class="nt-empty">${esc(T('l_vm'))}</p></div>` : ''; return }
     if (!m.premium) { slot.innerHTML = `<div class="bs-block bs-pro"><div><h3 class="bs-h">${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-act="premium">${JylliIcons.svg('gem')}${esc(T('proGo'))}</button></div>`; return }
-    if (!m.engine) { slot.innerHTML = none(ctx); return }
     const s = st(ctx)
+    const hasFile = !!(m.imported || m.canImportAsus)
+    if (hasFile && (!m.engine || s.source === 'file')) { renderFile(slot, ctx); return }
+    if (!m.engine) { slot.innerHTML = none(ctx); return }
+    const head = hasFile ? sourceHtml(ctx) : ''
     if (s.loading) { slot.innerHTML = `<div class="bs-block bs-empty" role="status">${JylliIcons.svg('spinner', { cls: 'j-spin' })}<p>${esc(T('setLoading'))}</p></div>`; return }
     if (!s.list) {
       const scewin = m.engine === 'scewin'
       const err = s.error && s.error !== 'confirm_required' ? `<p class="bs-bad" role="alert">${esc(ctx.errText(s.error))}</p>` : ''
-      slot.innerHTML = `<div class="bs-block bs-empty">${JylliIcons.svg(scewin ? 'shield-halved' : 'sliders')}${scewin ? `<h3 class="bs-h">${esc(T('setScewinT'))}</h3><p>${esc(T('setScewinS'))}</p>` : ''}${err}
+      slot.innerHTML = `${head}<div class="bs-block bs-empty">${JylliIcons.svg(scewin ? 'shield-halved' : 'sliders')}${scewin ? `<h3 class="bs-h">${esc(T('setScewinT'))}</h3><p>${esc(T('setScewinS'))}</p>` : ''}${err}
         <div class="bs-actions"><button type="button" class="nt-cta" data-act="${scewin ? 'readScewin' : 'read'}">${esc(T(s.error && !scewin ? 'a_retry' : 'setRead'))}</button></div></div>`
       return
     }
-    const all = visible(ctx), shown = all.slice(0, s.limit)
-    const counts = new Map()
-    for (const x of s.list) { const c = CAT.categoryOf(x); counts.set(c, (counts.get(c) || 0) + 1) }
-    const chip = (id, label, n) => `<button type="button" class="nt-chip" data-act="cat" data-id="${id}" aria-pressed="${s.cat === id}">${esc(label)} <span class="mono">${n}</span></button>`
     slot.innerHTML = `<div class="bs-block">
-      ${writable(ctx) ? '' : `<p class="bs-note">${JylliIcons.svg('lock')}<span>${esc(T('setLocked'))}</span></p>`}
-      <div class="bs-tools"><input type="search" class="bs-input bs-search" data-field="q" value="${esc(s.q)}" placeholder="${esc(T('setSearch', { n: s.list.length }))}" aria-label="${esc(T('setSearch', { n: s.list.length }))}">
-        <label class="bs-check"><input type="checkbox" data-field="changed"${s.changed ? ' checked' : ''}> ${esc(T('setChangedOnly'))}</label></div>
-      <div class="bs-chips">${chip('all', T('setAll'), s.list.length)}${CAT.ORDER.filter(c => counts.has(c)).map(c => chip(c, T('cat_' + c), counts.get(c))).join('')}</div>
-      ${shown.length ? `<ul class="bs-sets">${shown.map(x => row(ctx, x)).join('')}</ul>` : `<p class="nt-empty">${esc(T('setNoMatch'))}</p>`}
-      ${all.length > shown.length ? `<div class="bs-actions"><button type="button" class="nt-sec" data-act="more">${esc(T('setMore', { n: Math.min(PAGE, all.length - shown.length) }))}</button></div>` : ''}
+      ${head}${writable(ctx) ? '' : `<p class="bs-note">${JylliIcons.svg('lock')}<span>${esc(T('setLocked'))}</span></p>`}
+      ${listHtml(ctx, s.list, x => row(ctx, x), true)}
     </div>
     ${s.staged.size ? `<div class="bs-dock" role="status"><b>${esc(Tn('setStaged', s.staged.size))}</b><button type="button" class="nt-link" data-act="clear">${esc(T('setClear'))}</button><button type="button" class="nt-cta" data-act="review"${writable(ctx) ? '' : ' disabled'}>${JylliIcons.svg(writable(ctx) ? 'pen-to-square' : 'lock')}${esc(T('setReview'))}</button></div>` : ''}`
   }
@@ -140,6 +171,8 @@
       case 'more': s.limit += PAGE; ctx.repaint(); break
       case 'clear': s.staged.clear(); s.changed = false; ctx.repaint(); break
       case 'review': await review(ctx); break
+      case 'source': s.source = t.dataset.id; s.cat = 'all'; s.q = ''; s.open = null; s.limit = PAGE; ctx.repaint(); break
+      case 'imOpen': case 'imRemove': case 'imCompare': await root.JylliBiosImported.act(name, ctx); break
       default: break
     }
   }

@@ -201,6 +201,7 @@ contextBridge.exposeInMainWorld('api', {
   bios2Mem:           (req)         => ipcRenderer.invoke('bios2-mem', { action: req && req.action, size: req && req.size, passes: req && req.passes, runs: req && req.runs }),
   onBios2Mem:         (cb)          => on('bios2-mem', cb),
   bios2SaveList:      (req)         => ipcRenderer.invoke('bios2-save-list', { text: req && req.text }),
+  bios2Import:        (req)         => ipcRenderer.invoke('bios2-import', { action: req && req.action }),
   bios2ScewinImport:  ()            => ipcRenderer.invoke('bios2-scewin-import'),
   bios2Commit:        (req)         => ipcRenderer.invoke('bios2-commit', { engine: req && req.engine, changes: req && req.changes, typed: req && req.typed }),
   bios2Restart:       (req)         => ipcRenderer.invoke('bios2-restart', { toBios: !!(req && req.toBios), confirm: !!(req && req.confirm) }),
