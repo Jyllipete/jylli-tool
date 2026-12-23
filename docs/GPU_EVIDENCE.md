@@ -46,10 +46,9 @@ NVAPI's profile store (DRS), the store NVIDIA Control Panel edits. Function ids,
 | key | setting id | scope | values offered |
 |---|---|---|---|
 | shaderCache | `0x00AC8497` | all games | default, 10 GB, 100 GB, unlimited |
-| powerMode | `0x1057EB71` | all games (caution), one game | default, optimal, adaptive, maximum performance |
+| powerMode | `0x1057EB71` | all games (caution), one game | default, normal, maximum performance |
 | textureQuality | `0x00CE2691` | all games | default, high quality, quality, performance, high performance |
 | frameCap | `0x10835002` | one game | default, off, 30 to 1000 FPS |
-| dlssModel | `0x10E41DF3` with `0x10E41E01 = 1` | one game | default, latest |
 
 - Per-game writes are Premium. Writes for all games are free.
 - A write is: read, write, save, read back in a new session. A value that does not read back is reported as not verified.
@@ -104,10 +103,22 @@ Only modes Windows lists for the monitor at the current resolution are offered. 
 ## Power limit
 Unchanged: `lib/gpu-power-limit.js` (desktop NVIDIA only, integer watts inside the driver's range, above default needs a confirmation, read back after the write, thermal guard, restored on quit unless "keep", crash recovery).
 
-## Open: not verified on real hardware (2026-12-22)
-Checked with unit tests and the browser preview (made-up PC, fake driver, no graphics load). Read-only NVAPI and Windows reads were tried on one RTX 5070, driver 621.24.
-- No driver setting has been written on a real card. Each one must be applied, seen in NVIDIA Control Panel and undone before release; one that cannot be confirmed is removed.
-- `dlssModel` does not show in NVIDIA Control Panel (NVIDIA App has it). Confirm it another way or remove it.
-- The speed check's run-to-run noise on real hardware, and a full power finder run, cancel and crash recovery.
+## Real-PC test (2026-12-23)
+RTX 5070, driver 621.24, Windows 11, power limit 300 W (card default 250, range 175 to 300).
+- **Driver settings**, written through `nvdrs.js` and read in NVIDIA Control Panel: shader cache 10 GB, 100 GB, unlimited; power mode Normal and maximum performance; texture filtering high quality, quality, performance; per game power mode, frame cap (144 FPS and Off). All put back.
+- **Removed after the test**: power mode `adaptive` (the panel shows it as "Custom") and `dlssModel` (NVIDIA App did not show the value Jylli wrote). `optimal` is labelled "Normal", as the panel calls it.
+- **Speed check**: three runs 234, 230, 232 (within 1 %), run's own noise 1.5 to 3.8 %, about 275 W and 77 to 82 °C at a 300 W limit. The PC was in use.
+- **Power finder**: two full runs agreed within 0.5 % at every limit (232, 226, 222, 216, 208 from 250 to 175 W). Result: keep the default. Cancel and a forced app crash mid-run both brought 300 W back.
+
+## The load (`js/gpu/loadtest.js`), and why it looks like this
+- Arithmetic alone drew about 170 W, under the card's lowest limit, so the finder could never answer.
+- One draw per call left the card at 43 % load: a fast card finishes the longest shader in milliseconds.
+- With a 512 px or larger texture the same load ran in one of two modes (about 215 or 265 W, speed 4 to 7 % apart). With 64 px it repeats.
+- The program is built once per canvas and the context is never dropped: a lost context cannot draw again.
+
+## Open: not verified on real hardware
+- Texture filtering "high performance" was not read in the panel this round (it was the PC's own value, and was restored). Driver default for each setting was only read back through NVAPI.
+- Per game lists what the Games tab found. FiveM is not in it, so it has no per-game card or driver choice.
+- Monitors offers only the modes Windows lists normally. A 165 Hz monitor mode that Windows lists only as a raw mode is not offered, and the view calls 144 Hz its best rate.
 - AMD, Intel and laptops with two graphics chips.
 - The effect of any setting inside a game.

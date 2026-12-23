@@ -4,7 +4,7 @@ const nvdrs = require('../lib/gpu/nvdrs')
 const games = require('../lib/gpu/games')
 const { undoEntry } = require('../lib/journal')
 
-const PM = nvdrs.SETTINGS.powerMode.id, CAP = nvdrs.SETTINGS.frameCap.id, DLSS = nvdrs.SETTINGS.dlssModel.id, DLSS_ON = nvdrs.SETTINGS.dlssModel.with.id
+const PM = nvdrs.SETTINGS.powerMode.id, CAP = nvdrs.SETTINGS.frameCap.id
 const EXE = 'C:\\Games\\Race\\race.exe'
 
 // A driver that keeps profiles in memory and answers the script the way the real one does.
@@ -139,14 +139,6 @@ test('driver: NVIDIA\'s own per-game value is restored, not deleted; a value cha
   const forced = await undoEntry(entry, { handlers: { 'nvidia-drs': h.nv.undoHandler }, force: true })
   assert.ok(forced.ok); assert.deepStrictEqual(h.driver.profiles[EXE].values[PM], { v: 0, user: false })
   assert.ok(h.driver.profiles[EXE], "NVIDIA's profile is never removed")
-})
-test('driver: the DLSS model writes its switch too, and both are undone', async () => {
-  const h = harness()
-  assert.ok((await h.svc.setDriver({ scope: 'race', key: 'dlssModel', choice: 'latest' })).ok)
-  assert.strictEqual(h.driver.profiles[EXE].values[DLSS].v, 0x00ffffff); assert.strictEqual(h.driver.profiles[EXE].values[DLSS_ON].v, 1)
-  assert.strictEqual(h.journal[0].changes.length, 2)
-  assert.ok((await undoEntry(h.journal[0], { handlers: { 'nvidia-drs': h.nv.undoHandler } })).ok)
-  assert.strictEqual(h.driver.profiles[EXE], undefined)
 })
 test('driver: all games is free, per game is Premium, wrong scopes and other cards are refused, no rights is said', async () => {
   const h = harness({ premium: false })

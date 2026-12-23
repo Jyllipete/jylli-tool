@@ -16,13 +16,12 @@
 
   // Driver settings the page offers, per scope. The values behind each choice live in lib/gpu/nvdrs.js (test/gpu-ui.test.js keeps the two equal).
   const GLOBAL_SETTINGS = ['shaderCache', 'powerMode', 'textureQuality']
-  const GAME_SETTINGS = ['powerMode', 'frameCap', 'dlssModel']
+  const GAME_SETTINGS = ['powerMode', 'frameCap']
   const CHOICES = {
     shaderCache: ['default', 'gb10', 'gb100', 'unlimited'],
-    powerMode: ['default', 'optimal', 'adaptive', 'max'],
+    powerMode: ['default', 'optimal', 'max'],
     textureQuality: ['default', 'highQuality', 'quality', 'performance', 'highPerformance'],
     frameCap: ['default', 'off'],
-    dlssModel: ['default', 'latest'],
   }
   const CAP_MIN = 30, CAP_MAX = 1000
 
