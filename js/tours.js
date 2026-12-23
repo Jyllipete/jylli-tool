@@ -91,9 +91,9 @@
       T('processes-filter', ['Find a program', 'Search by name or PID, and switch between whole programs and single processes. Press a name to see what it is.'], ['Etsi ohjelma', 'Hae nimellä tai PID:llä ja vaihda ohjelmien ja yksittäisten prosessien välillä. Paina nimeä nähdäksesi, mikä se on.']),
       T('processes-list', ['What is protected', 'Windows, security and anti-cheat processes cannot be ended or frozen. Ending any program loses its unsaved work.'], ['Mikä on suojattu', 'Windowsin, suojauksen ja huijauksenestön prosesseja ei voi lopettaa eikä jäädyttää. Ohjelman lopettaminen hävittää sen tallentamattomat tiedot.']),
     ] },
-    bios: { v: 1, tag: { 'bios-board': '.bw-strip', 'bios-scan': '#bw-grid' }, stops: [
-      T('bios-board', ['Your board and BIOS', 'What your motherboard and firmware report, and which engine reads it.'], ['Emolevysi ja BIOS', 'Mitä emolevysi ja laiteohjelmistosi ilmoittavat ja mikä moottori niitä lukee.']),
-      T('bios-scan', ['Every setting, with its risk', 'Pick a new value to stage it. Writing to the BIOS stays locked until an engine is proven on real hardware.'], ['Jokainen asetus riskeineen', 'Valitse uusi arvo valmistellaksesi sen. BIOSiin kirjoitus pysyy lukittuna, kunnes moottori on todistettu oikealla laitteella.']),
+    bios: { v: 2, tag: { 'bios-head': '.bs-head', 'bios-views': '[data-tour="bs-views"]' }, stops: [
+      T('bios-head', ['What your BIOS is set to', 'Jylli reads your firmware and says what is worth changing. Nothing is changed by looking.'], ['Mitä BIOSiin on asetettu', 'Jylli lukee laiteohjelmiston ja kertoo, mitä kannattaa muuttaa. Katsominen ei muuta mitään.']),
+      T('bios-views', ['The BIOS visit', 'Make a list, restart into the BIOS, and afterwards see what really took effect.'], ['BIOS-käynti', 'Tee lista, käynnistä BIOSiin ja katso jälkeenpäin, mikä todella tuli voimaan.']),
     ] },
     scheduler: { v: 1, tag: { 'scheduler-create': '#sd-compose', 'scheduler-tasks': '#sd-routines' }, stops: [
       T('scheduler-create', ['Schedule a task', 'Pick what to run and when, such as a cleanup every Sunday.'], ['Ajasta tehtävä', 'Valitse mitä ajetaan ja milloin, esimerkiksi siivous joka sunnuntai.']),

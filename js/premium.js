@@ -9,7 +9,6 @@
     games:     { page: 'game-opti',       icon: 'gamepad',       facts: ['games', 'gpu'] },
     fivem:     { page: 'fivem',           icon: 'car-side',      facts: ['gpu', 'cpu'] },
     latency:   { page: 'latency-monitor', icon: 'wave-square',   facts: ['cpu', 'gpu'] },
-    bios:      { page: 'bios-tuner',      icon: 'microchip',     facts: ['cpu', 'form'] },
     scheduler: { page: 'scheduler',       icon: 'calendar-check', facts: ['form'] },
   }
   const ORDER = Object.keys(TABS)
@@ -51,8 +50,6 @@
       case 'latency': return `<div class="jp-pv"><svg viewBox="0 0 220 70" class="jp-graph" aria-hidden="true" preserveAspectRatio="none"><path class="jp-gridl" d="M0 55H220M0 35H220M0 15H220"/>
         <polyline class="jp-line" pathLength="100" points="0,52 20,50 40,53 60,49 80,51 95,12 105,48 125,52 150,50 170,53 190,49 220,51"/><circle class="jp-spot" cx="95" cy="12" r="3.5"/></svg>
         ${row('nvlddmkm.sys', T('pvLatSpike'), 1, 'bad')}${row('ndis.sys', 'OK', 2, 'ok')}</div>`
-      case 'bios': return `<div class="jp-pv">${row('XMP / EXPO', T('pvBiosLow'), 1, 'ok')}${row('Hyper-V', T('pvBiosLow'), 2, 'ok')}${row('C-States', T('pvBiosMid'), 3, 'warn')}${row('Resizable BAR', T('pvBiosMid'), 4, 'warn')}
-        <div class="jp-foot">${JylliIcons.svg('shield-halved')}${T('pvBiosVerify')}</div></div>`
       case 'scheduler': return `<div class="jp-pv"><div class="jp-week">${[0, 1, 2, 3, 4, 5, 6].map(d => `<span class="${d === 6 ? 'jp-day jp-on' : 'jp-day'}" style="--i:${d}"></span>`).join('')}</div>
         ${row(T('pvSchedClean'), T('pvSchedWeekly'), 1, 'ok')}${row(T('pvSchedRestore'), T('pvSchedMonthly'), 2)}</div>`
       case 'gpu': return `<div class="jp-pv jp-split"><svg viewBox="0 0 80 50" class="jp-gauge" aria-hidden="true"><path class="jp-ring-bg" d="M8 44A32 32 0 0 1 72 44" pathLength="100"/><path class="jp-ring-fg" d="M8 44A32 32 0 0 1 72 44" pathLength="100"/></svg>

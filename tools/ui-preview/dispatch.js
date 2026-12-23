@@ -10,6 +10,7 @@ module.exports = async function dispatch(name, args, sender, ctx) {
   if (name === 'getSystemInfo' && ctx.bt) { r = await require('./boot-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^(home2|journalList$|getMetricsHistory$|listSessions$|telemetrySubscribe$|telemetrySeries$)/.test(name)) { r = await require('./home-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^(cpumem2|getProcesses$|latencyBudget(Start|Stop)$|biosRamStress$|cpuzReadTimings$)/.test(name)) { r = await require('./cpumem-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
+  if (/^bios2/.test(name)) { r = await require('./bios-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^latency2/.test(name)) { r = await require('./latency-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^power2/.test(name)) { r = await require('./power-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^(gpu2|gpuPowerLimit)/.test(name)) { r = await require('./gpu-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }

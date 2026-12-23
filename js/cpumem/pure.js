@@ -81,7 +81,8 @@
   function actionOf(f) {
     const a = f && f.action
     if (!a) return null
-    if (a.kind === 'bios') return { kind: 'tab', tab: 'bios', label: 'actBios' }
+    // which BIOS row the link opens, when the finding is about one
+    if (a.kind === 'bios') return { kind: 'tab', tab: 'bios', label: 'actBios', ...({ 'ram-below-rated': { row: 'memory-profile' }, 'cpu-microcode': { row: 'raptor' } })[f.id] }
     if (a.kind === 'consumers') return { kind: 'consumers', label: 'actConsumers' }
     if (a.kind === 'switch') return { kind: 'switch', id: a.id, label: 'actApply' }
     if (a.kind === 'reveal') return { kind: 'reveal', id: a.id, label: 'actReveal' }

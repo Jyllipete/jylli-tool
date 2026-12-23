@@ -139,7 +139,7 @@
     function doFind(fid) {
       const f = finds().find(x => x.id === fid), a = f && P.actionOf(f)
       if (!a) return
-      if (a.kind === 'tab') { if (root.showPage) root.showPage('bios-tuner', a.tab) }
+      if (a.kind === 'tab') { if (root.showPage) { if (root.JylliBiosPage && a.row) root.JylliBiosPage.reveal(a.row); root.showPage('bios-tuner') } }
       else if (a.kind === 'view') show(a.view)
       else if (a.kind === 'switch') { if (item(a.id)) flip(a.id) }
       else if (a.kind === 'reveal') reveal(a.id)

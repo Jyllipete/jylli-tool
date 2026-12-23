@@ -143,7 +143,7 @@
   function actionOf(f) {
     const a = f && f.action
     if (!a) return null
-    if (a.kind === 'bios') return { kind: 'tab', tab: 'bios', label: 'actBios' }
+    if (a.kind === 'bios') return { kind: 'tab', tab: 'bios', label: 'actBios', ...(f.id === 'rebar-off' ? { row: 'rebar' } : null) }
     if (a.kind === 'display') return { kind: 'view', view: 'monitors', label: 'actDisplay' }
     if (a.kind === 'switch') return { kind: 'switch', id: a.id, label: 'actReveal' }
     if (a.kind === 'reveal') return { kind: 'reveal', id: a.id, label: 'actReveal' }

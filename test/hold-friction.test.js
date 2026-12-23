@@ -11,7 +11,7 @@ test('hold-to-apply is always on', () => {
 })
 
 test('every apply button asks the shared friction module, not a visual setting', () => {
-  for (const f of ['js/ui4/hold.js', 'js/bios/workstation.js', 'js/debloat/page.js', 'js/debloat/views.js']) {
+  for (const f of ['js/ui4/hold.js', 'js/bios/page.js', 'js/bios/visit.js', 'js/debloat/page.js', 'js/debloat/views.js']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
     assert.ok(src.includes('JylliFriction.holdToApply'), f)
     assert.ok(!src.includes('JylliWorld'), f)

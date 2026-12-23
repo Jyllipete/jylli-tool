@@ -1,5 +1,25 @@
-# BIOS Easy mode: why each suggestion is in or out
+# BIOS tab: what it reads, what it says and why
 
+System > BIOS has five views: Overview (free), BIOS visit, All settings, Memory check (Premium) and History (free to read).
+
+## The scan (`lib/bios/probe.js`, one read-only PowerShell run)
+Firmware tables through `GetSystemFirmwareTable` (`smbios.js`: memory, PCIe and M.2 slots, processor, AGESA; serial numbers and UUIDs are never read), ACPI table names (IVRS/DMAR for IOMMU), CIM and registry facts, `nvidia-smi` (BAR1, PCIe link), Kernel-Processor-Power event 55 (boost ceiling, CPPC), `FwPOSTTime` (BIOS start time) and the Secure Boot 2023 certificate status.
+
+## Rows (`lib/bios/readings.js`, the only list)
+A row is good, do, check, info or unknown. No reading means "not measured", never "OK". The board map is a schematic of what the firmware tables list; it does not show physical positions.
+- The meaning of event 55's maximum performance value is not documented by Microsoft, so only "at or below base clock" is used, and worded as a check.
+- Menu paths (`guide.js`) exist only where a vendor page confirms them, each with its source; other boards get the setting names to look for. BIOS search keys are left out (not confirmed).
+
+## The visit (`visit.js`)
+Planned from rows on screen. It counts as "back" only when Windows has started again since the plan (more than two minutes apart). A result comes only from a fresh reading: took effect, did not, or cannot be read. A speed check figure is kept only if it was run for this visit.
+
+## Reset watch (`watch.js`, Premium)
+Remembers that memory profile, Resizable BAR, virtualization, SMT and Secure Boot were good. If one stops being good, the tab and Home say so, with the previous BIOS version if it changed. "That was on purpose" forgets it.
+
+## Memory check (`memcheck.js`)
+Four patterns over a chosen amount of free memory, all threads, below-normal priority, at least 2 GB left free. An error proves a problem; a pass does not prove stability (memory in use is not tested).
+
+# Advice rules
 Rules live in `lib/bios/advisor.js`, setting names and target options in `lib/bios/knowledge.js`. A suggestion needs a measured fact on this PC or a readable setting. Setting names come from public dumps and vendor documentation and are **not yet verified on many real boards**; anything ambiguous falls back to manual steps.
 
 ## In
@@ -20,16 +40,11 @@ Rules live in `lib/bios/advisor.js`, setting names and target options in `lib/bi
 | TPM missing or not ready | Windows 11 + anti-cheat present + `Get-Tpm` (admin only; unknown says nothing) | Switching fTPM/PTT type erases keys stored on the chip, so we never offer the switch |
 | Memory context restore (AM5 + EXPO on) | Setting found on this board | Reuses the last memory training; can hide an unstable change until the next full training. Explained, never changed |
 
-## Settings that matter (purpose cards)
-Plain-language cards, one per setting found on this board (`CARDS` in `knowledge.js`). A grouped card (ASPM, C-states, LTR, L1 sub-states, prefetchers, spread spectrum) reads several raw settings as On / Off / Mixed and is read-and-explain only. Controls exist only for a single setting that `policy.assess` allows and are never critical or read-only. Secure Boot and TPM are shown, never switchable.
-
-A card says "Jylli recommends" only where this file already backs it: Resizable BAR on, Above 4G on, CSM off, boost on. C-states, C1E, SpeedStep, spread spectrum, ASPM, LTR and L1 sub-states have **no** recommendation: other tools say Off for these, but we found no measured gain, and C-states stay out of every preset.
-
 ## Check (we cannot do it for the user)
 Raptor Lake desktop below microcode 0x12F ([Intel](https://community.intel.com/t5/Mobile-and-Desktop-Processors/Intel-Core-13th-and-14th-Gen-Vmin-Shift-Instabilty-Update-New/m-p/1686948)), Secure Boot off with anti-cheat present, BIOS older than three years.
 
 ## Out on purpose
-HPET changes (no credible measurements, see `TWEAK_EVIDENCE.md`), spread spectrum, and anything involving voltages, timings, clocks or limits: that is overclocking and stays in Workstation mode. `policy.classify` drops every Critical or Read-only setting from every preset, and `test/bios-advisor.test.js` pins that.
+HPET changes (no credible measurements, see `TWEAK_EVIDENCE.md`), spread spectrum, and anything involving voltages, timings, clocks or limits: that is overclocking and only possible by hand under All settings. `policy.classify` drops every Critical or Read-only setting from every preset, and `test/bios-advisor.test.js` pins that.
 
 ## Supported hardware and how support is decided
 `lib/bios/capability.js` builds the matrix from detection; a bundled or imported tool alone never makes a setting changeable. A setting is changeable only when the engine's write is **verified**, its read worked, the process is elevated, the PC is not a virtual machine, and `policy.assess` allows the setting.
@@ -56,8 +71,11 @@ SCEWIN is AMI's tool and is not redistributable, so it is never bundled: the use
 ## Recommendations that depend on the PC
 CSM off is recommended, and its control offered, only on a UEFI boot (turning CSM off on a legacy install can make Windows unbootable). ReBAR and Above 4G are recommended only for a discrete GPU that supports it (RTX 30 and newer, RDNA2 and newer, Intel Arc) on UEFI. Cards carry a level: default, system (depends on this PC) or expert.
 
+## Verified
+2026-12-23, ASUS TUF B650-E, BIOS 4004, not elevated: the scan and every row matched the known hardware in the real app, and a 2 GB memory check ran end to end.
+
 ## Not yet verified
-Setting-name aliases and option labels on real boards other than the HP ProBook 440 G8, the brand menu hints (`WHERE` in the advisor), which are worded "usually", the Lenovo and Dell readers, SCEWIN on any AMI board, and the whole identity layer on OEM, laptop and VM systems other than this development PC.
+A real restart into the BIOS and back; HP writing through the new page; setting-name aliases on boards other than the HP ProBook 440 G8; menu paths on real boards; the Lenovo and Dell readers; SCEWIN on any AMI board; the scan on OEM, laptop, Intel, legacy-boot and VM systems.
 
 ## Remaining gaps
-Lenovo, Dell and SCEWIN writes; Insyde/Phoenix/Award engines; per-card gain and trade-off text for every card (Easy cards still use the existing purpose text); Intel Arc and AMD ReBAR detection (`caps.rebar` is measured through nvidia-smi, so non-NVIDIA cards get cards but no automatic suggestion).
+Lenovo, Dell and SCEWIN writes; Insyde/Phoenix/Award engines; Intel Arc and AMD Resizable BAR detection (read through nvidia-smi, so non-NVIDIA cards show "not measured").

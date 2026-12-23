@@ -245,7 +245,7 @@
     async function runFix(f, btn) {
       const x = f.fix; if (!x || S.fixing) return
       if (x.kind === 'view') return show(x.id)
-      if (x.kind === 'jump') return root.showPage(x.page, x.tab)
+      if (x.kind === 'jump') { if (x.row && root.JylliBiosPage) root.JylliBiosPage.reveal(x.row); return root.showPage(x.page, x.tab) }
       if (x.kind === 'external') return A().openExternal(x.url)
       if (x.kind === 'undo') {
         const r = await A().runTweak(x.id, 'restore')

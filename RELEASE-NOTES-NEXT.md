@@ -19,6 +19,13 @@ Jylli Tool has been redesigned from the ground up for a calmer, cleaner, more Wi
 
 - **Processes, History, Fixes and Replay** were rebuilt to report actual events rather than guesses.
 
+## BIOS tab, rebuilt (do one real restart into the BIOS before release, see docs/BIOS_EVIDENCE.md)
+
+- **Works on every PC.** A board map of your processor, memory and slots, BIOS version and start time, and what your BIOS is set to. Free.
+- **BIOS visit** (Premium): pick the changes, take the list with you on your phone, restart into the BIOS, then see what actually took effect.
+- **Reset warning** (Premium): told when a BIOS update or reset turned your settings off.
+- **New memory check** (Premium) that uses every processor thread.
+
 ## GPU tab, rebuilt (hold back until checked on a real PC, see docs/GPU_EVIDENCE.md)
 
 - **What holds your card back.** A checklist, a live chart of the last minute and what set the frame rate in your recorded games.

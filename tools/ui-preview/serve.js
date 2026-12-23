@@ -44,7 +44,7 @@ http.createServer((req, res) => {
         const q = globalThis.__previewEvents || (globalThis.__previewEvents = [])
         const sender = { id: 1, isDestroyed: () => false, send: (_, name, data) => { q.push({ name, data }); if (q.length > 500) q.splice(0, q.length - 500) } }
         const ctx = { lang: url.searchParams.get('lang') || 'en', premium: (url.searchParams.get('tier') || 'premium') === 'premium', ga: url.searchParams.get('ga') || 'full', ap: url.searchParams.get('ap') || 'full', su: url.searchParams.get('su') || 'full', rs: url.searchParams.get('rs') || 'full', sc: url.searchParams.get('sc') || 'full', dv: url.searchParams.get('dv') || 'full', px: url.searchParams.get('px') || 'full', hs: url.searchParams.get('hs') || 'full', fx: url.searchParams.get('fx') || 'ok', rp: url.searchParams.get('rp') || 'full', sb: url.searchParams.get('sb') || 'ok', gx: url.searchParams.get('gx') || 'playing', lock: url.searchParams.get('lock') || '', avatar: url.searchParams.get('avatar') || '', st: url.searchParams.get('st') || '' }
-        for (const k of ['hm', 'nt', 'cm', 'gp', 'pw', 'wn', 'dx', 'pu', 'fv', 'bt', 'lt']) ctx[k] = url.searchParams.get(k) || null
+        for (const k of ['hm', 'nt', 'cm', 'gp', 'pw', 'wn', 'dx', 'pu', 'fv', 'bt', 'lt', 'bs']) ctx[k] = url.searchParams.get(k) || null
         ctx.debloat = url.searchParams.get('db') || null   // ?db=fsos|drift|empty|fail for the Debloat tab
         const slow = Number(url.searchParams.get('slow')) || 0  // ?slow=2500 delays every answer, so the boot screen lasts like a real scan
         if (slow && !/^(loadSettings|getSettings)$/.test(url.pathname.slice(7))) await new Promise(r => setTimeout(r, slow))

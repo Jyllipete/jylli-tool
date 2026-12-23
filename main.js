@@ -13136,6 +13136,7 @@ function homeSvc() {
       cleanupLane: id => { const t = Cleanup2.targets.get(id); return t ? t.lane : null },
       debloatSummary: () => debloatSvc().summary(),
       tunerGames: () => tunerSvc().status().games,
+      bios: () => biosSvc.homeFacts(),
       regressions: () => regressFindings().filter(f => f.kind === 'slower'),      // Home only raises problems
       journal: n => journalSvc().list({ limit: n }),
       game: () => (_systemContext.gameRunning ? { running: true, name: _systemContext.gameName || '' } : null),
@@ -13192,8 +13193,22 @@ ipcMain.handle('home2-legacy', async () => {
 })
 
 // ─── BIOS workstation (lib/bios): status, SCEWIN import, read-only engines ────
-require('./lib/bios/ipc').register({ ipcMain, requiresPremium, runPS, runFile, app, dialog, getWindow: () => mainWindow, log: debugLog,
-  getCaps: async () => { const profile = await ensureCapsProfile(false); return profile ? { profile, caps: Caps.deriveCaps(profile) } : null } })
+const biosSvc = require('./lib/bios/ipc').register({
+  ipcMain, requiresPremium, isPremium: () => !!auth && auth.isPremium(), runPS, runFile, app, dialog, getWindow: () => mainWindow, log: debugLog,
+  gameRunning: () => !!_systemContext.gameRunning,
+  latestSpeedRun: () => { try { return cpumemSvc().speedResults().runs[0] || null } catch { return null } },
+  emit: (channel, data) => cuSend(channel, data),
+  spawnLive: ({ script, onLine, onExit }) => {
+    const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', psEncoded(script)], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+    ps.stdout.setEncoding('utf8')
+    ps.stdout.on('data', onLine)
+    ps.on('exit', onExit); ps.on('error', onExit)
+    return { kill: () => { try { ps.kill() } catch {} } }
+  },
+})
+app.on('before-quit', () => { try { biosSvc.shutdown() } catch {} })
+// the reset watch looks once after start-up, so a BIOS that lost its settings is noticed without opening the tab
+app.whenReady().then(() => { const t = setTimeout(() => { if (auth && auth.isPremium() && biosSvc.hasWatch() && !_systemContext.gameRunning) biosSvc.view().catch(() => {}) }, 90000); if (t.unref) t.unref() })
 
 // Language handed to secondary windows through the page URL (they used to read a localStorage key nothing ever wrote → always English)
 const windowLang = () => (loadSettings().language === 'fi' ? 'fi' : 'en')
@@ -13216,24 +13231,6 @@ function chromeRefresh() { for (const w of chromeWindows) { if (w.isDestroyed())
 nativeTheme.on('updated', chromeRefresh)
 let puQuitting = false
 app.on('before-quit', () => { puQuitting = true })   // a quitting app never waits for the Pulse close question
-ipcMain.handle('bios-hyper-v', async (_, { action } = {}) => {
-  if (!requiresPremium('bios-hyper-v')) return { ok: false, reason: 'premium_required' }
-  const cmd = action === 'apply' ? 'bcdedit /set hypervisorlaunchtype off' : 'bcdedit /set hypervisorlaunchtype auto'
-  const r = await runCmd(cmd)
-  return { ok: r.ok, error: r.err || null }
-})
-
-ipcMain.handle('bios-cstates', async (_, { action } = {}) => {
-  if (!requiresPremium('bios-cstates')) return { ok: false, reason: 'premium_required' }
-  const v = action === 'apply' ? 1 : 0
-  const rs = []
-  rs.push(await runCmd(`powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR IDLEDISABLE ${v}`))
-  rs.push(await runCmd(`powercfg /setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR IDLEDISABLE ${v}`))
-  rs.push(await runCmd('powercfg /setactive SCHEME_CURRENT'))
-  const bad = rs.find(r => !r || !r.ok)
-  return bad ? { ok: false, error: String(bad.err || bad.out || 'powercfg_failed').slice(0, 200) } : { ok: true }
-})
-
 ipcMain.handle('cpuz-read-timings', async () => {
   const exe = assetPath('assets', 'cpuz', 'cpuz_x64.exe')
   if (!fs.existsSync(exe)) return { ok: false, error: 'not_found' }
@@ -13249,31 +13246,6 @@ ipcMain.handle('cpuz-read-timings', async () => {
     const getField = (label) => txt.match(new RegExp(label + '\\s*[:\\-]\\s*(.+)'))?.[1]?.trim() ?? ''
     return { ok: true, cl: getField('CAS# Latency'), trcd: getField('RAS# to CAS#'), trp: getField('RAS# Precharge'), tras: getField('Cycle Time'), cr: getField('Command Rate'), freq: getField('DRAM Frequency') }
   } catch (e) { return { ok: false, error: e.message } }
-})
-
-ipcMain.handle('bios-intel-power', async (_, mode) => {
-  if (!requiresPremium('bios-intel-power')) return { ok: false, reason: 'premium_required' }
-  const modeMap = { disabled: 0, efficient: 1, aggressive: 2 }
-  if (mode === 'read') {
-    const r = await runPS(`
-try {
-  $val = (Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\be337238-0d82-4146-a960-4f3749d470c7' -Name 'ACSettingIndex' -EA Stop).ACSettingIndex
-  Write-Output "MODE=$val"
-} catch { Write-Output "MODE=2" }
-    `, 6000)
-    const m = r.out.match(/MODE=(\d)/)
-    return { ok: true, mode: m ? parseInt(m[1]) : 2 }
-  }
-  const val = modeMap[mode]
-  if (val === undefined) return { ok: false, error: 'Unknown mode' }
-  const r = await runPS(`
-$guid = '54533251-82be-4824-96c1-47b60b740d00'
-$sub  = 'be337238-0d82-4146-a960-4f3749d470c7'
-powercfg /setacvalueindex SCHEME_CURRENT $guid $sub ${val}
-powercfg /setdcvalueindex SCHEME_CURRENT $guid $sub ${val}
-powercfg /setactive SCHEME_CURRENT
-  `, 8000)
-  return { ok: r.code === 0, error: r.err || undefined }
 })
 
 async function ramStressCore(durationSec) {
@@ -13307,31 +13279,6 @@ try { Write-Output ([RamTest]::Run(${dur})) } catch { Write-Output "ERRORS=-1;PA
   return { ok: true, passed: Number(m[1]) === 0, errors: Number(m[1]), passes: Number(m[2]) }
 }
 ipcMain.handle('bios-ram-stress', (_, ...a) => ramStressCore(...a))
-
-ipcMain.handle('bios-lhm-sensors', async () => {
-  if (!requiresPremium('bios-lhm-sensors')) return { ok: false, fans: [], powers: [], volts: [] }
-  await ensureLhm()
-  const r = await runPS(`
-try {
-  $ns  = 'root\\LibreHardwareMonitor'
-  $all = Get-WmiObject -Namespace $ns -Class Sensor -ErrorAction Stop
-  $fans   = $all | Where-Object { $_.SensorType -eq 'Fan' } | Select-Object Name,Value
-  $powers = $all | Where-Object { $_.SensorType -eq 'Power' -and $_.Name -match 'CPU Package|GPU Power|Package|Total' } | Select-Object Name,Value
-  $volts  = $all | Where-Object { $_.SensorType -eq 'Voltage' -and $_.Name -match 'VCore|CPU Core|GPU Core|12V|5V' } | Select-Object Name,Value
-  @{ fans=$fans; powers=$powers; volts=$volts } | ConvertTo-Json -Depth 3 -Compress
-} catch { Write-Output "LHM_UNAVAILABLE" }
-  `, 8000)
-  if (!r.out || r.out.trim() === 'LHM_UNAVAILABLE') return { ok: false, fans: [], powers: [], volts: [] }
-  try {
-    const d = JSON.parse(r.out.trim())
-    const toArr = (x) => {
-      if (!x) return []
-      if (Array.isArray(x)) return x.map(i => ({ name: i.Name, value: i.Value }))
-      return [{ name: x.Name, value: x.Value }]
-    }
-    return { ok: true, fans: toArr(d.fans), powers: toArr(d.powers), volts: toArr(d.volts) }
-  } catch { return { ok: false, fans: [], powers: [], volts: [] } }
-})
 
 // ─── Thermal Throttle Detective ──────────────────────────────────────────────
 let _thermalTimer = null
@@ -14113,90 +14060,6 @@ ipcMain.handle('delete-phantom-folder', async (_, folderPath) => {
     await shell.trashItem(normalized)   // Recycle Bin, so a wrong guess is recoverable
     return { ok: true }
   } catch (e) { return { ok: false, error: e.message } }
-})
-
-// ─── BIOS Extended ────────────────────────────────────────────────────────────
-ipcMain.handle('bios-boot-chronicle', async () => {
-  if (!requiresPremium('bios-boot-chronicle')) return { ok: false, reason: 'premium_required' }
-  // Reads boot timing from Windows Performance events (IDs 100, 101, 109, 110, 200)
-  const r = await runPS(`
-try {
-  $log = 'Microsoft-Windows-Diagnostics-Performance/Operational'
-  # Probe whether the log is enabled before querying — some Windows installs disable it
-  try {
-    [System.Diagnostics.Eventing.Reader.EventLogSession]::GlobalSession.GetLogInformation($log, 'LogMode') | Out-Null
-  } catch {
-    '{"logDisabled":true,"boots":[]}'
-    exit
-  }
-  $events = Get-WinEvent -LogName $log -MaxEvents 200 -EA SilentlyContinue |
-    Where-Object { $_.Id -in @(100,101,109,110,200) } |
-    Select-Object TimeCreated,Id,Message
-  # Group into boot sessions by event 100 (BootStarted)
-  $boots = @()
-  $cur = $null
-  foreach ($e in ($events | Sort-Object TimeCreated)) {
-    if ($e.Id -eq 100) {
-      if ($cur) { $boots += $cur }
-      $cur = @{ ts=$e.TimeCreated.ToFileTime(); totalMs=0; biosMs=0; mainPathMs=0; postBootMs=0 }
-    } elseif ($cur) {
-      $ms = [int](([regex]::Match($e.Message,'(\\d+)\\s*ms')).Groups[1].Value)
-      if     ($e.Id -eq 101) { $cur.biosMs     = $ms }
-      elseif ($e.Id -eq 109) { $cur.mainPathMs = $ms }
-      elseif ($e.Id -eq 110) { $cur.postBootMs = $ms }
-      elseif ($e.Id -eq 200) { $cur.totalMs    = $ms }
-    }
-  }
-  if ($cur) { $boots += $cur }
-  [PSCustomObject]@{ logDisabled=$false; boots=$boots } | ConvertTo-Json -Depth 4 -Compress
-} catch { '{"logDisabled":false,"boots":[]}' }
-  `, 25000)
-  try {
-    const parsed = JSON.parse(r.out || '{"logDisabled":false,"boots":[]}')
-    if (parsed.logDisabled) return { ok: true, boots: [], logDisabled: true }
-    const raw = parsed.boots
-    const boots = (Array.isArray(raw) ? raw : raw ? [raw] : [])
-      .filter(b => b.totalMs > 0)
-      .map(b => ({
-        ts: b.ts ? Math.round((b.ts - 116444736000000000) / 10000) : null,  // FILETIME → Unix ms
-        totalMs: b.totalMs,
-        biosMs: b.biosMs || 0,
-        mainPathMs: b.mainPathMs || 0,
-        postBootMs: b.postBootMs || 0,
-      }))
-      .reverse()  // newest first
-    return { ok: true, boots, logDisabled: false }
-  } catch { return { ok: true, boots: [], logDisabled: false } }
-})
-
-ipcMain.handle('bios-stability-check', async () => {
-  if (!requiresPremium('bios-stability-check')) return { ok: false, reason: 'premium_required' }
-  const r = await runPS(`
-$signals = @()
-# 1. Kernel panics / unexpected shutdowns (Event ID 41 = Kernel-Power bug check)
-$kp = (Get-WinEvent -LogName System -MaxEvents 200 -EA SilentlyContinue | Where-Object { $_.Id -eq 41 }).Count
-$signals += [PSCustomObject]@{ id='kernel_panic'; ok=($kp -eq 0); label="Unexpected shutdowns (last 200 events): $kp" }
-# 2. Memory errors (WHEA Logger ID 18/19)
-$mem = (Get-WinEvent -LogName System -MaxEvents 200 -EA SilentlyContinue | Where-Object { $_.Id -in @(18,19) -and $_.ProviderName -match 'WHEA' }).Count
-$signals += [PSCustomObject]@{ id='mem_errors'; ok=($mem -eq 0); label="Hardware memory errors (WHEA): $mem" }
-# 3. Critical errors last 7 days
-$crit = (Get-WinEvent -LogName System -MaxEvents 500 -EA SilentlyContinue | Where-Object { $_.Level -le 1 -and $_.TimeCreated -ge (Get-Date).AddDays(-7) }).Count
-$signals += [PSCustomObject]@{ id='crit_errors'; ok=($crit -lt 3); label="Critical system errors (7 days): $crit" }
-# 4. Volume shadow service
-$vss = (Get-Service VSS -EA SilentlyContinue)
-$signals += [PSCustomObject]@{ id='vss_ok'; ok=($vss -ne $null); label="Volume Shadow Copy service: $(if($vss){'present'}else{'missing'})" }
-$score = [math]::Round(($signals | Where-Object { $_.ok }).Count / $signals.Count * 100)
-[PSCustomObject]@{ Score=$score; Signals=$signals } | ConvertTo-Json -Depth 3 -Compress
-  `, 25000)
-  try {
-    const d = JSON.parse(r.out || '{}')
-    const raw = d.Signals
-    const signals = (Array.isArray(raw) ? raw : raw ? [raw] : []).map(s => ({
-      ok: s.ok === true || s.ok === 'True',
-      label: s.label || s.id,
-    }))
-    return { ok: true, score: d.Score || 0, signals }
-  } catch { return { ok: true, score: 100, signals: [] } }
 })
 
 // ─── Silent Mode ──────────────────────────────────────────────────────────────

@@ -37,7 +37,7 @@
     diagnostics: c => buildPreflight(c),
     processes: c => buildProcessManager(c),
     devices: c => JylliDevicesPage.mount(c),   // js/devices: mice, keyboards, monitors, audio, controllers; every fact with its source and confidence (free for everyone)
-    bios: async c => { if (!settings.isPremium) { await JylliPremium.build(c, 'bios'); return } await JylliBios.build(c) },
+    bios: c => { JylliBiosPage.build(c) },
     scheduler: c => buildScheduler(c),
     restore: c => buildRestorePoints(c),
     history: c => buildChangelog(c),

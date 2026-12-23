@@ -17,3 +17,4 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-12-22: GPU tab rebuilt to say what holds the card back, what to change and whether it helped. NVIDIA driver settings come from the driver's own profile store, for all games and per game. The power finder and per-game settings are Premium; the rest of the new work is free. A setting that cannot be confirmed in NVIDIA Control Panel does not ship. See [[GPU_EVIDENCE]].
 
 Back to [[Home]]
+2026-12-23: The BIOS tab is rebuilt around one "BIOS visit" (list, restart, proof afterwards); Overview and History are free, the rest Premium. Why: custom-built PCs cannot be written from Windows, so the value is knowing what to change and whether it took effect.

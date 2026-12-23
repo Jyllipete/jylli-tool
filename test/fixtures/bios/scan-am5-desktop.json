@@ -1,0 +1,346 @@
+{
+ "elevated": false,
+ "acpi": [
+  "MCFG",
+  "FACP",
+  "APIC",
+  "IVRS",
+  "HPET",
+  "FPDT",
+  "SSDT",
+  "SSDT",
+  "FIDT",
+  "VFCT",
+  "BGRT",
+  "WPBT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "TPM2",
+  "WSMT",
+  "SSDT",
+  "SSDT",
+  "SSDT",
+  "SSDT"
+ ],
+ "fwType": 2,
+ "uefi": true,
+ "secureBoot": true,
+ "sbCert": {
+  "status": "Updated",
+  "error": null
+ },
+ "reg": {
+  "BIOSVendor": "American Megatrends Inc.",
+  "BIOSVersion": "4004",
+  "BIOSReleaseDate": "09/16/2026",
+  "BaseBoardManufacturer": "ASUSTeK COMPUTER INC.",
+  "BaseBoardProduct": "TUF GAMING B650-E WIFI",
+  "SystemManufacturer": "ASUS",
+  "SystemProductName": "System Product Name",
+  "SystemFamily": "To be filled by O.E.M.",
+  "SystemSKU": "SKU"
+ },
+ "cim": {
+  "biosVendor": "American Megatrends Inc.",
+  "biosVersion": "4004",
+  "biosDate": "2026-09-16",
+  "boardVendor": "ASUSTeK COMPUTER INC.",
+  "board": "TUF GAMING B650-E WIFI",
+  "boardVersion": "Rev 1.xx",
+  "systemVendor": "ASUS",
+  "systemModel": "System Product Name",
+  "family": "To be filled by O.E.M.",
+  "sku": "SKU",
+  "productVendor": "ASUS",
+  "productName": "System Product Name"
+ },
+ "chassis": 3,
+ "smbios": "3.6",
+ "pcSystemType": 1,
+ "hypervisorPresent": false,
+ "lastBoot": 1798000000000,
+ "build": 26300,
+ "cpu": {
+  "name": "AMD Ryzen 7 9700X 8-Core Processor",
+  "vendor": "AuthenticAMD",
+  "baseMHz": 3800,
+  "cores": 8,
+  "coresEnabled": 8,
+  "threads": 16,
+  "virtFw": true,
+  "revision": [
+   59,
+   64,
+   64,
+   11
+  ]
+ },
+ "perf": [
+  [
+   146,
+   3,
+   3800
+  ],
+  [
+   146,
+   3,
+   3800
+  ],
+  [
+   151,
+   3,
+   3800
+  ],
+  [
+   151,
+   3,
+   3800
+  ],
+  [
+   173,
+   3,
+   3800
+  ],
+  [
+   173,
+   3,
+   3800
+  ],
+  [
+   173,
+   3,
+   3800
+  ],
+  [
+   173,
+   3,
+   3800
+  ],
+  [
+   164,
+   3,
+   3800
+  ],
+  [
+   164,
+   3,
+   3800
+  ],
+  [
+   160,
+   3,
+   3800
+  ],
+  [
+   160,
+   3,
+   3800
+  ],
+  [
+   155,
+   3,
+   3800
+  ],
+  [
+   155,
+   3,
+   3800
+  ],
+  [
+   169,
+   3,
+   3800
+  ],
+  [
+   169,
+   3,
+   3800
+  ]
+ ],
+ "ramCim": [
+  {
+   "slot": "DIMM 1",
+   "bank": "P0 CHANNEL A",
+   "mb": 16384,
+   "speedMT": 4800,
+   "configuredMT": 6000,
+   "typeCode": 34,
+   "part": "KF560C36-16",
+   "mV": 1100
+  },
+  {
+   "slot": "DIMM 1",
+   "bank": "P0 CHANNEL B",
+   "mb": 16384,
+   "speedMT": 4800,
+   "configuredMT": 6000,
+   "typeCode": 34,
+   "part": "KF560C36-16",
+   "mV": 1100
+  }
+ ],
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 5070",
+   "pnp": "PCI\\VEN_10DE&DEV_2F04"
+  },
+  {
+   "name": "Microsoft Basic Display Adapter",
+   "pnp": "PCI\\VEN_1002&DEV_13C0"
+  }
+ ],
+ "smi": {
+  "bar1MiB": 16384,
+  "fbMiB": 12227,
+  "link": "NVIDIA GeForce RTX 5070, 4, 5, 4, 16, 16"
+ },
+ "vbs": 0,
+ "hvci": false,
+ "postMs": 7969,
+ "fastStartup": 0,
+ "battery": false,
+ "services": {
+  "EasyAntiCheat_EOS": "Manual"
+ },
+ "tables": {
+  "version": "3.6",
+  "bios": {
+   "vendor": "American Megatrends Inc.",
+   "version": "4004",
+   "date": "09/16/2026"
+  },
+  "board": {
+   "maker": "ASUSTeK COMPUTER INC.",
+   "product": "TUF GAMING B650-E WIFI",
+   "version": "Rev 1.xx"
+  },
+  "system": {
+   "maker": "ASUS",
+   "product": "System Product Name"
+  },
+  "cpu": {
+   "socket": "AM5",
+   "name": "AMD Ryzen 7 9700X 8-Core Processor",
+   "maxMHz": 5550,
+   "cores": 8,
+   "coresEnabled": 8,
+   "threads": 16,
+   "threadsEnabled": 16,
+   "hardwareThreads": true
+  },
+  "memory": [
+   {
+    "slot": "DIMM 0",
+    "bank": "P0 CHANNEL A",
+    "mb": 0,
+    "type": null,
+    "speedMT": null,
+    "configuredMT": null,
+    "maker": null,
+    "part": null,
+    "mV": null
+   },
+   {
+    "slot": "DIMM 1",
+    "bank": "P0 CHANNEL A",
+    "mb": 16384,
+    "type": "DDR5",
+    "speedMT": 4800,
+    "configuredMT": 6000,
+    "maker": "Kingston",
+    "part": "KF560C36-16",
+    "mV": 1100
+   },
+   {
+    "slot": "DIMM 0",
+    "bank": "P0 CHANNEL B",
+    "mb": 0,
+    "type": null,
+    "speedMT": null,
+    "configuredMT": null,
+    "maker": null,
+    "part": null,
+    "mV": null
+   },
+   {
+    "slot": "DIMM 1",
+    "bank": "P0 CHANNEL B",
+    "mb": 16384,
+    "type": "DDR5",
+    "speedMT": 4800,
+    "configuredMT": 6000,
+    "maker": "Kingston",
+    "part": "KF560C36-16",
+    "mV": 1100
+   }
+  ],
+  "memorySlots": 4,
+  "maxMemoryGB": 256,
+  "slots": [
+   {
+    "name": "PCIEX16_1",
+    "bus": "pcie",
+    "wifi": false,
+    "gen": 4,
+    "lanes": 16,
+    "usage": "used"
+   },
+   {
+    "name": "PCIEX1",
+    "bus": "pcie",
+    "wifi": false,
+    "gen": 4,
+    "lanes": 1,
+    "usage": "free"
+   },
+   {
+    "name": "PCIEX16_2",
+    "bus": "pcie",
+    "wifi": false,
+    "gen": 4,
+    "lanes": 1,
+    "usage": "free"
+   },
+   {
+    "name": "M.2_1(SOCKET3)",
+    "bus": "m2",
+    "wifi": false,
+    "gen": null,
+    "lanes": 4,
+    "usage": "used"
+   },
+   {
+    "name": "M.2_2(SOCKET3)",
+    "bus": "m2",
+    "wifi": false,
+    "gen": null,
+    "lanes": 4,
+    "usage": "free"
+   },
+   {
+    "name": "M.2_3(SOCKET3)",
+    "bus": "m2",
+    "wifi": false,
+    "gen": null,
+    "lanes": 4,
+    "usage": "free"
+   },
+   {
+    "name": "M.2(WIFI)",
+    "bus": "m2",
+    "wifi": true,
+    "gen": null,
+    "lanes": 1,
+    "usage": "used"
+   }
+  ],
+  "agesa": "ComboAm5PI 1.3.0.1d"
+ },
+ "virtFw": true
+}

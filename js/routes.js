@@ -31,7 +31,7 @@
       { id: 'fixes', page: 'fixes' },
       { id: 'processes', page: 'process-manager' },
       { id: 'devices', page: 'devices' },
-      { id: 'bios', page: 'bios-tuner', premium: true },
+      { id: 'bios', page: 'bios-tuner' },
       { id: 'scheduler', page: 'scheduler', premium: true },
       { id: 'restore', page: 'restore-points' },
       { id: 'history', page: 'changelog' },
