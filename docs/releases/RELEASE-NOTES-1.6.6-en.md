@@ -1,4 +1,4 @@
-## Jylli Tool [version]
+## Jylli Tool 1.6.6
 Six areas rebuilt, a much more capable Auto-Optimize, input delay in Replay and a long list of fixes. **Please update: this version fixes problems that could remove your own files.**
 
 ### Important fixes

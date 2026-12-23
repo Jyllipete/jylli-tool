@@ -1,4 +1,4 @@
-## Jylli Tool [versio]
+## Jylli Tool 1.6.6
 Kuusi osa-aluetta rakennettu uudelleen, paljon osaavampi Auto-optimointi, syöteviive Toistossa ja pitkä lista korjauksia. **Päivitäthän: tämä versio korjaa virheitä, jotka saattoivat poistaa omia tiedostojasi.**
 
 ### Tärkeät korjaukset

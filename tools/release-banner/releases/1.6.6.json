@@ -1,0 +1,6 @@
+{
+  "version": "1.6.6",
+  "shots": [{ "page": "bios-tuner" }, { "page": "windows-opti" }, { "page": "fivem" }, { "page": "hardware" }],
+  "en": { "headline": "Six areas rebuilt", "chips": ["BIOS", "Windows", "FiveM", "CPU, Memory & GPU"] },
+  "fi": { "headline": "Kuusi osa-aluetta uusiksi", "chips": ["BIOS", "Windows", "FiveM", "CPU, muisti ja GPU"] }
+}

@@ -72,7 +72,7 @@ function svc(sender, ctx) {
       }
       return { ok: true, out: 'JJWIN:' + JSON.stringify(w.reg) + '\n' + facts.MARK + JSON.stringify({ version: '25H2', build: '26200', ubr: '7462', edition: 'Core', updateAt: '2026-12-10', restartPending: state === 'applied' }) }
     },
-    ownPids: () => [], gameRunning: () => state === 'fail', appVersion: '1.6.5',
+    ownPids: () => [], gameRunning: () => state === 'fail', appVersion: require('../../package.json').version,
     applyBatch: async req => {
       if (state === 'fail') return { ok: false, aborted: true, reason: 'restore-point-failed', guidance: 'Turn on System Protection for the system drive, then try again.', restorePoint: { ok: false } }
       const items = req.items.map(i => {
