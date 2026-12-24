@@ -38,3 +38,10 @@ Slow read, hybrid laptop, 128 threads with eight sticks; 1060x660, 1280x820, 192
 - AMD graphics card and integrated graphics: this PC's integrated AMD GPU has no driver (Windows shows "Microsoft Basic Display Adapter" with an error).
 - A real laptop, and a real game running.
 - With every PowerShell call failing the graphics card is now empty, not the old placeholder.
+
+## Final checks, 2026-12-24
+
+- Welcome film compared again with the original after the last shared-code change: stills differ by at most 1 of 255, sound by less than 0.0001.
+- Test installer built from the final code (into a separate folder, not `dist`), installed silently in a clean VM, started: Windows asks for admin, then the Discord sign-in screen opens (network unplugged).
+- The scan run elevated in the VM (source build, stand-in sign-in): finishes on the flat list, admin true.
+- Not done: the full theme, state, size and language sweep (stopped to save time), AMD card, weak or integrated graphics, laptop, a real game.
