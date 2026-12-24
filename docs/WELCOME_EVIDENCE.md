@@ -19,7 +19,7 @@ Found by this testing and fixed: the film played over a running game (JylliTour.
 
 ## Not verified
 - Sound on real speakers in the app (the owner approved the reworked soundtrack from the recording, 2026-12-24).
-- A real purchase turning Premium on, and real Discord sign-in (stand-in used).
+- A real store purchase. (The owner took the Premium role off and gave it back on a real account, 2026-12-24: the film started.)
 - The real tray icon (hide/show called directly), a game found by the real watcher.
 - A weak or integrated GPU. The app was run without administrator rights.
 
