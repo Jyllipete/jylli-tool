@@ -27,22 +27,8 @@
     ['Storage detected', 'storage'], ['Display detected', 'display'], ['Board detected', 'board']]
 
   // ── text effects ────────────────────────────────────────────────────────────
-  // Decode: the line settles left to right out of its own letters (same glyphs, so the width barely moves).
-  function decode(el, str) {
-    if (el._dec) cancelAnimationFrame(el._dec)
-    if (reduced() || !str || str.length < 3) { el.textContent = str || ''; return }
-    const pool = str.replace(/\s/g, '').split('')
-    const t0 = performance.now(), dur = Math.min(700, 260 + str.length * 9)
-    const tick = now => {
-      const k = Math.min(1, (now - t0) / dur), n = Math.floor(k * str.length)
-      let out = str.slice(0, n)
-      for (let c = n; c < str.length; c++) out += str[c] === ' ' ? ' ' : pool[Math.floor(Math.random() * pool.length)]
-      el.textContent = out
-      el._dec = k < 1 ? requestAnimationFrame(tick) : 0
-      if (k >= 1) el.textContent = str
-    }
-    el._dec = requestAnimationFrame(tick)
-  }
+  // Plain text: letters that shuffle look like something is wrong.
+  function decode(el, str) { el.textContent = str || '' }
   // Count-up for a leading whole number ("32 GB"): the figure climbs, the unit is already there.
   function countUp(el, str) {
     const m = /^(\d+)(.*)$/.exec(str || '')

@@ -14,11 +14,11 @@ LANG.en.proc2 = {
   v_frozen: '{n} programs are frozen', v_frozen_1: '{name} is frozen', vS_frozen: 'Frozen programs use no CPU. They resume when your game closes, when Jylli Tool quits, or when you press Resume.',
   factProcs: '{n} processes',
 
-  railT: 'Busy right now', railS: 'Freeze pauses a program without closing it.', railNone: 'Nothing you can freeze is using {pct}% of the CPU or more.',
+  railT: 'Busy right now', railS: 'Freeze pauses a program without closing it. Leave anything you don\'t recognise.', railNone: 'Nothing you can freeze is using {pct}% of the CPU or more.',
   liveFrozen: 'Frozen: {names}', liveNoneFrozen: 'No programs are frozen.',
 
-  freeze: 'Freeze', resume: 'Resume', end: 'End', protected: 'Protected', close: 'Close', cancel: 'Cancel', running: 'Running', resumeAll: 'Resume all',
-  freezeA: 'Freeze {name}', freezeLockedA: 'Freeze {name} (Premium)', resumeA: 'Resume {name}', endA: 'End {name}', detailsA: 'Details about {name}',
+  freeze: 'Freeze', resume: 'Resume', end: 'Close', protected: 'Protected', close: 'Close', cancel: 'Cancel', running: 'Running', resumeAll: 'Resume all',
+  freezeA: 'Freeze {name}', freezeLockedA: 'Freeze {name} (Premium)', resumeA: 'Resume {name}', endA: 'Close {name}', detailsA: 'Details about {name}',
   tagFrozen: 'Frozen', tagSuspended: 'Suspended', tagSuspendedTip: 'Paused by Windows or another tool, not by Jylli Tool', nProcesses: '{n} processes', processList: 'Processes of this program', moreProcesses: '{n} more processes are not listed.',
   prot_system: 'A Windows process. Ending or freezing it can hang the desktop, the sound or the whole PC.',
   prot_security: 'Part of Windows security. Jylli Tool never ends or freezes it.',
@@ -26,7 +26,7 @@ LANG.en.proc2 = {
   prot_self: 'Part of Jylli Tool.',
   aboutApp: '{role} by {vendor}.', aboutUnknown: 'Jylli Tool does not know this program. Search its name before you end it.',
 
-  killT: 'End {name}?', killS: '{n} processes close at once. Anything unsaved in them is lost.', killS_1: 'The process closes at once. Anything unsaved in it is lost.',
+  killT: 'Close {name}?', killS: '{n} parts of the program close at once. Anything you have not saved is lost.', killS_1: 'The program closes at once. Anything you have not saved is lost.',
   killKept: '{n} protected processes are left running.', killKept_1: '1 protected process is left running.', killUnknown: 'Jylli Tool does not know this program. End it only if you know what it is.', killGo: 'End now',
 
   ok_kill: '{name} ended', okS_kill: 'Windows confirmed it closed.', ok_freeze: '{name} frozen', okS_freeze: 'It resumes when your game closes or when Jylli Tool quits.',

@@ -19,6 +19,7 @@
     const U = c.U
     switch (e.key) {
       case 'language': return v === 'fi' ? 'Suomi' : 'English'
+      case 'experienceMode': return U(v === 'simple' ? 'modeSimple' : 'modeAdvanced')
       case 'theme': { const t = c.themes[v]; return t ? (t.labelKey ? U(t.labelKey) : t.label) : v }
       case 'applyMode': return U('applyMode_' + v)
       case 'colorScheme': return U('scheme' + cap(v))

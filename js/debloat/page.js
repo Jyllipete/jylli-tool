@@ -169,7 +169,7 @@
       verdict.dataset.tone = tone
       verdict.innerHTML = `<div class="db-eyebrow"><span class="db-dot"></span><span>${esc(eyebrow)}</span></div>
         <h2 class="db-title">${esc(title)}</h2><p class="db-lead">${esc(lead)}</p>${stats}
-        <div class="db-actions">${btns}<button type="button" class="db-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></div>`
+        <div class="db-actions">${btns}<button type="button" class="db-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></div><p class="db-undo">${esc(T('removeUndo'))}</p>`
       const cta = verdict.querySelector('[data-act="clean"]')
       if (cta && root.JylliHold) root.JylliHold.attach(cta, 650, () => start())
     }

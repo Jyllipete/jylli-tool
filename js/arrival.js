@@ -70,6 +70,7 @@
     const resume = saved && !rerun && !saved.completedAt && !saved.deferred
     return {
       isAdmin, rerun: !!rerun, scene: resume ? resumeScene(saved) : 1, q: 0,
+      mode: root.JylliMode.modeOf(root.settings),   // Simple is preselected for a new install
       profile: Object.assign({ useCase: null, games: null, priorities: [], comfort: 'balanced' }, resume ? saved.profile : {}),
       rows: Object.fromEntries(prepSteps(isAdmin).map(s => [s.id, { state: 'waiting', reason: null, sub: '' }])),
       prepStarted: false, P: {}, data: {}, moves: [], sel: new Set(), waitingAdmin: false, declined: !!(resume && saved.resumeAfterAdmin && !isAdmin), esc: false,
@@ -155,10 +156,18 @@
 
   function eyebrow(key) { return `<div class="ar-eyebrow">${esc(g(key))}</div>` }
 
+  // The first question: how much of the app to show. Simple then needs nothing else; Advanced goes on to the questions.
+  const modeTiles = () => `<div class="ar-tiles ar-modes" role="radiogroup" aria-label="${esc(g('modeAsk'))}">${[['simple', 'modeSimpleT', 'modeSimpleS'], ['advanced', 'modeAdvT', 'modeAdvS']].map(([v, t, s]) => `<button type="button" class="ar-tile" role="radio" aria-checked="${A.mode === v}" data-act="mode" data-v="${v}"><span class="ar-tile-t">${esc(g(t))}</span><span class="ar-tile-s">${esc(g(s))}</span></button>`).join('')}</div>`
+
   function sceneWelcome() {
+    if (A.mode === 'simple') {
+      return `<div class="ar-center ar-enter">${MONOGRAM}<h1 class="ar-display" id="ar-title">${esc(g(greetingKey(new Date().getHours())))}</h1><p class="ar-lead">${esc(g('modeAsk'))}</p>
+      ${modeTiles()}<div class="ar-actions">${btn('begin', g('begin'), 'j-btn-primary j-btn-lg', 'data-autofocus')}</div></div>`
+    }
     const hr = new Date().getHours()
     const admin = A.isAdmin ? '' : `<div class="ar-card ar-admin" role="group"><div class="ar-card-t">${esc(g('adminTitle'))}</div><div class="ar-muted">${esc(A.declined ? g('adminDeclined') : g('adminBody'))}</div><div class="ar-actions">${btn('restart', g('adminRestart'), 'j-btn-primary j-btn-sm', A.waitingAdmin ? 'disabled' : '')}${btn('limited', g('adminLimited'), 'j-btn-ghost j-btn-sm')}</div>${A.waitingAdmin ? `<div class="ar-muted" role="status">${esc(g('adminWaiting'))}</div>` : ''}</div>`
     return `<div class="ar-center ar-enter">${MONOGRAM}<h1 class="ar-display" id="ar-title">${esc(g(greetingKey(hr)))}</h1><p class="ar-lead">${esc(g('welcomeLead'))}</p>
+      ${modeTiles()}<p class="ar-muted">${esc(g('restoreFirst'))}</p>
       <label class="ar-switch"><input type="checkbox" id="ar-sounds" ${root.settings.uiSounds ? 'checked' : ''}><span>${esc(g('soundsLabel'))}</span><small>${esc(g('soundsHint'))}</small></label>
       ${admin}<div class="ar-actions">${btn('begin', g('begin'), 'j-btn-primary j-btn-lg')}</div><button type="button" class="ar-link" data-act="later">${esc(g('later'))}</button></div>`
   }
@@ -235,10 +244,14 @@
       <div class="ar-actions">${btn('look', g('suggestLook'), 'j-btn-ghost')}${btn('keep', g('suggestKeep', { n }), 'j-btn-primary', n ? '' : 'disabled')}</div></div>`
   }
   function sceneAsk() {
-    return `<div class="ar-center ar-enter">${eyebrow('eyebrowAsk')}<h2 class="ar-hero" id="ar-title">${esc(g('askTitle'))}</h2><p class="ar-lead">${esc(g('askBody'))}</p>
+    return `<div class="ar-center ar-enter">${A.mode === 'simple' ? '' : eyebrow('eyebrowAsk')}<h2 class="ar-hero" id="ar-title">${esc(g('askTitle'))}</h2><p class="ar-lead">${esc(g('askBody'))}</p>
       <div class="ar-actions ar-equal">${btn('consent-no', g('askNo'), 'j-btn-lg', 'data-autofocus')}${btn('consent-yes', g('askYes'), 'j-btn-lg')}</div></div>`
   }
   function sceneReady() {
+    if (A.mode === 'simple') {
+      return `<div class="ar-center ar-enter ar-ready">${MONOGRAM}<h2 class="ar-display" id="ar-title">${esc(g('readySimpleT'))}</h2><p class="ar-lead">${esc(g('readySimpleB'))}</p>
+      <div class="ar-actions">${btn('open', g('readyOpen'), 'j-btn-primary j-btn-lg', 'data-autofocus')}</div></div>`
+    }
     const rp = A.data.restorePoint === true, planned = (root.settings.concierge && root.settings.concierge.moves || []).length, tours = root.settings.toursEnabled !== false
     const li = (ok, t) => `<li class="${ok ? 'is-ok' : ''}">${esc(t)}</li>`
     return `<div class="ar-center ar-enter ar-ready">${MONOGRAM}${eyebrow('eyebrowReady')}<h2 class="ar-display" id="ar-title">${esc(g('readyTitle'))}</h2>
@@ -287,6 +300,7 @@
   async function complete(deferred) {
     const s = root.settings, p = A.profile, m = useCaseMap(p.useCase), cs = comfortSettings(p.comfort), rerun = A.rerun
     s.onboardingDone = true
+    s.experienceMode = A.mode
     if (s.toursEnabled === undefined) s.toursEnabled = true   // a new install gets the tours, also after "Later"
     if (!deferred) {
       if (p.useCase) s.aom_use_case = m.aom_use_case
@@ -298,7 +312,8 @@
     el.classList.remove('open', 'is-leaving'); el.innerHTML = ''; el.style.display = 'none'
     document.removeEventListener('keydown', onKey, true)
     state.active = false; A = null
-    try { root.Shell.refresh() } catch {}
+    document.documentElement.dataset.mode = s.experienceMode
+    try { root.Shell.modeChanged(); root.Shell.refresh() } catch {}
     root.showPage('dashboard')
   }
 
@@ -322,7 +337,10 @@
   }
 
   const ACTS = {
-    begin: () => { startPrep(); goto(2) },
+    begin: () => {
+      if (A.mode === 'simple') return goto(root.settings.analyticsConsent === undefined ? 5 : 6)
+      startPrep(); goto(2)
+    },
     later: () => complete(true),
     restart: restartAsAdmin,
     limited: () => { A.declined = false; render() },
@@ -340,6 +358,7 @@
   function onClick(e) {
     if (!A) return
     const t = e.target.closest('[data-act]'); if (!t) return
+    if (t.dataset.act === 'mode') { A.mode = t.dataset.v; return render() }
     if (t.dataset.act === 'pick') return pick(+t.dataset.q, t.dataset.v)
     if (t.dataset.act === 'toggle') { A.sel.has(t.dataset.id) ? A.sel.delete(t.dataset.id) : A.sel.add(t.dataset.id); return render() }
     if (ACTS[t.dataset.act]) ACTS[t.dataset.act]()

@@ -127,6 +127,8 @@
       if (primary === 'reopen') out.push(btn('reopen', T('b_reopen'), 'primary', 'arrow-up-right-from-square'), btn('copy', copied ? T('b_copied') : T('b_copy'), 'secondary', 'copy'))
       if (state === 'waiting' && slow && url) out.push(btn('reopen', T('b_reopen'), 'secondary', 'arrow-up-right-from-square'), btn('copy', copied ? T('b_copied') : T('b_copy'), 'secondary', 'copy'))
       if (state === 'opening' || state === 'waiting' || state === 'browserFailed') out.push(btn('cancel', T('b_cancel'), 'ghost'))
+      // Discord is what signs you in: someone who has never heard of it gets the two steps and a way to make the account.
+      if (['idle', 'noSession'].includes(state)) out.push(`<div class="gt-saved">${esc(T('noAccount'))} <button type="button" class="j-link" data-act="register">${esc(T('b_register'))}</button></div>`)
       if (['idle', 'expired', 'noSession', 'timeout', 'offline', 'denied'].includes(state)) out.push(`<div class="gt-saved">${esc(T('hasAccess'))} <button type="button" class="j-link" data-act="saved">${esc(T('b_saved'))}</button></div>`)
       return out.join('')
     }
@@ -248,6 +250,7 @@
         case 'reopen': if (url) { try { api.openExternal(url) } catch {} } break
         case 'copy': copyLink(); break
         case 'saved': checkSaved(); break
+        case 'register': try { api.openExternal('https://discord.com/register') } catch {} break
       }
     })
 

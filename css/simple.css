@@ -1,0 +1,52 @@
+/* Simple / Advanced switch at the bottom of the sidebar (.md-). */
+.md-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 6px 0; padding: 2px; border: 1px solid var(--j-line); border-radius: var(--jy-r2); }
+.md-switch button { border: 0; background: transparent; color: var(--j-t2); border-radius: var(--jy-r2); height: 28px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.md-switch button:hover { background: var(--j-hover); color: var(--j-t1); }
+.md-switch button[aria-pressed="true"] { background: var(--j-accent-soft); color: var(--j-t1); font-weight: 600; }
+.md-switch button:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+.sidebar-collapsed .md-switch { grid-template-columns: 1fr; }
+.sidebar-collapsed .md-switch button[aria-pressed="true"] { display: none; }
+
+/* Simple mode screens (.sm-). */
+.jsm { display: flex; flex-direction: column; gap: 14px; max-width: 920px; margin: 0 auto; padding-bottom: 24px; }
+.sm-card { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding: 20px; border: 1px solid var(--j-line); border-radius: 12px; background: var(--j-card); }
+.sm-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--jy-r2); background: var(--j-accent-soft); color: var(--j-accent-text); flex: none; }
+.sm-ok .sm-ic { color: var(--j-ok); }
+.sm-t { flex: 1 1 280px; min-width: 0; }
+.sm-t h3 { margin: 0 0 4px; font-size: 17px; }
+.sm-t p, .sm-lead { margin: 0; color: var(--j-t2); font-size: 14px; line-height: 1.5; }
+.sm-hero { padding: 26px; }
+.sm-hero h3 { font-size: 22px; }
+.sm-a { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sm-big { min-height: 42px; padding-inline: 20px; font-size: 15px; }
+.sm-list { margin: 10px 0 0; padding-left: 18px; color: var(--j-t2); font-size: 14px; line-height: 1.6; text-align: left; }
+.sm-rows { list-style: none; margin: 12px 0 0; padding: 0; }
+.sm-rows li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--j-line); }
+.sm-rows li div { display: flex; flex-direction: column; min-width: 0; }
+.sm-rows li span { color: var(--j-t3); font-size: 12px; }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.sm-game { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--j-line); border-radius: 12px; background: var(--j-card); }
+.sm-game h3 { margin: 0; font-size: 15px; }
+.sm-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--jy-r2); background: var(--j-hover) center / cover no-repeat; color: var(--j-t3); }
+.sm-cover[data-has="1"] > * { display: none; }
+.sm-symptom { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; border: 1px solid var(--j-line); border-radius: 12px; background: var(--j-card); color: var(--j-t1); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.sm-symptom:hover { background: var(--j-hover); }
+.sm-symptom:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+.sm-symptom .j-ic { color: var(--j-accent-text); width: 24px; height: 24px; }
+.sm-state { color: var(--j-t3); font-size: 12px; }
+.sm-working { display: flex; gap: 10px; align-items: center; padding: 14px 18px; border-radius: var(--jy-r2); background: var(--j-accent-soft); }
+.sm-working .j-ic { animation: sm-spin 1.2s linear infinite; }
+@keyframes sm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sm-working .j-ic { animation: none; } }
+
+/* Simple mode Settings: the everyday sections only. */
+html[data-mode="simple"] .st-sec:is([data-sec="gaming"], [data-sec="sensors"], [data-sec="discord"], [data-sec="privacy"]) { display: none; }
+/* Live load readings in the status bar mean nothing to a beginner. */
+html[data-mode="simple"] #sb-cpu, html[data-mode="simple"] #sb-ram, html[data-mode="simple"] #sb-gpu { display: none; }
+/* Simple mode hides the expert chrome: the rights badge, the idle pill, change/restore shortcuts and the raw log (Home covers them). */
+html[data-mode="simple"] :is(#admin-badge, #j-state[data-state="idle"], #j-statusbar) { display: none; }
+html[data-mode="simple"] :is(.st-tile, .st-nav):is([data-arg="gaming"], [data-arg="sensors"], [data-arg="discord"], [data-arg="privacy"]) { display: none; }
+html[data-mode="simple"] .st-row:is([data-key="startInTray"], [data-key="hideOnGame"], [data-key="applyMode"]) { display: none; }
+/* Simple settings: no bulk reset, no "changed from default" counters, and no card left empty by the rows above */
+html[data-mode="simple"] :is(.st-h .nt-sec, .st-nav b) { display: none; }
+html[data-mode="simple"] .st-card:not(:has(.st-row:not([data-key="startInTray"], [data-key="hideOnGame"], [data-key="applyMode"]))):has(.st-row) { display: none; }

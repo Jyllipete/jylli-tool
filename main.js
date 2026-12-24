@@ -80,6 +80,7 @@ const DISCORD_CLIENT_ID  = '1504472893818667152'
 // The whole feature lives in lib/discord/ (presence.js = what is published, controller.js = connection + throttle); this file only feeds it.
 const DiscordController = require('./lib/discord/controller')
 const JylliRoutes       = require('./js/routes.js')
+const JylliMode         = require('./js/mode.js')
 let presence = null
 let _presenceLast = 'off'
 let cachedSysInfo         = null   // cached after first get-system-info call, used by Pulse
@@ -1013,6 +1014,16 @@ function updateTrayMenu() {
   const profilesMenu = bundleItems.length > 0
     ? [{ label: 'Game Bundles', submenu: bundleItems }, { type: 'separator' }]
     : []
+
+  // Simple mode: the icon only opens and quits. Pulse and bundles are Advanced, but a running Pulse can still be seen and stopped.
+  const settingsNow = loadSettings(), simple = JylliMode.isSimple(settingsNow), fi = settingsNow.language === 'fi'
+  const openLabel = fi ? 'Avaa Jylli Tool' : 'Open Jylli Tool', quitLabel = fi ? 'Sulje Jylli Tool' : 'Quit Jylli Tool'
+  const quit = () => { app.isQuitting = true; app.quit() }
+  if (simple && !pulseOn) {
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: openLabel, click: () => showFromTray('menu') }, { label: quitLabel, click: quit }]))
+    tray.setToolTip('Jylli Tool')
+    return
+  }
 
   const menu = Menu.buildFromTemplate([
     {
@@ -2200,6 +2211,7 @@ ipcMain.handle('save-settings', (_, data) => {
   const saved = saveSettings(clean)
   if (saved && typeof clean.language === 'string') presenceSet({ lang: clean.language === 'fi' ? 'fi' : 'en' })
   if (saved) silentModeSync()   // turned on or off in the middle of a game: takes effect at once
+  if (saved && (JylliMode.modeOf(clean) !== JylliMode.modeOf(current) || clean.language !== current.language)) updateTrayMenu()
   return saved
 })
 // Start hidden in the tray: saved by main, and the logon task is rewritten (with or without --tray) when Start with Windows is on.
@@ -10010,6 +10022,23 @@ const WHATS_NEW = [
     'Pulse — dedicated real-time game optimizer window with live CPU, RAM & GPU monitoring',
     'Game Profiles — detects your installed games and applies per-game tweaks',
     'App Optimizer — cut background resource usage from browsers, Discord, Spotify and more',
+  ], items_fi: [
+    'Korjaus — Windows.old-kansion poisto saattoi seurata linkkejä käytössä olevaan järjestelmään. Nyt se käyttää Windowsin omaa siivousta',
+    'Korjaus — "Sovellusten jäännöskansiot" saattoi tarjota poistettavaksi oikeita sovellustietoja (esimerkiksi .minecraft tai OBS:n näkymät). Nyt tarjotaan vain tyhjiä tai pelkkiä lokeja sisältäviä kansioita',
+    'Korjaus — Jo käytössä olevien säätöjen tarkistus ei toiminut. Nyt toimii, samoin neljä verkkokortin säätöä, NVIDIA-paneelin varatapa ja Wi-Fi-verkon nimen haku',
+    'Korjaus — Kirjaimet kuten ä ja ö saattoivat sotkeutua, jolloin Kumoa saattoi palauttaa väärän arvon',
+    'Korjaus — "Käyttämättömät laitteet" saattoi valita valmiiksi laitteen, joka oli kiinni koneessa',
+    'Uutta — BIOS: kartta emolevystäsi, nykyiset asetuksesi, kaikkia säikeitä käyttävä muistitesti ja historia. Premium: ohjattu BIOS-käynti, joka näyttää mitkä muutokset oikeasti tulivat voimaan, sekä varoitus, jos nollaus tai päivitys kytki asetuksesi pois',
+    'Uutta — GPU: mikä korttiasi jarruttaa, NVIDIA-ajurin asetukset kumottavina, nopeustesti ja pelikohtaiset asetukset, myös FiveM. Premium: tehorajan haku ja pelikohtaiset ajuriasetukset',
+    'Uutta — CPU & Muisti: tarkistuslista siitä, mikä voi jarruttaa konetta, uudet korjauskytkimet, nopeustesti ennen ja jälkeen, pelikohtaiset asetukset ja hiljainen ajo',
+    'Uutta — Windows: Quality of Life on nyt osa tätä välilehteä. Valitse tavoitteen mukaan, näe mitä Jyllin ulkopuolella on muuttunut, tarkista taustakuorma ja tallenna tai lataa asetustiedosto. Uudet kytkimet läpinäkyvyydelle, pienoisohjelmille, Lopeta tehtävä -toiminnolle ja tiedostopäätteille',
+    'Uutta — FiveM: Yleiskuva viimeisimmästä käynnistyksestä, Suorituskyky, Grafiikka, Yhteys, Modit ja Korjaus. Esiasetukset vain laskevat asetuksia',
+    'Uutta — Auto-optimointi: yksi tehostuspainike, nopeampi skannaus, testi ennen ja jälkeen sekä koneellesi sovitetut peliasetukset. Turvallisempi siivous ja kumoaminen. Premium: live-säätö, peliasetukset ja Maksimitila, jossa valinnainen NVIDIA-tehoraja',
+    'Uutta — Syöteviive Toistossa (koneen osuus, ilman hiirtä ja näyttöä)',
+    'Uutta — Toisto näyttää, rajoittiko ruudunpäivitystä prosessori vai näytönohjain, ja mikä muuttui pelikertojen välillä',
+    'Uutta — Varoitus, kun peli hidastuu selvästi jonkin muutoksen jälkeen',
+    'Uutta — Live-säätö (Premium) toimii nyt myös FPS-rajoitetuissa peleissä, ja sen voi kytkeä päälle kesken pelin',
+    'Sovellusten optimointi — vähennä selainten, Discordin, Spotifyn ja muiden taustakuormaa',
   ]},
 ]
 

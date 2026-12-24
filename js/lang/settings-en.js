@@ -8,10 +8,10 @@ LANG.en.settings2 = {
 
   sec_general: 'General', sec_appearance: 'Appearance', sec_sound: 'Sound & guidance', sec_gaming: 'While gaming', sec_sensors: 'Sensors', sec_discord: 'Discord status', sec_account: 'Account', sec_privacy: 'Privacy & data', sec_about: 'Updates & about',
   sub_general: 'Language, start-up and how changes are applied.',
-  sub_appearance: 'Colour, light or dark, motion and 3D.',
+  sub_appearance: 'Colour, light or dark and motion.',
   sub_sound: 'Interface sounds and guided tours.',
   sub_gaming: 'What Jylli Tool does while you play.',
-  sub_sensors: 'What can be read on this PC, and why anything is missing.',
+  sub_sensors: 'What can be read on this PC, and why anything is missing. Empty boxes are normal: not every PC reports everything.',
   sub_discord: 'What your profile shows, exactly as Discord receives it.',
   sub_account: 'The Discord account this app is signed in with.',
   sub_privacy: 'What is shared, what is stored here, and how to take it with you.',

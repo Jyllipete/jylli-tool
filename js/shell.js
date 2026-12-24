@@ -52,19 +52,27 @@
     return html`<button class="j-nav-item" type="button" data-section="${s.id}" data-page="${e.page}" title="${sectionLabel(s.id)}" onclick="Shell.go('${s.id}')">${raw(root.JylliIcons.svg(s.icon))}<span>${sectionLabel(s.id)}</span>${s.id === 'system' ? html`<span class="j-nav-dot" id="badge-restore" style="display:none" aria-hidden="true"></span><span class="j-nav-count" id="badge-preflight" style="display:none">!</span><span class="j-nav-count" id="badge-boost" style="display:none">LIVE</span>` : ''}</button>`
   }
 
-  // Built once per language; afterwards only the active item changes, so badge state set elsewhere survives page changes.
+  const simpleLabel = x => tG(x.key[0], x.key[1])
+  const simpleNavItem = x => html`<button class="j-nav-item" type="button" data-section="${x.id}" data-page="${x.page}" title="${simpleLabel(x)}" onclick="showPage('${x.page}')">${raw(root.JylliIcons.svg(x.icon))}<span>${simpleLabel(x)}</span></button>`
+  const modeSwitch = simple => html`<div class="md-switch" role="group" aria-label="${tG('simple', 'modeSwitch')}">${['simple', 'advanced'].map(m => html`<button type="button" data-mode="${m}" aria-pressed="${String((m === 'simple') === simple)}" onclick="settingsSetMode('${m}')">${tG('simple', m === 'simple' ? 'modeSimple' : 'modeAdvanced')}</button>`)}</div>`
+
+  // Built once per language and mode; afterwards only the active item changes, so badge state set elsewhere survives page changes.
   function renderNav(active) {
     const nav = document.getElementById('j-nav')
     if (!nav) return
-    if (nav.dataset.lang !== currentLang) {
+    const simple = root.JylliMode.isSimple(settings)
+    const built = currentLang + (simple ? '|simple' : '|advanced')
+    if (nav.dataset.lang !== built) {
       const keep = ['badge-preflight', 'badge-boost', 'badge-restore'].map(id => { const el = document.getElementById(id); return el && [id, el.style.display, el.textContent, el.className] })
       const main = R.SECTIONS.filter(s => s.id !== 'settings')
-      nav.innerHTML = String(html`${main.map(navItem)}<div class="j-nav-spacer"></div>${navItem(R.section('settings'))}<button class="j-nav-item" type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="${tUI('sidebarCollapse')}"><span class="j-ic-wrap" id="sidebar-toggle-icon" aria-hidden="true">${raw(root.JylliIcons.svg('angles-left'))}</span><span id="sidebar-toggle-label">${tUI('sidebarCollapse')}</span></button>`)
+      const items = simple ? root.JylliMode.SIMPLE.filter(x => x.id !== 'settings') : null
+      nav.innerHTML = String(html`${items ? items.map(simpleNavItem) : main.map(navItem)}<div class="j-nav-spacer"></div>${simple ? simpleNavItem(root.JylliMode.simpleItem('settings')) : navItem(R.section('settings'))}${modeSwitch(simple)}<button class="j-nav-item" type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="${tUI('sidebarCollapse')}"><span class="j-ic-wrap" id="sidebar-toggle-icon" aria-hidden="true">${raw(root.JylliIcons.svg('angles-left'))}</span><span id="sidebar-toggle-label">${tUI('sidebarCollapse')}</span></button>`)
       keep.forEach(k => { const el = k && document.getElementById(k[0]); if (el) { el.style.display = k[1]; el.textContent = k[2]; if (k[3]) el.className = k[3] } })
-      nav.dataset.lang = currentLang
+      nav.dataset.lang = built
     }
+    const activeKey = simple ? (root.JylliMode.simpleItem(activePage) || {}).id : active
     nav.querySelectorAll('.j-nav-item[data-section]').forEach(b => {
-      const on = b.dataset.section === active
+      const on = b.dataset.section === activeKey
       b.classList.toggle('j-nav-active', on)
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current')
     })
@@ -80,17 +88,26 @@
     const single = s.tabs.length === 1
     const tabs = single ? '' : root.ui.tabs(visibleTabs(s, route.tab).map(t => ({ id: t.id, label: tabLabel(t.id), pro: t.premium && !settings.isPremium && tG('premium', 'badge') })), route.tab, "Shell.tab('{id}')")
     const rp = route.section === 'home' ? root.ui.button({ label: tUI('createRp'), icon: 'shield-halved', variant: 'secondary', size: 'sm', id: 'create-rp-btn', onclick: 'quickCreateRP()' }) : ''
-    const help = root.ui.button({ iconOnly: true, icon: 'circle-question', variant: 'ghost', size: 'sm', id: 'tour-help-btn', title: tG('tour', 'help') + ' (F1)', onclick: 'JylliTour.replay()' })
+    const help = root.ui.button({ label: tG('tour', 'help'), icon: 'circle-question', variant: 'ghost', size: 'sm', id: 'tour-help-btn', title: tG('tour', 'help') + ' (F1)', onclick: 'JylliTour.replay()' })
     const actions = root.ui.html`${rp}${help}`
-    head.innerHTML = String(root.ui.section({ title: sectionLabel(route.section), sub: tUI(SECTION_SUB_KEYS[route.section]), actions, tabs }))
+    const item = root.JylliMode.isSimple(settings) && root.JylliMode.simpleItem(route.page)
     const crumb = document.getElementById('j-crumb')
+    if (item) {
+      head.innerHTML = String(root.ui.section({ title: simpleLabel(item), sub: tG('simple', 'sub_' + item.id), actions: help, tabs: '' }))
+      if (crumb) crumb.innerHTML = String(html`<b>${simpleLabel(item)}</b>`)
+      return
+    }
+    head.innerHTML = String(root.ui.section({ title: sectionLabel(route.section), sub: tUI(SECTION_SUB_KEYS[route.section]), actions, tabs }))
     if (crumb) crumb.innerHTML = String(single ? html`<b>${sectionLabel(route.section)}</b>` : html`<span>${sectionLabel(route.section)}</span><span>/</span><b>${tabLabel(route.tab)}</b>`)
   }
+
+  let activePage = 'dashboard'
 
   // Called by showPage once the destination is known.
   function render(route) {
     root._activeTab = root._activeTab || {}
     root._activeTab[route.section] = route.tab
+    activePage = route.page
     renderNav(route.section)
     renderHead(route)
     if (root.JylliRestoreUI) root.JylliRestoreUI.paint()
@@ -119,6 +136,8 @@
       const r = R.resolve(currentPage, (root._activeTab || {})[(R.resolve(currentPage) || {}).section])
       if (r) { renderNav(r.section); renderHead(r); if (root.JylliRestoreUI) root.JylliRestoreUI.paint() }
     },
+    // Simple/Advanced changed: the sidebar is rebuilt on the next render.
+    modeChanged() { const nav = document.getElementById('j-nav'); if (nav) nav.dataset.lang = '' },
     // Live status bar.
     metrics(m) {
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v }

@@ -54,6 +54,7 @@ LANG.en.net2 = {
   'fT_path-spikes': 'Latency spikes on the route', 'fS_path-spikes': 'The average is {avg} ms but one packet in twenty takes {p95} ms or more.',
   'fT_path-far': 'The destination is far away', 'fS_path-far': 'Latency is {avg} ms. Pick a closer server if the game lets you.',
   // tune: resolver
+  dnsAskT: 'Change the DNS server?', cutAskOk: 'Change it', cutAskS: 'The connection can cut out for a few seconds. Do not do this during a game or a call. If it does not come back, undo it in History.', cutAskT: 'Your internet may drop', dnsAskS: 'This changes which server finds websites for you. If the internet stops working, choose Automatic here again.',
   resolverT: 'DNS resolver', resolverS: 'The servers {adapter} asks to find websites and game servers.', resolverS0: 'The servers your adapter asks to find websites and game servers.',
   preset_auto: 'Automatic', preset_cloudflare: 'Cloudflare', preset_google: 'Google', preset_quad9: 'Quad9', preset_adguard: 'AdGuard', preset_custom: 'Custom', preset_other: 'Other',
   presetS_auto: 'From your router or ISP', presetS_cloudflare: 'Fast, no logs kept', presetS_google: 'Widely available', presetS_quad9: 'Blocks known malicious domains', presetS_adguard: 'Blocks ads and trackers', presetS_custom: 'Your own servers',

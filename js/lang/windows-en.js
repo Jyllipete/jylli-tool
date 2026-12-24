@@ -2,7 +2,7 @@
 // Windows tab (js/windows/*). Group `windows2`. Tweak names/descriptions stay in tweakNames/tweakDescs (en.js).
 LANG.en.windows2 = {
   segSwitches: 'Switches', segHistory: 'History',
-  search: 'Find a switch', filterBy: 'Filter switches', retry: 'Retry',
+  search: 'Find a switch', lgUndo: 'History undoes any change you make here.', lgOff: 'Off', lgPartial: 'Partly on', lgNative: 'Windows already does this', filterBy: 'Filter switches', retry: 'Retry',
   chip_all: 'All', chip_rec: 'Recommended', chip_set: 'Set', chip_open: 'Not set', chip_drifted: 'Put back by Windows', chip_restart: 'Restart', chip_risky: 'Risky',
   // lanes
   lane_gaming: 'Gaming & overlays', lane_input: 'Input & aim', lane_quiet: 'Quiet background', lane_graphics: 'Graphics & display', lane_memory: 'Memory & storage', lane_privacy: 'Privacy & telemetry',
@@ -253,8 +253,8 @@ Object.assign(LANG.en.windows2, {
   "qFailS": "Windows did not give enough readings.",
   "suT": "Take this setup with you",
   "suS": "Save the switches set on this PC, and load them after a reinstall or on another PC. You see the list before anything changes.",
-  "suSave": "Save…",
-  "suLoad": "Load…",
+  "suSave": "Save my choices…",
+  "suLoad": "Load choices…",
   "suSaved": "{n} switches saved",
   "suFailT": "Setup file",
   "suFailSave": "The file could not be written.",

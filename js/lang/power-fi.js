@@ -28,7 +28,7 @@ LANG.fi.power2 = {
   factDisplay: 'Näyttö sammuu', factSleep: 'Lepotila', factMode: 'Virtatila', factFast: 'Pikakäynnistys', factHibernate: 'Horrostila', factModern: 'Modern Standby', factTrim: 'SSD TRIM', trimOn: 'Päällä', trimOff: 'Pois',
   batT: 'Akku', batS: 'Kunto ja varaus', batNone: 'Tässä koneessa ei ole akkua. Se käy aina seinävirralla.', batUnread: 'Windows ei kertonut akun suunnittelu- ja täyttä kapasiteettia, joten kuntoa ei voi laskea.',
   batHealth: 'alkuperäisestä kapasiteetista', batDesign: 'Suunniteltu', batFull: 'Mahtuu nyt', batNow: 'Varaus nyt', wear_ok: 'Hyvä', wear_warn: 'Kulunut', wear_bad: 'Loppuun kulunut',
-  modeT: 'Windowsin virtatila', modeS: 'Miten Windows tasapainottaa nopeuden ja virran juuri nyt', modeEfficiency: 'Paras virtatehokkuus', modeBalanced: 'Tasapainotettu', modePerformance: 'Paras suorituskyky', modeMax: 'Maksimisuorituskyky', modeOther: 'Oma',
+  modeT: 'Windowsin virtatila', modeS: 'Miten Windows tasapainottaa nopeuden ja virran juuri nyt Vaihda painamalla; takaisin pääset painamalla toista.', modeEfficiency: 'Paras virtatehokkuus', modeBalanced: 'Tasapainotettu', modePerformance: 'Paras suorituskyky', modeMax: 'Maksimisuorituskyky', modeOther: 'Oma',
   modeDoneT: 'Virtatila vaihdettu', modeDoneS: 'Historiasta voi palauttaa vanhan tilan.',
   drvT: 'Asemat', drvS: 'Mitä Windows ilmoittaa', drvNone: 'Windows ei listannut yhtään asemaa.',
   plansT: 'Virtasuunnitelmat', plansS: 'Kaikki tämän koneen suunnitelmat. Käytössä oleva ratkaisee, miten Windows tasapainottaa nopeuden, lämmön ja virran.', plansNone: 'Windows ei listannut yhtään virtasuunnitelmaa.',

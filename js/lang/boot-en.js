@@ -2,7 +2,7 @@
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.en.boot = {
   // headline states
-  tagScanning: 'Reading your PC',
+  tagScanning: 'Looking at your computer',
   tagRemembered: 'Welcome back — checking nothing changed',
   tagDone: 'Your PC, identified',
   trust: 'Read-only scan. Nothing on your PC is changed.',
@@ -16,8 +16,8 @@ LANG.en.boot = {
   remembered: 'remembered',
   verified: 'verified',
   unavailable: 'Unavailable, skipped',
-  slow: 'This PC is slow to answer. Still reading {what}.',
-  continueNow: 'Continue now',
+  slow: 'Still looking at {what}. You can carry on.',
+  continueNow: 'Carry on',
   // row detail pieces
   threads: '{n} threads',
   driver: 'Driver {v}',

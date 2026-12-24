@@ -49,6 +49,7 @@ LANG.fi.net2 = {
   'fT_path-jitter-path': 'Reitti on epävakaa', 'fS_path-jitter-path': 'Viive kohteeseen vaihtelee {jitter} ms pakettien välillä. Syy on reitillä, ei koneessasi.',
   'fT_path-spikes': 'Viive piikkaa reitillä', 'fS_path-spikes': 'Keskiarvo on {avg} ms, mutta joka kahdeskymmenes paketti kestää {p95} ms tai enemmän.',
   'fT_path-far': 'Kohde on kaukana', 'fS_path-far': 'Viive on {avg} ms. Valitse lähempi palvelin, jos peli sen sallii.',
+  dnsAskT: 'Vaihdetaanko DNS-palvelin?', cutAskOk: 'Muuta', cutAskS: 'Yhteys voi katketa muutamaksi sekunniksi. Älä tee tätä pelin tai puhelun aikana. Jos yhteys ei palaa, peru muutos Historiasta.', cutAskT: 'Nettiyhteys voi katketa', dnsAskS: 'Tämä vaihtaa palvelimen, joka etsii verkkosivut. Jos netti lakkaa toimimasta, valitse tässä taas Automaattinen.',
   resolverT: 'DNS-resolveri', resolverS: 'Palvelimet, joilta {adapter} kysyy verkkosivujen ja pelipalvelimien osoitteita.', resolverS0: 'Palvelimet, joilta sovitin kysyy verkkosivujen ja pelipalvelimien osoitteita.',
   preset_auto: 'Automaattinen', preset_cloudflare: 'Cloudflare', preset_google: 'Google', preset_quad9: 'Quad9', preset_adguard: 'AdGuard', preset_custom: 'Oma', preset_other: 'Muu',
   presetS_auto: 'Reitittimeltä tai operaattorilta', presetS_cloudflare: 'Nopea, ei lokitietoja', presetS_google: 'Laajasti saatavilla', presetS_quad9: 'Estää tunnetut haitalliset verkkotunnukset', presetS_adguard: 'Estää mainoksia ja seuraimia', presetS_custom: 'Omat palvelimesi',

@@ -61,7 +61,7 @@ LANG.en.bios = {
   fwH: 'Firmware', fwVersion: 'BIOS version', fwDate: 'Released', fwAgesa: 'AGESA', fwStart: 'BIOS start time', fwMode: 'Boot mode',
   fwAge: '{n} days ago', fwAgeMonths: '{n} months ago', fwAgeYears: '{n} years ago', secondsVal: '{s} s', unread: 'not measured',
   startTrend: 'Last {n} starts',
-  setH: 'What your BIOS is set to',
+  setH: 'What your BIOS is set to', setRisk: 'A wrong BIOS change can stop the PC from starting. If you are not sure, leave it as it is.',
   g_memory: 'Memory', g_performance: 'Performance', g_security: 'Security and features', g_start: 'Start-up and firmware',
   howRead: 'How it was read', stepsH: 'What to do', whereH: 'Where', whereUnknown: 'The menu differs between boards. Look for: {names}', whereNames: 'Look for: {names}', chooseVal: 'Choose: {value}',
   keyAdvanced: 'Press {key} for the full menu.', keySave: '{key} saves and restarts.',

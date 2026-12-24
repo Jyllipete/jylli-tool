@@ -4,19 +4,41 @@
 // stable existing selector and the engine sets the attribute when the element appears (tools/check-ui.js verifies both kinds).
 // Copy is voiced as "we", calm, no exclamation marks. Every string has en and fi.
 ;(function (root) {
-  const T = (name, en, fi) => ({ sel: `[data-tour="${name}"]`, en: { t: en[0], b: en[1] }, fi: { t: fi[0], b: fi[1] } })
+  const T = (name, en, fi, o) => ({ sel: `[data-tour="${name}"]`, en: { t: en[0], b: en[1] }, fi: { t: fi[0], b: fi[1] }, ...o })
 
   root.JylliTours = {
-    home: { v: 2, stops: [
-      { sel: '#j-nav', en: { t: 'Everything in five places', b: 'Optimize, Gaming, Clean and System sit in the sidebar. Press Ctrl K from anywhere to search for a page or a tweak.' }, fi: { t: 'Kaikki viidessä paikassa', b: 'Optimointi, Pelaaminen, Siivous ja Järjestelmä löytyvät sivupalkista. Ctrl K hakee mistä tahansa sivun tai säädön.' } },
-      T('home-rig', ['How your PC is doing', 'One sentence about this PC right now, and why. Nothing here changes your system.'], ['Miten koneesi voi', 'Yksi lause koneen tilasta juuri nyt ja miksi. Mikään tässä ei muuta järjestelmää.']),
-      T('home-ring', ['The score and its history', 'The line is your recorded score, with a mark on each day something changed. Press Health, Tuned or Protected to see what the number is made of. Anything that could not be measured is left out.'], ['Pisteet ja niiden historia', 'Viiva on tallennettu pistemääräsi, ja merkit ovat päiviä, joina jotain muuttui. Paina Terveys, Viritys tai Suojaus nähdäksesi, mistä luku koostuu. Mitä ei voitu mitata, jätetään pois.']),
-      T('home-moves', ['Catch up', 'Everything Jylli can do right now, listed before anything happens. Untick what you want to leave alone. Things that need your own choice are listed below it.'], ['Ajan tasalle', 'Kaikki, mitä Jylli voi tehdä juuri nyt, lueteltuna ennen kuin mitään tapahtuu. Poista rasti kohdasta, jonka haluat jättää rauhaan. Omaa valintaasi vaativat asiat ovat sen alla.']),
+    'simple-dashboard': { v: 1, stops: [
+      T('sm-main', ['Your check-up page', 'The sentence here tells you if anything needs you.'], ['Koneesi tarkistussivu', 'Tämä lause kertoo, tarvitaanko sinua.']),
+      T('sm-main', ['It only looks', 'Check my PC reads your PC and changes nothing. Try it, or press Next.'], ['Se vain katsoo', 'Tarkista koneeni lukee koneen eikä muuta mitään. Kokeile tai paina Seuraava.']),
+      T('sm-safety', ['A way back first', 'Keep a safety copy before changes, so you can return to today.'], ['Ensin paluutie', 'Tee varmuuskopio ennen muutoksia, niin voit palata tähän päivään.']),
+      T('sm-undo', ['Changed your mind?', 'Undo puts things back the way they were.'], ['Muutitko mielesi?', 'Kumoa palauttaa asiat ennalleen.']),
+      { sel: '.md-switch', en: { t: 'Want every switch?', b: 'Advanced shows them all. You can always come back to Simple.' }, fi: { t: 'Haluatko kaikki säädöt?', b: 'Laaja näyttää ne kaikki. Voit aina palata Helppoon.' } },
     ] },
-    windows: { v: 3, stops: [
-      T('windows-goals', ['Start from what you want', 'Each goal shows what is already in place, what a review would change and what you give up for it. Nothing changes before you approve the list.'], ['Aloita siitä, mitä haluat', 'Jokainen tavoite näyttää, mikä on jo kunnossa, mitä tarkistus muuttaisi ja mistä luovut. Mikään ei muutu ennen kuin hyväksyt listan.']),
-      T('windows-views', ['Overview, All switches, History', 'All switches has search and filters. Every state is read from Windows, and History undoes any change.'], ['Yleiskuva, Kaikki säätimet, Historia', 'Kaikki säätimet -näkymässä on haku ja suodattimet. Jokainen tila luetaan Windowsista, ja Historiasta voi perua minkä tahansa muutoksen.']),
-      T('windows-undo', ['Every change can be undone', 'This undoes your last batch of changes in one step.'], ['Jokaisen muutoksen voi perua', 'Tämä peruu viimeisimmän muutoserän yhdellä kertaa.']),
+    'simple-game-opti': { v: 1, stops: [
+      T('sm-games', ['Your games', 'These are the games found on this PC. Play starts one.'], ['Pelisi', 'Tältä koneelta löytyneet pelit. Pelaa käynnistää pelin.']),
+      { sel: '.sm-grid [data-act="play"]', en: { t: 'Pick one', b: 'Press Play on the game you want, or press Next.' }, fi: { t: 'Valitse yksi', b: 'Paina haluamasi pelin Pelaa tai paina Seuraava.' } },
+      T('sm-games', ['Better, if you like', 'Where you see Make it run better, it shows what changes before doing anything.'], ['Halutessasi paremmin', 'Kun näet Paranna toimintaa, se näyttää muutokset ennen kuin tekee mitään.']),
+    ] },
+    'simple-cleanup': { v: 1, stops: [
+      T('sm-files', ['Space you can get back', 'Only leftovers go. Your own pictures, documents and games stay.'], ['Tilaa takaisin', 'Vain jäänteet poistuvat. Omat kuvat, tiedostot ja pelit säilyvät.']),
+      T('sm-startup', ['A faster start', 'These open on their own. Switching one off does not delete it.'], ['Nopeampi käynnistys', 'Nämä avautuvat itsestään. Pois kytkeminen ei poista ohjelmaa.']),
+    ] },
+    'simple-fixes': { v: 1, stops: [
+      T('sm-symptoms', ['Something not working?', 'Pick what you see. Try a card: nothing happens until you agree.'], ['Jokin ei toimi?', 'Valitse, mitä näet. Kokeile korttia: mitään ei tapahdu ennen kuin hyväksyt.'], { act: true }),
+    ] },
+    advanced: { v: 1, stops: [
+      { sel: '#j-nav', en: { t: 'Where things are', b: 'Optimize, Gaming, Clean and System. Each has its own tabs.' }, fi: { t: 'Mistä mikäkin löytyy', b: 'Optimointi, Pelaaminen, Siivous ja Järjestelmä. Jokaisessa on omat välilehtensä.' } },
+      { sel: '#j-nav', en: { t: 'Nothing is one-way', b: 'Changes are listed under System, History, where you can undo them.' }, fi: { t: 'Kaiken voi perua', b: 'Muutokset näkyvät kohdassa Järjestelmä, Historia, jossa ne voi kumota.' } },
+      { sel: '.j-jump', en: { t: 'Find any switch', b: 'Search finds pages and switches by name. Ctrl K opens it too.' }, fi: { t: 'Löydä mikä tahansa säätö', b: 'Haku löytää sivut ja säädöt nimellä. Myös Ctrl K avaa sen.' } },
+    ] },
+    home: { v: 3, stops: [
+      T('home-ring', ['The score moves for a reason', 'It follows changes on this PC. Press Health, Tuned or Protected to see what it is made of.'], ['Pisteillä on syynsä', 'Ne seuraavat koneen muutoksia. Paina Terveys, Viritys tai Suojaus nähdäksesi, mistä ne koostuvat.']),
+      T('home-moves', ['See the list first', 'Catch up lists everything before it does anything. Untick what you want to leave.'], ['Lista ensin', 'Ajan tasalle näyttää kaiken ennen kuin tekee mitään. Poista rasti, minkä haluat jättää.']),
+      T('home-rig', ['And back again', 'What Catch up changes is recorded, and System, History puts it back.'], ['Ja takaisin', 'Muutokset kirjataan, ja Järjestelmä, Historia palauttaa ne.']),
+    ] },
+    windows: { v: 4, stops: [
+      T('windows-goals', ['Start from what you want', 'Open a goal to review the list. Nothing changes until you approve it.'], ['Aloita tavoitteesta', 'Avaa tavoite ja katso lista. Mikään ei muutu ennen kuin hyväksyt.']),
+      T('windows-views', ['Every switch, and the way back', 'All switches holds them all. History undoes any change.'], ['Kaikki säätimet ja paluutie', 'Kaikki säätimet sisältää jokaisen. Historiasta voi kumota muutoksen.']),
     ] },
     cpumem: { v: 3, tag: { 'cpumem-die': '[data-tour="cm-die"]', 'cpumem-mem': '[data-tour="cm-mem"]', 'cpumem-finds': '[data-tour="cm-finds"]', 'cpumem-views': '[data-tour="cm-views"]' }, stops: [
       T('cpumem-die', ['Your cores, live', 'One tile per physical core: the load, the real clock and the last minute as a line. A greyed tile is a core Windows has parked. Numbers come from the Windows performance counters, once a second.'], ['Ytimesi livenä', 'Yksi laatta jokaista fyysistä ydintä kohti: kuorma, todellinen kello ja viimeinen minuutti viivana. Harmaa laatta on ydin, jonka Windows on pysäköinyt. Luvut tulevat Windowsin suorituskykylaskureista sekunnin välein.']),
@@ -39,9 +61,9 @@
       T('network-checkup', ['Run a checkup', 'One click traces the route, times your DNS and reads your settings. You get a short list of what is wrong, each with a fix.'], ['Aja tarkistus', 'Yksi napsautus jäljittää reitin, mittaa DNS:n nopeuden ja lukee asetuksesi. Saat lyhyen listan siitä, mikä on vialla, ja korjauksen kullekin.']),
       T('network-views', ['Tune, Measure, History', 'Tune holds the DNS resolver and adapter settings, Measure the speed test and a live trace, History every change with undo.'], ['Säädöt, Mittaa, Historia', 'Säädöt sisältää DNS-resolverin ja sovittimen asetukset, Mittaa nopeustestin ja reaaliaikaisen jäljityksen, Historia jokaisen muutoksen peruutusmahdollisuuden kanssa.']),
     ] },
-    fixes: { v: 1, tag: { 'fixes-search': '#fix-search-input', 'fixes-list': '.fix-card' }, stops: [
-      T('fixes-search', ['Describe the problem', 'Search the fixes by what you are seeing, such as slow updates or a broken search.'], ['Kuvaile ongelma', 'Hae korjauksia näkemäsi perusteella, esimerkiksi hitaat päivitykset tai rikkinäinen haku.']),
-      T('fixes-list', ['Repairs, one at a time', 'Fixes such as SFC and DISM repair Windows files. They can take several minutes; you can keep using the PC meanwhile.'], ['Korjaukset yksi kerrallaan', 'Korjaukset, kuten SFC ja DISM, korjaavat Windowsin tiedostoja. Ne voivat kestää useita minuutteja; konetta voi käyttää sillä aikaa.']),
+    fixes: { v: 2, tag: { 'fixes-search': '#fix-search-input', 'fixes-list': '.fix-card' }, stops: [
+      T('fixes-search', ['Say what you see', 'Search by the symptom, such as no sound or a broken search.'], ['Kerro, mitä näet', 'Hae oireella, esimerkiksi ei ääntä tai haku ei toimi.']),
+      T('fixes-list', ['Only for a problem you have', 'Each repair asks first. Running one without a problem gains nothing.'], ['Vain oikeaan ongelmaan', 'Jokainen korjaus kysyy ensin. Ilman ongelmaa ajamisesta ei ole hyötyä.']),
     ] },
     pulse: { v: 2, tag: { 'pulse-hero': '#pulse-hero', 'pulse-river': '#pu-river', 'pulse-limiter': '#pu-limiter' }, stops: [
       T('pulse-hero', ['Pulse is a gaming mode', 'Pick a game and boost it. Pulse tunes timers and cores for the session, lists every step it took and restores everything when you end it.'], ['Pulse on pelitila', 'Valitse peli ja tehosta se. Pulse virittää ajastimet ja ytimet istuntoa varten, listaa jokaisen askeleensa ja palauttaa kaiken, kun lopetat.']),
@@ -63,9 +85,8 @@
       T('latency-culprits', ['Who is taking the time', 'Drivers by their longest routine. Open one to see what it is, what usually helps and where its settings are.'], ['Kuka vie ajan', 'Ajurit pisimmän rutiinin mukaan. Avaa ajuri, niin näet, mikä se on, mikä yleensä auttaa ja missä sen asetukset ovat.']),
       T('latency-record', ['Record and compare', 'Under Recordings, measure while you play, change one thing, record again and compare the two.'], ['Tallenna ja vertaa', 'Tallenteet-näkymässä mittaat pelatessa, muutat yhden asian, tallennat uudelleen ja vertaat.']),
     ] },
-    replay: { v: 2, tag: { 'replay-timeline': '#replay-list', 'replay-compare': '#replay-detail' }, stops: [
-      T('replay-timeline', ['Past sessions', 'Each gaming session is saved here. Choose one to look back at it.'], ['Aiemmat istunnot', 'Jokainen pelisessio tallentuu tänne. Valitse yksi katsoaksesi sitä.']),
-      T('replay-compare', ['Look at one session', 'Move along frame rate, temperatures and load, compare with your previous session of the same game, and read what we noticed.'], ['Tarkastele yhtä istuntoa', 'Selaa kuvataajuutta, lämpötiloja ja kuormaa, vertaa saman pelin edelliseen istuntoon ja lue havaintomme.']),
+    replay: { v: 3, tag: { 'replay-timeline': '#replay-list' }, stops: [
+      T('replay-timeline', ['Past sessions', 'Each gaming session is saved here. Choose one to see its frame rate, temperatures and load, compare it with your previous session of that game, and read what we noticed.'], ['Aiemmat istunnot', 'Jokainen pelisessio tallentuu tänne. Valitse yksi, niin näet sen kuvataajuuden, lämpötilat ja kuorman, voit verrata sitä saman pelin edelliseen istuntoon ja lukea havaintomme.']),
     ] },
     cleanup: { v: 3, tag: { 'cleanup-hero': '.cu-stage', 'cleanup-categories': '.cu-lanes' }, stops: [
       T('cleanup-hero', ['How much can go', 'The ring is measured the moment you open the tab: what is safe to clear, what is worth a look, and how much of your drive it is. Nothing is deleted until you press Clean.'], ['Kuinka paljon voi poistua', 'Rengas mitataan heti, kun avaat välilehden: mikä on turvallista poistaa, mikä kannattaa katsoa ja kuinka suuri osa levystäsi se on. Mitään ei poisteta ennen kuin painat Siivoa.']),
@@ -103,14 +124,17 @@
       T('restore-create', ['Create a restore point', 'A snapshot of Windows you can return to. Jylli Tool checks in Windows that it really exists.'], ['Luo palautuspiste', 'Tilannevedos Windowsista, johon voit palata. Jylli Tool varmistaa Windowsista, että se todella on olemassa.']),
       T('restore-list', ['Roll back', 'Open a point to see what it would undo, then restore it if something goes wrong. Your files stay as they are.'], ['Palaa takaisin', 'Avaa piste nähdäksesi, mitä se kumoaisi, ja palauta se, jos jokin menee pieleen. Tiedostosi pysyvät ennallaan.']),
     ] },
-    history: { v: 3, tag: { 'history-journal': '.hs-stage', 'history-list': '.hs-older' }, stops: [
-      T('history-journal', ['Everything we changed', 'Every change with the value before and after. Undo one, a batch or a whole session, or export the list.'], ['Kaikki muuttamamme', 'Jokainen muutos ennen- ja jälkeen-arvoineen. Kumoa yksi, erä tai koko istunto, tai vie lista.']),
-      T('history-list', ['The older log', 'The simple list of switches you applied or restored, kept for reference.'], ['Vanhempi loki', 'Yksinkertainen lista käyttöön ottamistasi ja palauttamistasi kytkimistä, säilytetty viitteeksi.']),
+    history: { v: 4, tag: { 'history-journal': '.hs-stage' }, stops: [
+      T('history-journal', ['Undo one, some or all', 'Every change with the value before and after. Undo a single one, a batch or a session.'], ['Kumoa yksi, erä tai kaikki', 'Jokainen muutos ennen- ja jälkeen-arvoineen. Kumoa yksittäinen, erä tai istunto.']),
     ] },
-    settings: { v: 1, stops: [
-      T('settings-general', ['Start-up and behaviour', 'Language, when the app starts and how changes are applied. The search at the top finds any setting.'], ['Käynnistys ja toiminta', 'Kieli, sovelluksen käynnistys ja muutosten käyttöönotto. Yläreunan haku löytää minkä tahansa asetuksen.']),
-      T('settings-appearance', ['Make it yours', 'Accent colour, light or dark, motion and how much 3D you would like.'], ['Tee siitä omasi', 'Korostusväri, vaalea tai tumma, liike ja 3D:n määrä.']),
-      T('settings-tours', ['Tours and welcome', 'Turn guided tours off, show them again, or run the welcome from the beginning.'], ['Kierrokset ja tervetulo', 'Poista opastetut kierrokset käytöstä, näytä ne uudelleen tai aja tervetulo alusta.']),
+    settings: { v: 2, stops: [
+      { sel: '.md-switch', en: { t: 'Simple or Advanced', b: 'Switch views here at any time. Nothing you set is lost.' }, fi: { t: 'Helppo vai Laaja', b: 'Vaihda näkymää tästä milloin vain. Asetukset säilyvät.' } },
+      T('settings-general', ['Language and startup', 'The search at the top finds any setting.'], ['Kieli ja käynnistys', 'Yläreunan haku löytää minkä tahansa asetuksen.']),
+      T('settings-tours', ['See this again', 'Show the tours again, or run the welcome from the start.'], ['Katso uudelleen', 'Näytä kierrokset uudelleen tai aja tervetulo alusta.']),
+    ] },
+    devices: { v: 1, stops: [
+      { sel: '.dv-dots', en: { t: 'What the dots mean', b: 'Green was read from the device, orange is a likely answer, red could not be read.' }, fi: { t: 'Mitä pisteet tarkoittavat', b: 'Vihreä on luettu laitteelta, oranssi on todennäköinen, punaista ei voitu lukea.' } },
+      { sel: '.dv-card[data-cat="mouse"]', en: { t: 'Check your mouse', b: 'Open it to measure how often it reports while you move it.' }, fi: { t: 'Testaa hiiri', b: 'Avaa se ja mittaa, kuinka usein hiiri raportoi, kun liikutat sitä.' } },
     ] },
     games: { v: 2, stops: [
       T('ga-stage', ['Your games at a glance', 'How many of your installed games are tuned, what you played last, and one button for the next step. Watching for games to start is switched on here.'], ['Pelisi yhdellä silmäyksellä', 'Kuinka monta asennettua peliäsi on viritetty, mitä pelasit viimeksi ja yksi painike seuraavaan vaiheeseen. Pelien käynnistymisen seuranta kytketään päälle tästä.']),

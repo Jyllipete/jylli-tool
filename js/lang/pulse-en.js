@@ -41,7 +41,8 @@ LANG.en.pulse2 = {
 
   // picker, receipt
   pickTitle: 'Game', receiptTitle: 'Boost receipt',
-  fixMouse: 'Mouse feels off? Reset interrupt routing', fixMouseDone: 'Interrupt routing reset', fixMouseFail: 'Could not reset the routing',
+  fixMouseAsk: 'This puts back the standard Windows setting for which processor core handles your mouse. You may need to restart the PC.',
+  fixMouse: 'Mouse feels wrong? Reset how Windows handles it', fixMouseDone: 'Mouse handling reset', fixMouseFail: 'Could not reset the routing',
 
   receiptIdle: 'Nothing changed yet. Pulse plans changes for this PC and game, shows what it did and proved, and undoes everything when it ends.',
   receiptNone: 'Nothing safe to change on this PC for this game. Pulse is only measuring.',

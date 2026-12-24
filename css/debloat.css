@@ -333,3 +333,4 @@ html.motion-reduced .db-arc, html.motion-reduced .db-card, html.motion-reduced .
 .db-srow .db-chip-i.keep { background: var(--j-ok-soft); }
 .db select.db-sel { width: 150px; height: 34px; padding: 0 10px; border-radius: var(--r-md); font: inherit; font-size: var(--font-size-sm, 12px); }
 @media (max-width: 720px) { .db-srow { grid-template-columns: minmax(0, 1fr); } .db select.db-sel { width: 100%; } }
+.db-undo { margin: 8px 0 0; color: var(--j-t2); font-size: 12px; }

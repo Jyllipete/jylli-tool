@@ -282,6 +282,8 @@
         if (cf) { try { await root.showConfirm({ title: cf.title, body: cf.body, okText: ui('conflictEngineApplyAnyway'), okStyle: cf.severity || 'warning', icon: cf.icon || 'triangle-exclamation' }) } catch (e) { return false } }
         if (root.confirmTier && !(await root.confirmTier(id))) return false
       }
+      const cuts = ids.some(id => { const it = item(id); return id === 'winsock-reset' || (it && (it.lane === 'adapter' || it.lane === 'protocol')) })
+      if (cuts && root.showConfirm) { try { await root.showConfirm({ title: T('cutAskT'), body: T('cutAskS'), okText: T('cutAskOk'), okStyle: 'warning', icon: 'network-wired' }) } catch (e) { return false } }
       return true
     }
 
@@ -320,6 +322,8 @@
       }
       const ids = preset === 'auto' ? [] : [preset === 'custom' ? 'dns-custom' : 'dns-' + preset]
       if (ids.length && !(await gate(ids))) return
+      // a wrong resolver can stop websites from opening: said before, with the way back
+      if (preset !== 'auto') { try { await root.showConfirm({ title: T('dnsAskT'), body: T('dnsAskS'), okText: T('dnsAskT'), okStyle: 'warning', icon: 'network-wired' }) } catch (e) { return } }
       return execute(ids, 'apply', { single: true, run: () => root.api.net2DnsSet({ preset, custom }), dns: preset })
     }
 

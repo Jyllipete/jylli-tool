@@ -54,7 +54,7 @@
       const eyebrow = S.boost.active ? T('stBoosted', { game: S.boost.name || presetName(S.selected) }) : L && L.fresh ? T('stPlaying', { game: (L.game && L.game.name) || '' }) : T('stReady')
       const ledger = (L ? L.scoreParts : []).map(p => ({ id: p.key, label: T('part_' + p.key), n: p.value == null ? '–' : Math.round(p.value * 100), total: p.value == null ? null : 100 }))
       const upd = { eyebrow, ledger, stats: { fps: L && L.fps ? n0(L.fps.avg) : null, low: L && L.fps ? n0(L.fps.low1) : null, rules: root.JylliGameAuto ? root.JylliGameAuto.armedText() : '–' },
-        cta: { label: T(cta.key, cta.vars), icon: cta.icon, disabled: cta.disabled }, tone: root.JylliPulseScore.tone(sc) }
+        cta: { label: T(cta.key, cta.vars), icon: cta.icon, disabled: cta.disabled && cta.key !== 'ctaChoose' }, tone: root.JylliPulseScore.tone(sc) }
       if (sc == null) { upd.value = null; upd.pct = null } else { upd.pct = sc / 10 }
       hero.update(upd)
       if (sc != null) hero.update({ value: sc })
@@ -147,7 +147,7 @@
     // ── actions ──
     async function toggleBoost() {
       if (S.busy) return
-      if (!S.boost.active && !S.selected) return
+      if (!S.boost.active && !S.selected) { const list = document.getElementById('pu-games'), first = list && list.querySelector('button'); if (first) { first.scrollIntoView({ block: 'center' }); first.focus() } return }
       S.busy = true; paintHero()
       const r = S.boost.active ? await A().pulse2Unboost().catch(() => null) : await A().pulse2Boost({ presetId: S.selected, name: presetName(S.selected), killBg: S.killBg }).catch(() => null)
       S.busy = false
@@ -177,7 +177,7 @@
       else if (act === 'suggest') goSuggest(b.dataset.kind, b.dataset.target)
       else if (act === 'fix') doFix(b.dataset.kind, b.dataset.target)
       else if (act === 'pf-run') runPreflight()
-      else if (act === 'fix-mouse') A().pulseFixMouse().then(r => toast(T(r && r.ok ? 'fixMouseDone' : 'fixMouseFail'), '', r && r.ok ? 'ok' : 'err')).catch(() => toast(T('fixMouseFail'), '', 'err'))
+      else if (act === 'fix-mouse') root.showConfirm({ title: T('fixMouse'), body: T('fixMouseAsk'), okText: tUI('apply'), okStyle: 'warning', icon: 'computer-mouse' }).then(() => A().pulseFixMouse().then(r => toast(T(r && r.ok ? 'fixMouseDone' : 'fixMouseFail'), '', r && r.ok ? 'ok' : 'err')).catch(() => toast(T('fixMouseFail'), '', 'err')), () => {})
       else if (act === 'open-session') openSession(b.dataset.id)
       else if (act === 'back') { S.deb = null; paintSessions() }
       else if (act === 'pref') A().pulse2SetPrefs(b.dataset.name === 'layout' ? { hud: { layout: b.dataset.val } } : { hud: { corner: b.dataset.val } }).then(r => { if (r && r.ok) { S.prefs = r.prefs; paintPrefs() } })

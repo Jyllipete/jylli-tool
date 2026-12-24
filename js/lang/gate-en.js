@@ -4,7 +4,8 @@
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.en.gate = {
   h_title: 'Your PC, tuned for games.', h_sub: 'Jylli Tool is for members of the Jylli Tool Discord server. Link your Discord once and you are in.',
-  v_1: 'Tune Windows for gaming in a few clicks', v_2: 'Every change can be undone with a restore point', v_3: 'Your settings stay on this PC',
+  noAccount: 'New to Discord? It is a free chat app.', b_register: 'Make an account, then come back',
+  v_1: 'Tune Windows for gaming in a few clicks', v_2: 'Asks before it changes anything that matters', v_3: 'Your settings stay on this PC',
   tr_1: 'You sign in on discord.com. Jylli Tool never sees your password.', tr_2: 'Your session is encrypted on this PC.', tr_3: 'It stays valid for 30 days.',
   st_browser: 'Browser opened', st_approve: 'Approve in Discord', st_verify: 'Membership checked', st_unlocked: 'Unlocked',
   s_idle: 'Ready when you are', s_expired: 'Your session ended. Sign in again to keep going.', s_opening: 'Opening your browser',
@@ -14,7 +15,7 @@ LANG.en.gate = {
   s_checking: 'Checking your saved session', s_noSession: 'No saved session on this PC yet. Link Discord to start one.',
   s_denied: 'Not signed in',
   d_member: 'Your Discord account is not in the Jylli Tool server yet. Join it, then check again.',
-  d_key: 'The server key could not be verified. Update Jylli Tool or try again.',
+  d_key: 'Jylli Tool could not reach its sign-in service safely. Get the newest version from the Jylli Tool Discord.',
   d_expired: 'That sign-in link expired. Start again.',
   d_cancelled: 'You cancelled the sign-in. Nothing was shared. Start again when you are ready.',
   d_banned: 'This Discord account cannot use Jylli Tool. If you think this is a mistake, contact the server staff.',

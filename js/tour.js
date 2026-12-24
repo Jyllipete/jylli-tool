@@ -141,6 +141,14 @@
     if ('ResizeObserver' in root) { S.ro = new ResizeObserver(() => reflow()); S.ro.observe(target) }
     S.target = target
     L.classList.add('jt-on'); L.classList.remove('jt-fade')
+    // A "do it yourself" stop lets the click through to the real control and moves on once it has been pressed
+    if (S.actOff) S.actOff()
+    L.classList.toggle('jt-act', !!stop.act)
+    if (stop.act) {
+      const done = () => setTimeout(() => { if (S && S.idx === i) go(1) }, 500)
+      target.addEventListener('click', done, { once: true })
+      S.actOff = () => target.removeEventListener('click', done)
+    }
     const nb = L.querySelector('[data-act="next"]'); if (nb) nb.focus({ preventScroll: true })
   }
 
@@ -171,7 +179,7 @@
   function end(markSeen) {
     if (!S) return
     const s = S; S = null
-    clearInterval(s.watch); if (s.ro) s.ro.disconnect()
+    clearInterval(s.watch); if (s.ro) s.ro.disconnect(); if (s.actOff) s.actOff()
     document.removeEventListener('keydown', onKey, true)
     removeEventListener('resize', reflow); removeEventListener('scroll', reflow, true)
     if (markSeen) {
@@ -212,35 +220,36 @@
     return true
   }
 
-  /** Called by showPage once a tab is built. Waits (up to 20 s) for blockers to clear, then starts the tab's tour if it is due. */
-  function keyFor(route, c) { return c && c.querySelector('.tab-premium-lock') ? 'prolock' : route.tab }
-  /** Whether this page's tour will show (enabled, defined, not yet seen at this version). */
-  function due(route, c) {
-    const key = keyFor(route, c), def = root.JylliTours && root.JylliTours[key]
-    return !!def && shouldShow({ enabled: root.settings.toursEnabled, seen: root.settings.toursSeen, key, v: def.v })
-  }
-  function onPage(route, c) {
-    if (!route || S) return
-    const key = keyFor(route, c)
-    if (!due(route, c)) return
+  const simple = () => !!(root.JylliMode && root.JylliMode.isSimple(root.settings))
+  const welcomeKey = () => (simple() ? 'simple-dashboard' : 'advanced')
+
+  /** Offers the welcome tour once, on Home. Tours never start by themselves: the rest run from "Show me around". */
+  function onPage(route) {
+    if (!route || S || route.page !== 'dashboard') return
+    const key = welcomeKey(), def = root.JylliTours && root.JylliTours[key]
+    if (!def || !shouldShow({ enabled: root.settings.toursEnabled, seen: root.settings.toursSeen, key, v: def.v })) return
     const token = root._navToken, t0 = Date.now()
     const poll = () => {
       if (root._navToken !== token || S) return
-      if (!blocked()) return void start(key, { token })
-      if (Date.now() - t0 < 20000) setTimeout(poll, 500)
+      if (blocked()) { if (Date.now() - t0 < 20000) setTimeout(poll, 500); return }
+      root.settings.toursSeen = Object.assign({}, root.settings.toursSeen, { [key]: def.v })
+      save()
+      root.toast(g('offeredToast'), '', 'info', 30000, { tag: 'tours-offer', action: { label: g('offeredOn'), run: welcome } })
     }
     poll()
   }
+  function welcome() { start(welcomeKey(), { force: true, token: root._navToken }) }
 
   function currentKey() {
     const R = root.JylliRoutes; if (!R) return null
     const page = typeof currentPage === 'string' ? currentPage : 'dashboard'   // top-level `let` in index.html: shared scope, not on window
+    if (simple() && page !== 'settings') return 'simple-' + page
     const r0 = R.resolve(page), r = r0 && R.resolve(page, (root._activeTab || {})[r0.section])
     if (!r) return null
     return document.querySelector('#page-content .tab-premium-lock') ? 'prolock' : r.tab
   }
 
-  /** Replay the tour of the page on screen (help button, F1). */
+  /** "Show me around" (and F1): the tour of the page on screen. */
   function replay() {
     if (S) return
     const key = currentKey()
@@ -252,5 +261,5 @@
 
   document.addEventListener('keydown', e => { if (e.key === 'F1' && !S) { e.preventDefault(); replay() } })
 
-  root.JylliTour = Object.assign(api, { start, onPage, due, keyFor, replay, reset, blocked, get active() { return !!S } })
+  root.JylliTour = Object.assign(api, { start, onPage, welcome, replay, reset, blocked, get active() { return !!S } })
 })(typeof window !== 'undefined' ? window : globalThis)

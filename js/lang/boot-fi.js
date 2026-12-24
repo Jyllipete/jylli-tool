@@ -1,7 +1,7 @@
 // Käynnistystarkistuksen tekstit (ryhmä `boot`). Nimet kuten CPU, GPU, RAM, VRAM, BIOS ja Windows pysyvät sellaisinaan.
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.fi.boot = {
-  tagScanning: 'Luetaan tietokonettasi',
+  tagScanning: 'Tutkitaan konettasi',
   tagRemembered: 'Tervetuloa takaisin — tarkistetaan, ettei mikään muuttunut',
   tagDone: 'Tietokoneesi tunnistettu',
   trust: 'Vain lukeva tarkistus. Mitään ei muuteta tietokoneellasi.',
@@ -13,8 +13,8 @@ LANG.fi.boot = {
   remembered: 'muistettu',
   verified: 'vahvistettu',
   unavailable: 'Ei saatavilla, ohitettu',
-  slow: 'Tämä tietokone vastaa hitaasti. Luetaan yhä: {what}.',
-  continueNow: 'Jatka nyt',
+  slow: 'Tutkitaan vielä: {what}. Voit jatkaa.',
+  continueNow: 'Jatka',
   threads: '{n} säiettä',
   driver: 'Ajuri {v}',
   build: 'Koontiversio {n}',

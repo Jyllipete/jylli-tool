@@ -33,7 +33,7 @@ LANG.en.power2 = {
   factDisplay: 'Screen off after', factSleep: 'Sleep after', factMode: 'Power mode', factFast: 'Fast Startup', factHibernate: 'Hibernation', factModern: 'Modern Standby', factTrim: 'SSD TRIM', trimOn: 'On', trimOff: 'Off',
   batT: 'Battery', batS: 'Health and charge', batNone: 'This PC has no battery. It always runs from the wall.', batUnread: 'Windows did not report the battery\'s design and full capacity, so its health cannot be worked out.',
   batHealth: 'of original capacity', batDesign: 'Built for', batFull: 'Holds now', batNow: 'Charge now', wear_ok: 'Healthy', wear_warn: 'Worn', wear_bad: 'Worn out',
-  modeT: 'Windows power mode', modeS: 'How Windows balances speed and power right now', modeEfficiency: 'Best power efficiency', modeBalanced: 'Balanced', modePerformance: 'Best performance', modeMax: 'Maximum performance', modeOther: 'Custom',
+  modeT: 'Windows power mode', modeS: 'How Windows balances speed and power right now Press one to change it; press another to change back.', modeEfficiency: 'Best power efficiency', modeBalanced: 'Balanced', modePerformance: 'Best performance', modeMax: 'Maximum performance', modeOther: 'Custom',
   modeDoneT: 'Power mode changed', modeDoneS: 'History can put the old mode back.',
   drvT: 'Drives', drvS: 'What Windows reports', drvNone: 'Windows did not list any drive.',
   // plans

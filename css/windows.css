@@ -213,3 +213,5 @@
   .wn-details, .wn-opts { padding-left: 18px; }
 }
 html.motion-reduced .wn *, body.game-live .wn * { animation: none !important; transition: none !important; }
+.wn-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; color: var(--j-t2); font-size: 12px; }
+.wn-legend span { display: inline-flex; align-items: center; gap: 6px; }

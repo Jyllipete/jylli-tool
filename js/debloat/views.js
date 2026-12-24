@@ -3,7 +3,7 @@
 // { T, esc, el, fmt, nameOf, items(), model(), rescan(), runQuick(ids), toast(), S }. Pure helpers are exported for node tests.
 ;(function (root) {
   // ── pure ──
-  const SYSTEM_APP = /Visual C\+\+|\.NET |DirectX|Redistributable|Security Update|KB\d{6,}|Update for Windows|Windows SDK|PhysX System|Intel.*Driver|AMD.*Driver|Microsoft.*Runtime|Windows.*Update|WebView2|Edge Update|Microsoft Update|Dell.*Update|HP.*Update|Lenovo.*Update|ASUS.*Update/i
+  const SYSTEM_APP = /Visual C\+\+|\.NET |DirectX|Redistributable|Security Update|KB\d{6,}|Update for Windows|Windows SDK|PhysX System|Intel.*Driver|AMD.*Driver|Microsoft.*Runtime|Windows.*Update|WebView2|Edge Update|Microsoft Update|Dell.*Update|HP.*Update|Lenovo.*Update|ASUS.*Update|Chipset|\bDriver\b|Drivers/i
   const DAY = 86400000
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
   /** UserAssist entries [{ path, count, lastUsed }] -> { exeKey: { count, ts } } */
@@ -287,7 +287,7 @@
       try { devices = await root.api.getUnusedDevices() } catch (e) { dev.innerHTML = errHtml(ctx).replace('data-retry', 'data-retry="dev"'); return }
       devices = Array.isArray(devices) ? devices : []
       dev.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('devTitle'))}</h3><p>${esc(T('devSub'))}</p></div><button type="button" class="db-sec sm" data-act="dev-load">${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></header>
-        ${devices.length ? `<div class="db-plist">${devices.map((d, i) => `<article class="db-prow on"><label class="db-check"><input type="checkbox" data-dev="${i}" checked aria-label="${esc(d.name)}"><span></span></label><div class="db-main"><div class="db-name">${esc(d.name)}</div><div class="db-desc">${esc(d.cls || '')}</div></div><div class="db-size"><div class="db-state">${esc(T(d.present ? 'devError' : 'devGhost'))}</div></div></article>`).join('')}</div>
+        ${devices.length ? `<div class="db-plist">${devices.map((d, i) => `<article class="db-prow"><label class="db-check"><input type="checkbox" data-dev="${i}" aria-label="${esc(d.name)}"><span></span></label><div class="db-main"><div class="db-name">${esc(d.name)}</div><div class="db-desc">${esc(d.cls || '')}</div></div><div class="db-size"><div class="db-state">${esc(T(d.present ? 'devError' : 'devGhost'))}</div></div></article>`).join('')}</div>
         <div class="db-bar-act"><span class="db-note">${esc(T('devNote'))}</span><button type="button" class="db-cta" data-act="dev-go">${JylliIcons.svg('plug-circle-xmark')}<span>${esc(T('devRemove'))}</span></button></div>` : `<p class="db-empty">${JylliIcons.svg('circle-check')} ${esc(T('devNone'))}</p>`}`
       const go = dev.querySelector('[data-act="dev-go"]'); if (go) holdOr(go, removeDevices)
     }
@@ -306,7 +306,7 @@
       shells = Array.isArray(shells) ? shells : []
       const orphan = shells.filter(s => !s.dllExists).length
       sh.innerHTML = `<header class="db-sec-h"><div><h3>${esc(T('shellTitle'))}</h3><p>${esc(T('shellSub'))}</p></div><button type="button" class="db-sec sm" data-act="shell-load">${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></header>
-        ${shells.length ? `<p class="db-prog-sum"><b>${shells.length}</b> ${esc(T('shellFound'))} · <b>${orphan}</b> ${esc(T('shellOrphans'))}</p><div class="db-plist">${shells.map((s, i) => `<article class="db-prow${s.dllExists ? '' : ' on'}"><label class="db-check"><input type="checkbox" data-sh="${i}"${s.dllExists ? '' : ' checked'} aria-label="${esc(s.name || s.clsid)}"><span></span></label><div class="db-main"><div class="db-name">${esc(s.name || s.clsid)}</div><div class="db-desc mono">${esc(s.dllPath || T('shellNoDll'))}</div></div><div class="db-size"><span class="db-chip-i ${s.dllExists ? 'keep' : 'warn'}">${esc(T(s.dllExists ? 'shellActive' : 'shellOrphan'))}</span></div></article>`).join('')}</div>
+        ${shells.length ? `<p class="db-prog-sum"><b>${shells.length}</b> ${esc(T('shellFound'))} · <b>${orphan}</b> ${esc(T('shellOrphans'))}</p><div class="db-plist">${shells.map((s, i) => `<article class="db-prow"><label class="db-check"><input type="checkbox" data-sh="${i}" aria-label="${esc(s.name || s.clsid)}"><span></span></label><div class="db-main"><div class="db-name">${esc(s.name || s.clsid)}</div><div class="db-desc mono">${esc(s.dllPath || T('shellNoDll'))}</div></div><div class="db-size"><span class="db-chip-i ${s.dllExists ? 'keep' : 'warn'}">${esc(T(s.dllExists ? 'shellActive' : 'shellOrphan'))}</span></div></article>`).join('')}</div>
         <div class="db-bar-act"><span class="db-note">${esc(T('shellNote'))}</span><button type="button" class="db-cta" data-act="shell-go">${JylliIcons.svg('ban')}<span>${esc(T('shellRemove'))}</span></button></div>` : `<p class="db-empty">${JylliIcons.svg('circle-check')} ${esc(T('shellNone'))}</p>`}`
       const go = sh.querySelector('[data-act="shell-go"]'); if (go) holdOr(go, removeShell)
     }

@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="css/processes.css">
 <link rel="stylesheet" href="css/history.css">
 <link rel="stylesheet" href="css/fixes.css">
+<link rel="stylesheet" href="css/simple.css">
 <link rel="stylesheet" href="css/replay.css">
 <link rel="stylesheet" href="css/support.css">
 <link rel="stylesheet" href="css/startup.css">
@@ -391,7 +392,7 @@
     <div class="j-pill" id="j-state" data-state="idle"><span class="j-dot"></span><span data-i18n="shellStatusIdle">Idle</span></div>
     <div id="admin-badge" class="admin"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-lock_closed"/></svg> <span data-i18n="topAdmin">ADMIN</span></div>
     <div class="j-menu-wrap">
-      <button class="j-btn j-btn-ghost j-btn-icon j-btn-sm" id="j-more-btn" type="button" onclick="toggleMoreMenu(event)" aria-label="More" data-i18n-tooltip="shellMore" data-tooltip="More" aria-haspopup="menu"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-more_horizontal"/></svg></button>
+      <button class="j-btn j-btn-ghost j-btn-sm" id="j-more-btn" type="button" onclick="toggleMoreMenu(event)" aria-label="Help" data-i18n-aria="shellMore" data-i18n-tooltip="shellMore" data-tooltip="Help" aria-haspopup="menu"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-more_horizontal"/></svg><span data-i18n="shellMore">Help</span></button>
       <div class="j-menu" id="j-more-menu" role="menu">
         <button class="j-menu-item" role="menuitem" onclick="showWhatsNew()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-star"/></svg><span data-i18n="topWhatsNew">What's New</span></button>
         <button class="j-menu-item" role="menuitem" onclick="showBugReport()"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-bug"/></svg><span data-i18n="topReportBug">Report a bug</span></button>
@@ -477,6 +478,8 @@
 <script src="js/lang/history-fi.js"></script>
 <script src="js/lang/fixes-en.js"></script>
 <script src="js/lang/fixes-fi.js"></script>
+<script src="js/lang/simple-en.js"></script>
+<script src="js/lang/simple-fi.js"></script>
 <script src="js/lang/replay-en.js"></script>
 <script src="js/lang/replay-fi.js"></script>
 <script src="js/lang/support-en.js"></script>
@@ -506,6 +509,7 @@
 <script src="js/theme-sync.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/routes.js"></script>
+<script src="js/mode.js"></script>
 <script src="js/score.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/history/pure.js"></script>
@@ -567,6 +571,7 @@
 <script src="js/pages/system-scheduler.js"></script>
 <script src="lib/fixes/catalog.js"></script>
 <script src="js/fixes/page.js"></script>
+<script src="js/simple/page.js"></script>
 <script src="js/pages/optimize-fixes.js"></script>
 <script src="js/pages/system-diagnostics.js"></script>
 <script src="js/pages/gaming-pulse.js"></script>
@@ -825,6 +830,14 @@ async function init(isPremium = false) {
     }
   } catch {}
   settings.isPremium = isPremium
+  // Simple/Advanced: the first run of a version with modes stores one. People who already used the app keep the full view and are told once.
+  const hadMode = !!settings.experienceMode
+  if (!hadMode && settings.onboardingDone) {
+    settings.experienceMode = 'advanced'
+    await api.saveSettings(settings).catch(() => {})
+    window._bootFinished.then(() => setTimeout(() => toast(tG('simple', 'upgradeT'), tG('simple', 'upgradeB'), 'info'), 1500))
+  }
+  document.documentElement.dataset.mode = JylliMode.modeOf(settings)
   initPersonalization()
   ;[window._whatsNew, appVersion] = await Promise.all([
     api.getWhatsNew().catch(() => []),
@@ -1101,7 +1114,7 @@ async function init(isPremium = false) {
         if (tries >= 60) return
         settings.toursOffered = { at: Date.now() }
         api.saveSettings(settings)
-        toast(tG('tour', 'offeredToast'), '', 'info', 14000, { tag: 'tours-offer', action: { label: tG('tour', 'offeredOn'), run: () => { settings.toursEnabled = true; api.saveSettings(settings) } } })
+        toast(tG('tour', 'offeredToast'), '', 'info', 14000, { tag: 'tours-offer', action: { label: tG('tour', 'offeredOn'), run: () => { settings.toursEnabled = true; api.saveSettings(settings); JylliTour.welcome() } } })
       }
       setTimeout(offer, 3000)
     })
@@ -1259,7 +1272,8 @@ function cmdRender(q) {
   const container = document.getElementById('cmd-results')
   q = (q || '').toLowerCase().trim()
   const pages = cmdPages().filter(p => !q || `${p.name} ${p.sub} ${p.words}`.toLowerCase().includes(q))
-  const actions = cmdActions().filter(a => !q || a.name.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q)).concat(q.length > 1 ? cmdSettings(q) : [])
+  // Simple mode keeps Auto-Optimize and the developer actions out of search; a page result still explains that it is in Advanced
+  const actions = cmdActions().filter(a => !(JylliMode.isSimple(settings) && ['rocket', 'eraser', 'keyboard'].includes(a.icon))).filter(a => !q || a.name.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q)).concat(q.length > 1 ? cmdSettings(q) : [])
   const symptoms = window.JylliSymptoms ? JylliSymptoms.match(q).map(s => ({ ...s, name: tUI('symp_' + s.id), sub: tUI('sympSub_' + s.id) })) : []
   cmdFilteredItems = []
 
@@ -1340,6 +1354,22 @@ document.addEventListener('keydown', e => {
 function premiumStoreAction() { return { label: tUI('premiumLockCta'), run: () => JylliPremium.open() } }
 
 // ─── Navigation ───────────────────────────────────────────────────────────────
+// Switching the mode saves only the mode: every other setting and every applied change stays as it is.
+async function settingsSetMode(mode) {
+  if (!JylliMode.MODES.includes(mode)) return { ok: false }
+  const before = settings.experienceMode
+  settings.experienceMode = mode
+  if ((await api.saveSettings(settings).catch(() => false)) === false) { settings.experienceMode = before; return { ok: false } }
+  Shell.modeChanged()
+  document.documentElement.dataset.mode = mode
+  if (_pageCleanupFns[currentPage]) { try { _pageCleanupFns[currentPage]() } catch {} delete _pageCleanupFns[currentPage] }
+  showPage(JylliMode.blocks(settings, currentPage) ? 'dashboard' : currentPage)
+  return { ok: true }
+}
+async function askAdvanced(page, tabId) {
+  try { await showConfirm({ title: tG('simple', 'gateT'), body: escHtml(tG('simple', 'gateB')), okText: tG('simple', 'gateOk'), okStyle: 'warning', icon: 'sliders' }) } catch (e) { return }
+  if ((await settingsSetMode('advanced')).ok) showPage(page, tabId)
+}
 const _NAV_ORDER = [
   'dashboard','preflight',
   'performance','gaming','network','privacy-cleanup',
@@ -1359,6 +1389,8 @@ function showPage(page, tabId) {
     if (mt) route = JylliRoutes.resolve(mt.page, mt.id)
   }
   if (route) page = route.page
+  // Simple mode (js/mode.js): a page it does not have is offered as a switch to Advanced, never a dead end.
+  if (route && JylliMode.blocks(settings, page)) { askAdvanced(route.page, route.tab); return }
   currentPage = page
   try { api.uiPageChanged && api.uiPageChanged(page) } catch (e) {}
   if (route) Shell.render(route)
@@ -1407,7 +1439,7 @@ function showPage(page, tabId) {
       // Re-wire page-specific closures lost when HTML was serialised into the cache
     } else {
       try {
-        const building = Promise.resolve((route && Shell.TAB_BUILDERS[route.tab])?.(c))
+        const building = Promise.resolve((route && (JylliSimple.builder(settings, route.page) || Shell.TAB_BUILDERS[route.tab]))?.(c))
         window._navBuilding = building.catch(() => {})
         await building
       } catch (e) {
@@ -2115,6 +2147,8 @@ function toggleMoreMenu(e) {
   e?.stopPropagation()
   document.getElementById('j-more-menu').classList.toggle('j-open')
 }
+// a menu item opens something of its own: the menu gets out of its way
+document.addEventListener('click', e => { if (e.target.closest('#j-more-menu .j-menu-item')) document.getElementById('j-more-menu').classList.remove('j-open') })
 document.addEventListener('click', e => { if (!e.target.closest('.j-menu-wrap')) document.getElementById('j-more-menu')?.classList.remove('j-open') })
 
 // ─── Smart Conflict Engine ────────────────────────────────────────────────────
@@ -2958,6 +2992,7 @@ async function quickCreateRP() {
 
 async function quickFlushDNS() { await applyTweak('flush-dns') }
 async function quickClearTemp() {
+  try { await showConfirm({ title: tUI('tempConfirmT'), body: tUI('tempConfirmB'), okText: tUI('tempConfirmOk'), okStyle: 'warning', icon: 'broom' }) } catch (e) { return }
   const before = await api.getTempSize().catch(() => null)
   let result
   try { result = await api.runTweak('clean-temp', 'apply') }

@@ -14,11 +14,11 @@ LANG.fi.proc2 = {
   v_frozen: '{n} ohjelmaa on jäädytetty', v_frozen_1: '{name} on jäädytetty', vS_frozen: 'Jäädytetyt ohjelmat eivät käytä suoritinta. Ne jatkavat, kun peli sulkeutuu, kun Jylli Tool suljetaan tai kun painat Jatka.',
   factProcs: '{n} prosessia',
 
-  railT: 'Kuormittaa juuri nyt', railS: 'Jäädytys keskeyttää ohjelman sulkematta sitä.', railNone: 'Yksikään jäädytettävä ohjelma ei käytä vähintään {pct} % suorittimesta.',
+  railT: 'Kuormittaa juuri nyt', railS: 'Jäädytys keskeyttää ohjelman sulkematta sitä. Jätä rauhaan ohjelmat, joita et tunne.', railNone: 'Yksikään jäädytettävä ohjelma ei käytä vähintään {pct} % suorittimesta.',
   liveFrozen: 'Jäädytetty: {names}', liveNoneFrozen: 'Yhtään ohjelmaa ei ole jäädytetty.',
 
-  freeze: 'Jäädytä', resume: 'Jatka', end: 'Lopeta', protected: 'Suojattu', close: 'Sulje', cancel: 'Peruuta', running: 'Käynnissä', resumeAll: 'Jatka kaikki',
-  freezeA: 'Jäädytä {name}', freezeLockedA: 'Jäädytä {name} (Premium)', resumeA: 'Jatka ohjelmaa {name}', endA: 'Lopeta {name}', detailsA: 'Lisätiedot: {name}',
+  freeze: 'Jäädytä', resume: 'Jatka', end: 'Sulje', protected: 'Suojattu', close: 'Sulje', cancel: 'Peruuta', running: 'Käynnissä', resumeAll: 'Jatka kaikki',
+  freezeA: 'Jäädytä {name}', freezeLockedA: 'Jäädytä {name} (Premium)', resumeA: 'Jatka ohjelmaa {name}', endA: 'Sulje {name}', detailsA: 'Lisätiedot: {name}',
   tagFrozen: 'Jäädytetty', tagSuspended: 'Keskeytetty', tagSuspendedTip: 'Windowsin tai toisen työkalun keskeyttämä, ei Jylli Toolin', nProcesses: '{n} prosessia', processList: 'Ohjelman prosessit', moreProcesses: '{n} prosessia ei näytetä.',
   prot_system: 'Windowsin prosessi. Sen lopettaminen tai jäädyttäminen voi jumittaa työpöydän, äänet tai koko koneen.',
   prot_security: 'Osa Windowsin suojausta. Jylli Tool ei koskaan lopeta eikä jäädytä sitä.',
@@ -26,7 +26,7 @@ LANG.fi.proc2 = {
   prot_self: 'Osa Jylli Toolia.',
   aboutApp: '{role}, valmistaja {vendor}.', aboutUnknown: 'Jylli Tool ei tunne tätä ohjelmaa. Selvitä nimi ennen kuin lopetat sen.',
 
-  killT: 'Lopetetaanko {name}?', killS: '{n} prosessia suljetaan heti. Tallentamattomat tiedot menetetään.', killS_1: 'Prosessi suljetaan heti. Tallentamattomat tiedot menetetään.',
+  killT: 'Suljetaanko {name}?', killS: 'Ohjelman {n} osaa sulkeutuu heti. Tallentamaton työ häviää.', killS_1: 'Ohjelma sulkeutuu heti. Tallentamaton työ häviää.',
   killKept: '{n} suojattua prosessia jätetään käyntiin.', killKept_1: '1 suojattu prosessi jätetään käyntiin.', killUnknown: 'Jylli Tool ei tunne tätä ohjelmaa. Lopeta se vain, jos tiedät mikä se on.', killGo: 'Lopeta nyt',
 
   ok_kill: '{name} lopetettu', okS_kill: 'Windows vahvisti, että se sulkeutui.', ok_freeze: '{name} jäädytetty', okS_freeze: 'Se jatkaa, kun peli sulkeutuu tai Jylli Tool suljetaan.',

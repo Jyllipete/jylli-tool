@@ -1,6 +1,7 @@
 /* Guided tour layer (js/tour.js). Tokens only; opacity/transform animations scale with --motion-scale. */
 .jt { position: fixed; inset: 0; z-index: var(--z-tooltip); opacity: 0; pointer-events: none; transition: opacity calc(160ms * var(--motion-scale, 1)); }
 .jt.jt-on { opacity: 1; pointer-events: auto; }
+.jt.jt-on.jt-act { pointer-events: none; } .jt.jt-act .jt-card { pointer-events: auto; }
 .jt.jt-fade { opacity: 0; transition-duration: calc(120ms * var(--motion-scale, 1)); }
 .jt.jt-paused { opacity: 0; pointer-events: none; }
 .jt-svg { position: absolute; inset: 0; width: 100%; height: 100%; }

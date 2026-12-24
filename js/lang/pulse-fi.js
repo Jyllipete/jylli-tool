@@ -40,7 +40,8 @@ LANG.fi.pulse2 = {
 
   // picker, receipt
   pickTitle: 'Peli', receiptTitle: 'Tehostuskuitti',
-  fixMouse: 'Hiiri tuntuu oudolta? Nollaa keskeytysten reititys', fixMouseDone: 'Keskeytysten reititys nollattu', fixMouseFail: 'Reitityksen nollaus ei onnistunut',
+  fixMouseAsk: 'Tämä palauttaa Windowsin oletuksen sille, mikä suorittimen ydin käsittelee hiirtä. Kone voi vaatia uudelleenkäynnistyksen.',
+  fixMouse: 'Hiiri tuntuu väärältä? Nollaa Windowsin hiiriasetus', fixMouseDone: 'Hiiriasetus nollattu', fixMouseFail: 'Reitityksen nollaus ei onnistunut',
 
   receiptIdle: 'Mitään ei ole vielä muutettu. Pulse suunnittelee muutokset tälle koneelle ja pelille, näyttää mitä se teki ja todisti, ja peruu kaiken lopussa.',
   receiptNone: 'Tälle koneelle ja pelille ei löytynyt turvallisia muutoksia. Pulse vain mittaa.',

@@ -233,8 +233,8 @@
         <span class="ga-d-status" data-k="${dot}"><i></i>${esc(T('dot_' + dot))}</span></div></div>
         <div class="ga-d-actions">${g.launchable ? `<button type="button" class="nt-cta sm" data-act="play" data-id="${esc(g.id)}">${JylliIcons.svg('play')}${esc(T('play'))}</button>` : ''}
           ${g.launchable ? `<button type="button" class="nt-sec sm" data-act="compete" data-id="${esc(g.id)}" title="${esc(T('competeS'))}">${JylliIcons.svg('bolt')}${esc(T('compete'))}</button>` : ''}
-          ${g.install ? `<button type="button" class="nt-sec sm" data-act="folder" data-id="${esc(g.id)}" aria-label="${esc(T('folder'))}" title="${esc(T('folder'))}">${JylliIcons.svg('folder-open')}</button>` : ''}
-          <button type="button" class="nt-sec sm" data-act="hide" data-id="${esc(g.id)}" aria-label="${esc(g.custom ? T('removeGame') : T('hideGame'))}" title="${esc(g.custom ? T('removeGame') : T('hideGame'))}">${JylliIcons.svg(g.custom ? 'trash' : 'eye-slash')}</button></div></header>
+          ${g.install ? `<button type="button" class="nt-sec sm" data-act="folder" data-id="${esc(g.id)}" aria-label="${esc(T('folder'))}" title="${esc(T('folder'))}">${JylliIcons.svg('folder-open')}<span>${esc(T('folder'))}</span></button>` : ''}
+          <button type="button" class="nt-sec sm" data-act="hide" data-id="${esc(g.id)}" aria-label="${esc(g.custom ? T('removeGame') : T('hideGame'))}" title="${esc(g.custom ? T('removeGame') : T('hideGame'))}">${JylliIcons.svg(g.custom ? 'trash' : 'eye-slash')}<span>${esc(g.custom ? T('removeGame') : T('hideGame'))}</span></button></div></header>
         <div class="ga-d-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-act="tab" data-tab="${t}" aria-selected="${S.tab === t}">${esc(T('tab_' + t))}</button>`).join('')}</div>
         <div class="ga-d-body" data-tab="${S.tab}">${S.tab === 'tune' ? tuneHtml(g, s) : S.tab === 'perf' ? perfHtml(g, s, st) : S.tab === 'cfg' ? `<div id="ga-cfg"></div>` : tipsHtml(g)}</div>`
       queueCovers(detail)

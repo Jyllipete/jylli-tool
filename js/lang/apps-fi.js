@@ -8,7 +8,7 @@ LANG.fi.apps2 = {
   working: 'Työstetään', retry: 'Yritä uudelleen', rescan: 'Skannaa uudelleen', scanFailed: 'Skannaus ei valmistunut', review: 'Tarkista', clear: 'Tyhjennä suodattimet', close: 'Sulje',
   live: 'Live', liveS: 'Kulutus päivittyy 10 sekunnin välein, kun tämä välilehti on auki',
   v_quiet: 'Taustalla on rauhallista', vS_quiet: '{apps} käynnissä olevaa ohjelmaa käyttää {ram} muistia, {vram} näytönohjaimen muistia ja {cpu} suorittimesta. Mikään ei vaadi huomiotasi.', vS_quiet_nv: '{apps} käynnissä olevaa ohjelmaa käyttää {ram} muistia ja {cpu} suorittimesta. Mikään ei vaadi huomiotasi.',
-  v_busy: 'Taustaohjelmat ovat raskaita', vS_busy: '{apps} ohjelmaa käyttää {ram} muistia, {vram} näytönohjaimen muistia ja {cpu} suorittimesta jo ennen kuin peli alkaa.', vS_busy_nv: '{apps} ohjelmaa käyttää {ram} muistia ja {cpu} suorittimesta jo ennen kuin peli alkaa.',
+  v_busy: 'Taustaohjelmat vievät paljon tehoa', vS_busy: '{apps} ohjelmaa käyttää {ram} muistia, {vram} näytönohjaimen muistia ja {cpu} suorittimesta jo ennen kuin peli alkaa. Mitään ohjelmaa ei poisteta.', vS_busy_nv: '{apps} ohjelmaa käyttää {ram} muistia ja {cpu} suorittimesta jo ennen kuin peli alkaa.',
   v_attention: '{n} asiaa kaipaa katsomista', vS_attention: 'Jokin muutos on palannut oletukseen tai aiemman version vanha muutos on yhä päällä.', v_attention_1: '1 asia kaipaa katsomista',
   v_game: '{name} on lavalla', vS_game: '{n} taustaprosessia väistyi, jotta peli voittaa.', vS_game0: 'Pelitila on pois päältä tai mikään ei tarvinnut väistää, joten mitään ei muutettu.',
   v_empty: 'Tuttuja ohjelmia ei löytynyt', vS_empty: 'Selaimet, keskusteluohjelmat, pelikäynnistimet ja muut taustaohjelmat näkyvät tässä, kun ne on asennettu tai käynnissä.',

@@ -3,7 +3,8 @@
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.fi.gate = {
   h_title: 'Sinun PC:si, viritetty peleille.', h_sub: 'Jylli Tool on Jylli Tool Discord-palvelimen jäsenille. Yhdistä Discord kerran, niin pääset sisään.',
-  v_1: 'Virittele Windows pelaamiseen muutamalla klikkauksella', v_2: 'Jokaisen muutoksen voi perua palautuspisteellä', v_3: 'Asetuksesi pysyvät tällä koneella',
+  noAccount: 'Uusi Discordissa? Se on ilmainen keskustelusovellus.', b_register: 'Tee tili ja palaa tänne',
+  v_1: 'Virittele Windows pelaamiseen muutamalla klikkauksella', v_2: 'Kysyy ennen kuin muuttaa mitään tärkeää', v_3: 'Asetuksesi pysyvät tällä koneella',
   tr_1: 'Kirjaudut discord.com-sivustolla. Jylli Tool ei näe salasanaasi.', tr_2: 'Istuntosi on salattu tällä koneella.', tr_3: 'Se pysyy voimassa 30 päivää.',
   st_browser: 'Selain avattu', st_approve: 'Hyväksy Discordissa', st_verify: 'Jäsenyys tarkistettu', st_unlocked: 'Avattu',
   s_idle: 'Valmiina kun sinä olet', s_expired: 'Istuntosi päättyi. Kirjaudu uudelleen jatkaaksesi.', s_opening: 'Avataan selainta',
@@ -13,7 +14,7 @@ LANG.fi.gate = {
   s_checking: 'Tarkistetaan tallennettua istuntoa', s_noSession: 'Tällä koneella ei ole vielä tallennettua istuntoa. Yhdistä Discord aloittaaksesi.',
   s_denied: 'Ei kirjautunut',
   d_member: 'Discord-tilisi ei ole vielä Jylli Tool -palvelimella. Liity sinne ja tarkista uudelleen.',
-  d_key: 'Palvelimen avainta ei voitu vahvistaa. Päivitä Jylli Tool tai yritä uudelleen.',
+  d_key: 'Jylli Tool ei saanut turvallista yhteyttä kirjautumispalveluun. Hae uusin versio Jylli Toolin Discordista.',
   d_expired: 'Kirjautumislinkki vanheni. Aloita alusta.',
   d_cancelled: 'Peruit kirjautumisen. Mitään ei jaettu. Aloita uudelleen, kun olet valmis.',
   d_banned: 'Tällä Discord-tilillä ei voi käyttää Jylli Toolia. Jos tämä on mielestäsi virhe, ota yhteyttä palvelimen ylläpitoon.',

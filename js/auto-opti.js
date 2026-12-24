@@ -424,6 +424,7 @@
       <div class="ao-note">${JylliIcons.svg('life-ring')}<span>${esc(g('safetyNote'))}</span></div>
       <div class="ao-actions"><button class="j-btn j-btn-ghost" id="ao-rescan">${esc(g('rescan'))}</button><span class="ao-spacer"></span>
         <label class="ao-prove"><input type="checkbox" id="ao-prove" ${A.prove ? 'checked' : ''}> ${esc(g('prove'))}</label>
+        ${p && p.rebootRequired ? `<span class="ao-prove">${esc(g('vdReboot'))}</span>` : ''}
         <button class="j-btn j-btn-primary ao-boost" id="ao-go" ${p && p.steps.length ? '' : 'disabled'}>${JylliIcons.svg('bolt')} ${esc(g('boost'))}</button></div></div>`)
     counts()
     wireVerdict(r)

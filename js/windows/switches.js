@@ -12,7 +12,7 @@
   /** The static frame: search box, chip bar and the list. */
   api.build = function (slot, ctx) {
     const { T, esc } = ctx
-    slot.innerHTML = `<div class="wn-tools"><label class="wn-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="wn-chips-bar" role="group" aria-label="${esc(T('filterBy'))}"></div></div><div class="wn-lanes"></div>`
+    slot.innerHTML = `<div class="wn-tools"><label class="wn-search">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q placeholder="${esc(T('search'))}" aria-label="${esc(T('search'))}"></label><div class="wn-chips-bar" role="group" aria-label="${esc(T('filterBy'))}"></div></div><p class="wn-legend">${['lock', 'circle-half-stroke', 'circle'].map((g, i) => `<span>${JylliIcons.svg(g)}${esc(T(['lgNative', 'lgPartial', 'lgOff'][i]))}</span>`).join('')}<span>${esc(T('lgUndo'))}</span></p><div class="wn-lanes"></div>`
   }
 
   api.paintChips = function (slot, ctx) {

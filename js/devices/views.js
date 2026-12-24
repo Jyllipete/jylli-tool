@@ -53,7 +53,7 @@
     const { T, P } = ctx
     const f = d.facts || {}
     const id = esc(d.id)
-    const problem = d.problem && d.problem.off ? `<span class="dv-pill" title="${esc(T('problemT', { code: d.problem.code }))}">${esc(T('turnedOff'))}</span>` : d.problem ? `<span class="dv-pill" data-tone="warn" title="${esc(T('problemT', { code: d.problem.code == null ? '?' : d.problem.code }))}">${JylliIcons.svg('triangle-exclamation')}${esc(T('problem'))}</span>` : ''
+    const problem = d.problem && d.problem.off ? `<span class="dv-pill" title="${esc(T('problemT', { code: d.problem.code }))}">${esc(T('turnedOff'))}</span>` : d.problem ? `<span class="dv-pill" data-tone="warn" title="${esc(d.problem.code == null ? T('problem') : T('problemT', { code: d.problem.code }))}">${JylliIcons.svg('triangle-exclamation')}${esc(T('problem'))}</span>` : ''
     const dots = d.disconnected || d.core ? '' : `<span class="dv-dots" aria-hidden="true">${dot(ctx, T('f_vendor'), f.vendor)}${dot(ctx, T('f_model'), f.model)}${dot(ctx, T('f_connection'), f.connection)}</span>`
     const title = d.title || T('unnamed')
     return `<article class="dv-card" data-id="${id}" data-cat="${esc(d.category)}" data-open="${open ? '1' : '0'}"${d.virtual ? ' data-virtual="1"' : ''}${d.disconnected ? ' data-gone="1"' : ''}>

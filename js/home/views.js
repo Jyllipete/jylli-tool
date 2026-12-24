@@ -107,7 +107,7 @@
       <div class="hm-game-a">
         ${g.canLaunch && !g.running ? btn('launch', o.starting === g.id ? T('playStarting') : T('playLaunch'), { cls: 'j-btn-sm', icon: 'play', data: { game: g.id }, key: 'go-' + g.id, disabled: o.starting === g.id }) : ''}
         ${btn('game', T('playDetails'), { cls: 'j-btn-sm j-btn-ghost', data: { game: g.id }, key: 'gd-' + g.id })}
-        ${o.premium && g.canLaunch && !g.running ? `<button type="button" class="j-btn j-btn-sm j-btn-ghost j-btn-icon" data-act="compete" data-game="${esc(g.id)}" data-key="gc-${esc(g.id)}" title="${esc(T('playCompete'))}" aria-label="${esc(T('playCompete') + ': ' + g.name)}">${ic('trophy')}</button>` : ''}
+        ${o.premium && g.canLaunch && !g.running ? `<button type="button" class="j-btn j-btn-sm j-btn-ghost" data-act="compete" data-game="${esc(g.id)}" data-key="gc-${esc(g.id)}" title="${esc(T('playCompete'))}" aria-label="${esc(T('playCompete') + ': ' + g.name)}">${ic('trophy')}<span>${esc(T('playCompete'))}</span></button>` : ''}
       </div></li>`
   }
 

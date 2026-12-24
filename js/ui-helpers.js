@@ -25,6 +25,15 @@ function _modalA11yClose(el) {
   _modalReturnFocus.delete(el)
   if (back && document.contains(back) && typeof back.focus === 'function') back.focus()
 }
+// Escape closes the topmost of these dialogs, the same as their Cancel / Close button (it never confirms anything)
+const _ESC_CLOSE = { 'confirm-modal': () => _confirmModalReject(), 'wn-overlay': () => closeWhatsNew(), 'br-overlay': () => closeBugReport() }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return
+  const open = [...document.querySelectorAll('.modal-overlay.open')].filter(m => m.style.display !== 'none' && _ESC_CLOSE[m.id])
+  const top = open[open.length - 1]
+  if (top) { e.preventDefault(); e.stopPropagation(); _ESC_CLOSE[top.id]() }
+}, true)
+
 // Keep Tab inside the topmost open modal
 document.addEventListener('keydown', e => {
   if (e.key !== 'Tab') return
@@ -132,10 +141,10 @@ function _promptModalResolve() {
 let _wnData = null
 
 function _wnParseTag(item) {
-  const m = item.match(/^(New Fix|New|Fix|Update)\s*[—\-]\s*/i)
+  const m = item.match(/^(New Fix|New|Fix|Update|Uutta|Uusi|Korjaus|Päivitys)\s*[—\-]\s*/i)
   if (!m) return { tag: 'default', label: null, rest: item }
   const raw = m[1].toLowerCase()
-  const tag = (raw === 'fix') ? 'fix' : (raw === 'update') ? 'update' : 'new'
+  const tag = (raw === 'fix' || raw === 'korjaus') ? 'fix' : (raw === 'update' || raw === 'päivitys') ? 'update' : 'new'
   return { tag, label: raw === 'new fix' ? 'New' : m[1], rest: item.slice(m[0].length) }
 }
 

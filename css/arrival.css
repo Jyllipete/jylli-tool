@@ -88,3 +88,5 @@
 html.motion-reduced .ar-enter, html.motion-reduced .ar-enter > * { animation: none; }
 html.motion-reduced #arrival, html.motion-reduced .ar-stage { transition: none; }
 body.game-live #arrival, body.game-live #arrival * { animation: none !important; transition: none !important; }
+.ar-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(560px, 100%); margin: 4px auto; }
+.ar-modes .ar-tile[aria-checked="true"] { border-color: var(--j-accent); }

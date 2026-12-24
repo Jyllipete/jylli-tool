@@ -26,6 +26,7 @@
   // ── the only writers ──
   const APPLY = {
     language: v => root.setLanguage(v),
+    experienceMode: v => root.settingsSetMode(v),
     startAtLogin: v => root.settingsToggleStartup(v),
     startInTray: v => root.settingsToggleStartInTray(v),
     hideOnGame: v => root.settingsToggleHideOnGame(v),
@@ -185,7 +186,7 @@
 
 
     const BODY = {
-      general: h => V.group(rows(['language', 'startAtLogin', 'startInTray', 'hideOnGame'], h)) + V.group(rows(['applyMode'], h)),
+      general: h => V.group(rows(['experienceMode', 'language', 'startAtLogin', 'startInTray', 'hideOnGame'], h)) + V.group(rows(['applyMode'], h)),
       appearance: h => {
         const parts = []
         if (!h || h.has('theme')) parts.push(`<div class="st-block"><div class="st-block-h"><span class="st-name">${esc(T('theme'))}</span><span class="st-desc">${esc(T('themeHint'))}</span></div>${V.themes(ctx, settings.theme || 'jylli')}</div>`)

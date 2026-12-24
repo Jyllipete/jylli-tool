@@ -245,3 +245,4 @@ html.motion-reduced .cu-beam, html.motion-reduced .cu-ripple.go, html.motion-red
 html.motion-reduced .cu-hb svg.j-ic, html.motion-reduced .cu-skel svg.j-ic, body.game-live .cu-skel svg.j-ic { width: 1.2em; height: 1.2em; }
 html.motion-reduced .cu-arc, html.motion-reduced .cu-meter i, html.motion-reduced .cu-card, html.motion-reduced .cu-meter svg.j-ic { transition: none !important; }
 html.motion-reduced .cu-meter svg.j-ic { width: 1.2em; height: 1.2em; }
+.cu-map-rail .cu-tm-wait { position: static; justify-content: flex-start; padding: 12px 0; }

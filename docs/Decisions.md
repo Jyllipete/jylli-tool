@@ -17,3 +17,11 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-12-22: GPU tab rebuilt to say what holds the card back, what to change and whether it helped. NVIDIA driver settings come from the driver's own profile store, for all games and per game. The power finder and per-game settings are Premium; the rest of the new work is free. A setting that cannot be confirmed in NVIDIA Control Panel does not ship. See [[GPU_EVIDENCE]].
 - 2026-12-23: Home rebuilt around "catch up and play": one headline, a recorded score line, one button that runs only safe steps after showing them, games with launch, a slim live strip. The dial and carousel are gone. Why: the old hero repeated the score three times and most suggestions were links. See [[HOME_EVIDENCE]].
 2026-12-23: The BIOS tab is rebuilt around one "BIOS visit" (list, restart, proof afterwards); Overview and History are free, the rest Premium. Why: custom-built PCs cannot be written from Windows, so the value is knowing what to change and whether it took effect.
+
+## 2026-12-24: Simple and Advanced views
+
+- Simple is the default for a new install; a profile that finished first launch before stays Advanced. This reverses, for Simple only, the 2026-12-08 decision to show every tab to everyone.
+- The view only changes what is shown (`settings.experienceMode`, rules in `js/mode.js`). It never writes another setting.
+- Simple has Home, Games, Clean up, Fix a problem and Settings (`js/simple/page.js`). No Premium pitch there.
+- Discord sign-in stays required. Tours are offered once on Home and otherwise run from "Show me around".
+- Background: [[UX_AUDIT]], [[UX_PLAN]].

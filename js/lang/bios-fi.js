@@ -56,7 +56,7 @@ LANG.fi.bios = {
   fwH: 'Laiteohjelmisto', fwVersion: 'BIOS-versio', fwDate: 'Julkaistu', fwAgesa: 'AGESA', fwStart: 'BIOSin käynnistysaika', fwMode: 'Käynnistystila',
   fwAge: '{n} päivää sitten', fwAgeMonths: '{n} kuukautta sitten', fwAgeYears: '{n} vuotta sitten', secondsVal: '{s} s', unread: 'ei mitattu',
   startTrend: 'Viimeiset {n} käynnistystä',
-  setH: 'Mitä BIOSiin on asetettu',
+  setH: 'Mitä BIOSiin on asetettu', setRisk: 'Väärä BIOS-muutos voi estää konetta käynnistymästä. Jos et ole varma, jätä se ennalleen.',
   g_memory: 'Muisti', g_performance: 'Suorituskyky', g_security: 'Turvallisuus ja ominaisuudet', g_start: 'Käynnistys ja laiteohjelmisto',
   howRead: 'Mistä luettiin', stepsH: 'Mitä tehdä', whereH: 'Missä', whereUnknown: 'Valikko vaihtelee emolevyittäin. Etsi: {names}', whereNames: 'Etsi: {names}', chooseVal: 'Valitse: {value}',
   keyAdvanced: 'Paina {key} nähdäksesi koko valikon.', keySave: '{key} tallentaa ja käynnistää uudelleen.',

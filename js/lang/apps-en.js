@@ -8,7 +8,7 @@ LANG.en.apps2 = {
   working: 'Working', retry: 'Try again', rescan: 'Scan again', scanFailed: 'The scan did not finish', review: 'Review', clear: 'Clear filters', close: 'Close',
   live: 'Live', liveS: 'Costs refresh every 10 seconds while this tab is open',
   v_quiet: 'Backstage is quiet', vS_quiet: '{apps} programs running use {ram} of memory, {vram} of video memory and {cpu} of the CPU. Nothing here needs your attention.', vS_quiet_nv: '{apps} programs running use {ram} of memory and {cpu} of the CPU. Nothing here needs your attention.',
-  v_busy: 'Your background programs are heavy', vS_busy: '{apps} programs use {ram} of memory, {vram} of video memory and {cpu} of the CPU before a game even starts.', vS_busy_nv: '{apps} programs use {ram} of memory and {cpu} of the CPU before a game even starts.',
+  v_busy: 'Programs in the background are using a lot', vS_busy: '{apps} programs use {ram} of memory, {vram} of video memory and {cpu} of the CPU before a game even starts. Nothing is uninstalled by the changes here.', vS_busy_nv: '{apps} programs use {ram} of memory and {cpu} of the CPU before a game even starts.',
   v_attention: '{n} things need a look', vS_attention: 'A change went back to default, or an old change from an earlier version is still on.', v_attention_1: '1 thing needs a look',
   v_game: '{name} is on stage', vS_game: '{n} background processes stepped back so the game wins.', vS_game0: 'Game time is off or nothing needed to step back, so nothing was changed.',
   v_empty: 'No known programs found', vS_empty: 'Browsers, chat, launchers and other background programs appear here once they are installed or running.',

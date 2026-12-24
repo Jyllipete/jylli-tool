@@ -95,7 +95,7 @@ else {
 {
   const tp = path.join(root, 'js', 'tours.js')
   if (fs.existsSync(tp)) {
-    const srcFiles = [path.join(root, 'index.html'), path.join(root, 'js', 'shell.js'), path.join(root, 'js', 'premium.js'), ...walk(path.join(root, 'js', 'bios')), ...walk(path.join(root, 'js', 'pages')), ...walk(path.join(root, 'js', 'processes')), ...walk(path.join(root, 'js', 'history')), ...walk(path.join(root, 'js', 'fixes')), ...walk(path.join(root, 'js', 'replay')), ...walk(path.join(root, 'js', 'support')), ...walk(path.join(root, 'js', 'cleanup')), ...walk(path.join(root, 'js', 'games')), ...walk(path.join(root, 'js', 'apps')), ...walk(path.join(root, 'js', 'startup')), ...walk(path.join(root, 'js', 'scheduler')), ...walk(path.join(root, 'js', 'devices')), ...walk(path.join(root, 'js', 'windows')), ...walk(path.join(root, 'js', 'network')), ...walk(path.join(root, 'js', 'debloat')), ...walk(path.join(root, 'js', 'diagnostics')), ...walk(path.join(root, 'js', 'fivem')), ...walk(path.join(root, 'js', 'pulse')), ...walk(path.join(root, 'js', 'home')), ...walk(path.join(root, 'js', 'restore')), ...walk(path.join(root, 'js', 'settings')), ...walk(path.join(root, 'js', 'latency'))].filter(f => fs.existsSync(f))
+    const srcFiles = [path.join(root, 'index.html'), path.join(root, 'js', 'shell.js'), path.join(root, 'js', 'premium.js'), ...walk(path.join(root, 'js', 'bios')), ...walk(path.join(root, 'js', 'pages')), ...walk(path.join(root, 'js', 'processes')), ...walk(path.join(root, 'js', 'history')), ...walk(path.join(root, 'js', 'fixes')), ...walk(path.join(root, 'js', 'replay')), ...walk(path.join(root, 'js', 'support')), ...walk(path.join(root, 'js', 'cleanup')), ...walk(path.join(root, 'js', 'games')), ...walk(path.join(root, 'js', 'apps')), ...walk(path.join(root, 'js', 'startup')), ...walk(path.join(root, 'js', 'scheduler')), ...walk(path.join(root, 'js', 'devices')), ...walk(path.join(root, 'js', 'windows')), ...walk(path.join(root, 'js', 'network')), ...walk(path.join(root, 'js', 'debloat')), ...walk(path.join(root, 'js', 'diagnostics')), ...walk(path.join(root, 'js', 'fivem')), ...walk(path.join(root, 'js', 'pulse')), ...walk(path.join(root, 'js', 'home')), ...walk(path.join(root, 'js', 'restore')), ...walk(path.join(root, 'js', 'settings')), ...walk(path.join(root, 'js', 'latency')), ...walk(path.join(root, 'js', 'simple'))].filter(f => fs.existsSync(f))
     const src = srcFiles.map(f => fs.readFileSync(f, 'utf8')).join('\n')
     const ctx = { window: null }; ctx.window = ctx; vm.createContext(ctx)
     vm.runInContext(fs.readFileSync(tp, 'utf8'), ctx, { filename: tp })
@@ -110,7 +110,7 @@ else {
         const m = /^\[data-tour="([^"]+)"\]$/.exec(s.sel)
         if (m) {
           const name = m[1], tpl = name.startsWith('settings-') && src.includes('dataset.tour = `settings-${id}`')
-          if (!(def.tag && def.tag[name]) && !src.includes(`data-tour="${name}"`) && !src.includes(`dataset.tour = '${name}'`) && !tpl) fail(`tours.js ${key}: [data-tour="${name}"] has no builder`)
+          if (!(def.tag && def.tag[name]) && !src.includes(`data-tour="${name}"`) && !src.includes(`dataset.tour = '${name}'`) && !src.includes(`tour: '${name}'`) && !tpl) fail(`tours.js ${key}: [data-tour="${name}"] has no builder`)
         } else if (/^#[\w-]+$/.test(s.sel) && !src.includes(`id="${s.sel.slice(1)}"`)) fail(`tours.js ${key}: ${s.sel} not found`)
       }
     }

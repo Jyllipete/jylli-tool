@@ -87,7 +87,7 @@
         ${map ? `<div class="bs-board"><h3 class="bs-h">${esc(T('boardH'))}</h3>${map}<p class="bs-muted">${esc(T('boardNote'))}</p></div>` : ''}
         ${facts(ctx)}
       </div>
-      <div class="bs-block"><h3 class="bs-h">${esc(T('setH'))}</h3>${groups}</div>
+      <div class="bs-block"><h3 class="bs-h">${esc(T('setH'))}</h3><p class="bs-muted">${esc(T('setRisk'))}</p>${groups}</div>
       <div class="bs-block bs-myths"><h3 class="bs-h">${esc(T('mythH'))}</h3><ul>${(m.myths || []).map(id => `<li>${JylliIcons.svg('ban')}<span>${esc(T('myth_' + id))}</span></li>`).join('')}</ul></div>
       ${m.premium ? '' : `<div class="bs-block bs-pro"><div><h3 class="bs-h">${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-act="premium">${JylliIcons.svg('gem')}${esc(T('proGo'))}</button></div>`}
       ${doctor(ctx)}`

@@ -2,7 +2,7 @@
 // Windows-välilehti (js/windows/*). Ryhmä `windows2`. Säätöjen nimet ja kuvaukset pysyvät tiedostoissa tweakNames/tweakDescs.
 LANG.fi.windows2 = {
   segSwitches: 'Säätimet', segHistory: 'Historia',
-  search: 'Etsi säädin', filterBy: 'Suodata säätimiä', retry: 'Yritä uudelleen',
+  search: 'Etsi säädin', lgUndo: 'Historiasta voit perua minkä tahansa täällä tekemäsi muutoksen.', lgOff: 'Pois', lgPartial: 'Osittain päällä', lgNative: 'Windows tekee tämän jo', filterBy: 'Suodata säätimiä', retry: 'Yritä uudelleen',
   chip_all: 'Kaikki', chip_rec: 'Suositellut', chip_set: 'Asetettu', chip_open: 'Ei asetettu', chip_drifted: 'Windowsin palauttamat', chip_restart: 'Uudelleenkäynnistys', chip_risky: 'Riskialttiit',
   lane_gaming: 'Pelaaminen ja peittokuvat', lane_input: 'Syöttölaitteet ja tähtäys', lane_quiet: 'Hiljainen tausta', lane_graphics: 'Grafiikka ja näyttö', lane_memory: 'Muisti ja levy', lane_privacy: 'Yksityisyys ja telemetria',
   lane_expert: 'Asiantuntijavalinnat', lane_retired: 'Ei enää tarjolla', 'lane_qol-search': 'Haku ja Cortana', 'lane_qol-quiet': 'Vähemmän keskeytyksiä', 'lane_qol-explorer': 'Resurssienhallinta ja synkronointi',
@@ -186,8 +186,8 @@ Object.assign(LANG.fi.windows2, {
   "qFailS": "Windows ei antanut riittävästi lukemia.",
   "suT": "Ota asetukset mukaan",
   "suS": "Tallenna tällä koneella asetetut säätimet ja lataa ne uudelleenasennuksen jälkeen tai toiselle koneelle. Näet listan ennen kuin mitään muuttuu.",
-  "suSave": "Tallenna…",
-  "suLoad": "Lataa…",
+  "suSave": "Tallenna valintani…",
+  "suLoad": "Lataa valinnat…",
   "suSaved": "{n} säädintä tallennettu",
   "suFailT": "Asetustiedosto",
   "suFailSave": "Tiedostoa ei voitu kirjoittaa.",

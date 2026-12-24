@@ -106,10 +106,5 @@ async function conciergeHint(route, c, token) {
     cg.hinted = (cg.hinted || []).concat(m.id); api.saveSettings(settings)
     c.insertAdjacentHTML('afterbegin', String(ui.html`<div id="concierge-hint">${ui.callout(ui.html`<b>${tG('concierge', 'hintTitle')}</b> ${conciergeMoveText(m, 'titleKey')}. ${conciergeMoveText(m, 'whyKey')}`, 'info', 'wand-magic-sparkles')}</div>`))
   }
-  if (JylliTour.due(route, c)) {
-    const key = JylliTour.keyFor(route, c)
-    const onEnd = e => { if (e.detail.key === key) { document.removeEventListener('jylli:tour-end', onEnd); setTimeout(show, 200) } }
-    document.addEventListener('jylli:tour-end', onEnd)
-    setTimeout(() => document.removeEventListener('jylli:tour-end', onEnd), 120000)
-  } else show()
+  show()
 }

@@ -46,7 +46,7 @@ test('every family the page builds with a prefix has all its members', () => {
   for (const s of sources.SECTIONS) need.push('sec_' + s)
   for (const k of P.INFO) need.push('info_' + k)
   for (const c of controls.CONTROLS.filter(x => x.kind === 'link')) need.push('lk_' + c.id, 'lkS_' + c.id)
-  for (const f of ['device_off', 'device_problem', 'polling_low', 'section_failed', 'many_unknown']) need.push('fT_' + f, 'fS_' + f)
+  for (const f of ['device_off', 'device_problem', 'device_error', 'polling_low', 'section_failed', 'many_unknown']) need.push('fT_' + f, 'fS_' + f)
   for (const k of ['now', 'min', 'h', 'd']) need.push('ago_' + k)
   for (const k of ['few', 'none']) need.push('pollRes_' + k)
   for (const k of ['input', 'output']) need.push('flow_' + k)
