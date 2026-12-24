@@ -89,3 +89,9 @@ test('every single switch and speed-up finding has plain words', () => {
   }
   for (const id of FIVEM_IDS) assert.ok(LANG.en.simple['n_' + id], id)
 })
+
+test('every Make my PC faster change reads as plain words in Go back in time', () => {
+  const LANG = { en: {} }
+  new Function('LANG', read('js/lang/simple-en.js'))(LANG)
+  for (const m of read('lib/auto-opti/catalog.js').matchAll(/\bC\('([a-z-]+)'/g)) assert.ok(LANG.en.simple['n_auto-opti:' + m[1]], m[1])
+})

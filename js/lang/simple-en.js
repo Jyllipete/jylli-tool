@@ -509,4 +509,11 @@ LANG.en.simple = {
   extraQuietLine: 'Background helpers this PC does not need: {n}',
   'n_mmcss': 'Give games first turn in Windows',
   'n_fivem-mmcss': 'Give FiveM first turn in Windows',
+  'n_auto-opti:display-refresh': 'Screen speed',
+  'n_auto-opti:fivem-settings': 'FiveM settings',
+  'n_auto-opti:game-fit': 'Game picture settings',
+  'n_auto-opti:gpu-power': 'Graphics card power',
+  'n_auto-opti:junk-clean': 'Leftover files',
+  'n_auto-opti:nic-props': 'Network card settings',
+  'n_auto-opti:startup-cleanup': 'Programs that open by themselves',
 }

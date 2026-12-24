@@ -327,4 +327,6 @@ Every button pressed (EN, FI, free), engines forced to fail, mode round trips, e
 
 Later the same day, on DESKTOP-2QHVPTT as administrator: a snappier desktop, the power mode and the address lookup were applied from the Simple pages, seen in Windows, and undone from Go back in time; registry, power mode and DNS matched the start afterwards (DNS back on automatic). Every page then scanned clean from source and in the built app.
 
-Still not checked: the Make my PC faster run, changes that need a restart or delete files, a real beginner ([[BEGINNER_TEST]]).
+Make my PC faster was then run for real twice and undone from Go back in time; settings and `gta5_settings.xml` matched the start. It found: the PCI Express power step used a subgroup id that does not exist (`...9ac1-df54c6bf3fc2`, correct `...9fd1-a8218c268e20`), so it never applied and was still counted as done; and the run's FiveM and start-up entries had technical names in Go back in time. Both fixed; the power switch was then applied and undone for real.
+
+Still open: a change is counted as done even when its command fails without an error; what takes effect only after a restart is not checked; a real beginner ([[BEGINNER_TEST]]).

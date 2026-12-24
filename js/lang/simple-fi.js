@@ -509,4 +509,11 @@ LANG.fi.simple = {
   extraQuietLine: 'Taustapalveluita, joita tämä kone ei tarvitse: {n}',
   'n_mmcss': 'Anna peleille ensimmäinen vuoro Windowsissa',
   'n_fivem-mmcss': 'Anna FiveMille ensimmäinen vuoro Windowsissa',
+  'n_auto-opti:display-refresh': 'Näytön nopeus',
+  'n_auto-opti:fivem-settings': 'FiveMin asetukset',
+  'n_auto-opti:game-fit': 'Pelien kuva-asetukset',
+  'n_auto-opti:gpu-power': 'Näytönohjaimen teho',
+  'n_auto-opti:junk-clean': 'Jäämätiedostot',
+  'n_auto-opti:nic-props': 'Verkkokortin asetukset',
+  'n_auto-opti:startup-cleanup': 'Itsestään avautuvat ohjelmat',
 }

@@ -87,9 +87,10 @@
   // ── Go back in time ──
   // A Windows switch is named by what it is for, as on the Windows page.
   function plainName(e) {
-    if (!e.tweakId) return null
-    const goal = ((root.JylliWindowsGoals || {}).GOALS || []).find(g => g.members.flat().includes(e.tweakId))
-    return goal ? T('c_' + goal.id) : plain('n_' + e.tweakId)
+    const id = e.tweakId || e.control   // a change that is no single switch carries only its control
+    if (!id) return null
+    const goal = ((root.JylliWindowsGoals || {}).GOALS || []).find(g => g.members.flat().includes(id))
+    return goal ? T('c_' + goal.id) : plain('n_' + id)
   }
   function changes(entries) {
     const H = root.JylliHistoryPure, helpers = H.pageHelpers(root)

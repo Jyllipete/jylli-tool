@@ -3422,7 +3422,7 @@ async function applyMaxPerfPlan({ vendor, label, vendorSetting, s, ps, cmd, idle
                               ...idleSettings, ['CPMINCORES', 100]]) await set('SUB_PROCESSOR', setting, v)
   await set('SUB_SLEEP', 'STANDBYIDLE', 0)
   await set('SUB_SLEEP', 'HYBRIDSLEEP', 0)
-  await set('501a4d13-42af-4429-9ac1-df54c6bf3fc2', 'ee12f906-d277-404b-b6da-e5fa1a576df5', 0)
+  await set('501a4d13-42af-4429-9fd1-a8218c268e20', 'ee12f906-d277-404b-b6da-e5fa1a576df5', 0)
   await set('2a737441-1930-4402-8d77-b2bebba308a3', '48e6b7a6-50f5-4782-a5d4-53bb8f07e226', 0)
   await cmd(`powercfg -setactive ${g}`)
   s(`${planName} plan activated — EPP=0, full boost policy, no idle/sleep. Reboot recommended.`, 'ok')
@@ -4889,14 +4889,14 @@ const TWEAKS = {
     safetyTier: 1,
     gamerImpact: 'medium',
     apply: async (s, _, cmd) => {
-      await cmd('powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9ac1-df54c6bf3fc2 ee12f906-d277-404b-b6da-e5fa1a576df5 0')
-      await cmd('powercfg /setdcvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9ac1-df54c6bf3fc2 ee12f906-d277-404b-b6da-e5fa1a576df5 0')
+      await cmd('powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0')
+      await cmd('powercfg /setdcvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0')
       await cmd('powercfg /setactive SCHEME_CURRENT')
       s('PCIe Link State Power Management disabled. GPU and NVMe stay at full speed.', 'ok')
     },
     restore: async (s, _, cmd) => {
-      await cmd('powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9ac1-df54c6bf3fc2 ee12f906-d277-404b-b6da-e5fa1a576df5 2')
-      await cmd('powercfg /setdcvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9ac1-df54c6bf3fc2 ee12f906-d277-404b-b6da-e5fa1a576df5 2')
+      await cmd('powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 2')
+      await cmd('powercfg /setdcvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 2')
       await cmd('powercfg /setactive SCHEME_CURRENT')
       s('PCIe Link State Power Management restored.', 'ok')
     }

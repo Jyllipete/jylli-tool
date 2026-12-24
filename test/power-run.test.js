@@ -6,7 +6,7 @@ const Power = require('../lib/power')
 
 const BAL = '381b4222-f694-41f0-9685-ff5bb260df2e', MINE = '89f7c0cb-7c17-4774-be56-b135ea7e679b', OLD1 = 'b7c1e4d9-3a52-4f88-9c60-2d5e8a1f6b34', OLD2 = 'c7c1e4d9-3a52-4f88-9c60-2d5e8a1f6b34'
 const SAVER = 'a1841308-3541-4fab-bc81-f71556f20b4a'
-const ASPM = '501a4d13-42af-4429-9ac1-df54c6bf3fc2|ee12f906-d277-404b-b6da-e5fa1a576df5'
+const ASPM = '501a4d13-42af-4429-9fd1-a8218c268e20|ee12f906-d277-404b-b6da-e5fa1a576df5'
 const K = id => plans.keyOf(plans.byAnat[id])
 const HIBER = detect.keyOf({ r: 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power', n: 'HiberbootEnabled' })
 
@@ -216,4 +216,12 @@ test('priceSet: a number or null, a short currency, nothing else; sessions can b
   const h = harness(); await h.svc.scan()
   for (const bad of [{ perKwh: -1 }, { perKwh: 11 }, { perKwh: NaN }, { perKwh: 0.1, currency: 'EUR;rm' }, { perKwh: 0.1, currency: '' }]) assert.strictEqual(h.svc.priceSet(bad).error, 'invalid')
   assert.deepStrictEqual(h.svc.priceSet({ perKwh: null }).price, { perKwh: null, currency: 'EUR' }); assert.ok(h.svc.sessionsClear().ok)
+})
+
+test('the PCI Express group has its real Windows id everywhere', () => {
+  const fs = require('node:fs'), path = require('node:path')
+  for (const f of ['main.js', 'lib/power/catalog.js', 'lib/power/plans.js']) {
+    const ids = fs.readFileSync(path.join(__dirname, '..', f), 'utf8').match(/501a4d13-[0-9a-f-]{27}/g)
+    assert.ok(ids && ids.every(id => id === '501a4d13-42af-4429-9fd1-a8218c268e20'), f)
+  }
 })
