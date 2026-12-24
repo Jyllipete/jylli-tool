@@ -9153,6 +9153,14 @@ ipcMain.handle('auth-logout', async () => {
 
 ipcMain.handle('get-premium-url', () => PREMIUM_STORE_URL)
 
+// Asked by the window after someone opened the store: the plan is read again instead of waiting for the 15 minute refresh.
+let _recheckAt = 0
+ipcMain.handle('auth-recheck', async () => {
+  if (!auth || !auth.hasSession() || Date.now() - _recheckAt < 60000) return { ok: false }
+  _recheckAt = Date.now()
+  try { const r = await refreshAuth({ force: true }); return { ok: !!r.ok, isPremium: r.isPremium === true } } catch { return { ok: false } }
+})
+
 // Premium state for the offline boot fallback — true only for a verified, unexpired entitlement.
 ipcMain.handle('get-cached-tier', () => !!auth && auth.hasSession() && auth.isPremium())
 
@@ -13458,6 +13466,11 @@ const chromeOpts = (height) => ({ titleBarStyle: 'hidden', titleBarOverlay: { ..
 const chromeTrack = (win) => { chromeWindows.add(win); win.once('closed', () => chromeWindows.delete(win)); return win }
 function chromeRefresh() { for (const w of chromeWindows) { if (w.isDestroyed()) continue; try { w.setTitleBarOverlay(chromeColors()); if (!chromeMica()) w.setBackgroundColor(windowBg()) } catch {} } }
 nativeTheme.on('updated', chromeRefresh)
+// The welcome film is black in every scheme: the caption symbols are light while it covers the main window.
+ipcMain.handle('chrome-stage', (_, on) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false
+  try { mainWindow.setTitleBarOverlay(on === true ? { color: '#00000000', symbolColor: '#F3F3F7' } : chromeColors()); return true } catch { return false }
+})
 let puQuitting = false
 app.on('before-quit', () => { puQuitting = true })   // a quitting app never waits for the Pulse close question
 ipcMain.handle('cpuz-read-timings', async () => {

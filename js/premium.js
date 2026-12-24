@@ -72,7 +72,18 @@
     let url = STORE_FALLBACK
     try { const u = await root.api.getPremiumUrl(); if (/^https:\/\//.test(u)) url = u } catch {}
     try { root.api.openExternal(url) } catch {}
+    try { root.localStorage.setItem(RECHECK_KEY, String(Date.now() + 48 * 3600000)) } catch {}
   }
+
+  // Someone who opened the store may come back as Premium: ask again when the window gets focus, for two days.
+  const RECHECK_KEY = 'jp_recheck_until'
+  function recheck() {
+    let until = 0
+    try { until = Number(root.localStorage.getItem(RECHECK_KEY)) || 0 } catch {}
+    if (until < Date.now() || (root.settings && root.settings.isPremium) || !root.api || !root.api.authRecheck) return
+    root.api.authRecheck().catch(() => {})   // main sends tier-update when the plan changed
+  }
+  if (typeof document !== 'undefined') root.addEventListener('focus', recheck)
 
   function go(tab) { const d = TABS[tab]; if (d && root.showPage) root.showPage(d.page, tab) }
 

@@ -18,7 +18,7 @@ function dataDir() {
   return dir
 }
 
-const CHANGED = { theme: 'violet', uiSounds: true, motionMode: 'snappy', startAtLogin: true, startInTray: true, hideOnGame: true, silentModeEnabled: true }
+const CHANGED = { premiumWelcome: { v: 1, completedAt: 1 }, theme: 'violet', uiSounds: true, motionMode: 'snappy', startAtLogin: true, startInTray: true, hideOnGame: true, silentModeEnabled: true }
 const stateOf = ctx => ctx.st || 'full'
 
 function settingsFor(ctx) { return stateOf(ctx) === 'first' ? {} : CHANGED }
@@ -61,7 +61,7 @@ function respond(name, args, ctx) {
   if (name === 'runTweakHealth') return { checked: 14, reverted: st === 'drift' ? ['game-mode', 'power-throttling'] : [], unknown: [] }   // the startup "no longer active" dialog covered every shot: now only --state st=drift raises it
   if (name === 'checkUpdate') return { ok: true, available: false }
   if (!ctx.st) return undefined
-  if (name === 'loadSettings' || name === 'getSettings') return { language: ctx.lang, onboardingDone: true, toursEnabled: false, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, healthSnoozedUntil: 4102444800000, isPremium: ctx.premium, ...settingsFor(ctx) }
+  if (name === 'loadSettings' || name === 'getSettings') return { premiumWelcome: { v: 1, completedAt: 1 }, language: ctx.lang, onboardingDone: true, toursEnabled: false, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, healthSnoozedUntil: 4102444800000, isPremium: ctx.premium, ...settingsFor(ctx) }
   if (name === 'authAccount') return fail ? null : st === 'nolink' ? { linked: false, discordUserId: null, profile: null } : undefined
   if (name === 'telemetryCapabilities' && fail) return null
   if (name === 'discordPresenceStatus' && fail) return null

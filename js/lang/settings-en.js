@@ -22,7 +22,7 @@ LANG.en.settings2 = {
   d_language: 'The language of the app and of your Discord status.',
   d_silentMode: 'While a game session runs, Windows notifications are off, your Discord status is hidden and Jylli Tool gets a higher priority. Needs game watching to be on.',
 
-  on: 'On', off: 'Off', premium: 'Premium', free: 'Free', getPremium: 'Get Premium', saved: 'Saved', saveFailed: 'Not saved. The previous value is kept.',
+  on: 'On', off: 'Off', premium: 'Premium', free: 'Free', getPremium: 'Get Premium', welcomeFilm: 'Play the welcome film', saved: 'Saved', saveFailed: 'Not saved. The previous value is kept.',
   retry: 'Try again', refresh: 'Refresh', repair: 'Repair', unknown: 'Unknown', cancel: 'Cancel', close: 'Close', undo: 'Undo', undone: 'Previous values restored', copied: 'Copied', copyFail: 'Could not copy',
 
   changedMark: 'Changed from default', changedCount: '{n} changed from default', changedCount_1: '1 changed from default',

@@ -60,6 +60,9 @@ function lockScene(name, args, ctx, premium) {
   }
   return undefined
 }
+// The Premium welcome film is already seen in every preview unless asked for: ?wf=first|upgrade|still
+const welcomeRecord = ctx => (ctx.wf === 'still' ? { premiumWelcome: { v: 1, startedAt: 1 } } : ctx.wf ? (ctx.wf === 'first' ? { onboardingDone: false } : {}) : { premiumWelcome: { v: 1, completedAt: 1 } })
+
 function respond(name, args, ctx) {
   const lang = ctx.lang, premium = ctx.premium
   if (ctx.lock) { const v = lockScene(name, args, ctx, premium); if (v !== undefined) return v }
@@ -95,7 +98,7 @@ function respond(name, args, ctx) {
     case 'relaunchAdmin': return { ok: true }
     case 'getMetrics': return metrics(Date.now() / 3000)
     case 'loadSettings': case 'getSettings':
-      return { language: lang, experienceMode: ctx.mode || (ctx.arrival ? undefined : 'advanced'), onboardingDone: !ctx.arrival, toursEnabled: !!ctx.tours, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, isPremium: premium,
+      return { language: lang, experienceMode: ctx.mode === 'unset' ? undefined : ctx.mode || (ctx.arrival ? undefined : 'advanced'), onboardingDone: !ctx.arrival, ...welcomeRecord(ctx), toursEnabled: !!ctx.tours, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, isPremium: premium,
                accentColor: ctx.accent || undefined, theme: ctx.theme || undefined, ...tweakKeys() }
     case 'saveSettings': return true
     case 'authVerify': return { ok: true, reason: 'ok', isPremium: premium }

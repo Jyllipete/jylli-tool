@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="css/bios.css">
 <link rel="stylesheet" href="css/premium.css">
 <link rel="stylesheet" href="css/boot.css">
+<link rel="stylesheet" href="css/welcome.css">
 <link rel="stylesheet" href="css/gate.css">
 <link rel="stylesheet" href="css/jy-pages.css">
 <link rel="stylesheet" href="css/jy-shell.css">
@@ -502,6 +503,8 @@
 <script src="js/lang/home-fi.js"></script>
 <script src="js/lang/boot-en.js"></script>
 <script src="js/lang/boot-fi.js"></script>
+<script src="js/lang/welcome-en.js"></script>
+<script src="js/lang/welcome-fi.js"></script>
 <script src="js/lang/audit-en.js"></script>
 <script src="js/lang/audit-fi.js"></script>
 <script src="js/esc.js"></script>
@@ -531,6 +534,9 @@
 <script src="js/shell-status.js"></script>
 <script src="js/premium.js"></script>
 <script src="js/concierge.js"></script>
+<script src="js/openings.js"></script>
+<script src="js/welcome/pure.js"></script>
+<script src="js/welcome/welcome.js"></script>
 <script src="js/tweak-flags.js"></script>
 <script src="js/restore-nudge.js"></script>
 <script src="js/restore-nudge-ui.js"></script>
@@ -805,10 +811,14 @@ async function init(isPremium = false) {
   if (window._inited) {
     settings.isPremium = isPremium === true
     if (currentPage) showPage(currentPage)
+    if (window.JylliWelcome) JylliWelcome.consider()
     return
   }
   window._inited = true
   api.startupTrace?.('init() entered')
+  // Resolves once the splash is gone. Created first: anything below may wait on it.
+  var _bootResolve
+  window._bootFinished = new Promise(function(res) { _bootResolve = res })
   settings = await api.loadSettings() || {}
   window._verifiedThisBoot = new Set()
   // Detect reboot: if boot time advanced since last run, re-verify tweak states from system
@@ -842,7 +852,7 @@ async function init(isPremium = false) {
   if (!hadMode && settings.onboardingDone) {
     settings.experienceMode = 'advanced'
     await api.saveSettings(settings).catch(() => {})
-    window._bootFinished.then(() => setTimeout(() => toast(tG('simple', 'upgradeT'), tG('simple', 'upgradeB'), 'info'), 1500))
+    JylliOpenings.add('mode-notice', 30, () => toast(tG('simple', 'upgradeT'), tG('simple', 'upgradeB'), 'info'), { delay: 1500 })
   }
   document.documentElement.dataset.mode = JylliMode.modeOf(settings)
   initPersonalization()
@@ -855,7 +865,10 @@ async function init(isPremium = false) {
   // Auto-show What's New when user opens app after an update
   window._isNewVersion = settings.lastSeenVersion !== appVersion
   if (settings.lastSeenVersion && settings.lastSeenVersion !== appVersion) {
-    setTimeout(() => showWhatsNew(appVersion), 1500)
+    // after the welcome film it is an offer, not a dialog on top of the moment
+    JylliOpenings.add('whats-new', 20, () => (window.JylliWelcome && JylliWelcome.playedThisSession
+      ? toast(tG('welcome', 'wnTitle', { v: appVersion }), '', 'info', 14000, { action: { label: tG('welcome', 'wnShow'), run: () => showWhatsNew(appVersion) } })
+      : showWhatsNew(appVersion)), { delay: 1500 })
   }
   if (settings.lastSeenVersion !== appVersion) {
     settings.lastSeenVersion = appVersion
@@ -901,9 +914,6 @@ async function init(isPremium = false) {
   // ── Loading screen: js/boot/sequence.js drives the rows ──
 
   // Scan complete: slide splash up, app slides in from below
-  // Resolves once the splash is gone; Arrival and tours wait on it.
-  var _bootResolve
-  window._bootFinished = new Promise(function(res) { _bootResolve = res })
   // The window was rebuilt from the tray (main passes ?resume=<page>): no boot sequence, splash or stage, straight back to that page.
   var _resumePage = (function() { try { var r = new URLSearchParams(location.search).get('resume'); return r && /^[a-z0-9-]{1,40}$/i.test(r) ? r : null } catch (e) { return null } })()
   if (_resumePage) { var _ld = document.getElementById('loading'); if (_ld) _ld.style.display = 'none' }
@@ -913,6 +923,7 @@ async function init(isPremium = false) {
       try { if (window.JylliArrival && JylliArrival.active) return false } catch (e) {}
       try { if (window.JylliTour && JylliTour.active) return false } catch (e) {}
       try { if (window.JylliAutoOpti && JylliAutoOpti.active) return false } catch (e) {}
+      try { if (window.JylliWelcome && JylliWelcome.active) return false } catch (e) {}
       return !(window._jtKeepAlive > 0)
     }
   }
@@ -924,6 +935,9 @@ async function init(isPremium = false) {
       el.classList.remove('complete')
       _bootResolve()
     }
+    // the welcome film takes the boot screen over, so the app is never seen in between
+    var covered = !_resumePage && window.JylliWelcome ? JylliWelcome.claimBoot() : null
+    if (covered) { covered.then(hide, hide); return }
     el.classList.add('complete')
     setTimeout(hide, 1050)
   }
@@ -944,6 +958,8 @@ async function init(isPremium = false) {
       sysInfo.isAdmin = info.isAdmin
     }
   })
+  // decided now, so the film's files and sound are ready when the boot screen leaves
+  if (window.JylliWelcome) JylliWelcome.consider()
   // The sequence registers its spec-progress listener in this same tick, before any event can arrive.
   api.startupTrace?.('boot scan: JylliBoot.run')
   const fullInfo = _resumePage ? await sysInfoPromise : await JylliBoot.run({ api, sysInfoPromise, settings })
@@ -1042,6 +1058,7 @@ async function init(isPremium = false) {
     settings.isPremium = isPremium
     if (!isPremium) { settings.autoPulseEnabled = false; settings.ariaEnabled = false }
     if (currentPage) showPage(currentPage)
+    if (isPremium && window.JylliWelcome) JylliWelcome.consider()
   })
 
   // Game watcher events — drive Auto-Pulse badge
@@ -1105,30 +1122,24 @@ async function init(isPremium = false) {
   })
 
   // First launch: Arrival (js/arrival.js) starts once the splash is gone
-  if (!settings.onboardingDone) window._bootFinished.then(() => setTimeout(() => JylliArrival.maybeStart(), 300))
+  if (!settings.onboardingDone) JylliOpenings.add('arrival', 10, () => JylliArrival.maybeStart(), { delay: 300 })
 
   // After a restart: Auto-Optimize checks that its changes survived and shows what changed (js/auto-opti.js)
-  if (settings.onboardingDone && settings.aom_pending_verify && !JylliMode.isSimple(settings)) window._bootFinished.then(() => setTimeout(() => { try { JylliAutoOpti.welcomeBack() } catch (e) { api.startupTrace?.(`welcome back failed: ${e?.message}`) } }, 4000))
+  if (settings.onboardingDone && settings.aom_pending_verify && !JylliMode.isSimple(settings)) JylliOpenings.add('welcome-back', 40, () => { try { JylliAutoOpti.welcomeBack() } catch (e) { api.startupTrace?.(`welcome back failed: ${e?.message}`) } }, { delay: 2500 })
 
   // Existing installs: tours stay off until the user opts in. One toast offers them, once, when nothing else owns the screen.
   if (settings.onboardingDone && settings.toursEnabled === undefined) {
     settings.toursEnabled = false
     api.saveSettings(settings)
-    if (!settings.toursOffered) window._bootFinished.then(() => {
-      let tries = 0
-      const offer = () => {
-        if (JylliTour.blocked() && ++tries < 60) return setTimeout(offer, 1000)
-        if (tries >= 60) return
-        settings.toursOffered = { at: Date.now() }
-        api.saveSettings(settings)
-        toast(tG('tour', 'offeredToast'), '', 'info', 14000, { tag: 'tours-offer', action: { label: tG('tour', 'offeredOn'), run: () => { settings.toursEnabled = true; api.saveSettings(settings); JylliTour.welcome() } } })
-      }
-      setTimeout(offer, 3000)
-    })
+    if (!settings.toursOffered) JylliOpenings.add('tours-offer', 60, () => {
+      settings.toursOffered = { at: Date.now() }
+      api.saveSettings(settings)
+      toast(tG('tour', 'offeredToast'), '', 'info', 14000, { tag: 'tours-offer', action: { label: tG('tour', 'offeredOn'), run: () => { settings.toursEnabled = true; api.saveSettings(settings); JylliTour.welcome() } } })
+    }, { delay: 3000 })
   }
 
   // Existing installs: ask once about opt-in telemetry
-  if (settings.onboardingDone && settings.analyticsConsent === undefined) setTimeout(askAnalyticsConsent, 2500)
+  if (settings.onboardingDone && settings.analyticsConsent === undefined) JylliOpenings.add('analytics', 50, askAnalyticsConsent, { delay: 2500 })
 
   // AV tip — shown once if a known aggressive AV is detected
   if (!settings.avTipDismissed) {

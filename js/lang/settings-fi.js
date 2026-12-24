@@ -20,7 +20,7 @@ LANG.fi.settings2 = {
   d_language: 'Sovelluksen ja Discord-tilasi kieli.',
   d_silentMode: 'Pelisession ajan Windowsin ilmoitukset ovat pois, Discord-tilasi piilossa ja Jylli Tool saa korkeamman prioriteetin. Vaatii, että pelien seuranta on päällä.',
 
-  on: 'Päällä', off: 'Pois', premium: 'Premium', free: 'Ilmainen', getPremium: 'Hanki Premium', saved: 'Tallennettu', saveFailed: 'Ei tallennettu. Aiempi arvo säilyi.',
+  on: 'Päällä', off: 'Pois', premium: 'Premium', free: 'Ilmainen', getPremium: 'Hanki Premium', welcomeFilm: 'Toista tervetulofilmi', saved: 'Tallennettu', saveFailed: 'Ei tallennettu. Aiempi arvo säilyi.',
   retry: 'Yritä uudelleen', refresh: 'Päivitä', repair: 'Korjaa', unknown: 'Tuntematon', cancel: 'Peruuta', close: 'Sulje', undo: 'Kumoa', undone: 'Aiemmat arvot palautettu', copied: 'Kopioitu', copyFail: 'Kopiointi ei onnistunut',
 
   changedMark: 'Muutettu oletuksesta', changedCount: '{n} muutettu oletuksesta', changedCount_1: '1 muutettu oletuksesta',

@@ -254,6 +254,8 @@
       if (!lines.length) lines.push(T('pFirst'))
       setText('bt-line', lines.join(' · '))
       card.hidden = false
+      // the welcome film picks the mark up exactly where it was drawn
+      root.JylliBoot.handoff = { signature: sig, get rect() { const r = svg && svg.getBoundingClientRect(); return r && r.width ? { x: r.x, y: r.y, w: r.width, h: r.height } : null } }
       requestAnimationFrame(() => card.classList.add('is-in'))
       setText('boot-announce', T('ariaDone') + '. ' + lines.join('. '))
       const hold = reduced() ? 250 : (S.warm ? 1000 : 1400)

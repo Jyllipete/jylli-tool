@@ -53,12 +53,14 @@
     }
   }
   const find = sel => { applyTags(); try { return [...document.querySelectorAll(sel)].find(visible) || null } catch { return null } }
-  const gaming = () => !!(root._systemContext && root._systemContext.gameRunning)
+  // _gameRunning is what the window learns from the game watcher; _systemContext lives in the main process
+  const gaming = () => !!(root._gameRunning || (root._systemContext && root._systemContext.gameRunning))
 
   /** Something else owns the screen: Arrival, the splash, a modal, the palette or shortcut sheet, a running game, a hidden window. */
   function blocked() {
     if (document.hidden || gaming()) return true
     if (root.JylliArrival && root.JylliArrival.active) return true
+    if (root.JylliWelcome && root.JylliWelcome.active) return true
     const boot = document.getElementById('loading')
     if (boot && boot.style.display !== 'none') return true
     if (document.querySelector('.modal-overlay.open, .j-modal-backdrop.j-open, #cmd-palette-overlay.open')) return true

@@ -28,6 +28,16 @@
   ],
   "legacyClass": "\\btweak-card\\b|\\bjx-\\d+\\b|\\bmakeCard\\(",
   "pages": {
+    "welcome": {
+      "migrated": true,
+      "files": [
+        "css/welcome.css",
+        "js/openings.js",
+        "js/welcome/welcome.js",
+        "js/welcome/film.js",
+        "js/welcome/pure.js"
+      ]
+    },
     "shell": {
       "migrated": true,
       "files": [

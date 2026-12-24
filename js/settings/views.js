@@ -144,7 +144,7 @@
         <div class="st-acct-t"><span class="st-acct-n"><b>${c.esc(name)}</b>${a.linked ? `<span class="st-pill" data-state="${c.S.premium ? 'premium' : 'free'}">${c.esc(c.T(c.S.premium ? 'premium' : 'free'))}</span>` : ''}</span>
           <span class="st-desc">${c.esc(a.linked ? c.T(c.S.premium ? 'acctPremiumS' : 'acctFreeS') : c.T('acctNoneS'))}</span>
           ${a.linked && a.discordUserId ? `<span class="st-id"><span>Discord ID</span><code class="mono">${c.esc(a.discordUserId)}</code><button type="button" class="st-icobtn" data-act="copy-id" data-fk="copy-id" aria-label="${c.esc(c.T('copyId'))}" title="${c.esc(c.T('copyId'))}">${icon('copy')}</button></span>` : ''}</div>
-        <div class="st-acct-a">${a.linked && !c.S.premium ? V.button(c, { act: 'premium', text: c.T('getPremium'), icon: 'crown' }) : ''}${V.button(c, { act: 'unlink', id: 'settings-discord-unlink-btn', text: c.U('settingsUnlink'), icon: 'right-from-bracket', disabled: !a.linked })}</div></div></div>`
+        <div class="st-acct-a">${a.linked && c.S.premium ? V.button(c, { act: 'welcome-film', text: c.T('welcomeFilm'), icon: 'star' }) : ''}${a.linked && !c.S.premium ? V.button(c, { act: 'premium', text: c.T('getPremium'), icon: 'crown' }) : ''}${V.button(c, { act: 'unlink', id: 'settings-discord-unlink-btn', text: c.U('settingsUnlink'), icon: 'right-from-bracket', disabled: !a.linked })}</div></div></div>`
   }
 
   // ── privacy & data ──

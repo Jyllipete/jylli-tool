@@ -220,6 +220,8 @@ contextBridge.exposeInMainWorld('api', {
   onAuthRequired:     (cb)          => on('auth-required', () => cb()),
   getPremiumUrl:      ()            => ipcRenderer.invoke('get-premium-url'),
   getCachedTier:      ()            => ipcRenderer.invoke('get-cached-tier'),
+  authRecheck:        ()            => ipcRenderer.invoke('auth-recheck'),
+  chromeStage:        (on)          => ipcRenderer.invoke('chrome-stage', on === true),
   onTierUpdate:       (cb)          => on('tier-update', cb),
   getMetricsHistory:  (opts)        => ipcRenderer.invoke('get-metrics-history', opts),
   ariaStart:          ()            => ipcRenderer.invoke('aria-start'),
