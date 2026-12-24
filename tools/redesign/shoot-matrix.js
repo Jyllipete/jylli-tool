@@ -24,7 +24,7 @@ const TABS = ['dashboard', 'windows-opti:windows', 'windows-opti:qol', 'hardware
 const LOCKED = ['pulse', 'game-opti', 'fivem', 'latency-monitor', 'bios-tuner', 'scheduler', 'hardware:cpumem', 'hardware:gpu', 'hardware:power']
 
 const variants = (key, list) => ['--variants', list.map(v => key + '=' + v).join('|')]
-// states served by serve.js /app?... (listed in CLAUDE.md) on the page that shows them
+// states served by serve.js /app?... (listed in docs/CodeMap.md) on the page that shows them
 const stateJob = (key, page, list, extra = []) => ({ id: 'state-' + key, args: ['--pages', page, ...variants(key, list), ...extra] })
 // runner jobs: the harness scene runners on the real services over a synthetic PC
 const runnerJob = (id, flag, key, list, extra = []) => ({ id: 'scene-' + id, args: [flag, ...(list ? variants(key, list) : []), ...extra] })

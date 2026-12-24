@@ -27,6 +27,7 @@ Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverifie
 - [[TUNER_EVIDENCE]]: live tuner, delay readings and the "a game got slower" warning (not yet run on a real PC)
 
 ## Working notes
+- [[CodeMap]]: where each feature lives (files, IPC, state, preview flags)
 - [[Roadmap]]: what is next, what is blocked
 - [[COMPETITOR_LUMIN]]: LuminApp changelog audit
 - [[Decisions]]: short log of choices and why
