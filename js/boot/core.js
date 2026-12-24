@@ -237,14 +237,15 @@
       const world = chain(rotX((-0.32 + my * 0.08 - (1 - wake) * 0.5) * tilt), rotY((mx * 0.14 + (still ? 0.12 : 0.11 * Math.sin(now * 0.55))) * tilt + (1 - wake) * -0.6))
       // ignition: until the processor has answered, a ring draws itself where the core will sit and two arcs sweep the frame
       const cpuAt = parts.cpu ? parts.cpu.born : 1e6
-      const idle = (still ? 0 : smooth(span(now, 0.05, 0.5))) * (1 - smooth(span(now, cpuAt, cpuAt + 0.35)))
+      // (with animations off it is one still picture: the finished ring, until the processor is there)
+      const idle = still ? (parts.cpu ? 0 : 1) : smooth(span(now, 0.05, 0.5)) * (1 - smooth(span(now, cpuAt, cpuAt + 0.35)))
       if (idle > 0 && f === 0) {
-        const drawn = inOut(span(now, 0.1, 1.3))
+        const drawn = still ? 1 : inOut(span(now, 0.1, 1.3))
         draw(ring(0.37, 0.008), chain(world, rotZ(-now * 0.9)), { base: C.chrome, arc: drawn, glow: 0.35, fade: idle })
         draw(ring(1.755, 0.007), chain(world, rotZ(-now * 1.7)), { base: C.tinted, arc: drawn * 0.22, glow: 0.5, fade: idle * 0.8 })
         draw(ring(1.0, 0.004), chain(world, rotZ(now * 1.2 + 2)), { base: C.tinted, arc: drawn * 0.3, glow: 0.3, fade: idle * 0.6 })
         const seed = lib('dot', () => extrude(polygon(12, 0.032), 0.06, 0.008))
-        draw(seed, chain(world, scale(1 + 0.35 * Math.sin(now * 6))), { base: C.chrome, glow: 1.2, fade: idle })
+        draw(seed, chain(world, scale(still ? 1 : 1 + 0.35 * Math.sin(now * 6))), { base: C.chrome, glow: 1.2, fade: idle })
       }
       if (f < 1) {
         const folded = chain(world, scale(lerp(1, 0.3, f)), rotZ(f * 1.5))

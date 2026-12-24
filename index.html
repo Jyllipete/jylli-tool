@@ -856,8 +856,10 @@ async function init(isPremium = false) {
   // The sequence registers its spec-progress listener in this same tick, before any event can arrive.
   api.startupTrace?.('boot scan: JylliBoot.run')
   const bootPromise = _resumePage ? sysInfoPromise : JylliBoot.run({ api, sysInfoPromise, settings })
-  // Detect reboot: if boot time advanced since last run, re-verify tweak states from system. Runs beside the scan; the first page waits for it.
-  const rebootChecked = (async () => { try {
+  // Detect reboot: if boot time advanced since last run, re-verify tweak states from system. Runs beside everything: no page waits for it,
+  // the "restart needed" bar stays hidden until it has answered.
+  window._rebootChecking = true
+  ;(async () => { let reset = 0; try {
     const currentBootMs = await api.getBootTime().catch(() => null)
     if (currentBootMs) {
       const prevBootMs = settings.lastBootTimeMs || 0
@@ -872,6 +874,7 @@ async function init(isPremium = false) {
         // An unread one keeps its flag and hides the "restart needed" bar for this session only; it is read again at the next start.
         for (const id of [...check.verified, ...check.unknown]) window._verifiedThisBoot.add(id)
         for (const id of check.reset) settings[`tweak_${id}`] = 'default'
+        reset = check.reset.length
         if (!check.unknown.length) {
           settings.rebootVerifiedMs = currentBootMs
           settings.verifiedRebootIds = check.verified
@@ -880,7 +883,12 @@ async function init(isPremium = false) {
       }
       await api.saveSettings(settings).catch(() => {})
     }
-  } catch {} })()
+  } catch {}
+    window._rebootChecking = false
+    genUpdateRebootBar()
+    // a change Windows did not keep: redraw what is already on screen
+    if (reset && window._sysInfoAssigned && !document.getElementById('app').classList.contains('hidden')) { showPage(currentPage); updateDiscordScore() }
+  })()
   settings.isPremium = isPremium
   // Simple/Advanced: the first run of a version with modes stores one. People who already used the app keep the full view and are told once.
   const hadMode = !!settings.experienceMode
@@ -1000,7 +1008,6 @@ async function init(isPremium = false) {
   }
   window._sysInfoAssigned = true
 
-  await rebootChecked
   api.startupTrace?.('hiding loading screen — app is opening')
   document.getElementById('app').classList.remove('hidden')
   finishLoading()
@@ -2497,7 +2504,7 @@ function genUpdateRebootBar() {
   const label = document.getElementById('rqb-label')
   const btn = document.getElementById('rqb-btn')
   if (!bar) return
-  const pending = [...REBOOT_TWEAK_IDS].filter(id =>
+  const pending = window._rebootChecking ? [] : [...REBOOT_TWEAK_IDS].filter(id =>
     settings[`tweak_${id}`] === 'applied' && !(window._verifiedThisBoot?.has(id))
   )
   if (pending.length === 0) {

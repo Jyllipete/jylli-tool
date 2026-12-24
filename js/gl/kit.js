@@ -195,11 +195,11 @@
       for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
         const s = gl.createShader(type)
         gl.shaderSource(s, src); gl.compileShader(s)
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s))
         gl.attachShader(p, s)
       }
       gl.linkProgram(p)
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p))
+      // one question for both stages: each status read waits for the graphics process
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader: ' + [gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s))].filter(Boolean).join(' '))
       const u = {}
       for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name) }
       return { p, u }

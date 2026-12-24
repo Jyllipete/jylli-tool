@@ -135,7 +135,8 @@
       S.game = running
       if (running) flat()
       start3D()
-      startSound()
+      // opening the audio device blocks as long as the 3D setup does: two frames later, so the screen never freezes for both at once
+      requestAnimationFrame(() => requestAnimationFrame(startSound))
     }
     const gameWait = setTimeout(() => gameAnswer(false), 450)
     const onResize = () => { measure(); draw() }
