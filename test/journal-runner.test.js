@@ -79,3 +79,13 @@ test('a denied write that PowerShell reports only on stderr (exit 0) is a hard f
   await ok.ps('Get-Date')
   assert.strictEqual(ok.outcome().failures.length, 0)
 })
+
+test('a power or boot write that Windows rejects counts as failed; a harmless non-zero exit does not', async () => {
+  const failing = async () => ({ ok: false, out: '', err: 'The power scheme, subgroup or setting specified does not exist.', code: 1 })
+  const rec = createRecorder({ runPS: failing, runCmd: failing })
+  for (const c of ['powercfg /setacvalueindex SCHEME_CURRENT a b 0', 'powercfg -setdcvalueindex SCHEME_CURRENT a b 0', 'powercfg -setactive x', 'bcdedit /set useplatformtick yes']) await rec.cmd(c)
+  assert.equal(rec.outcome().failures.length, 4)
+  const soft = createRecorder({ runPS: failing, runCmd: failing })
+  for (const c of ['sc stop DiagTrack', 'bcdedit /deletevalue useplatformclock', 'reg delete "HKCU\\X" /v y /f']) await soft.cmd(c)
+  assert.equal(soft.outcome().failures.length, 0)
+})

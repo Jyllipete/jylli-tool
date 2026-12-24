@@ -329,4 +329,6 @@ Later the same day, on DESKTOP-2QHVPTT as administrator: a snappier desktop, the
 
 Make my PC faster was then run for real twice and undone from Go back in time; settings and `gta5_settings.xml` matched the start. It found: the PCI Express power step used a subgroup id that does not exist (`...9ac1-df54c6bf3fc2`, correct `...9fd1-a8218c268e20`), so it never applied and was still counted as done; and the run's FiveM and start-up entries had technical names in Go back in time. Both fixed; the power switch was then applied and undone for real.
 
-Still open: a change is counted as done even when its command fails without an error; what takes effect only after a restart is not checked; a real beginner ([[BEGINNER_TEST]]).
+That failure was also why it stayed hidden after Undo: it was marked applied with nothing recorded. Rejected registry, power and boot writes now count as failed, the false mark is cleared once at start-up, and three power settings that do not exist here (`SCHEDPOL`, `IDLETIME`, `CPPCENABLED`) are no longer written. Run again for real: 9 listed, 9 applied and recorded, undone exactly, 9 listed again.
+
+Still open: a PowerShell script that fails for a reason other than permission can still count as done; what takes effect only after a restart is not checked; a real beginner ([[BEGINNER_TEST]]).

@@ -1536,7 +1536,7 @@ async function checkAdmin() {
 }
 
 // ─── Settings persistence ────────────────────────────────────────────────────
-const SETTINGS_SCHEMA_VERSION = 4
+const SETTINGS_SCHEMA_VERSION = 5
 
 function migrateSettings(s) {
   if (!s || typeof s !== 'object') return {}
@@ -1563,6 +1563,11 @@ function migrateSettings(s) {
       if (s[k] !== undefined && (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k]))) delete s[k]
     }
     if (s.toursEnabled !== undefined && typeof s.toursEnabled !== 'boolean') delete s.toursEnabled
+  }
+
+  if (v < 5) {
+    // v4 → v5: the PCI Express step used a Windows id that does not exist, so a saved "applied" is false and would hide the item
+    delete s['tweak_pcie-power']
   }
 
   s.__schemaVersion = SETTINGS_SCHEMA_VERSION
@@ -3416,9 +3421,9 @@ async function applyMaxPerfPlan({ vendor, label, vendorSetting, s, ps, cmd, idle
   if (active && active.guid.toLowerCase() !== ours.guid.toLowerCase()) snapshots.merge('power-plan', { prevActive: active.guid })
   const g = ours.guid
   const set = (sub, setting, v) => cmd(`powercfg /setacvalueindex ${g} ${sub} ${setting} ${v}`)
-  await set('SUB_PROCESSOR', vendorSetting.name, vendorSetting.value)
-  const idleSettings = idle ? [['IDLEPROMOTE', 0], ['IDLEDEMOTE', 0], ['IDLETIME', 0]] : []
-  for (const [setting, v] of [['PERFBOOSTMODE', 2], ['PERFEPP', 0], ['PERFBOOSTPOL', 100], ['SCHEDPOL', 0], ['PROCTHROTTLEMIN', 100], ['PROCTHROTTLEMAX', 100],
+  if (vendorSetting) await set('SUB_PROCESSOR', vendorSetting.name, vendorSetting.value)
+  const idleSettings = idle ? [['IDLEPROMOTE', 0], ['IDLEDEMOTE', 0]] : []
+  for (const [setting, v] of [['PERFBOOSTMODE', 2], ['PERFEPP', 0], ['PERFBOOSTPOL', 100], ['PROCTHROTTLEMIN', 100], ['PROCTHROTTLEMAX', 100],
                               ...idleSettings, ['CPMINCORES', 100]]) await set('SUB_PROCESSOR', setting, v)
   await set('SUB_SLEEP', 'STANDBYIDLE', 0)
   await set('SUB_SLEEP', 'HYBRIDSLEEP', 0)
@@ -4826,7 +4831,7 @@ const TWEAKS = {
     category: 'cpu',
     safetyTier: 1,
     gamerImpact: 'high',
-    apply: async (s, ps, cmd) => applyMaxPerfPlan({ vendor: 'amd', label: 'AMD', vendorSetting: { name: 'CPPCENABLED', value: 1 }, s, ps, cmd, idle: false }),
+    apply: async (s, ps, cmd) => applyMaxPerfPlan({ vendor: 'amd', label: 'AMD', s, ps, cmd, idle: false }),
     restore: async (s, _, cmd) => restoreMaxPerfPlan({ s, cmd })
   },
   'cpu-parking': {
