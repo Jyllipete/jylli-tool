@@ -325,4 +325,6 @@ Every button pressed (EN, FI, free), engines forced to fail, mode round trips, e
 - History (Advanced too) showed raw ids such as "Cs2": the word lookup read an empty `window.LANG`.
 - A switch that cannot be read on this PC is no longer shown; the running programs list says to leave unknown names alone.
 
-Still not checked: a real change applied on a real PC, a real beginner.
+Later the same day, on DESKTOP-2QHVPTT as administrator: a snappier desktop, the power mode and the address lookup were applied from the Simple pages, seen in Windows, and undone from Go back in time; registry, power mode and DNS matched the start afterwards (DNS back on automatic). Every page then scanned clean from source and in the built app.
+
+Still not checked: the Make my PC faster run, changes that need a restart or delete files, a real beginner ([[BEGINNER_TEST]]).
