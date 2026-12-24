@@ -212,6 +212,8 @@ contextBridge.exposeInMainWorld('api', {
   cpuzReadTimings:    ()            => ipcRenderer.invoke('cpuz-read-timings'),
   biosRamStress:      (dur)         => ipcRenderer.invoke('bios-ram-stress', dur),
   authStart:          ()            => ipcRenderer.invoke('auth-start'),
+  onAuthProgress:     (cb)          => on('auth-progress', cb),
+  gameRunning:        ()            => ipcRenderer.invoke('game-running'),
   authPoll:           (state)       => ipcRenderer.invoke('auth-poll', state),
   authCancel:         ()            => ipcRenderer.invoke('auth-cancel'),
   authVerify:         ()            => ipcRenderer.invoke('auth-verify'),

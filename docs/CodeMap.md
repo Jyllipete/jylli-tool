@@ -210,9 +210,14 @@ Keep it updated when files, IPC names, state files or preview flags change.
 
 - Support bundle (Settings > Privacy): `lib/support/bundle.js` (the only list of what it contains), `lib/privacy.js` `redact()`, `lib/support/activity.js` (`jt_activity.log`, the log pane kept), IPC `support2-*` in main.js, `auth.authorized` -> jylli-bot `POST /v2/support-bundle`, sheet `js/support/sheet.js` + `css/support.css` (`sb-`), LANG group `support2`; `docs/SUPPORT_EVIDENCE.md`; preview `/app?sb=ok|noticket|signedout|offline`
 
-### Discord gate "Keyring"
+### Discord gate "Machined lock"
 
-- Discord gate "Keyring" (the sign-in screen shown until a Discord session is verified): pure rules `js/gate/pure.js` (UMD: stages, ticks left, denied reasons, avatar index; `test/gate-pure.test.js`), view + sequential poll loop + window/language controls `js/gate/view.js` (`JylliGate.show({mode,onUnlock})`, called by `showLockScreen` in `js/boot-logic.js`), `css/gate.css` (prefix `gt-`), LANG files `js/lang/gate-{en,fi}.js` (group `gate`); auth itself unchanged in main.js (`auth-start|poll|verify`, `lib/auth.js`); preview `node tools/ui-preview/serve.js 5188` + `/app?lock=idle|browserfail|denied|notmember|offline|granted|granted-free[&lang=fi]` (scripted in `tools/ui-preview/fixtures.js`)
+- The sign-in screen shown until a Discord session is verified (`JylliGate.show({mode,onUnlock})`, called by `showLockScreen` in `js/boot-logic.js`). Evidence: `docs/GATE_EVIDENCE.md`
+- Pure rules `js/gate/pure.js` (UMD: states, which of the four steps is done / active / failed, start-failure and refusal reasons, ticks left; `test/gate-pure.test.js`); view, poll loop, window controls and the flat SVG fallback `js/gate/view.js`; 3D lock `js/gate/core.js` (`JylliGateCore`, uses `js/gl/kit.js` + `js/welcome/mark-data.js`, no app globals); sound `js/gate/score.js` (`js/audio/synth.js`, shares `settings.bootSound`); `css/gate.css` (prefix `gt-`); LANG `js/lang/gate-{en,fi}.js` (group `gate`)
+- Flat dial and no sound: no WebGL2, lost context, or a running game (IPC `game-running`). Reduced motion: still pictures
+- Main: `auth-start` returns `{ok:false, reason: blocked|offline|rate|server|cancelled}`; `auth-poll` returns `offline:true` when the bot is unreachable; event `auth-progress` `{state, step:'approved'}` the moment the browser returns (`lib/signin-loopback.js` `onClaim`), then the window is brought forward after 1.2 s (never while a game runs); `lib/auth.js`
+- Browser result page: `jylli-bot/authpage.js`; its lock is `jylli-bot/assets/signin-lock.js`, built from this repo by `node tools/signin-page/build.js` (kit + mark + core + `tools/signin-page/page.js`). Rebuild and commit it in jylli-bot after changing any of those. Preview there: `node tools/signin-preview.js`
+- Preview: `node tools/ui-preview/serve.js 5188` + `/app?lock=idle|browserfail|denied|notmember|offline|rate|server|blocked|lost|gone|cancelled|banned|error|update|granted|granted-free[&lang=fi]` (scripted in `tools/ui-preview/fixtures.js`)
 
 ## Release, README and docs
 

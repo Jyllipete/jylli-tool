@@ -1,110 +1,126 @@
-/* ═══ Discord gate "Keyring" (prefix gt-): the screen Jylli Tool shows until a Discord session is verified. js/gate/view.js builds it.
-   House style: quiet and exact. Hairlines, Segoe UI Variable, tokens only; no glow on text, cards or badges (the one accent shadow is on the primary action).
-   Only transform and opacity animate, except the one-off aperture at the end. Every duration scales with --motion-scale. ═══ */
-
-@property --gt-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+/* ═══ Discord gate "Machined lock" (prefix gt-): the screen Jylli Tool shows until a Discord session is verified. js/gate/view.js builds it,
+   js/gate/core.js draws the lock. Always a black stage, like the boot screen, on the same grid, so the lock and the boot instrument sit in
+   the same place; --gt-accent is the theme's dark accent. Words on the left, the lock on the right. Durations scale with --motion-scale. ═══ */
 
 #lock-screen.gt {
-  position: fixed; inset: 0; z-index: 99999; display: flex !important; flex-direction: column;
-  background: var(--j-layer); color: var(--j-t1); font-family: var(--font); overflow: hidden;
-  opacity: 0; transition: opacity calc(240ms * var(--motion-scale)) var(--ease-out);
+  --gt-accent: var(--c-accent);
+  --gt-t1: rgb(244 244 248); --gt-t2: rgb(244 244 248 / .72); --gt-t3: rgb(244 244 248 / .5); --gt-line: rgb(255 255 255 / .09);
+  --gt-bad: rgb(240 120 120); --gt-warn: rgb(232 178 92);
+  --gt-pad: clamp(28px, 5vw, 96px);
+  position: fixed; inset: 0; z-index: 99999; overflow: hidden;
+  display: grid; grid-template-columns: clamp(380px, 34vw, 520px) minmax(0, 1fr); grid-template-rows: 72px minmax(0, 1fr) auto;
+  column-gap: clamp(16px, 3vw, 64px); padding-left: var(--gt-pad);
+  background: rgb(5 5 8); color: var(--gt-t1); font-family: var(--font); color-scheme: dark; outline: none;
+  opacity: 0; transition: opacity calc(280ms * var(--motion-scale)) var(--ease-out);
 }
 #lock-screen.gt.gt-in { opacity: 1; }
+#lock-screen.gt.gt-out { opacity: 0; pointer-events: none; transition: opacity calc(460ms * var(--motion-scale)) var(--ease-out); }
 .gt [hidden] { display: none !important; }
+.gt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.gt-flat .gt-canvas { display: none; }
 
-/* top strip: drag area, language, window buttons */
-.gt-bar { flex: none; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 0 0 16px; -webkit-app-region: drag; user-select: none; }
+/* header: drag area, language, window buttons */
+.gt-bar { position: relative; z-index: 2; grid-column: 1 / -1; grid-row: 1; margin-left: calc(-1 * var(--gt-pad)); padding: 0 var(--gt-pad); padding-right: max(24px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))); display: flex; align-items: center; gap: 12px; -webkit-app-region: drag; user-select: none; }
 .gt-bar button { -webkit-app-region: no-drag; }
-.gt-bar-brand { display: flex; align-items: center; gap: 8px; font: 600 var(--fs-2)/1 var(--font); color: var(--j-t2); }
-.gt-mark-sm { width: 18px; height: 18px; flex: none; }
+.gt-bar-brand { display: flex; align-items: center; gap: 10px; font: 700 var(--fs-3)/1.2 var(--font); letter-spacing: -.01em; }
+.gt-mark-sm { width: 22px; height: 22px; flex: none; }
 .gt-bar-sp { flex: 1; }
-.gt-lang { display: flex; padding: 2px; gap: 2px; border: 1px solid var(--j-line-strong); border-radius: 8px; -webkit-app-region: no-drag; }
-.gt-lang-btn { height: 22px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--j-t2); font: 500 var(--fs-1)/1 var(--font-mono); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
-.gt-lang-btn:hover { background: var(--j-hover); color: var(--j-t1); }
-.gt-lang-btn.is-on { background: var(--j-raised); color: var(--j-t1); }
-.gt-win { height: 40px; margin-left: 4px; -webkit-app-region: no-drag; }
+.gt-lang { display: flex; padding: 2px; gap: 2px; border: 1px solid var(--gt-line); border-radius: 8px; -webkit-app-region: no-drag; }
+.gt-lang-btn { height: 22px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--gt-t3); font: 500 var(--fs-1)/1 var(--font-mono); cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast); }
+.gt-lang-btn:hover { color: var(--gt-t1); }
+.gt-lang-btn.is-on { background: rgb(255 255 255 / .1); color: var(--gt-t1); }
+.gt-win { height: 40px; -webkit-app-region: no-drag; }
 
-/* two columns: the promise, then the dial */
-.gt-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: 0 clamp(24px, 6vw, 96px) 28px; }
-.gt-copy { max-width: 440px; justify-self: end; display: flex; flex-direction: column; gap: 14px; animation: gt-rise calc(520ms * var(--motion-scale)) var(--ease-out) calc(80ms * var(--motion-scale)) both; }
-.gt-title { margin: 0; font: 600 clamp(28px, 3.4vw, 40px)/1.08 var(--font); letter-spacing: -.025em; color: var(--j-t1); }
-.gt-sub { margin: 0; max-width: 400px; font-size: var(--fs-3); line-height: 1.55; color: var(--j-t2); }
-.gt-values, .gt-trust { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.gt-values { margin-top: 6px; }
-.gt-values li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-3); color: var(--j-t1); }
-.gt-values i, .gt-values svg.j-ic { width: 18px; text-align: center; color: var(--c-accent-text, var(--c-accent)); }
-.gt-trust { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--j-line); }
-.gt-trust li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-2); line-height: 1.45; color: var(--j-t3); }
-.gt-trust i, .gt-trust svg.j-ic { width: 18px; text-align: center; }
-
-.gt-core { justify-self: start; width: min(480px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; animation: gt-rise calc(520ms * var(--motion-scale)) var(--ease-out) calc(200ms * var(--motion-scale)) both; }
+/* the words */
+.gt-copy { position: relative; z-index: 2; grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; justify-content: safe center; padding: 4px 4px 8px 0; scrollbar-width: none; }
+.gt-copy > * { flex: none; animation: gt-rise calc(600ms * var(--motion-scale)) var(--ease-out) both; }
+.gt-copy > :nth-child(2) { animation-delay: calc(60ms * var(--motion-scale)); }
+.gt-copy > :nth-child(3) { animation-delay: calc(120ms * var(--motion-scale)); }
+.gt-copy > :nth-child(4) { animation-delay: calc(180ms * var(--motion-scale)); }
+.gt-copy > :nth-child(n+5) { animation-delay: calc(240ms * var(--motion-scale)); }
 @keyframes gt-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.gt-eyebrow { font: 600 var(--fs-1)/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--gt-accent); }
+.gt-title { margin: 10px 0 0; font: 600 clamp(30px, 3.2vw, 46px)/1.08 var(--font); letter-spacing: -.028em; text-wrap: balance; }
+.gt-sub { margin: 12px 0 0; max-width: 440px; font-size: var(--fs-3); line-height: 1.55; color: var(--gt-t2); }
 
-/* the dial */
-.gt-dial { position: relative; width: min(320px, 46vh); aspect-ratio: 1; flex: none; }
-.gt-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.gt-halo { fill: none; stroke: var(--j-line); stroke-width: 1; opacity: .7; }
-.gt-tick { stroke: var(--j-t2); stroke-width: 1.2; stroke-linecap: round; opacity: .75; transition: opacity calc(200ms * var(--motion-scale)) var(--ease-out); }
-.gt-tick-major { stroke-width: 1.8; opacity: 1; }
+/* the four steps, one per ring */
+.gt-steps { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--gt-line); }
+.gt-steps li { display: flex; align-items: center; gap: 14px; min-height: 38px; border-bottom: 1px solid var(--gt-line); font-size: var(--fs-2); color: var(--gt-t3); transition: color calc(300ms * var(--motion-scale)) var(--ease-out); }
+.gt-steps i { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; border-top-color: transparent; transform: rotate(130deg); transition: transform calc(600ms * var(--motion-scale)) var(--ease-out), border-color calc(300ms * var(--motion-scale)); }
+.gt-steps li.is-live { color: var(--gt-t1); }
+.gt-steps li.is-live i { animation: gt-seek 1.6s ease-in-out infinite; }
+@keyframes gt-seek { 0%, 100% { transform: rotate(-70deg); } 50% { transform: rotate(70deg); } }
+.gt-steps li.is-on { color: var(--gt-t1); }
+.gt-steps li.is-on i { transform: none; border-color: var(--gt-accent); border-top-color: transparent; }
+.gt-steps li.is-bad { color: var(--gt-warn); }
+.gt-steps li.is-bad i { transform: rotate(40deg); border-color: var(--gt-warn); border-top-color: transparent; }
+
+.gt-status { margin-top: 18px; min-height: 22px; max-width: 440px; font: 600 var(--fs-3)/1.45 var(--font); }
+.gt-status.is-bad { color: var(--gt-bad); }
+.gt-substatus { min-height: 18px; margin-top: 3px; max-width: 440px; font-size: var(--fs-2); line-height: 1.45; color: var(--gt-t3); font-variant-numeric: tabular-nums; }
+.gt-substatus.is-warn { color: var(--gt-warn); }
+.gt-substatus.is-link { user-select: text; overflow-wrap: anywhere; max-height: 76px; overflow-y: auto; }   /* copy failed: the sign-in link to select by hand */
+.gt-actions { margin-top: 14px; min-height: 92px; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 10px; }
+.gt-actions .j-btn { min-height: 40px; justify-content: center; }
+.gt-actions .j-btn-secondary, .gt-actions .j-btn-ghost { border: 1px solid var(--gt-line); background: rgb(255 255 255 / .04); color: var(--gt-t1); }
+.gt-actions .j-btn-secondary:hover, .gt-actions .j-btn-ghost:hover { background: rgb(255 255 255 / .09); }
+#lock-screen .gt-actions .gt-cta { min-width: 220px; min-height: 46px; font-size: var(--fs-3); color: rgb(8 8 12); background: var(--gt-accent); border-color: transparent; box-shadow: 0 10px 30px -12px var(--gt-accent); transition: transform var(--dur-fast), box-shadow var(--dur-fast), filter var(--dur-fast); }
+#lock-screen .gt-actions .gt-cta:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 14px 34px -12px var(--gt-accent); }
+.gt-saved { flex-basis: 100%; font-size: var(--fs-1); line-height: 1.6; color: var(--gt-t3); }
+.gt .j-link { color: var(--gt-accent); }
+.gt button:focus-visible { outline: 2px solid var(--gt-accent); outline-offset: 2px; }
+
+.gt-trust { list-style: none; margin: 10px 0 0; padding: 14px 0 0; border-top: 1px solid var(--gt-line); display: flex; flex-direction: column; gap: 8px; }
+.gt-trust li { display: flex; gap: 12px; font-size: var(--fs-1); line-height: 1.5; color: var(--gt-t3); max-width: 440px; }
+.gt-trust i, .gt-trust svg.j-ic { width: 16px; flex: none; margin-top: 2px; text-align: center; }
+
+/* the lock's box; the flat dial stands in when there is no 3D */
+.gt-stage { position: relative; z-index: 1; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; pointer-events: none; }
+.gt-flat-dial { display: none; position: absolute; inset: 0; margin: auto; width: min(92%, 440px); height: 92%; }
+.gt-flat .gt-flat-dial { display: block; }
+.gt-tick { stroke: var(--gt-t2); stroke-width: 1.2; stroke-linecap: round; transition: opacity calc(200ms * var(--motion-scale)) var(--ease-out); }
+.gt-tick-major { stroke-width: 1.8; }
 .gt-tick.is-off { opacity: .16; }
-.gt-arc { fill: none; stroke: var(--j-line-strong); stroke-width: 3; stroke-linecap: round; transition: stroke calc(300ms * var(--motion-scale)) var(--ease-out); }
-.gt-arc.is-on { stroke: var(--c-accent); }
-.gt-arc.is-live { animation: gt-breathe 2.4s ease-in-out infinite; }
-#gt-arcs .gt-arc:nth-child(2) { transition-delay: calc(90ms * var(--motion-scale)); }
-#gt-arcs .gt-arc:nth-child(3) { transition-delay: calc(180ms * var(--motion-scale)); }
-#gt-arcs .gt-arc:nth-child(4) { transition-delay: calc(270ms * var(--motion-scale)); }
-@keyframes gt-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-.gt-core-ring { fill: none; stroke: var(--j-line-strong); stroke-width: 1; }
-.gt-mark { filter: brightness(2.1); transition: opacity calc(240ms * var(--motion-scale)) var(--ease-out); }
-:root[data-scheme="light"] .gt-mark { filter: none; }
-.gt-sweep { transform-origin: 160px 160px; animation: gt-sweep 14s linear infinite; opacity: 0; transition: opacity calc(400ms * var(--motion-scale)) var(--ease-out); }
-.gt-sweep-arc { fill: none; stroke: var(--c-accent); stroke-width: 2.4; stroke-linecap: round; }
-.gt[data-state="idle"] .gt-sweep, .gt[data-state="expired"] .gt-sweep, .gt[data-state="noSession"] .gt-sweep { opacity: .9; }
-@keyframes gt-sweep { to { transform: rotate(360deg); } }
+.gt-arc { fill: none; stroke: rgb(255 255 255 / .2); stroke-width: 8; transform-origin: 160px 160px; transform: rotate(110deg); transition: transform calc(700ms * var(--motion-scale)) var(--ease-out), stroke calc(300ms * var(--motion-scale)); }
+.gt-arc:nth-child(2) { transform: rotate(-80deg); } .gt-arc:nth-child(3) { transform: rotate(60deg); } .gt-arc:nth-child(4) { transform: rotate(-140deg); }
+.gt-arc.is-live { stroke: rgb(255 255 255 / .45); }
+.gt-arc.is-on { stroke: var(--gt-accent); transform: rotate(0); }
+.gt-arc.is-bad { stroke: var(--gt-warn); transform: rotate(18deg); }
+.gt-avatar { position: absolute; left: 50%; top: 50%; width: 76px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--gt-accent); box-shadow: 0 0 40px -6px var(--gt-accent); transform: translate(-50%, -50%) scale(.7); opacity: 0; transition: opacity calc(320ms * var(--motion-scale)) var(--ease-out), transform calc(460ms * var(--motion-scale)) var(--ease-out); }
+.gt-granted .gt-avatar { opacity: 1; transform: translate(-50%, -50%); }
+/* the logo file is drawn for a light-catching surface: brightened on the black stage, as on the browser page */
+.gt-flat-mark { filter: brightness(2.1); }
+.gt-granted .gt-flat-mark { opacity: 0; }
 
-.gt-count { position: absolute; left: 0; right: 0; bottom: 21%; font: 500 var(--fs-2)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--j-t3); }
-.gt-avatar { position: absolute; left: 50%; top: 50%; width: 31%; aspect-ratio: 1; margin: -15.5% 0 0 -15.5%; border-radius: 50%; border: 2px solid var(--c-accent); opacity: 0; transform: scale(.7); transition: opacity calc(320ms * var(--motion-scale)) var(--ease-out), transform calc(420ms * var(--motion-scale)) var(--ease-out); }
-.gt-granted .gt-avatar { opacity: 1; transform: none; }
-.gt-granted .gt-mark { opacity: 0; }
+/* footer: same height as the boot screen's, so the lock does not move at the handover */
+.gt-foot { position: relative; z-index: 2; grid-column: 1 / -1; grid-row: 3; margin-left: calc(-1 * var(--gt-pad)); display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px var(--gt-pad) 9px; border-top: 1px solid var(--gt-line); font: 400 var(--fs-1)/1.2 var(--font); color: var(--gt-t3); }
+.gt-mute { padding: 0; border: 0; background: none; color: var(--gt-t3); font: 500 var(--fs-1)/1.2 var(--font); cursor: pointer; }
+.gt-mute:hover { color: var(--gt-t1); }
+.gt-ver { font-family: var(--font-mono); }
 
-/* the four real stages under the dial */
-.gt-stages { list-style: none; margin: 18px 0 0; padding: 0; display: flex; gap: 6px 14px; justify-content: center; flex-wrap: wrap; white-space: nowrap; }
-.gt-stages li { display: flex; align-items: center; gap: 6px; font-size: var(--fs-1); color: var(--j-t3); transition: color calc(200ms * var(--motion-scale)); }
-.gt-stages i, .gt-stages svg.j-ic { width: 6px; height: 6px; border-radius: 50%; background: var(--j-line-strong); transition: background calc(200ms * var(--motion-scale)); }
-.gt-stages li.is-on { color: var(--j-t2); }
-.gt-stages li.is-on i, .gt-stages li.is-on svg.j-ic { background: var(--c-accent); }
-.gt-stages li.is-on svg.j-ic { width: 1.2em; height: 1.2em; }
-.gt-stages li.is-live { color: var(--j-t1); }
-
-.gt-status { margin-top: 14px; min-height: 22px; max-width: 360px; font: 500 var(--fs-3)/1.4 var(--font); color: var(--j-t1); }
-.gt-status.is-bad { color: var(--j-danger); }
-.gt-substatus { min-height: 18px; margin-top: 2px; max-width: 340px; font-size: var(--fs-2); line-height: 1.45; color: var(--j-t2); }
-.gt-substatus.is-link { user-select: text; overflow-wrap: anywhere; max-height: 96px; overflow-y: auto; }   /* copy failed: the sign-in link to select by hand */
-.gt-actions { margin-top: 14px; min-height: 84px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.gt-actions .j-btn { min-height: 34px; justify-content: center; min-width: 200px; }
-.gt-cta { min-height: 40px !important; box-shadow: 0 8px 24px -10px rgba(var(--c-accent-rgb), .6); }
-.gt-saved { margin-top: 4px; font-size: var(--fs-1); color: var(--j-t3); }
-.gt-ver { position: absolute; right: 16px; bottom: 10px; font: 400 var(--fs-1)/1 var(--font-mono); color: var(--j-t3); }
-
-/* success: the gate opens like an aperture from the dial centre onto the boot scan */
-#lock-screen.gt.gt-open {
-  -webkit-mask-image: radial-gradient(circle at var(--gt-cx) var(--gt-cy), transparent var(--gt-r), black calc(var(--gt-r) + 2px));
-          mask-image: radial-gradient(circle at var(--gt-cx) var(--gt-cy), transparent var(--gt-r), black calc(var(--gt-r) + 2px));
-  animation: gt-aperture calc(680ms * var(--motion-scale)) cubic-bezier(.55, .05, .2, 1) forwards;
-}
-@keyframes gt-aperture { from { --gt-r: 0px; } to { --gt-r: 150vmax; } }
-
-/* narrow window: stack */
+/* narrow window: the lock above, the words below; nothing is dropped */
 @media (max-width: 900px) {
-  .gt-stage { grid-template-columns: 1fr; align-content: center; justify-items: center; overflow-y: auto; }
-  .gt-copy { display: none; }
-  .gt-core { justify-self: center; }
+  #lock-screen.gt { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px minmax(150px, 36vh) minmax(0, 1fr) auto; padding: 0; }
+  .gt-bar, .gt-foot { margin-left: 0; }
+  .gt-stage { grid-column: 1; grid-row: 2; }
+  .gt-copy { grid-column: 1; grid-row: 3; justify-content: flex-start; width: min(480px, 100% - 40px); justify-self: center; }
+  .gt-foot { grid-row: 4; }
 }
-@media (max-height: 640px) { .gt-dial { width: min(260px, 42vh); } .gt-stages { margin-top: 12px; } }
-
+@media (max-height: 760px) {
+  #lock-screen.gt { grid-template-rows: 60px minmax(0, 1fr) auto; }
+  .gt-title { margin-top: 6px; font-size: 30px; }
+  .gt-sub { margin-top: 8px; }
+  .gt-steps { margin-top: 12px; }
+  .gt-steps li { min-height: 30px; }
+  .gt-status { margin-top: 10px; }
+  .gt-actions { margin-top: 10px; min-height: 80px; }
+  .gt-trust { margin-top: 4px; padding-top: 10px; }
+}
+@media (max-width: 900px) and (max-height: 760px) {
+  #lock-screen.gt { grid-template-rows: 52px minmax(120px, 28vh) minmax(0, 1fr) auto; }
+}
+body.motion-reduced .gt-copy > *, body.motion-reduced .gt-steps li.is-live i { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .gt-sweep, .gt-arc.is-live { animation: none; }
-  #lock-screen.gt.gt-open { -webkit-mask-image: none; mask-image: none; animation: gt-fade 150ms linear forwards; }
-  @keyframes gt-fade { to { opacity: 0; } }
+  .gt-copy > *, .gt-steps li.is-live i { animation: none; }
+  .gt-arc { transition: stroke 200ms linear; }
 }
-.gt.is-hidden .gt-sweep, .gt.is-hidden .gt-arc.is-live { animation-play-state: paused; }

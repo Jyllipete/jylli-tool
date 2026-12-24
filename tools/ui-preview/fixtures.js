@@ -41,15 +41,18 @@ const restorePoints = [
 ]
 
 /** @returns the fixture for an API call, or undefined for "unknown" */
-// Discord gate scenes (?lock=idle|waiting|browserfail|denied|notmember|offline|timeout|granted|granted-free|expired): authVerify says no, authStart/authPoll are scripted.
+// Discord gate scenes (?lock=idle|waiting|browserfail|denied|notmember|offline|rate|server|blocked|timeout|lost|gone|cancelled|banned|error|update|granted|granted-free|expired): authVerify says no, authStart/authPoll are scripted.
 let _lockPolls = 0
 function lockScene(name, args, ctx, premium) {
   const s = ctx.lock
   switch (name) {
     case 'authVerify': return s === 'saved' ? { ok: true, reason: 'ok', isPremium: premium } : { ok: false, reason: 'no_token' }
-    case 'authStart': _lockPolls = 0; return s === 'offline' ? { ok: false } : { ok: true, state: 'a'.repeat(48), url: 'https://discord.com/oauth2/authorize?preview=1', browserFailed: s === 'browserfail' }
+    case 'authStart': _lockPolls = 0; return ['offline', 'rate', 'server', 'blocked'].includes(s) ? { ok: false, reason: s } : { ok: true, state: 'a'.repeat(48), url: 'https://discord.com/oauth2/authorize?preview=1', browserFailed: s === 'browserfail' }
     case 'authPoll': {
       _lockPolls++
+      if (s === 'lost' && _lockPolls >= 2) return { status: 'pending', offline: true }
+      if (s === 'gone' && _lockPolls >= 3) return { status: 'expired' }
+      if (s === 'update' && _lockPolls >= 3) return { status: 'denied', reason: 'update' }
       if (s === 'denied' && _lockPolls >= 3) return { status: 'denied', reason: 'bad_entitlement' }
       if (s === 'notmember' && _lockPolls >= 3) return { status: 'denied', reason: 'not_in_guild' }
       if ((s === 'cancelled' || s === 'banned' || s === 'error') && _lockPolls >= 3) return { status: 'denied', reason: s }

@@ -108,9 +108,29 @@ test('refusal, cancel, a new attempt and logout all close the listener', async (
 test('no sign-in without the listener or with a bot that does not know the new flow', async () => {
   const t = setup()
   t.bot.start = () => ({ status: 200, json: { state: STATE, url: 'https://discord.com/x' } })
-  assert.strictEqual(await t.auth.start(), null)
+  assert.deepStrictEqual(await t.auth.start(), { failed: 'server' })
   assert.ok(t.listeners[0].closed())
   const broken = setup({ listen: async () => { throw new Error('EACCES') } })
-  await assert.rejects(broken.auth.start())
+  assert.deepStrictEqual(await broken.auth.start(), { failed: 'blocked' })
   assert.strictEqual(broken.sent.length, 0)
+})
+
+test('a start that fails says why', async () => {
+  const t = setup()
+  t.bot.start = () => ({ status: 429, json: { error: 'rate_limited' } })
+  assert.deepStrictEqual(await t.auth.start(), { failed: 'rate' })
+  t.bot.start = () => ({ status: 500, json: {} })
+  assert.deepStrictEqual(await t.auth.start(), { failed: 'server' })
+  const down = setup({ transport: { request: () => { const r = new EventEmitter(); r.write = () => {}; r.end = () => setImmediate(() => r.emit('error', Object.assign(new Error('x'), { code: 'ENOTFOUND' }))); return r } } })
+  assert.deepStrictEqual(await down.auth.start(), { failed: 'offline' })
+  assert.ok(down.listeners[0].closed())
+})
+
+test('the browser coming back is reported at once, and only once', async () => {
+  const t = setup(), seen = []
+  await t.auth.start({ onApproved: s => seen.push(s) })
+  const l = t.listeners[0]
+  await visit(l.port, doneQuery)
+  await visit(l.port, doneQuery).catch(() => {})
+  assert.deepStrictEqual(seen, [STATE])
 })

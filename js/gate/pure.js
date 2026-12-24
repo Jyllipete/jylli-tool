@@ -7,17 +7,33 @@
   const POLL_MS = 2000
   const STAGES = ['browser', 'approve', 'verify', 'unlocked']
 
-  const STATES = ['idle', 'expired', 'opening', 'waiting', 'browserFailed', 'denied', 'timeout', 'offline', 'checking', 'noSession', 'granted']
+  const STATES = ['idle', 'expired', 'opening', 'waiting', 'approved', 'browserFailed', 'denied', 'timeout', 'offline', 'rate', 'server', 'blocked', 'checking', 'noSession', 'granted']
+  // A sign-in that could not even start: auth-start's reason is the state of the same name, anything else is 'server'.
+  const START_FAILURES = ['offline', 'rate', 'server', 'blocked']
+  const startState = reason => (START_FAILURES.includes(reason) ? reason : 'server')
 
-  /** How many of the four stages are true in a state (0..4). Each arc of the middle ring fills when its stage is true. */
-  function stageOf(state, verifying) {
+  /**
+   * What each of the four rings (browser opened, approved, membership checked, unlocked) shows: `done` lists the steps that really
+   * happened, `active` is the one in progress and `failed` the one that stopped it (-1 = none).
+   */
+  function stepsOf(state, reason) {
+    const s = (done, active = -1, failed = -1) => ({ done, active, failed })
     switch (state) {
-      case 'opening': return 0
-      case 'browserFailed': return 0
-      case 'waiting': return verifying ? 3 : 2
-      case 'checking': return 3
-      case 'granted': return 4
-      default: return 0
+      case 'opening': return s([], 0)
+      case 'browserFailed': return s([], 0)
+      case 'waiting': return s([0], 1)
+      case 'approved': return s([0, 1, 2], 3)   // the bot checks the membership before it sends the browser back here
+      case 'granted': return s([0, 1, 2, 3])
+      case 'checking': return s([], 2)
+      case 'timeout': return s([0], -1, 1)
+      case 'offline': case 'rate': case 'server': case 'blocked': return s([], -1, 0)
+      case 'denied': {
+        const k = reasonKey(reason)
+        if (k === 'key') return s([0, 1, 2], -1, 3)
+        if (k === 'member' || k === 'banned' || k === 'error') return s([0, 1], -1, 2)
+        return s([0], -1, 1)   // cancelled, expired link, app too old
+      }
+      default: return s([])
     }
   }
 
@@ -31,6 +47,7 @@
   /** The server's reason for a refusal -> the LANG key suffix that explains it. Unknown reasons are the common case: not in the server. */
   function reasonKey(reason) {
     if (reason === 'bad_entitlement') return 'key'
+    if (reason === 'update') return 'update'
     if (reason === 'expired' || reason === 'state_expired' || reason === 'invalid_state') return 'expired'
     if (reason === 'cancelled') return 'cancelled'
     if (reason === 'banned') return 'banned'
@@ -64,8 +81,8 @@
     switch (state) {
       case 'idle': case 'expired': return 'link'
       case 'noSession': return 'link'
-      case 'timeout': case 'offline': return 'again'
-      case 'denied': { const k = reasonKey(reason); return k === 'member' ? 'join' : k === 'banned' ? null : 'again' }
+      case 'timeout': case 'offline': case 'rate': case 'server': case 'blocked': return 'again'
+      case 'denied': { const k = reasonKey(reason); return k === 'member' ? 'join' : k === 'banned' ? null : k === 'update' || k === 'key' ? 'update' : 'again' }
       case 'browserFailed': return 'reopen'
       default: return null
     }
@@ -77,7 +94,7 @@
     return /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENETUNREACH|timeout|network|fetch/i.test(s)
   }
 
-  const api = { WINDOW_MS, TICKS, POLL_MS, STAGES, STATES, stageOf, ticksLeft, reasonKey, avatarIndex, avatarUrl, welcomeLine, tierKey, primaryAction, isOffline }
+  const api = { WINDOW_MS, TICKS, POLL_MS, STAGES, STATES, startState, stepsOf, ticksLeft, reasonKey, avatarIndex, avatarUrl, welcomeLine, tierKey, primaryAction, isOffline }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else root.JylliGatePure = api
 })(typeof globalThis !== 'undefined' ? globalThis : this)

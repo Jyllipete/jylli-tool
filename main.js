@@ -1641,6 +1641,10 @@ function startHwProbe() {
   })
   return { at: Date.now(), done, listen(f) { seen.forEach(f); listeners.push(f) } }
 }
+/** Whether any known game is running right now (one process snapshot). Screens that draw in 3D or make sound ask before they do. */
+const anyGameRunning = () => processSnapshot(3000).then(snap => [...snap.exes].some(e => FvLoc.isGameExe(e) || GAME_DATABASE.some(g => g.genre && g.exe === e)))
+ipcMain.handle('game-running', () => anyGameRunning().catch(() => false))
+
 let _earlyProbe = null   // started beside the window, so the read is already under way while the sign-in is checked
 
 /** Fills only what the probe did not: the slower single reads, one per missing value. */
@@ -1898,7 +1902,7 @@ async function runSystemInfo() {
   try { onBattery = require('electron').powerMonitor.isOnBatteryPower?.() === true } catch {}
   if (prev) emitSpec({ cached: true, info: { ...prev.info, onBattery }, signature: prev.signature, savedAt: prev.savedAt })
   // The loading screen stays flat and silent while a game is running: no 3D taking frames from it, no sound over it.
-  processSnapshot(3000).then(snap => emitSpec({ game: [...snap.exes].some(e => FvLoc.isGameExe(e) || GAME_DATABASE.some(g => g.genre && g.exe === e)) })).catch(() => {})
+  anyGameRunning().then(game => emitSpec({ game })).catch(() => {})
   // A failed read never replaces something we already know (the old run could overwrite good data with 'Detecting…').
   const complete = live => {
     const info = prev ? SysMerge.merge(prev.info, live) : Object.assign({}, live)
@@ -8965,19 +8969,33 @@ function startTierRefresh() {
   }, 15 * 60 * 1000)
 }
 
+// The browser has come back with the approval: the sign-in screen is told at once, and the window returns to the front after the
+// browser has had a moment to show its own page. Never over a running game; if Windows refuses, the taskbar button flashes.
+function onSignInApproved(state) {
+  if (!mainWindow || mainWindow.isDestroyed()) return
+  mainWindow.webContents.send('auth-progress', { state, step: 'approved' })
+  setTimeout(async () => {
+    const win = mainWindow
+    if (!win || win.isDestroyed() || win.isFocused() || await anyGameRunning().catch(() => false)) return
+    if (win.isMinimized()) win.restore()
+    win.show(); win.moveTop(); win.focus()
+    if (!win.isFocused()) { win.flashFrame(true); win.once('focus', () => win.flashFrame(false)) }
+  }, 1200)
+}
+
 ipcMain.handle('auth-start', async () => {
   try {
     let lang = 'en'
     try { lang = loadSettings().language === 'fi' ? 'fi' : 'en' } catch {}   // the result page in the browser follows the app's language
-    const r = await auth.start({ lang })
-    if (!r) return { ok: false }
+    const r = await auth.start({ lang, onApproved: onSignInApproved })
+    if (r.failed) return { ok: false, reason: r.failed }
     let browserFailed = false
     try {
-      if (new URL(r.url).hostname !== 'discord.com') return { ok: false }
+      if (new URL(r.url).hostname !== 'discord.com') return { ok: false, reason: 'server' }
       await shell.openExternal(r.url)
     } catch { browserFailed = true }
     return { ok: true, state: r.state, url: r.url, browserFailed }
-  } catch (e) { return { ok: false, error: e.message } }
+  } catch (e) { return { ok: false, reason: 'server', error: e.message } }
 })
 
 ipcMain.handle('auth-poll', async (_, state) => {
@@ -8990,7 +9008,7 @@ ipcMain.handle('auth-poll', async (_, state) => {
       startTierRefresh()
     }
     return result
-  } catch (e) { return { status: 'pending' } }
+  } catch (e) { return { status: 'pending', offline: true } }   // could not ask: the screen says so and keeps trying
 })
 
 ipcMain.handle('auth-cancel', () => { if (auth) auth.cancelSignIn(); return { ok: true } })
