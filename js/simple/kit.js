@@ -10,6 +10,8 @@
   const btn = (act, label, o = {}) => `<button type="button" class="j-btn ${o.primary ? 'j-btn-primary' : ''} ${o.big ? 'sm-big' : ''}" data-act="${act}"${o.id != null ? ` data-id="${esc(o.id)}"` : ''}${o.off ? ' disabled' : ''}>${o.icon ? ic(o.icon) : ''}${esc(label)}</button>`
   const card = (title, text, actions, o = {}) => `<section class="sm-card ${o.cls || ''}"${o.tour ? ` data-tour="${o.tour}"` : ''}>${o.icon ? `<span class="sm-ic">${ic(o.icon)}</span>` : ''}<div class="sm-t"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${o.extra || ''}</div>${actions ? `<div class="sm-a">${actions}</div>` : ''}</section>`
   const size = bytes => (bytes >= 1024 ** 3 ? (bytes / 1024 ** 3).toFixed(1) + ' GB' : Math.max(1, Math.round(bytes / 1024 ** 2)) + ' MB')
+  /** The plain words for a key, or null when there are none and the engine's own name has to do. */
+  const plain = (key, vars) => { const L = typeof LANG !== 'undefined' ? LANG : root.LANG; return L.en.simple && key in L.en.simple ? T(key, vars) : null }
   const call = async fn => { try { return await fn() } catch (e) { return null } }
   const ask = async o => { try { await root.showConfirm(o); return true } catch (e) { return false } }
   /** Says what will happen before it happens. lines: plain strings. */
@@ -89,5 +91,5 @@
   const builder = (settings, page) => (root.JylliMode.isSimple(settings) && builders[page]) || null
 
   root.JylliSimple = { register, builder }
-  root.JylliSimpleKit = { T, esc, ic, btn, card, size, call, ask, askList, list, choice, tile, tiles, working, loading, failed, screen, said, failedToast, premium, premiumTag }
+  root.JylliSimpleKit = { T, plain, esc, ic, btn, card, size, call, ask, askList, list, choice, tile, tiles, working, loading, failed, screen, said, failedToast, premium, premiumTag }
 })(typeof window !== 'undefined' ? window : globalThis)

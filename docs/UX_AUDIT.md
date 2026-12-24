@@ -313,3 +313,16 @@ Twenty plain-words pages were added. Checked in the preview (made-up PC) in Engl
 Fixed while testing: the header crashed on the new pages; DNS stayed "Off" after turning it on; a goal with nothing left to do offered "Turn on"; "Something is stuck" read 0 % processor on the first look; technical safety-copy names, game advice and stutter findings were replaced with plain words.
 
 Still technical: names of single changes in "Go back in time" and in some "what will change" lists (they are the app's own switch names). Later the same day every new page was also opened and scanned as administrator, from source and in the packaged app (look only, no script errors). Not checked: any real change to this PC, a real beginner.
+
+## Full pass on the new pages (2026-12-24, preview only)
+
+Every button pressed (EN, FI, free), engines forced to fail, mode round trips, every screen read. Fixed:
+
+- "Quiet" for programs never showed as chosen when some program could not be quiet.
+- Go back in time froze when the change list failed to load; How did my game run called a failed read "no games".
+- With a game running, Windows and FiveM said to restart the PC instead of closing the game.
+- Technical names in the speed-up list, the "what will change" lists and Go back in time now read as plain words.
+- History (Advanced too) showed raw ids such as "Cs2": the word lookup read an empty `window.LANG`.
+- A switch that cannot be read on this PC is no longer shown; the running programs list says to leave unknown names alone.
+
+Still not checked: a real change applied on a real PC, a real beginner.

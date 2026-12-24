@@ -72,3 +72,20 @@ test('Simple mode text exists in both languages and names every sub-page', () =>
   for (const area of Object.values(AREAS)) for (const c of area.choices || []) assert.ok(LANG.en.simple['c_' + c.id] && LANG.en.simple['c_' + c.id + 'B'], c.id)
   for (const g of goals.GOALS) assert.ok(LANG.en.simple['c_' + g.id] && LANG.en.simple['c_' + g.id + 'B'], g.id)
 })
+
+test('every single switch and speed-up finding has plain words', () => {
+  const LANG = { en: {} }
+  new Function('LANG', read('js/lang/simple-en.js'))(LANG)
+  const AO = require('../lib/auto-opti/catalog')
+  for (const [id, e] of Object.entries(AO.CATALOG)) if (!id.startsWith('expert-')) assert.ok(LANG.en.simple['f_' + id], 'finding ' + id)
+  // switches Simple mode can list in a "what will change" question
+  for (const page of ['sm-cpu', 'sm-gpu', 'sm-power', 'sm-net']) {
+    const items = catalogs[page].ITEMS
+    assert.ok(items.length, page)
+    for (const i of items) {
+      if (i.lane === 'retired' || i.lane === 'tradeoffs' || /^dns-|^flush-dns|^winsock|^disable-ipv6/.test(i.id)) continue
+      assert.ok(LANG.en.simple['n_' + i.id], page + ' ' + i.id)
+    }
+  }
+  for (const id of FIVEM_IDS) assert.ok(LANG.en.simple['n_' + id], id)
+})

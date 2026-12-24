@@ -14,9 +14,15 @@
     return m.items.filter(i => safe.has(i.id))
   }
 
+  // Apps are named, so a person can see that none of them is theirs; settings and services are only counted.
+  function lines(items) {
+    const of = layers => items.filter(i => layers.includes(i.layer))
+    const ads = of(['ads', 'features']).length, quiet = of(['services', 'tasks']).length
+    return of(['apps']).map(i => nameOf(i.id)).concat(ads ? [T('extraAdsLine', { n: ads })] : [], quiet ? [T('extraQuietLine', { n: quiet })] : [])
+  }
   async function remove(ctx, items, title) {
     const ids = items.map(i => i.id)
-    if (!ids.length || !(await askList(title, T('extrasAsk'), ids.map(nameOf), T('removeGo'), 'eraser'))) return
+    if (!ids.length || !(await askList(title, T('extrasAsk'), lines(items), T('removeGo'), 'eraser'))) return
     ctx.work(T('working'), async () => {
       const out = await call(() => root.api.debloat2Run({ ids, deprovision: (ctx.S.data.prefs || {}).deprovision !== false, restorePoint: 'auto' }))
       if (!out || !out.ok) return failedToast(T(out && out.aborted ? 'boostNoSafety' : 'failedB'))

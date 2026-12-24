@@ -7,7 +7,7 @@
   const LOOKS = [['fast', 'performance'], ['balanced', 'balanced'], ['pretty', 'quality']]
   if (typeof document === 'undefined') { module.exports = { FIVEM_IDS, LOOKS }; return }
 
-  const { T, esc, btn, card, call, ask, askList, list, choice, working, loading, failed, screen, said, failedToast, premium, premiumTag } = root.JylliSimpleKit
+  const { T, plain, esc, btn, card, call, ask, askList, list, choice, working, loading, failed, screen, said, failedToast, premium, premiumTag } = root.JylliSimpleKit
   const locked = (title, text) => card(title, text, premiumTag(), { icon: 'lock' })
 
   // ── Game boost: on by itself, or for one game now ──
@@ -82,11 +82,11 @@
     acts: {
       async better(ctx) {
         const todo = better(ctx.S)
-        if (!todo.length || !(await askList(T('fivemGo'), T('recAsk'), todo.map(t => root.tG('fivem2', 'n_' + t.id)), T('runGo'), 'rocket'))) return
+        if (!todo.length || !(await askList(T('fivemGo'), T('recAsk'), todo.map(t => plain('n_' + t.id) || root.tG('fivem2', 'n_' + t.id)), T('runGo'), 'rocket'))) return
         ctx.work(T('working'), async () => {
-          let ok = true
-          for (const t of todo) { const r = await call(() => root.api.fivem2Apply({ id: t.id })); if (!r || !r.ok) ok = false }
-          said(ok)
+          let ok = true, playing = false
+          for (const t of todo) { const r = await call(() => root.api.fivem2Apply({ id: t.id })); if (!r || !r.ok) ok = false; if (r && r.error === 'game-running') playing = true }
+          playing ? failedToast(T('gameB')) : said(ok)
           await reread(ctx)
         })
       },
@@ -94,9 +94,9 @@
         const done = ctx.S.rows.filter(t => FIVEM_IDS.includes(t.id) && t.applied === true)
         if (!(await ask({ title: T('undo'), body: esc(T('offAsk')), okText: T('undo'), okStyle: 'warning', icon: 'rotate-left' }))) return
         ctx.work(T('working'), async () => {
-          let ok = true
-          for (const t of done) { const r = await call(() => root.api.fivem2Undo({ id: t.id })); if (!r || (!r.ok && r.error !== 'nothing')) ok = false }
-          said(ok, T('undoneT'))
+          let ok = true, playing = false
+          for (const t of done) { const r = await call(() => root.api.fivem2Undo({ id: t.id })); if (!r || (!r.ok && r.error !== 'nothing')) ok = false; if (r && r.error === 'game-running') playing = true }
+          playing ? failedToast(T('gameB')) : said(ok, T('undoneT'))
           await reread(ctx)
         })
       },
@@ -131,7 +131,8 @@
       if (S.failed) return failed(T('v_programs'))
       if (!S.data) return loading(T('looking'))
       const steps = S.data.apps.filter(a => a.canStep)
-      const now = !S.data.gametime.enabled ? 'off' : steps.length && steps.every(a => a.level === 'quiet') ? 'quiet' : 'calm'
+      // not every program can be Quiet, so the choice is read from what was picked, not from every program's level
+      const now = !S.data.gametime.enabled ? 'off' : steps.some(a => a.level === 'quiet') ? 'quiet' : 'calm'
       const row = k => choice({ id: k, title: T('lv_' + k), text: T('lv_' + k + 'B'), state: now === k ? 'on' : 'off', locked: k === 'quiet' && !premium(), onAct: 'level', onLabel: T('choose'), offAct: 'none', offLabel: T('chosen') })
       const names = steps.filter(a => a.running).map(a => root.JylliAppsPure ? root.JylliAppsPure.nameOf(a.id) : a.id)
       return working(S) + `<p class="sm-lead">${esc(T('programsLead'))}</p>` + ['off', 'calm', 'quiet'].map(row).join('') + (names.length ? card(T('programsNowT'), '', '', { icon: 'window-restore', extra: list(names) }) : '')
@@ -168,6 +169,7 @@
   const causeOf = advice => CAUSES.find(id => (advice || []).some(a => a.id === id))
   root.JylliSimple.register('sm-results', c => screen(c, 'sm-results', {
     html(S) {
+      if (S.failed) return failed(T('v_results'))
       if (S.sessions === undefined) return loading(T('looking'))
       let last
       if (!S.sessions || !S.sessions.length) last = card(T('runNoneT'), T('runNoneB'), '', { icon: 'chart-line', cls: 'sm-hero' })
@@ -182,9 +184,11 @@
       return working(S) + last + check
     },
     async load({ S, paint }) {
+      S.failed = false
       const [sessions, lat] = await Promise.all([call(() => root.api.listSessions()), premium() ? call(() => root.api.latency2Sessions()) : null])
       if (S.dead) return
-      S.sessions = sessions || []
+      if (!Array.isArray(sessions)) { S.failed = true; paint(); return }
+      S.sessions = sessions
       S.capture = !!(lat && lat.capture)
       if (S.sessions.length) { const r = await call(() => root.api.getSession(S.sessions[0].id)); S.advice = r && r.ok ? r.advice : [] }
       if (lat && lat.sessions && lat.sessions.length) { const r = await call(() => root.api.latency2Session({ id: lat.sessions[0].id })); S.found = r && r.ok && r.session.report ? (r.session.report.findings || []).filter(f => f.tone === 'bad' || f.tone === 'warn') : [] }

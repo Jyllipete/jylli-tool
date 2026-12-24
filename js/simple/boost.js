@@ -3,7 +3,7 @@
 // lowers it to Safe on a free account) and never sends a typed confirmation, so nothing that lowers Windows protection can run from here.
 ;(function (root) {
   if (typeof document === 'undefined') return
-  const { T, esc, btn, card, call, list, tiles, loading, screen, premium, premiumTag } = root.JylliSimpleKit
+  const { T, plain, esc, btn, card, call, list, tiles, loading, screen, premium, premiumTag } = root.JylliSimpleKit
 
   const AREAS = ['sm-windows', 'sm-cpu', 'sm-gpu', 'sm-power', 'sm-net']
   // Auto-Optimize module -> the plain heading its changes are listed under.
@@ -12,7 +12,7 @@
   const request = (scanId, useCase) => ({ scanId, useCase, intensity: 'max', expertOk: [] })
 
   const g = (k, v) => root.tG('autoOpti', k, v)
-  const title = f => g(f.titleKey, f.vars || {})
+  const title = f => plain('f_' + f.id, f.vars || {}) || g(f.titleKey, f.vars || {})
 
   // Kept outside the screen: a run goes on while the user looks elsewhere, and coming back shows where it is.
   const M = { state: 'start', paint: () => {} }

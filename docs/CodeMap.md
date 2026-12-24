@@ -69,7 +69,7 @@ Keep it updated when files, IPC names, state files or preview flags change.
 
 ### Simple / Advanced view
 
-- Simple / Advanced view: `js/mode.js` (the only place that says which mode and which pages Simple opens), setting `experienceMode`, `settingsSetMode` / `askAdvanced` in index.html, `VIEWS` = the sub-pages `sm-*` and which tabs each covers, Simple screens `js/simple/` (`kit.js` shared cards, `page.js` Home/Games/Clean/Fix, `boost.js` Make my PC faster over Auto-Optimize Maximum with empty `expertOk`, `areas.js` five Speed up pages, `play.js`, `extras.js`, `care.js`; a plain choice never names an expert, retired or protection-lowering switch, `test/simple.test.js`) + `css/simple.css`, LANG `js/lang/simple-{en,fi}.js` (group `simple`); tour keys `simple-<page>` and `advanced` (welcome); preview `/app?mode=simple|advanced`
+- Simple / Advanced view: `js/mode.js` (the only place that says which mode and which pages Simple opens), setting `experienceMode`, `settingsSetMode` / `askAdvanced` in index.html, `VIEWS` = the sub-pages `sm-*` and which tabs each covers, Simple screens `js/simple/` (`kit.js` shared cards, `page.js` Home/Games/Clean/Fix, `boost.js` Make my PC faster over Auto-Optimize Maximum with empty `expertOk`, `areas.js` five Speed up pages, `play.js`, `extras.js`, `care.js`; a plain choice never names an expert, retired or protection-lowering switch; switches and speed-up findings are shown by their plain names, LANG `n_<id>` / `f_<id>`, which `test/simple.test.js` requires) + `css/simple.css`, LANG `js/lang/simple-{en,fi}.js` (group `simple`); tour keys `simple-<page>` and `advanced` (welcome); preview `/app?mode=simple|advanced`
 
 ### Preflight state
 

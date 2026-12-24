@@ -4,10 +4,12 @@
 // restore. No expert, retired or protection-lowering switch may be listed here (test/simple.test.js).
 ;(function (root) {
   if (typeof document === 'undefined') return module.exports = data()
-  const { T, esc, btn, card, call, ask, askList, list, choice, working, loading, failed, screen, said, failedToast } = root.JylliSimpleKit
+  const { T, plain, esc, btn, card, call, ask, askList, list, choice, working, loading, failed, screen, said, failedToast } = root.JylliSimpleKit
   const { AREAS, stateOf, DONE } = data()
 
-  const nameOf = id => (root.tName && root.tName(id)) || (root._tweakMeta && root._tweakMeta[id] && root._tweakMeta[id].name) || id
+  const nameOf = id => plain('n_' + id) || (root.tName && root.tName(id)) || (root._tweakMeta && root._tweakMeta[id] && root._tweakMeta[id].name) || id
+  // Windows calls a screen it has no name for "Generic PnP Monitor"
+  const screenName = r => (r.monitor && !/generic/i.test(r.monitor) ? r.monitor : T('yourScreen'))
   const byId = (model, id) => model.items.find(i => i.id === id)
 
   /** The choices of one page: [{ id, ids }]. Windows uses the engine's own goals. */
@@ -51,7 +53,7 @@
         if (!(await askList(title, lead, lines, T(action === 'apply' ? 'runGo' : 'undo'), action === 'apply' ? 'rocket' : 'rotate-left'))) return
         ctx.work(T('working'), async () => {
           const r = await call(() => root.api[area.api + 'Run']({ ids, action }))
-          if (!r || !r.ok && !r.receipt) return failedToast(r && r.aborted ? T('boostNoSafety') : null)
+          if (!r || !r.ok && !r.receipt) return failedToast(r && r.error === 'game-running' ? T('gameB') : r && r.aborted ? T('boostNoSafety') : null)
           const rec = r.receipt
           said(!!r.ok && !(rec && rec.counts.failed), rec && rec.restartNeeded && rec.restartNeeded.length ? T('st_rebootB') : null)
           if (r.model) ctx.S.data = Object.assign({}, ctx.S.data, r)
@@ -64,8 +66,8 @@
           const rows = root.JylliGpuPure.displayRows((S.data.facts && S.data.facts.displays) || [])
           const q = S.ask ? card(T('seeT'), T('seeB', { to: S.ask.to, s: Math.max(0, Math.ceil((S.ask.deadline - Date.now()) / 1000)) }), btn('keep', T('seeKeep'), { primary: true, big: true }) + btn('revert', T('seeBack')), { icon: 'display', cls: 'sm-hero sm-ask' }) : ''
           return q + rows.filter(r => r.hzs.length > 1).map(r => r.below
-            ? card(T('screenSlowT', { name: r.monitor || r.device, hz: r.hz }), T('screenSlowB', { best: r.best }), btn('hz', T('screenGo', { best: r.best }), { id: r.device, primary: true, icon: 'display' }), { icon: 'display' })
-            : card(T('screenOkT', { name: r.monitor || r.device, hz: r.hz }), T('screenOkB'), '', { icon: 'circle-check' })).join('')
+            ? card(T('screenSlowT', { name: screenName(r), hz: r.hz }), T('screenSlowB', { best: r.best }), btn('hz', T('screenGo', { best: r.best }), { id: r.device, primary: true, icon: 'display' }), { icon: 'display' })
+            : card(T('screenOkT', { name: screenName(r), hz: r.hz }), T('screenOkB'), '', { icon: 'circle-check' })).join('')
         },
         power(S) {
           const f = S.data.facts, P = root.JylliPowerPlans
@@ -92,7 +94,8 @@
             ? card(T('recT', { n: rec.length }), T('recB'), btn('recommended', T('recGo'), { primary: true, big: true, icon: 'rocket' }), { icon: area.icon, cls: 'sm-hero' })
             : card(T('recDoneT'), T('recDoneB'), '', { icon: 'circle-check', cls: 'sm-hero sm-ok' })
           const admin = S.admin ? '' : card(T('adminT'), T('adminB'), btn('admin', T('adminGo'), { icon: 'lock' }), { icon: 'lock' })
-          const choices = choicesOf(area, m).map(ch => choice({ id: ch.id, title: T('c_' + ch.id), text: T('c_' + ch.id + 'B'), state: ch.state, locked: ch.locked, fixed: ch.fixed || (ch.state === 'on' && !ch.ids.some(id => (byId(m, id) || {}).status === 'on')) })).join('')
+          // a switch this PC cannot be read for has nothing to press, so it is not shown
+          const choices = choicesOf(area, m).filter(ch => ch.state !== 'unknown').map(ch => choice({ id: ch.id, title: T('c_' + ch.id), text: T('c_' + ch.id + 'B'), state: ch.state, locked: ch.locked, fixed: ch.fixed || (ch.state === 'on' && !ch.ids.some(id => (byId(m, id) || {}).status === 'on')) })).join('')
           return working(S) + admin + main + (area.extra ? extras[area.extra](S) : '') + choices
         },
         load,

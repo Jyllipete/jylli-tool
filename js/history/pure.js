@@ -117,7 +117,7 @@
     return {
       t: T,
       tweak: id => (typeof w.tName === 'function' && w.tName(id)) || null,
-      g: (group, key, vars) => { try { const L = w.LANG || LANG, has = (L[currentLang] && L[currentLang][group] && key in L[currentLang][group]) || (L.en[group] && key in L.en[group]); return has ? w.tG(group, key, vars) : null } catch (e) { return null } },
+      g: (group, key, vars) => { try { const L = typeof LANG !== 'undefined' ? LANG : w.LANG, has = (L[currentLang] && L[currentLang][group] && key in L[currentLang][group]) || (L.en[group] && key in L.en[group]); return has ? w.tG(group, key, vars) : null } catch (e) { return null } },
     }
   }
   /** A recorded change key ('gpu2:mpo', 'tweak:hpet', lib/games/env.js) as the name History would show. */

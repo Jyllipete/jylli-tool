@@ -3,7 +3,7 @@
 // go back in time (safety copies and the change journal). Protected programs are not listed, so they cannot be closed from here.
 ;(function (root) {
   if (typeof document === 'undefined') return
-  const { T, esc, btn, card, call, ask, list, working, loading, failed, screen, said, failedToast } = root.JylliSimpleKit
+  const { T, plain, esc, btn, card, call, ask, list, working, loading, failed, screen, said, failedToast } = root.JylliSimpleKit
   const rows = items => `<ul class="sm-rows">${items.join('')}</ul>`
   const row = (title, sub, action) => `<li><div><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${action || ''}</li>`
   const when = ts => new Date(ts).toLocaleString(root.currentLang === 'fi' ? 'fi-FI' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })
@@ -85,13 +85,19 @@
   }))
 
   // ── Go back in time ──
+  // A Windows switch is named by what it is for, as on the Windows page.
+  function plainName(e) {
+    if (!e.tweakId) return null
+    const goal = ((root.JylliWindowsGoals || {}).GOALS || []).find(g => g.members.flat().includes(e.tweakId))
+    return goal ? T('c_' + goal.id) : plain('n_' + e.tweakId)
+  }
   function changes(entries) {
     const H = root.JylliHistoryPure, helpers = H.pageHelpers(root)
     const out = []
     for (const session of H.group(entries)) for (const batch of session.batches) {
       const open = batch.entries.filter(e => H.canUndo(e))
       if (!open.length) continue
-      out.push({ id: batch.batchId || open[0].id, target: batch.batchId ? { batchId: batch.batchId } : { entryId: open[0].id }, ts: batch.ts, names: [...new Set(open.map(e => H.nameOf(e, helpers)))] })
+      out.push({ id: batch.batchId || open[0].id, target: batch.batchId ? { batchId: batch.batchId } : { entryId: open[0].id }, ts: batch.ts, names: [...new Set(open.map(e => plainName(e) || H.nameOf(e, helpers)))] })
     }
     return out.sort((a, b) => b.ts - a.ts).slice(0, 15)
   }
@@ -112,7 +118,7 @@
       S.failed = false
       const [j, r] = await Promise.all([call(() => root.api.journalList({ limit: 500 })), call(() => root.api.restore2Scan())])
       if (S.dead) return
-      S.changes = j ? changes(j) : null
+      S.changes = Array.isArray(j) ? changes(j) : null
       S.points = ((r && r.points) || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0))
       S.failed = !S.changes
       paint()
@@ -125,7 +131,7 @@
           const r = await call(() => root.api.journalUndo({ target: ch.target }))
           r && r.ok ? said(true, T('undoneT')) : failedToast(T('undoFailB'))
           const j = await call(() => root.api.journalList({ limit: 500 }))
-          if (j) ctx.S.changes = changes(j)
+          if (Array.isArray(j)) ctx.S.changes = changes(j)
         })
       },
       copy: ctx => ctx.work(T('safeWorking'), async () => {
