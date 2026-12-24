@@ -305,3 +305,11 @@ The expert rows are not reworked away: they are hidden in Simple and stay in Adv
 **Sixth pass.** All Simple screens and the sign-in screen were shot again in the preview. Fixed: Settings showed animation speed, build details and "applied tweaks" in Simple; two headings both said "Theme"; the tours text described the old behaviour; the planned virus warning on Home was missing.
 
 **Limit of this retest.** It is by screen, not a fresh Sam verdict for each of the 139 rows, and it was judged by the same person who built the changes. A real beginner has not tried the app. Actions that change the PC were never clicked for real.
+
+## Every tab in Simple (2026-12-24)
+
+Twenty plain-words pages were added. Checked in the preview (made-up PC) in English, Finnish and the free tier, with buttons pressed including run and undo, and every new page opened and scanned in the real app without administrator rights. No script errors.
+
+Fixed while testing: the header crashed on the new pages; DNS stayed "Off" after turning it on; a goal with nothing left to do offered "Turn on"; "Something is stuck" read 0 % processor on the first look; technical safety-copy names, game advice and stutter findings were replaced with plain words.
+
+Still technical: names of single changes in "Go back in time" and in some "what will change" lists (they are the app's own switch names). Later the same day every new page was also opened and scanned as administrator, from source and in the packaged app (look only, no script errors). Not checked: any real change to this PC, a real beginner.

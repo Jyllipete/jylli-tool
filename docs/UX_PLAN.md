@@ -14,7 +14,9 @@ Phase 2. Findings are in `UX_AUDIT.md` (IDs below point there). Nothing is built
 
 ## 2. How the two modes work
 
-**Simple (default for new users).** Sidebar: **Home · Games · Clean up · Fix a problem · Settings**. No tabs inside tabs.
+**Simple (default for new users).** Sidebar: **Home · Speed up · Games · Clean up · Fix a problem · Settings**. No tabs inside tabs.
+
+**Added 2026-12-24 after the first build:** every tab has a plain-words page, opened as a card with a Back button: Speed up (Make my PC faster, Windows, Processor and memory, Graphics card, Power, Internet), Games (Game boost, FiveM, Programs while you play, How did my game run?), Clean up (Remove extras, Clean by itself), Fix a problem (Something is stuck, My devices, BIOS, Go back in time). Each ends with "More options in Advanced". The page list is `VIEWS` in `js/mode.js`.
 
 - Each screen has one main button. Recommended choices are marked.
 - **Home:** one status sentence, one main button (today's Catch up, in plain words), **Undo my changes**, and **Safety copy**. No score in red on a new PC: the number moves into "Details".

@@ -22,6 +22,8 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 
 - Simple is the default for a new install; a profile that finished first launch before stays Advanced. This reverses, for Simple only, the 2026-12-08 decision to show every tab to everyone.
 - The view only changes what is shown (`settings.experienceMode`, rules in `js/mode.js`). It never writes another setting.
-- Simple has Home, Games, Clean up, Fix a problem and Settings (`js/simple/page.js`). No Premium pitch there.
+- Simple has Home, Speed up, Games, Clean up, Fix a problem and Settings (`js/simple/`). Every tab has a plain-words page there; single technical switches stay in Advanced, one click away.
+- "Make my PC faster" runs Auto-Optimize in Maximum mode (Safe on a free account) and never sends a typed confirmation, so Windows protection stays on.
+- A locked choice in Simple shows one quiet "Premium" label. No banners, no price. This replaces "no Premium pitch in Simple".
 - Discord sign-in stays required. Tours are offered once on Home and otherwise run from "Show me around".
 - Background: [[UX_AUDIT]], [[UX_PLAN]].

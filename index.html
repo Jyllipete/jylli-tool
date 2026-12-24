@@ -571,7 +571,13 @@
 <script src="js/pages/system-scheduler.js"></script>
 <script src="lib/fixes/catalog.js"></script>
 <script src="js/fixes/page.js"></script>
+<script src="js/simple/kit.js"></script>
 <script src="js/simple/page.js"></script>
+<script src="js/simple/boost.js"></script>
+<script src="js/simple/areas.js"></script>
+<script src="js/simple/play.js"></script>
+<script src="js/simple/extras.js"></script>
+<script src="js/simple/care.js"></script>
 <script src="js/pages/optimize-fixes.js"></script>
 <script src="js/pages/system-diagnostics.js"></script>
 <script src="js/pages/gaming-pulse.js"></script>
@@ -1101,7 +1107,7 @@ async function init(isPremium = false) {
   if (!settings.onboardingDone) window._bootFinished.then(() => setTimeout(() => JylliArrival.maybeStart(), 300))
 
   // After a restart: Auto-Optimize checks that its changes survived and shows what changed (js/auto-opti.js)
-  if (settings.onboardingDone && settings.aom_pending_verify) window._bootFinished.then(() => setTimeout(() => { try { JylliAutoOpti.welcomeBack() } catch (e) { api.startupTrace?.(`welcome back failed: ${e?.message}`) } }, 4000))
+  if (settings.onboardingDone && settings.aom_pending_verify && !JylliMode.isSimple(settings)) window._bootFinished.then(() => setTimeout(() => { try { JylliAutoOpti.welcomeBack() } catch (e) { api.startupTrace?.(`welcome back failed: ${e?.message}`) } }, 4000))
 
   // Existing installs: tours stay off until the user opts in. One toast offers them, once, when nothing else owns the screen.
   if (settings.onboardingDone && settings.toursEnabled === undefined) {
@@ -1382,8 +1388,11 @@ const _NAV_ORDER = [
 function showPage(page, tabId) {
   const leavingPage = currentPage
   // ROUTES: every legacy page id is a tab of a section (js/routes.js). Without an explicit tab, reopen the one last used in that section.
-  let route = JylliRoutes.resolve(page, tabId)
-  if (route && !tabId) {
+  // Simple mode's sub-pages (js/mode.js VIEWS) are not tabs. In Advanced mode they stand for their tab.
+  const view = JylliMode.view(page)
+  if (view && !JylliMode.isSimple(settings)) { const tab = view.tabs[0]; const t = tab && JylliRoutes.SECTIONS.flatMap(s => s.tabs).find(x => x.id === tab); showPage(t ? t.page : 'dashboard', tab); return }
+  let route = view ? { section: view.parent, tab: page, page } : JylliRoutes.resolve(page, tabId)
+  if (route && !view && !tabId) {
     const mem = (window._activeTab || {})[route.section]
     const mt = JylliRoutes.section(route.section).tabs.find(t => t.id === mem && (JylliRoutes.ALIASES[page] || t.page === page))
     if (mt) route = JylliRoutes.resolve(mt.page, mt.id)

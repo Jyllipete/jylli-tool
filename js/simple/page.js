@@ -18,45 +18,7 @@
     { key: 'input', fix: 'fix-usb-ghosting', icon: 'computer-mouse' },
   ]
   const UNDO_LIMIT = 8
-
-  const T = (k, v) => root.tG('simple', k, v)
-  const esc = s => root.escHtml(String(s == null ? '' : s))
-  const ic = name => root.JylliIcons.svg(name)
-  const btn = (act, label, o = {}) => `<button type="button" class="j-btn ${o.primary ? 'j-btn-primary' : ''} ${o.big ? 'sm-big' : ''}" data-act="${act}"${o.id != null ? ` data-id="${esc(o.id)}"` : ''}${o.off ? ' disabled' : ''}>${o.icon ? ic(o.icon) : ''}<span>${esc(label)}</span></button>`
-  const card = (title, text, actions, o = {}) => `<section class="sm-card ${o.cls || ''}"${o.tour ? ` data-tour="${o.tour}"` : ''}>${o.icon ? `<span class="sm-ic">${ic(o.icon)}</span>` : ''}<div class="sm-t"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${o.extra || ''}</div>${actions ? `<div class="sm-a">${actions}</div>` : ''}</section>`
-  const size = bytes => (bytes >= 1024 ** 3 ? (bytes / 1024 ** 3).toFixed(1) + ' GB' : Math.max(1, Math.round(bytes / 1024 ** 2)) + ' MB')
-  const call = async fn => { try { return await fn() } catch (e) { return null } }
-  const ask = async o => { try { await root.showConfirm(o); return true } catch (e) { return false } }
-  /** Says what will happen before it happens. lines: plain strings. */
-  const askList = (title, lead, lines, okText, icon) => ask({ title, body: `<p>${esc(lead)}</p>${lines.length ? `<ul class="sm-list">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`, okText, okStyle: 'warning', icon })
-
-  /** The frame every screen shares: state, one delegated click handler, repaint, clean-up. */
-  function screen(c, page, view) {
-    const el = document.createElement('div')
-    el.className = 'jk jsm'
-    c.appendChild(el)
-    const S = { busy: null, dead: false, offs: [] }
-    const paint = () => { if (!S.dead) el.innerHTML = view.html(S) }
-    // one change at a time; the pressed screen says it is working
-    const work = async (label, fn) => {
-      if (S.busy) return
-      S.busy = label; paint()
-      try { await fn() } finally { S.busy = null; paint() }
-    }
-    el.addEventListener('click', e => {
-      const b = e.target.closest('[data-act]')
-      if (!b || b.disabled || S.busy) return
-      const fn = view.acts[b.dataset.act]
-      if (fn) fn({ S, paint, work, id: b.dataset.id, el })
-    })
-    root.registerPageCleanup(page, () => { S.dead = true; S.offs.forEach(f => call(f)) })
-    paint()
-    if (view.load) view.load({ S, paint, work, el })
-    return S
-  }
-
-  const working = S => (S.busy ? `<div class="sm-working" role="status">${ic('arrows-rotate')}<span>${esc(S.busy)}</span></div>` : '')
-  const loading = text => `<div class="sm-working" role="status">${ic('arrows-rotate')}<span>${esc(text)}</span></div>`
+  const { T, esc, ic, btn, card, size, call, ask, askList, working, loading, screen, tiles } = root.JylliSimpleKit
 
   // ── Home ──
   function home(c) {
@@ -87,9 +49,12 @@
         if (!S.snap) return loading(T('looking'))
         const all = steps(S), can = all.filter(s => !s.block), admin = all.some(s => s.block === 'admin'), game = all.some(s => s.block === 'game')
         const checked = !!S.snap.facts.diag
+        // Until the whole-PC speed-up has been run once, it is the main thing Home offers.
+        const boosted = !!(root.settings && root.settings.aom_last_run)
+        const boostCard = game ? '' : card(T('boostT'), T('boostB'), btn('open', T('boostGo'), { id: 'sm-boost', primary: !boosted, big: !boosted, icon: 'rocket' }), { icon: 'rocket', cls: boosted ? '' : 'sm-hero', tour: 'sm-boost' })
         let main
         if (game) main = card(T('gameT'), T('gameB'), '', { icon: 'gamepad', cls: 'sm-hero' })
-        else if (can.length) main = card(T('todoT', { n: can.length }), T('todoB'), btn('run', T('todoGo'), { primary: true, big: true, icon: 'play' }), { icon: 'stethoscope', cls: 'sm-hero', tour: 'sm-main', extra: `<ul class="sm-list">${can.map(s => `<li>${esc(stepText(s))}</li>`).join('')}</ul>` })
+        else if (can.length) main = card(T('todoT', { n: can.length }), T('todoB'), btn('run', T('todoGo'), { primary: boosted, big: boosted, icon: 'play' }), { icon: 'stethoscope', cls: 'sm-hero', tour: 'sm-main', extra: `<ul class="sm-list">${can.map(s => `<li>${esc(stepText(s))}</li>`).join('')}</ul>` })
         else if (!checked) main = card(T('newT'), T('newB'), btn('check', T('checkGo'), { primary: true, big: true, icon: 'stethoscope' }), { icon: 'stethoscope', cls: 'sm-hero', tour: 'sm-main' })
         else main = card(T('okT'), T('okB'), btn('check', T('checkAgain'), { icon: 'stethoscope' }), { icon: 'circle-check', cls: 'sm-hero sm-ok', tour: 'sm-main' })
         const serious = S.check && S.check.serious
@@ -102,7 +67,7 @@
         const undoCard = card(T('undoT'), active ? T('undoOn', { n: active }) : T('undoNone'), active ? btn('toggle-undo', S.showUndo ? T('close') : T('undoShow'), { icon: 'rotate-left' }) : '', { icon: 'rotate-left', tour: 'sm-undo', extra: active ? undoList : '' })
         const safety = card(T('safeT'), T('safeB'), btn('safe', T('safeGo'), { icon: 'shield-halved' }), { icon: 'shield-halved', tour: 'sm-safety' })
         const virusCard = S.virusOff ? card(T('virusT'), T('virusB'), btn('virus', T('virusGo'), { primary: true, icon: 'shield-halved' }), { icon: 'triangle-exclamation' }) : ''
-        return working(S) + virusCard + main + checkCard + adminCard + safety + undoCard
+        return working(S) + virusCard + (boosted ? main + checkCard + boostCard : boostCard + main + checkCard) + adminCard + safety + undoCard
       },
       load,
       acts: {
@@ -176,12 +141,13 @@
       html(S) {
         if (S.failed) return card(T('gamesFailT'), T('failedB'), btn('reload', T('retry'), { primary: true }), { icon: 'triangle-exclamation' })
         if (!S.games) return loading(T('gamesLooking'))
-        if (!S.games.length) return card(T('gamesNoneT'), T('gamesNoneB'), btn('reload', T('retry')), { icon: 'gamepad' })
+        const more = tiles(['sm-gameboost', ...(S.games.some(g => g.id === 'fivem') ? ['sm-fivem'] : []), 'sm-programs', 'sm-results'])
+        if (!S.games.length) return card(T('gamesNoneT'), T('gamesNoneB'), btn('reload', T('retry')), { icon: 'gamepad' }) + more
         const premium = !!root.settings.isPremium
         return working(S) + `<p class="sm-lead">${esc(T('gamesLead'))}</p><div class="sm-grid" data-tour="sm-games">${S.games.map(g => {
           const todo = premium && g.model.recIds.length, last = S.last && S.last.gameId === g.id ? S.last : null
           return `<article class="sm-game"><div class="sm-cover" data-cover="${esc(g.id)}">${ic('gamepad')}</div><h3>${esc(g.name)}</h3><div class="sm-a">${btn('play', T('play'), { id: g.id, icon: 'play', primary: true })}${todo ? btn('better', T('better'), { id: g.id, icon: 'rocket' }) : ''}${last ? btn('undo', T('undo'), { id: g.id, icon: 'rotate-left' }) : ''}</div></article>`
-        }).join('')}</div>`
+        }).join('')}</div>` + more
       },
       load,
       acts: {
@@ -244,7 +210,7 @@
             ? card(T('startSomeT', { n: list.length }), T('startSomeB'), btn('stop', T('startGo'), { icon: 'power-off' }) + undo, { icon: 'power-off', tour: 'sm-startup', extra: `<ul class="sm-list">${list.map(e => `<li>${esc(e.name)}</li>`).join('')}</ul>` })
             : card(T('startNoneT'), T('startNoneB'), undo, { icon: 'circle-check', tour: 'sm-startup' })
         }
-        return working(S) + files + start
+        return working(S) + files + start + tiles(['sm-extras', 'sm-auto'])
       },
       load,
       acts: {
@@ -290,7 +256,7 @@
         return working(S) + `<p class="sm-lead">${esc(T('fixLead'))}</p><div class="sm-grid sm-symptoms" data-tour="sm-symptoms">${SYMPTOMS.map(s => {
           const state = S.done[s.key]
           return `<button type="button" class="sm-symptom" data-act="fix" data-id="${s.key}">${ic(s.icon)}<b>${esc(T('sy_' + s.key))}</b>${state ? `<span class="sm-state">${esc(T(state))}</span>` : ''}</button>`
-        }).join('')}</div>` + card(T('otherT'), T('otherB'), btn('check', T('checkGo'), { icon: 'stethoscope' }), { icon: 'circle-question' })
+        }).join('')}</div>` + tiles(['sm-stuck', 'sm-devices', 'sm-bios', 'sm-back']) + card(T('otherT'), T('otherB'), btn('check', T('checkGo'), { icon: 'stethoscope' }), { icon: 'circle-question' })
       },
       acts: {
         async fix(ctx) {
@@ -313,9 +279,7 @@
     screen(c, 'fixes', view)
   }
 
-  const BUILDERS = { dashboard: home, 'game-opti': games, cleanup: clean, fixes: fix }
-  // The Simple builder for a page, or null when the normal one applies (Advanced mode, or a page Simple mode shows as it is).
-  const builder = (settings, page) => (root.JylliMode.isSimple(settings) && BUILDERS[page]) || null
-
-  root.JylliSimple = { builder, SYMPTOMS }
+  const R = root.JylliSimple
+  R.register('dashboard', home); R.register('game-opti', games); R.register('cleanup', clean); R.register('fixes', fix)
+  R.SYMPTOMS = SYMPTOMS
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -85,7 +85,7 @@
     const head = document.getElementById('j-head')
     if (!head) return
     const s = R.section(route.section)
-    const single = s.tabs.length === 1
+    const single = !s || s.tabs.length === 1   // Simple mode's own "Speed up" has no section of tabs
     const tabs = single ? '' : root.ui.tabs(visibleTabs(s, route.tab).map(t => ({ id: t.id, label: tabLabel(t.id), pro: t.premium && !settings.isPremium && tG('premium', 'badge') })), route.tab, "Shell.tab('{id}')")
     const rp = route.section === 'home' ? root.ui.button({ label: tUI('createRp'), icon: 'shield-halved', variant: 'secondary', size: 'sm', id: 'create-rp-btn', onclick: 'quickCreateRP()' }) : ''
     const help = root.ui.button({ label: tG('tour', 'help'), icon: 'circle-question', variant: 'ghost', size: 'sm', id: 'tour-help-btn', title: tG('tour', 'help') + ' (F1)', onclick: 'JylliTour.replay()' })
@@ -93,6 +93,14 @@
     const item = root.JylliMode.isSimple(settings) && root.JylliMode.simpleItem(route.page)
     const crumb = document.getElementById('j-crumb')
     if (item) {
+      const sub = root.JylliMode.view(route.page)
+      if (sub && !sub.hub) {
+        const title = tG('simple', 'v_' + route.page.slice(3))
+        const back = root.ui.button({ label: tG('simple', 'back'), icon: 'arrow-left', variant: 'ghost', size: 'sm', id: 'sm-back-btn', onclick: `showPage('${item.page}')` })
+        head.innerHTML = String(root.ui.section({ title, sub: tG('simple', 's_' + route.page.slice(3)), actions: back, tabs: '' }))
+        if (crumb) crumb.innerHTML = String(html`<span>${simpleLabel(item)}</span><span>/</span><b>${title}</b>`)
+        return
+      }
       head.innerHTML = String(root.ui.section({ title: simpleLabel(item), sub: tG('simple', 'sub_' + item.id), actions: help, tabs: '' }))
       if (crumb) crumb.innerHTML = String(html`<b>${simpleLabel(item)}</b>`)
       return

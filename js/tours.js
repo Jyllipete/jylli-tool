@@ -10,9 +10,14 @@
     'simple-dashboard': { v: 1, stops: [
       T('sm-main', ['Your check-up page', 'The sentence here tells you if anything needs you.'], ['Koneesi tarkistussivu', 'Tämä lause kertoo, tarvitaanko sinua.']),
       T('sm-main', ['It only looks', 'Check my PC reads your PC and changes nothing. Try it, or press Next.'], ['Se vain katsoo', 'Tarkista koneeni lukee koneen eikä muuta mitään. Kokeile tai paina Seuraava.']),
+      T('sm-boost', ['More speed', 'This lists what would make your PC faster. Nothing changes until you say yes.'], ['Lisää nopeutta', 'Tämä listaa, mikä nopeuttaisi konettasi. Mitään ei muuteta ennen kuin hyväksyt.']),
       T('sm-safety', ['A way back first', 'Keep a safety copy before changes, so you can return to today.'], ['Ensin paluutie', 'Tee varmuuskopio ennen muutoksia, niin voit palata tähän päivään.']),
       T('sm-undo', ['Changed your mind?', 'Undo puts things back the way they were.'], ['Muutitko mielesi?', 'Kumoa palauttaa asiat ennalleen.']),
       { sel: '.md-switch', en: { t: 'Want every switch?', b: 'Advanced shows them all. You can always come back to Simple.' }, fi: { t: 'Haluatko kaikki säädöt?', b: 'Laaja näyttää ne kaikki. Voit aina palata Helppoon.' } },
+    ] },
+    'simple-sm-speed': { v: 1, stops: [
+      T('sm-boost', ['Start here', 'One button for the whole PC. You see the list before anything changes.'], ['Aloita tästä', 'Yksi nappi koko koneelle. Näet listan ennen kuin mitään muuttuu.']),
+      T('sm-areas', ['One part at a time', 'Each of these has its own recommended settings.'], ['Osa kerrallaan', 'Jokaisella näistä on omat suositellut asetukset.']),
     ] },
     'simple-game-opti': { v: 1, stops: [
       T('sm-games', ['Your games', 'These are the games found on this PC. Play starts one.'], ['Pelisi', 'Tältä koneelta löytyneet pelit. Pelaa käynnistää pelin.']),

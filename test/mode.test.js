@@ -12,7 +12,7 @@ test('a new profile starts Simple, one that finished first launch keeps the full
 })
 
 test('every Simple page is a real page, and only Simple mode holds pages back', () => {
-  for (const x of M.SIMPLE) assert.ok(R.resolve(x.page), x.page)
+  for (const x of M.SIMPLE) assert.ok(M.VIEWS[x.page] || R.resolve(x.page), x.page)
   for (const s of R.SECTIONS) for (const t of s.tabs) {
     assert.equal(M.blocks({ experienceMode: 'advanced' }, t.page), false, t.page)
     assert.equal(M.blocks({ experienceMode: 'simple' }, t.page), !M.simpleItem(t.page), t.page)
