@@ -17,9 +17,15 @@ test('signature is stable and ignores volatile + driver changes', () => {
 })
 test('diff reports real changes only', () => {
   assert.deepStrictEqual(F.diff(A, { ...A, isAdmin: false }), [])
-  const d = F.diff(A, { ...A, ramGB: 64, gpuDriver: '556.0' })
+  const d = F.diff({ ...A, specV: F.SPEC_V }, { ...A, ramGB: 64, gpuDriver: '556.0' })
   assert.deepStrictEqual(d.map(x => x.key).sort(), ['gpuDriver', 'ramGB'])
   assert.strictEqual(d.find(x => x.key === 'ramGB').after, 64)
+})
+test('a value that is only read correctly now is not a change to the PC', () => {
+  const old = { ...A, ramGB: 31 }, now = { ...A, ramGB: 32, ramUsableGB: 31 }
+  assert.deepStrictEqual(F.diff(old, now), [])
+  assert.strictEqual(F.signature(now), F.signature(old), 'same PC, same mark')
+  assert.deepStrictEqual(F.diff({ ...now, specV: F.SPEC_V }, { ...now, ramGB: 64 }).map(x => x.key), ['ramGB'])
 })
 test('diff never treats a failed read as a change', () => {
   assert.deepStrictEqual(F.diff(A, { ...A, gpu: '', vramMB: 0 }), [])

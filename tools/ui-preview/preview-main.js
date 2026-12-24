@@ -449,9 +449,10 @@ async function appReady(win, timeoutMs = 20000) {
 
 // Boot scan: shoot the loading screen at fixed moments of the scene, then the handoff to Home.
 async function bootShots(win, dir, logs, report, ctx) {
+  await win.webContents.executeJavaScript(ctx.bt === 'nogl' ? 'HTMLCanvasElement.prototype.getContext = () => null; void 0' : 'window.__bootAllowSlow = true; void 0').catch(() => {})
   const js = c => win.webContents.executeJavaScript(c).catch(() => null)
   if (SCHEME !== 'dark') await js(`JylliTheme.applyScheme(${JSON.stringify(SCHEME)})`)
-  const marks = ctx.bt === 'slow' ? [1200, 3200, 9000, 16000] : ctx.bt === 'returning' || ctx.bt === 'changed' ? [500, 1300, 2600, 3600] : [900, 2400, 4600, 6600]
+  const marks = ctx.bt === 'slow' ? [1200, 3200, 9000, 16000] : ['returning', 'changed', 'game'].includes(ctx.bt) ? [250, 750, 1500, 2200] : [900, 2400, 4300, 5900]
   let at = 0
   for (const [i, m] of marks.entries()) {
     await sleep(Math.max(0, m - at)); at = m

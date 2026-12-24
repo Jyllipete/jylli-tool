@@ -2,7 +2,7 @@
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.fi.boot = {
   tagScanning: 'Tutkitaan konettasi',
-  tagRemembered: 'Tervetuloa takaisin — tarkistetaan, ettei mikään muuttunut',
+  tagRemembered: 'Tarkistetaan, ettei mikään muuttunut',
   tagDone: 'Tietokoneesi tunnistettu',
   trust: 'Vain lukeva tarkistus. Mitään ei muuteta tietokoneellasi.',
   lblDisplay: 'Näyttö',
@@ -14,6 +14,11 @@ LANG.fi.boot = {
   verified: 'vahvistettu',
   unavailable: 'Ei saatavilla, ohitettu',
   slow: 'Tutkitaan vielä: {what}. Voit jatkaa.',
+  hScanning: 'Luetaan konettasi',
+  hWelcome: 'Tervetuloa takaisin',
+  changed: 'Jokin muuttui',
+  soundOn: 'Äänet päällä',
+  soundOff: 'Äänet pois',
   continueNow: 'Jatka',
   threads: '{n} säiettä',
   driver: 'Ajuri {v}',

@@ -3,7 +3,7 @@ globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.en.boot = {
   // headline states
   tagScanning: 'Looking at your computer',
-  tagRemembered: 'Welcome back — checking nothing changed',
+  tagRemembered: 'Checking nothing changed',
   tagDone: 'Your PC, identified',
   trust: 'Read-only scan. Nothing on your PC is changed.',
   // row labels (CPU / RAM / GPU / VRAM keep their names)
@@ -17,6 +17,11 @@ LANG.en.boot = {
   verified: 'verified',
   unavailable: 'Unavailable, skipped',
   slow: 'Still looking at {what}. You can carry on.',
+  hScanning: 'Reading your PC',
+  hWelcome: 'Welcome back',
+  changed: 'Something changed',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
   continueNow: 'Carry on',
   // row detail pieces
   threads: '{n} threads',

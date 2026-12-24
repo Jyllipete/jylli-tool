@@ -35,6 +35,7 @@
     colorScheme: v => root.settingsSetScheme(v),
     motionMode: v => root.settingsSetMotionMode(v),
     uiSounds: v => root.settingsToggleUiSounds(v),
+    bootSound: v => { settings.bootSound = !!v; return save() },
     toursEnabled: v => root.settingsToggleTours(v),
     silentModeEnabled: v => root.settingsToggleSilentMode(v),
     lowResourceMode: v => root.settingsToggleLowResourceMode(v),
@@ -196,7 +197,7 @@
       sound: h => {
         const actions = block('tours-actions', () => `${V.actionRow(ctx, { id: 'tours-reset', title: G('tour', 'reset'), control: V.button(ctx, { act: 'tours-reset', text: G('tour', 'reset'), icon: 'rotate' }) })}${V.actionRow(ctx, { id: 'welcome', title: G('tour', 'welcomeAgain'), desc: G('tour', 'welcomeAgainSub'), control: V.button(ctx, { act: 'welcome', text: G('tour', 'welcomeAgain'), icon: 'door-open' }) })}`, h)
         const tours = rows(['toursEnabled'], h).concat(actions ? [actions] : [])
-        return V.group(rows(['uiSounds'], h)) + V.group(tours, ' data-tour="settings-tours"')
+        return V.group(rows(['uiSounds', 'bootSound'], h)) + V.group(tours, ' data-tour="settings-tours"')
       },
       gaming: h => {
         const list = rows(['silentModeEnabled', 'lowResourceMode', 'thermalGuardEnabled', 'ariaEnabled', 'ariaFpsHudEnabled'], h)

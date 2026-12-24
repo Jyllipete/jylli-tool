@@ -1279,6 +1279,7 @@ app.whenReady().then(async () => {
     if (loadSettings().gameWatcherEnabled) gameAutoSvc().startWatcher().catch(() => {})
     await step(() => competeFromArgv(process.argv))
   }, 4000)
+  if (IS_WIN && !START_IN_TRAY) _earlyProbe = startHwProbe()   // under way before the window: the boot screen shows these reads
   if (START_IN_TRAY) {
     // Started by the Windows logon task with --tray: no window and no page until the tray icon is used. The main process keeps everything that
     // is not about the window running (Game Watcher, Auto-Pulse, Update Guard, Game Shield, the tray menu); it only needs the account state,
@@ -1617,13 +1618,72 @@ function saveSettings(data) {
 }
 
 // ─── System Info Detection ────────────────────────────────────────────────────
-function emitSpecProgress(label, detail = '', extra = null) {
-  startupTrace(`emitSpecProgress: "${label}" / "${detail}"`)
-  const st = [[/^CPU detected/, 'cpu'], [/^RAM detected/, 'ram'], [/^GPU detected/, 'gpu'], [/^Storage detected/, 'disk'], [/^Network detected/, 'net'], [/^Done/, 'board']].find(([rx]) => rx.test(label))
-  mainWindow?.webContents.send('spec-progress', { label, detail, ...(st ? { stage: st[1], done: true } : {}), ...(extra || {}) })
+// Boot scan: one read-only PowerShell (lib/sysinfo/probe.js) reports each part as it reads it, and every report goes straight to the
+// loading screen. Network, Wi-Fi and similar facts follow afterwards and never hold the screen.
+const HwProbe = require('./lib/sysinfo/probe')
+function emitSpec(event) { mainWindow?.webContents.send('spec-progress', event) }
+function emitSpecPart(part, data) { startupTrace(`spec ${part}${data ? '' : ' (not read)'}`); emitSpec({ part, data }) }
+
+/** Starts the hardware read. Messages that arrive before anyone listens are replayed to the listener. */
+function startHwProbe() {
+  const seen = [], listeners = []
+  const done = new Promise(resolve => {
+    const parser = HwProbe.createParser(m => { seen.push(m); for (const f of listeners) f(m) })
+    let child
+    try {
+      child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', PS_UTF8 + HwProbe.SCRIPT], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+    } catch { return resolve(false) }
+    const timer = setTimeout(() => { try { child.kill() } catch {} }, 20000)
+    child.stdout.setEncoding('utf8')
+    child.stdout.on('data', d => parser.push(d))
+    child.on('error', () => { clearTimeout(timer); resolve(false) })
+    child.on('close', code => { clearTimeout(timer); parser.end(); startupTrace(`hardware probe closed (${code})`); resolve(code === 0) })
+  })
+  return { at: Date.now(), done, listen(f) { seen.forEach(f); listeners.push(f) } }
+}
+let _earlyProbe = null   // started beside the window, so the read is already under way while the sign-in is checked
+
+/** Fills only what the probe did not: the slower single reads, one per missing value. */
+async function hwFallbacks(info) {
+  const jobs = []
+  const read = (cmd, ms) => runPS(cmd, ms).then(r => String(r.out || '').trim()).catch(() => '')
+  const realGpu = 'Get-CimInstance Win32_VideoController | Where-Object {$_.Name -notlike "*Basic*" -and $_.Name -notlike "*Remote*" -and $_.Name -notlike "*Virtual*"} | Sort-Object AdapterRAM -Descending | Select-Object -First 1'
+  if (!info.cpuSpeed) info.cpuSpeed = os.cpus()[0]?.speed || 0
+  if (info.gpu === 'Detecting…') jobs.push(read(realGpu + ' -ExpandProperty Name', 8000).then(v => { if (v) info.gpu = v }))
+  if (!info.ramSpeed) jobs.push(read('(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property ConfiguredClockSpeed -Maximum).Maximum', 8000).then(v => { const n = parseInt(v); if (n > 0) info.ramSpeed = n }))
+  if (!info.diskTotalGB) jobs.push(read('$d=Get-PSDrive C; Write-Output ($d.Used); Write-Output ($d.Used+$d.Free)', 8000).then(v => {
+    const du = v.split('\n').map(l => parseInt(l.trim())).filter(n => !isNaN(n))
+    if (du.length >= 2) { info.diskUsedGB = Math.floor(du[0] / 1024 ** 3); info.diskTotalGB = Math.floor(du[1] / 1024 ** 3) }
+  }))
+  if (!info.sticks) jobs.push(read('(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum', 8000).then(v => { const b = Number(v); if (b > 0) info.ramGB = Math.round(b / 1024 ** 3) }))
+  await Promise.all(jobs)
+  if (info.vramMB < 512 && /nvidia|geforce|rtx|gtx|quadro/i.test(info.gpu)) {
+    const mb = parseInt(await read('& nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>$null | Select-Object -First 1', 5000))
+    if (mb > 512) info.vramMB = mb
+  }
 }
 
-async function detectSystemInfo() {
+/** Last resort for a card that reports its memory nowhere else. 20 to 60 s, so nothing ever waits for it. */
+async function vramFromDxdiag() {
+  const r = await runPS(`
+    $tmp = [System.IO.Path]::GetTempFileName() + '.txt'
+    try {
+      Start-Process dxdiag -ArgumentList '/t',$tmp -Wait -WindowStyle Hidden -ErrorAction Stop
+      if (Test-Path $tmp) {
+        $txt = Get-Content $tmp -Raw
+        $m = [regex]::Match($txt, 'Dedicated Memory:\\s*(\\d+[\\.,]?\\d*)\\s*MB')
+        if ($m.Success) { Write-Output ($m.Groups[1].Value -replace ',','') }
+        Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+      }
+    } catch {}
+  `, 45000)
+  const mb = parseInt(String(r.out || '').trim())
+  startupTrace(`VRAM from dxdiag: ${mb}MB`)
+  return mb > 512 ? mb : 0
+}
+
+/** onHardware(info) is called once the parts on screen are read, before the network facts. */
+async function detectSystemInfo(onHardware) {
   startupTrace('detectSystemInfo entered')
   const info = {
     cpu: 'Detecting…', cpuCores: os.cpus().length, cpuSpeed: 0,
@@ -1648,285 +1708,87 @@ async function detectSystemInfo() {
     hasInternet:  false,     // outbound TCP 443 reachable
   }
 
-  // CPU — get real max speed from WMI, not the throttled current speed from os.cpus()
   const cpus = os.cpus()
   if (cpus.length > 0) {
     info.cpu = cpus[0].model.replace(/\s+/g, ' ').trim()
     info.cpuCores = cpus.length
-    // os.cpus().speed is the CURRENT (idle-throttled) speed — often 800MHz on boosting CPUs.
-    // Get the real MaxClockSpeed from WMI instead.
-    info.cpuSpeed = cpus[0].speed // fallback, overwritten below if WMI succeeds
   }
-
-  // RAM (instant — used everywhere; speed queried inside IS_WIN block below)
   info.ram = os.totalmem()
-  info.ramGB = Math.round(info.ram / (1024 ** 3))
-
-  // onBattery — synchronous Electron API, zero cost, no PS spawn needed
+  // What Windows can use (31 on a 32 GB PC). The probe replaces ramGB with what is installed.
+  info.ramUsableGB = info.ramGB = Math.round(info.ram / (1024 ** 3))
   try { const { powerMonitor } = require('electron'); info.onBattery = powerMonitor.isOnBatteryPower?.() === true } catch {}
 
-  if (IS_WIN) {
-    // ── Batch 1: CPU speed, RAM speed, GPU name — run in parallel, emit each immediately ──
-    startupTrace('detectSystemInfo: Batch1 starting (CPU/RAM/GPU)')
-    emitSpecProgress('Detecting hardware…', '')
-    const adminP = checkAdmin().then(a => { emitSpecProgress('Admin', '', { admin: true, isAdmin: a }); return a })
-    await Promise.all([
-      runPS('(Get-CimInstance Win32_Processor | Select-Object -First 1).MaxClockSpeed', 8000)
-        .then(r => { const v = parseInt(r.out.trim()); if (!isNaN(v) && v > 0) info.cpuSpeed = v; emitSpecProgress('CPU detected', `${info.cpu} · ${(info.cpuSpeed/1000).toFixed(1)} GHz`, { data: { cpu: info.cpu, cpuSpeed: info.cpuSpeed, cpuCores: info.cpuCores } }) }),
-      runPS('(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property ConfiguredClockSpeed -Maximum).Maximum', 8000)
-        .then(r => { const v = parseInt(r.out.trim()); if (!isNaN(v) && v > 0) info.ramSpeed = v; emitSpecProgress('RAM detected', `${info.ramGB} GB${info.ramSpeed > 0 ? ' · ' + info.ramSpeed + ' MHz' : ''}`, { data: { ramGB: info.ramGB, ramSpeed: info.ramSpeed } }) }),
-      runPS('Get-CimInstance Win32_VideoController | Where-Object {$_.Name -notlike "*Basic*" -and $_.Name -notlike "*Remote*" -and $_.Name -notlike "*Virtual*"} | Sort-Object AdapterRAM -Descending | Select-Object -First 1 -ExpandProperty Name', 8000)
-        .then(r => { if (r.ok && r.out.trim()) info.gpu = r.out.trim(); emitSpecProgress('GPU detected', info.gpu || 'Unknown', { data: { gpu: info.gpu } }) }),
-    ])
-    startupTrace('detectSystemInfo: Batch1 done')
+  // The screen Electron is on: instant, and it is the monitor the person looks at (the old read took the first adapter with a picture).
+  try {
+    const d = require('electron').screen.getPrimaryDisplay()
+    info.displayRes = `${Math.round(d.size.width * d.scaleFactor)}x${Math.round(d.size.height * d.scaleFactor)}`
+    if (d.displayFrequency) info.displayRefresh = Math.round(d.displayFrequency)
+    emitSpecPart('display', { displayRes: info.displayRes, displayRefresh: info.displayRefresh || 0 })
+  } catch { emitSpecPart('display', null) }
 
-    // ── Derive brand fields from already-detected strings ─────────────────────
+  if (IS_WIN) {
+    const probe = _earlyProbe && Date.now() - _earlyProbe.at < 30000 ? _earlyProbe : startHwProbe()
+    _earlyProbe = null
+    const got = new Set()
+    const PART_KEYS = {
+      cpu: ['cpu', 'cpuSpeed', 'cpuCores', 'cpuThreads', 'cpuPhysical'], ram: ['ramGB', 'ramSpeed', 'ramType', 'ramSpec', 'sticks'],
+      gpu: ['gpu', 'vramMB', 'gpuDriver'], board: ['board', 'biosVersion'], os: ['osCaption', 'osBuild', 'isAdmin', 'isLaptop'],
+      disk: ['diskModel', 'diskType', 'nvme', 'diskUsedGB', 'diskTotalGB'],
+    }
+    const partData = part => Object.fromEntries(PART_KEYS[part].filter(k => info[k] !== undefined).map(k => [k, info[k]]))
+    const send = part => { got.add(part); emitSpecPart(part, partData(part)) }
+    probe.listen(m => {
+      const f = HwProbe.fields(m)
+      if (m.k === 'admin') {
+        if (typeof f.isAdmin !== 'boolean') return
+        info.isAdmin = _adminCached = f.isAdmin
+        emitSpec({ admin: true, isAdmin: f.isAdmin })
+        return
+      }
+      if (!Object.keys(f).length || !PART_KEYS[m.k]) return
+      Object.assign(info, f)
+      send(m.k)
+    })
+    await probe.done
+    await hwFallbacks(info)
+    if (_adminCached === null || !got.size) { info.isAdmin = await checkAdmin(); emitSpec({ admin: true, isAdmin: info.isAdmin }) }
+    else info.isAdmin = _adminCached
+    // whatever the probe could not say but a fallback could, and what nobody could
+    const has = { cpu: info.cpu !== 'Detecting…', ram: info.ramGB > 0, gpu: info.gpu !== 'Detecting…', board: !!info.board, os: !!info.osCaption, disk: !!info.diskTotalGB }
+    for (const part of Object.keys(has)) if (!got.has(part)) emitSpecPart(part, has[part] ? partData(part) : null)
+
     const _cpuL = (info.cpu || '').toLowerCase()
     if      (_cpuL.includes('intel'))                          info.cpuBrand = 'intel'
     else if (_cpuL.includes('amd') || _cpuL.includes('ryzen')) info.cpuBrand = 'amd'
-
     const _gpuL = (info.gpu || '').toLowerCase()
     if      (/nvidia|geforce|rtx|gtx|quadro|tesla/.test(_gpuL))          info.gpuBrand = 'nvidia'
     else if (/\bamd\b|radeon|rx\s*\d|vega|navi/.test(_gpuL))             info.gpuBrand = 'amd'
     else if (/intel.*(?:arc|xe|uhd|iris|hd graphics)/.test(_gpuL))       info.gpuBrand = 'intel'
+    onHardware?.(info)
 
-    await new Promise(r => setTimeout(r, 50))
-
-    // ── VRAM — 4-method waterfall, stops at first success > 512MB ────────────
-    //
-    // Method order (fastest/most-reliable first):
-    //   0. nvidia-smi               — ~200ms, exact value, NVIDIA only
-    //   1. REG_BINARY manual parse  — ~1-2s, no compilation, works on all drivers
-    //   2. WMI AdapterRAM           — ~1s, skips 32-bit overflow values
-    //   3. dxdiag /t                — slow last resort (~20-60s), 25s timeout
-
-    // ── Method 0: nvidia-smi — exact VRAM, NVIDIA GPUs only ──────────────────
-    startupTrace('detectSystemInfo: VRAM detection starting (Method 0: nvidia-smi)')
-    emitSpecProgress('Detecting VRAM…', 'Querying nvidia-smi…')
-    const nvSmiResult = await runPS(
-      '& nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>$null | Select-Object -First 1',
-      5000
-    )
-    const nvSmiMB = parseInt(nvSmiResult.out.trim())
-    startupTrace(`VRAM Method0 (nvidia-smi) result: ${nvSmiMB}MB`)
-    if (!isNaN(nvSmiMB) && nvSmiMB > 512) info.vramMB = nvSmiMB
-
-    // ── Method 1: REG_BINARY manual byte parse (skipped if Method 0 succeeded) ──
-    if (info.vramMB < 512) {
-      startupTrace('VRAM Method1 (REG_BINARY) starting')
-      emitSpecProgress('Detecting VRAM…', 'Reading registry…')
-      // HardwareInformation.MemorySize is REG_BINARY (raw little-endian bytes).
-      // Direct parseInt() returns NaN on binary data — read bytes and reconstruct uint64.
-      const regBinResult = await runPS(`
-        $base = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'
-        $maxVal = [uint64]0
-        Get-ChildItem $base -EA SilentlyContinue | Where-Object { $_.PSChildName -match '^\\d{4}$' } | ForEach-Object {
-          try {
-            $raw = (Get-ItemProperty -Path $_.PSPath -EA SilentlyContinue).'HardwareInformation.MemorySize'
-            if ($raw -is [byte[]]) {
-              $bytes = $raw
-              while ($bytes.Length -lt 8) { $bytes += [byte]0 }
-              $val = [System.BitConverter]::ToUInt64($bytes, 0)
-              if ($val -gt 536870912 -and $val -gt $maxVal) { $maxVal = $val }
-            } elseif ($raw -is [long] -or $raw -is [int] -or $raw -is [uint32] -or $raw -is [uint64]) {
-              $v = [uint64][math]::Abs([long]$raw)
-              if ($v -gt 536870912 -and $v -gt $maxVal) { $maxVal = $v }
-            }
-          } catch {}
-        }
-        if ($maxVal -gt 0) { Write-Output $maxVal }
-      `, 8000)
-      const regBytes = parseFloat(regBinResult.out.trim())
-      const regMB = Math.floor(regBytes / (1024 ** 2))
-      startupTrace(`VRAM Method1 (REG_BINARY) result: ${regBytes} bytes → ${regMB}MB`)
-      // Reject 32-bit overflow values (~4095 MB) — these appear on >4 GB cards with older registry entries
-      if (!isNaN(regBytes) && regBytes > 536870912 && regMB !== 4095 && regMB !== 4096) {
-        info.vramMB = regMB
-      }
+    if (info.vramMB < 512 && info.gpu !== 'Detecting…') {
+      vramFromDxdiag().then(mb => {
+        if (!mb) return
+        info.vramMB = mb
+        if (cachedSysInfo) { cachedSysInfo.vramMB = mb; SysStore.write(sysInfoFile(), cachedSysInfo) }
+        emitSpecPart('gpu', partData('gpu'))
+      }).catch(() => {})
     }
 
-    // ── Method 2: WMI AdapterRAM — fast but caps at 4294967295 (32-bit overflow) ──
-    if (info.vramMB < 512) {
-      startupTrace('VRAM Method2 (WMI) starting')
-      emitSpecProgress('Detecting VRAM…', 'Querying WMI…')
-      const wmiResult = await runPS(
-        'Get-CimInstance Win32_VideoController | Where-Object {$_.Name -notlike "*Basic*" -and $_.Name -notlike "*Remote*" -and $_.Name -notlike "*Virtual*"} | Sort-Object AdapterRAM -Descending | Select-Object -First 1 -ExpandProperty AdapterRAM',
-        6000
-      )
-      const wmiBytes = parseFloat(wmiResult.out.trim())
-      const wmiMB = Math.floor(wmiBytes / (1024 ** 2))
-      startupTrace(`VRAM Method2 (WMI) result: ${wmiBytes} bytes → ${wmiMB}MB`)
-      // 0xFFFFFFFF (4294967295) and 0xFFDFFFFF (4293918720) are both 32-bit overflow
-      // artifacts returned by WMI for cards with >4 GB VRAM — both round to ~4095 MB.
-      if (!isNaN(wmiBytes) && wmiBytes > 536870912 && wmiMB !== 4095 && wmiMB !== 4096) {
-        info.vramMB = wmiMB
-      }
-    }
-
-    // ── Method 3: dxdiag /t — slow last resort ───────────────────────────────
-    if (info.vramMB < 512) {
-      startupTrace('VRAM Method3 (dxdiag) starting')
-      emitSpecProgress('Detecting VRAM…', 'Running dxdiag…')
-      const dxdiagResult = await runPS(`
-        $tmp = [System.IO.Path]::GetTempFileName() + '.txt'
-        try {
-          Start-Process dxdiag -ArgumentList '/t',$tmp -Wait -WindowStyle Hidden -ErrorAction Stop
-          if (Test-Path $tmp) {
-            $txt = Get-Content $tmp -Raw
-            $m = [regex]::Match($txt, 'Dedicated Memory:\\s*(\\d+[\\.,]?\\d*)\\s*MB')
-            if (-not $m.Success) { $m = [regex]::Match($txt, 'Display Memory:\\s*(\\d+[\\.,]?\\d*)\\s*MB') }
-            if (-not $m.Success) { $m = [regex]::Match($txt, 'Approx.*Memory:\\s*(\\d+[\\.,]?\\d*)\\s*MB') }
-            if ($m.Success) { Write-Output ($m.Groups[1].Value -replace ',','') }
-            Remove-Item $tmp -Force -ErrorAction SilentlyContinue
-          }
-        } catch {}
-      `, 25000)
-      const dxMB = parseInt(dxdiagResult.out.trim())
-      startupTrace(`VRAM Method3 (dxdiag) result: ${dxMB}MB`)
-      if (!isNaN(dxMB) && dxMB > 512) info.vramMB = dxMB
-    }
-
-    emitSpecProgress(info.vramMB >= 512 ? 'VRAM detected' : 'VRAM detection complete',
-      info.vramMB >= 512 ? `${info.vramMB >= 1024 ? (info.vramMB/1024).toFixed(0)+'GB' : info.vramMB+'MB'} VRAM` : 'VRAM not detected', { data: { vramMB: info.vramMB } })
-    await new Promise(r => setTimeout(r, 50))
-
-    // ── Store HWiNFO availability flag for renderer ───────────────────────────
-    const hwInfoCheck = await runPS(
-      'if (Get-Process -Name "HWiNFO64","HWiNFO32" -ErrorAction SilentlyContinue) { Write-Output "running" } elseif (Get-Command "HWiNFO64.exe" -ErrorAction SilentlyContinue) { Write-Output "installed" } else { Write-Output "none" }',
-      5000
-    )
-    info.hwInfoStatus = hwInfoCheck.out.trim() // 'running' | 'installed' | 'none'
-
-    // ── NVMe detection — robust multi-method ─────────────────────────────────
-    startupTrace('detectSystemInfo: storage detection starting')
-    // Slow, independent reads start now and run beside the storage chain (they used to wait for it).
+    // ── network and the rest: nothing on the loading screen waits for these ──
     const extraP = runPS(`
-$cpu   = Get-CimInstance Win32_Processor | Select-Object -First 1
-$os    = Get-CimInstance Win32_OperatingSystem
 $nic   = Get-CimInstance Win32_NetworkAdapterConfiguration | Where-Object { $_.IPEnabled -eq $true } | Select-Object -First 1
 $nicPh = Get-CimInstance Win32_NetworkAdapter | Where-Object { $_.Name -eq $nic.Description } | Select-Object -First 1
 $nicDrv = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.PhysicalMediaType -ne 'Native 802.11' -and $_.PhysicalMediaType -ne 'Wireless LAN' -and $_.InterfaceDescription -notlike '*Wireless*' -and $_.InterfaceDescription -notlike '*Wi-Fi*' } | Select-Object -First 1
-$gpu   = Get-CimInstance Win32_VideoController | Select-Object -First 1
-$ram   = Get-CimInstance Win32_PhysicalMemory | Select-Object -First 1
 $sys   = Get-CimInstance Win32_ComputerSystem
-$disp  = Get-CimInstance Win32_VideoController | Where-Object { $_.CurrentHorizontalResolution -gt 0 } | Select-Object -First 1
-$disk  = Get-CimInstance Win32_DiskDrive | Sort-Object Size -Descending | Select-Object -First 1
-Write-Output "CPU_THREADS=$($cpu.NumberOfLogicalProcessors)"
-Write-Output "OS_CAPTION=$($os.Caption)"
 Write-Output "NIC_NAME=$($nic.Description)"
 Write-Output "NIC_SPEED=$($nicPh.Speed)"
 Write-Output "NIC_DRIVER=$($nicDrv.DriverVersion)"
-Write-Output "GPU_DRIVER=$($gpu.DriverVersion)"
-Write-Output "RAM_SPEED=$($ram.Speed)"
-Write-Output "RAM_TYPE=$($ram.SMBIOSMemoryType)"
 Write-Output "COMP_NAME=$($sys.DNSHostName)"
-Write-Output "DOMAIN=$($sys.PartOfDomain)"
-Write-Output "DISPLAY_RES=$($disp.CurrentHorizontalResolution)x$($disp.CurrentVerticalResolution)"
-Write-Output "DISPLAY_REFRESH=$($disp.CurrentRefreshRate)"
-Write-Output "DISK_MODEL=$($disk.Model)"
-Write-Output "DISK_SIZE_GB=$([math]::Round($disk.Size / 1GB, 0))"
+if (Get-Process -Name "HWiNFO64","HWiNFO32" -ErrorAction SilentlyContinue) { Write-Output "HWINFO=running" } elseif (Get-Command "HWiNFO64.exe" -ErrorAction SilentlyContinue) { Write-Output "HWINFO=installed" } else { Write-Output "HWINFO=none" }
 `, 15000)
-    const boardP = runPS(`
-$b  = Get-CimInstance Win32_BaseBoard | Select-Object -First 1
-$bi = Get-CimInstance Win32_BIOS | Select-Object -First 1
-$o  = Get-CimInstance Win32_OperatingSystem
-Write-Output "BOARD=$($b.Manufacturer) $($b.Product)"
-Write-Output "BIOS_VER=$($bi.SMBIOSBIOSVersion)"
-Write-Output "OS_BUILD=$($o.BuildNumber)"
-`, 8000)
-    emitSpecProgress('Detecting storage…', '')
-    // Method 1: Get-PhysicalDisk with both BusType integer AND string matching
-    const diskR = await runPS(`
-      Get-PhysicalDisk | ForEach-Object {
-        $bt = $_.BusType
-        $mt = $_.MediaType
-        $fn = $_.FriendlyName
-        Write-Output "BusType=$bt|MediaType=$mt|FriendlyName=$fn"
-      }
-    `)
-    for (const line of diskR.out.split('\n')) {
-      const bt = line.match(/BusType=(\w+)/)?.[1] || ''
-      const mt = line.match(/MediaType=(\w+)/)?.[1] || ''
-      const fn = line.match(/FriendlyName=(.+)/)?.[1] || ''
-      // BusType 17 = NVMe, or string "NVMe", or friendly name contains NVMe keywords
-      if (bt === '17' || /nvme/i.test(bt) || /nvme/i.test(mt) || /nvme|m\.2|pcie ssd|ssdpe|ssdpf/i.test(fn)) {
-        info.nvme = true; info.diskType = 'NVMe SSD'; break
-      }
-      if (/ssd/i.test(mt) || /ssd/i.test(fn)) info.diskType = 'SSD'
-    }
-
-    // Method 2: Check Win32_DiskDrive model names for NVMe keywords
-    if (!info.nvme) {
-      const driveR = await runPS(
-        'Get-CimInstance Win32_DiskDrive | Select-Object -ExpandProperty Model'
-      )
-      for (const line of driveR.out.split('\n')) {
-        if (/nvme|m\.2|ssdpe|ssdpf|samsung 9\d\d|wd_black sn|ct\d+p\d+|sabrent|firecuda 5/i.test(line)) {
-          info.nvme = true; info.diskType = 'NVMe SSD'; break
-        }
-      }
-    }
-
-    // Method 3 (Win32_PnPSignedDriver) removed — that WMI class takes 30–120s on many systems.
-    // Method 4 (the stornvme service key) was removed: Windows ships that driver on every install, so the key says nothing about the hardware.
-
-    // Disk usage
-    const diskUsageR = await runPS('$d=Get-PSDrive C; Write-Output ($d.Used); Write-Output ($d.Used+$d.Free)')
-    const du = diskUsageR.out.split('\n').map(l => parseInt(l.trim())).filter(n => !isNaN(n))
-    if (du.length >= 2) {
-      info.diskUsedGB = Math.floor(du[0] / (1024**3))
-      info.diskTotalGB = Math.floor(du[1] / (1024**3))
-    }
-
-    emitSpecProgress('Storage detected', `${info.diskType} · ${info.diskUsedGB}/${info.diskTotalGB} GB`, { data: { diskType: info.diskType, nvme: info.nvme, diskUsedGB: info.diskUsedGB, diskTotalGB: info.diskTotalGB } })
-    await new Promise(r => setTimeout(r, 50))
-
-    // OS caption + extra specs for dashboard
-    emitSpecProgress('Detecting OS info…', '')
-    const extraR = await extraP
-    for (const line of extraR.out.split('\n')) {
-      const [key, ...rest] = line.trim().split('=')
-      const val = rest.join('=').trim()
-      if (key === 'CPU_THREADS' && parseInt(val)) info.cpuThreads = parseInt(val)
-      if (key === 'OS_CAPTION' && val) info.osCaption = val
-      if (key === 'NIC_NAME' && val) info.nicName = val
-      if (key === 'NIC_SPEED' && parseInt(val)) info.nicSpeed = Math.round(parseInt(val) / 1e8) / 10
-      if (key === 'NIC_DRIVER' && val) info.nicDriver = val
-      if (key === 'GPU_DRIVER' && val) info.gpuDriver = val
-      if (key === 'RAM_SPEED' && parseInt(val)) info.ramHz = parseInt(val)
-      if (key === 'RAM_TYPE') {
-        const types = {18:'DDR',19:'DDR',20:'DDR2',21:'DDR2',22:'DDR2 FB',24:'DDR3',26:'DDR4',29:'LPDDR3',34:'DDR5',35:'LPDDR5'}
-        info.ramType = types[parseInt(val)] || ''
-      }
-      if (key === 'COMP_NAME' && val) info.computerName = val
-      if (key === 'DISPLAY_RES' && val && val !== 'x') info.displayRes = val
-      if (key === 'DISPLAY_REFRESH' && parseInt(val)) info.displayRefresh = parseInt(val)
-      if (key === 'DISK_MODEL' && val) info.diskModel = val
-      if (key === 'DISK_SIZE_GB' && parseInt(val)) info.diskSizeGB = parseInt(val)
-    }
-    if (info.displayRes) emitSpecProgress('Display detected', info.displayRes + (info.displayRefresh ? ` · ${info.displayRefresh} Hz` : ''), { data: { displayRes: info.displayRes, displayRefresh: info.displayRefresh } })
-    try {
-      const boardR = await boardP
-      for (const line of (boardR.out || '').split('\n')) {
-        const [key, ...rest] = line.trim().split('=')
-        const val = rest.join('=').trim()
-        if (key === 'BOARD' && val) info.board = val.replace(/\s+/g, ' ')
-        if (key === 'BIOS_VER' && val) info.biosVersion = val
-        if (key === 'OS_BUILD' && val) info.osBuild = val
-      }
-    } catch {}
-    if (info.board) emitSpecProgress('Board detected', info.board + (info.biosVersion ? ` · BIOS ${info.biosVersion}` : ''), { data: { board: info.board, biosVersion: info.biosVersion } })
-    // Build ramSpec string e.g. "DDR5-6000"
-    // Prefer ramSpeed (ConfiguredClockSpeed — actual running speed) over ramHz (SPD rated/JEDEC default).
-    if (info.ramType) {
-      const displaySpeed = info.ramSpeed > 0 ? info.ramSpeed : info.ramHz || 0
-      if (displaySpeed > 0) info.ramSpec = `${info.ramType}-${displaySpeed}`
-    }
-
-    // ── Batch 2: Wi-Fi + laptop + ethernet/BT + internet — 4 parallel commands ─
-    emitSpecProgress('Detecting network & form factor…', '')
-    const [wifiR, laptopR, btEthR, netR] = await Promise.all([
-      // 1. WiFi detection (unchanged)
+    const [wifiR, btEthR, netR] = await Promise.all([
+      // 1. WiFi detection
       runPS(`
       $wifi = Get-NetAdapter | Where-Object {
         $_.Status -eq 'Up' -and (
@@ -1952,9 +1814,7 @@ Write-Output "OS_BUILD=$($o.BuildNumber)"
         } catch {}
       } else { Write-Output "WIFI_NO" }
     `, 10000),
-      // 2. Laptop detection (unchanged)
-      runPS('if (Get-CimInstance Win32_Battery -EA SilentlyContinue) { Write-Output "LAPTOP" } else { Write-Output "DESKTOP" }', 8000),
-      // 3. Ethernet + Bluetooth (combined single spawn)
+      // 2. Ethernet + Bluetooth (combined single spawn)
       runPS(`
         $eth = Get-NetAdapter -EA SilentlyContinue | Where-Object {
           $_.Status -eq 'Up' -and
@@ -1971,7 +1831,7 @@ Write-Output "OS_BUILD=$($o.BuildNumber)"
         $bt = Get-PnpDevice -Class Bluetooth -EA SilentlyContinue | Where-Object { $_.Status -eq 'OK' }
         if ($bt) { Write-Output "BT_YES" } else { Write-Output "BT_NO" }
       `, 8000),
-      // 4. Internet connectivity (fast TCP check, hard 4s cap, runs in parallel — no added wall time)
+      // 3. Internet connectivity (fast TCP check, hard 4s cap, runs in parallel — no added wall time)
       runPS(`
         try {
           $r = Test-NetConnection -ComputerName "1.1.1.1" -Port 443 -InformationLevel Quiet -WarningAction SilentlyContinue -EA SilentlyContinue
@@ -1990,7 +1850,6 @@ Write-Output "OS_BUILD=$($o.BuildNumber)"
         if (wl.startsWith('WIFI_SIGNAL=')) info.wifiSignal = wl.replace('WIFI_SIGNAL=', '').trim()
       }
     }
-    info.isLaptop = laptopR.out.trim() === 'LAPTOP'
     // Parse ethernet + bluetooth results
     for (const ln of (btEthR.out || '').split('\n').map(l => l.trim())) {
       if (ln === 'ETH_YES') info.hasEthernet = true
@@ -1998,13 +1857,16 @@ Write-Output "OS_BUILD=$($o.BuildNumber)"
     }
     // Parse internet connectivity result
     if ((netR.out || '').trim() === 'INET_YES') info.hasInternet = true
-    emitSpecProgress('Network detected', info.isWifi ? `Wi-Fi (${info.wifiAdapter || 'wireless'})` : 'Ethernet')
-    await new Promise(r => setTimeout(r, 50))
-
-    emitSpecProgress('Checking admin rights…', '')
-    info.isAdmin = await adminP
-    emitSpecProgress('Done', info.isAdmin ? 'Running as Administrator' : 'Not running as Administrator')
-    await new Promise(r => setTimeout(r, 50))
+    const extraR = await extraP
+    for (const line of extraR.out.split('\n')) {
+      const [key, ...rest] = line.trim().split('=')
+      const val = rest.join('=').trim()
+      if (key === 'NIC_NAME' && val) info.nicName = val
+      if (key === 'NIC_SPEED' && parseInt(val)) info.nicSpeed = Math.round(parseInt(val) / 1e8) / 10
+      if (key === 'NIC_DRIVER' && val) info.nicDriver = val
+      if (key === 'COMP_NAME' && val) info.computerName = val
+      if (key === 'HWINFO' && val) info.hwInfoStatus = val   // 'running' | 'installed' | 'none'
+    }
   }
 
   info.fivemInstalled = await fivemFind()
@@ -2033,15 +1895,24 @@ async function runSystemInfo() {
   const prev = SysStore.read(sysInfoFile())
   let onBattery = false
   try { onBattery = require('electron').powerMonitor.isOnBatteryPower?.() === true } catch {}
-  if (prev) emitSpecProgress('Cached', '', { cached: true, info: { ...prev.info, onBattery }, signature: prev.signature, savedAt: prev.savedAt })
-  const live = await detectSystemInfo()
+  if (prev) emitSpec({ cached: true, info: { ...prev.info, onBattery }, signature: prev.signature, savedAt: prev.savedAt })
+  // The loading screen stays flat and silent while a game is running: no 3D taking frames from it, no sound over it.
+  processSnapshot(3000).then(snap => emitSpec({ game: [...snap.exes].some(e => FvLoc.isGameExe(e) || GAME_DATABASE.some(g => g.genre && g.exe === e)) })).catch(() => {})
   // A failed read never replaces something we already know (the old run could overwrite good data with 'Detecting…').
-  const info = prev ? SysMerge.merge(prev.info, live) : live
-  info.signature = SysFingerprint.signature(info)
-  info.changes = prev ? SysFingerprint.diff(prev.info, live) : []
-  info.remembered = !!prev
-  SysStore.write(sysInfoFile(), info)
-  emitSpecProgress('Verified', '', { verified: true, signature: info.signature, changes: info.changes })
+  const complete = live => {
+    const info = prev ? SysMerge.merge(prev.info, live) : Object.assign({}, live)
+    info.specV = SysFingerprint.SPEC_V
+    info.signature = SysFingerprint.signature(info)
+    info.changes = prev ? SysFingerprint.diff(prev.info, live) : []
+    info.remembered = !!prev
+    SysStore.write(sysInfoFile(), info)
+    return info
+  }
+  const live = await detectSystemInfo(sofar => {
+    const info = complete(sofar)
+    emitSpec({ verified: true, signature: info.signature, changes: info.changes, info })
+  })
+  const info = complete(live)
   _sysInfoAt = Date.now()
   startupTrace('IPC get-system-info handler: detectSystemInfo returned, sending to renderer')
   cachedSysInfo = info

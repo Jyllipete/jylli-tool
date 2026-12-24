@@ -148,6 +148,7 @@
 
 <!-- Loading screen: the boot scan (js/boot/sequence.js). Row ids (lstep-*) are read by js/boot/sequence.js -->
 <div id="loading" class="bt">
+  <canvas class="bt-canvas" id="bt-canvas" aria-hidden="true"></canvas>
   <!-- Header: logo + wordmark top-left -->
   <div class="boot-header">
     <div class="boot-logo-icon"><span class="j-brandmark" aria-hidden="true"></span></div>
@@ -157,26 +158,27 @@
     </div>
   </div>
 
-  <!-- Center column: headline, one row per read, identity card, escape hatches -->
+  <!-- Left: what is being read, one row per part, what it adds up to -->
   <div class="boot-center">
-    <div class="boot-tagline" id="boot-tagline"><span id="boot-tagline-text">Scanning your system</span><span class="boot-ellipsis"></span></div>
+    <div class="boot-tagline" id="boot-tagline"><span id="boot-tagline-text"></span><span class="boot-ellipsis"></span></div>
+    <h1 class="bt-headline" id="bt-headline"></h1>
     <div class="boot-rows load-steps" id="boot-rows">
       <div class="boot-row load-step" id="lstep-cpu" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-developer_board"/></svg></span>
         <span class="boot-row-label step-label">CPU</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-cpu-detail">Waiting…</span><span class="step-sub-detail" id="lstep-cpu-sub"></span></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-cpu-detail"></span><span class="step-sub-detail" id="lstep-cpu-sub"></span></span>
         <span class="bt-tag" id="lstep-cpu-tag"></span>
       </div>
       <div class="boot-row load-step" id="lstep-ram" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-ram"/></svg></span>
         <span class="boot-row-label step-label">RAM</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-ram-detail">Waiting…</span><span class="step-sub-detail" id="lstep-ram-sub"></span></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-ram-detail"></span><span class="step-sub-detail" id="lstep-ram-sub"></span></span>
         <span class="bt-tag" id="lstep-ram-tag"></span>
       </div>
       <div class="boot-row load-step" id="lstep-gpu" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-desktop"/></svg></span>
         <span class="boot-row-label step-label">GPU</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-gpu-detail">Waiting…</span><span class="step-sub-detail" id="lstep-gpu-sub"></span></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-gpu-detail"></span><span class="step-sub-detail" id="lstep-gpu-sub"></span></span>
         <span class="bt-tag" id="lstep-gpu-tag"></span>
       </div>
       <!-- VRAM is a read of its own but reads as part of the GPU row: its result lands in the GPU row's sub line -->
@@ -187,25 +189,25 @@
       <div class="boot-row load-step" id="lstep-storage" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-hard_drive"/></svg></span>
         <span class="boot-row-label step-label" data-i18n="loadStepStorage">Storage</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-storage-detail">Waiting…</span><span class="step-sub-detail" id="lstep-storage-sub"></span></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-storage-detail"></span><span class="step-sub-detail" id="lstep-storage-sub"></span></span>
         <span class="bt-tag" id="lstep-storage-tag"></span>
       </div>
       <div class="boot-row load-step" id="lstep-display" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-tv"/></svg></span>
-        <span class="boot-row-label step-label" id="lstep-display-label">Display</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-display-detail">Waiting…</span><span class="step-sub-detail" id="lstep-display-sub"></span></span>
+        <span class="boot-row-label step-label" id="lstep-display-label"></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-display-detail"></span><span class="step-sub-detail" id="lstep-display-sub"></span></span>
         <span class="bt-tag" id="lstep-display-tag"></span>
       </div>
       <div class="boot-row load-step" id="lstep-board" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-grid"/></svg></span>
-        <span class="boot-row-label step-label" id="lstep-board-label">Board</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-board-detail">Waiting…</span><span class="step-sub-detail" id="lstep-board-sub"></span></span>
+        <span class="boot-row-label step-label" id="lstep-board-label"></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-board-detail"></span><span class="step-sub-detail" id="lstep-board-sub"></span></span>
         <span class="bt-tag" id="lstep-board-tag"></span>
       </div>
       <div class="boot-row load-step" id="lstep-os" data-state="waiting">
         <span class="boot-row-icon step-icon"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-shield_checkmark"/></svg></span>
-        <span class="boot-row-label step-label" id="lstep-os-label">OS &amp; Admin</span>
-        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-os-detail">Waiting…</span><span class="step-sub-detail" id="lstep-os-sub"></span></span>
+        <span class="boot-row-label step-label" id="lstep-os-label"></span>
+        <span class="boot-row-right step-detail-wrap"><span class="step-detail" id="lstep-os-detail"></span><span class="step-sub-detail" id="lstep-os-sub"></span></span>
         <span class="bt-tag" id="lstep-os-tag"></span>
       </div>
     </div>
@@ -223,8 +225,10 @@
     </div>
 
     <div class="bt-slow" id="boot-slow" hidden><span id="boot-slow-text"></span> <button class="j-link" id="boot-continue" type="button"></button></div>
-    <button class="j-link boot-skip" id="boot-skip" type="button" data-i18n="bootSkip">Skip</button>
   </div>
+
+  <!-- Right: the instrument is drawn in this box -->
+  <div class="bt-stage" id="bt-stage" aria-hidden="true"></div>
 
   <!-- Screen-reader channel: one polite line per finished read -->
   <div class="bt-sr" id="boot-announce" role="status" aria-live="polite"></div>
@@ -232,7 +236,13 @@
   <!-- Footer: progress line + percent + what this scan does -->
   <div class="boot-footer">
     <div class="boot-progress-track"><div class="boot-progress-fill" id="boot-progress-fill"></div></div>
-    <div class="bt-foot-row"><span class="bt-trust" id="boot-trust"></span><span class="boot-step-counter" id="boot-step-counter">0%</span></div>
+    <div class="bt-foot-row"><span class="bt-trust" id="boot-trust"></span>
+      <span class="bt-actions">
+        <button class="boot-skip" id="boot-mute" type="button" aria-pressed="false"></button>
+        <button class="boot-skip" id="boot-skip" type="button" data-i18n="bootSkip">Skip</button>
+        <span class="boot-step-counter" id="boot-step-counter">0%</span>
+      </span>
+    </div>
   </div>
 </div>
 
@@ -527,7 +537,11 @@
 <script src="js/sharecard.js"></script>
 <script src="js/regions.js"></script>
 <script src="js/telemetry.js"></script>
+<script src="js/gl/kit.js"></script>
+<script src="js/audio/synth.js"></script>
 <script src="js/boot/pure.js"></script>
+<script src="js/boot/core.js"></script>
+<script src="js/boot/score.js"></script>
 <script src="js/boot/sequence.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/shell.js"></script>
@@ -820,9 +834,30 @@ async function init(isPremium = false) {
   var _bootResolve
   window._bootFinished = new Promise(function(res) { _bootResolve = res })
   settings = await api.loadSettings() || {}
+  settings.isPremium = isPremium
   window._verifiedThisBoot = new Set()
-  // Detect reboot: if boot time advanced since last run, re-verify tweak states from system
-  try {
+  // The window was rebuilt from the tray (main passes ?resume=<page>): no boot sequence, splash or stage, straight back to that page.
+  var _resumePage = (function() { try { var r = new URLSearchParams(location.search).get('resume'); return r && /^[a-z0-9-]{1,40}$/i.test(r) ? r : null } catch (e) { return null } })()
+  if (_resumePage) { var _ld = document.getElementById('loading'); if (_ld) _ld.style.display = 'none' }
+  initPersonalization()
+  // The scan starts now: nothing the screen shows depends on what follows.
+  api.startupTrace?.('invoking api.getSystemInfo()')
+  const sysInfoPromise = api.getSystemInfo(_resumePage ? { resume: true } : undefined).catch(e => { api.startupTrace?.(`getSystemInfo catch: ${e?.message}`); return {} })
+  // Early fast path: set admin badge as soon as data arrives, independent of animation timing.
+  // Prevents NOT ADMIN badge when the boot screen has already moved on.
+  sysInfoPromise.then(info => {
+    // The boot screen leaves before the slower facts (network) are in; they must still land.
+    if (window._sysInfoAssigned && info && (info.cpu || info.gpu)) Object.assign(sysInfo, info)
+    if (info && typeof info.isAdmin === 'boolean') {
+      updateAdminBadge(info.isAdmin)
+      sysInfo.isAdmin = info.isAdmin
+    }
+  })
+  // The sequence registers its spec-progress listener in this same tick, before any event can arrive.
+  api.startupTrace?.('boot scan: JylliBoot.run')
+  const bootPromise = _resumePage ? sysInfoPromise : JylliBoot.run({ api, sysInfoPromise, settings })
+  // Detect reboot: if boot time advanced since last run, re-verify tweak states from system. Runs beside the scan; the first page waits for it.
+  const rebootChecked = (async () => { try {
     const currentBootMs = await api.getBootTime().catch(() => null)
     if (currentBootMs) {
       const prevBootMs = settings.lastBootTimeMs || 0
@@ -845,7 +880,7 @@ async function init(isPremium = false) {
       }
       await api.saveSettings(settings).catch(() => {})
     }
-  } catch {}
+  } catch {} })()
   settings.isPremium = isPremium
   // Simple/Advanced: the first run of a version with modes stores one. People who already used the app keep the full view and are told once.
   const hadMode = !!settings.experienceMode
@@ -855,7 +890,6 @@ async function init(isPremium = false) {
     JylliOpenings.add('mode-notice', 30, () => toast(tG('simple', 'upgradeT'), tG('simple', 'upgradeB'), 'info'), { delay: 1500 })
   }
   document.documentElement.dataset.mode = JylliMode.modeOf(settings)
-  initPersonalization()
   ;[window._whatsNew, appVersion] = await Promise.all([
     api.getWhatsNew().catch(() => []),
     api.getAppVersion(),
@@ -914,9 +948,6 @@ async function init(isPremium = false) {
   // ── Loading screen: js/boot/sequence.js drives the rows ──
 
   // Scan complete: slide splash up, app slides in from below
-  // The window was rebuilt from the tray (main passes ?resume=<page>): no boot sequence, splash or stage, straight back to that page.
-  var _resumePage = (function() { try { var r = new URLSearchParams(location.search).get('resume'); return r && /^[a-z0-9-]{1,40}$/i.test(r) ? r : null } catch (e) { return null } })()
-  if (_resumePage) { var _ld = document.getElementById('loading'); if (_ld) _ld.style.display = 'none' }
   // Main asks before it unloads a hidden page: not while a tour, the arrival flow or Auto-Optimize is open.
   window.JylliTray = {
     canUnload: function() {
@@ -933,36 +964,21 @@ async function init(isPremium = false) {
     var hide = function() {
       el.style.display = 'none'
       el.classList.remove('complete')
+      if (window.JylliBoot && JylliBoot.end) JylliBoot.end()
       _bootResolve()
     }
     // the welcome film takes the boot screen over, so the app is never seen in between
     var covered = !_resumePage && window.JylliWelcome ? JylliWelcome.claimBoot() : null
-    if (covered) { covered.then(hide, hide); return }
+    if (covered) { if (window.JylliBoot && JylliBoot.hush) JylliBoot.hush(); covered.then(hide, hide); return }
     el.classList.add('complete')
-    setTimeout(hide, 1050)
+    setTimeout(hide, window.JylliBoot && JylliBoot.leave ? JylliBoot.leave() : 0)
   }
 
   api.offDeviceRemoveProgress?.()
 
-  // Start detection — IPC events from it resolve each stepPromise with real data.
-  // Safety: if detection finishes without firing all events, resolve remaining steps.
-  api.startupTrace?.('invoking api.getSystemInfo()')
-  const sysInfoPromise = api.getSystemInfo(_resumePage ? { resume: true } : undefined).catch(e => { api.startupTrace?.(`getSystemInfo catch: ${e?.message}`); return {} })
-  // Early fast path: set admin badge as soon as data arrives, independent of animation timing.
-  // Prevents NOT ADMIN badge when boot animation hangs and the 35s timeout fires before animDonePromise.
-  sysInfoPromise.then(info => {
-    // The 35 s boot timeout may already have moved on with empty defaults; real data arriving later must still land.
-    if (window._sysInfoAssigned && info && (info.cpu || info.gpu)) Object.assign(sysInfo, info)
-    if (info && typeof info.isAdmin === 'boolean') {
-      updateAdminBadge(info.isAdmin)
-      sysInfo.isAdmin = info.isAdmin
-    }
-  })
   // decided now, so the film's files and sound are ready when the boot screen leaves
   if (window.JylliWelcome) JylliWelcome.consider()
-  // The sequence registers its spec-progress listener in this same tick, before any event can arrive.
-  api.startupTrace?.('boot scan: JylliBoot.run')
-  const fullInfo = _resumePage ? await sysInfoPromise : await JylliBoot.run({ api, sysInfoPromise, settings })
+  const fullInfo = await bootPromise
   api.startupTrace?.('boot scan finished')
 
   // isAdmin comes from detectSystemInfo() — no separate IPC call needed.
@@ -984,9 +1000,7 @@ async function init(isPremium = false) {
   }
   window._sysInfoAssigned = true
 
-  // Brief pause so user sees all steps done before app opens.
-  await new Promise(r => setTimeout(r, _resumePage ? 0 : 300))
-
+  await rebootChecked
   api.startupTrace?.('hiding loading screen — app is opening')
   document.getElementById('app').classList.remove('hidden')
   finishLoading()
