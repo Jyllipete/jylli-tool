@@ -58,3 +58,10 @@ test('missing and junk values give nothing, never a guess', () => {
 test('the script only reads', () => {
   assert.doesNotMatch(P.SCRIPT, /\b(Set|New-Item|Remove|Stop|Start|Restart|Clear|Disable|Enable)-\w+|\breg(\.exe)? (add|delete)\b/i)
 })
+
+test('a PC with no real graphics card shows the adapter Windows has, never a placeholder', () => {
+  const g = P.pickGpu([{ name: 'VirtualBox Graphics Adapter (WDDM)', ram: 0 }, { name: 'Microsoft Basic Display Adapter', ram: 0 }], [])
+  assert.deepStrictEqual(g, { gpu: 'Microsoft Basic Display Adapter', vramMB: 0, gpuDriver: '', gpus: [] })
+  assert.strictEqual(P.pickGpu([{ name: 'VirtualBox Graphics Adapter (WDDM)' }], []).gpu, 'VirtualBox Graphics Adapter (WDDM)')
+  assert.strictEqual(P.pickGpu([], []), null)
+})

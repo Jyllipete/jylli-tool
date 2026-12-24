@@ -28,7 +28,7 @@ First scan, normal start, Skip, mute (saved and remembered), hand-off to the Pre
 | Restart-needed changes after a new boot | the one Windows kept is verified, the one it did not is reset |
 | Animations off (emulated `prefers-reduced-motion`, what Windows "Best performance" sends) | still pictures of each step, first scan and normal start; the opening ring shown as one still picture |
 | Real "Best performance" setting (VirtualBox VM, Windows 11 Home, software 3D) | still pictures, nothing broken |
-| First scan in the same VM, no real graphics | flat list, finishes; GPU "unavailable" on the boot screen but the dashboard shows the placeholder "Detecting…"; RAM arrives several seconds late |
+| First scan in the same VM, no real graphics | flat list, finishes; the graphics row and dashboard name the adapter Windows has ("VirtualBox Graphics Adapter (WDDM)", before the fix the placeholder "Detecting…"); RAM arrives several seconds late |
 | Skip on a fresh profile | opens at once; the restart check no longer holds the first page |
 
 ## Preview only
@@ -37,4 +37,4 @@ Slow read, hybrid laptop, 128 threads with eight sticks; 1060x660, 1280x820, 192
 ## Not checked
 - AMD graphics card and integrated graphics: this PC's integrated AMD GPU has no driver (Windows shows "Microsoft Basic Display Adapter" with an error).
 - A real laptop, and a real game running.
-- With every PowerShell call failing, `info.gpu` stays at the old placeholder "Detecting…" (older behaviour, not changed).
+- With every PowerShell call failing the graphics card is now empty, not the old placeholder.

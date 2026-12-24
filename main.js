@@ -1751,10 +1751,11 @@ async function detectSystemInfo(onHardware) {
     })
     await probe.done
     await hwFallbacks(info)
+    if (info.gpu === 'Detecting…') info.gpu = ''   // nothing could be read: show nothing, not a promise that never ends
     if (_adminCached === null || !got.size) { info.isAdmin = await checkAdmin(); emitSpec({ admin: true, isAdmin: info.isAdmin }) }
     else info.isAdmin = _adminCached
     // whatever the probe could not say but a fallback could, and what nobody could
-    const has = { cpu: info.cpu !== 'Detecting…', ram: info.ramGB > 0, gpu: info.gpu !== 'Detecting…', board: !!info.board, os: !!info.osCaption, disk: !!info.diskTotalGB }
+    const has = { cpu: info.cpu !== 'Detecting…', ram: info.ramGB > 0, gpu: !!info.gpu, board: !!info.board, os: !!info.osCaption, disk: !!info.diskTotalGB }
     for (const part of Object.keys(has)) if (!got.has(part)) emitSpecPart(part, has[part] ? partData(part) : null)
 
     const _cpuL = (info.cpu || '').toLowerCase()
@@ -1766,7 +1767,7 @@ async function detectSystemInfo(onHardware) {
     else if (/intel.*(?:arc|xe|uhd|iris|hd graphics)/.test(_gpuL))       info.gpuBrand = 'intel'
     onHardware?.(info)
 
-    if (info.vramMB < 512 && info.gpu !== 'Detecting…') {
+    if (info.vramMB < 512 && info.gpu) {
       vramFromDxdiag().then(mb => {
         if (!mb) return
         info.vramMB = mb
