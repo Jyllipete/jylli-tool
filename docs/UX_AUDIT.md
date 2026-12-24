@@ -285,3 +285,23 @@ The three fixes were not looked at on screen; tests and checks pass.
 **Fifth pass (same day, at the PC).** Administrator run from source and the packaged app: Home, Windows, Processes, Debloater, Latency, Devices, BIOS, Games, History and What's New, no script errors; in the packaged app also Finnish release notes and Simple Home in Finnish. The "Jylli Tool Startup" task was backed up, rewritten by the packaged app as expected and restored; the test profile was deleted. One fault found and fixed: a cut-off Finnish line on Home's game cards (not looked at again).
 
 **Not executed (would change this PC):** apply, clean, remove, repair, restore, restore point, launch, Pulse, tray menu.
+
+## Before and after (2026-12-24)
+
+Audit rows before: 139, with 14 Blockers, 74 Major and 42 Minor. Sam was confident on 9.
+
+| Area | Before | After, in Simple mode |
+|---|---|---|
+| Navigation | 5 sections, 22 tabs | Home, Games, Clean up, Fix a problem, Settings |
+| First launch | Admin question, priorities, to-do list | Pick Simple (recommended) or Advanced |
+| Sign-in | No path without a Discord account | "Make an account, then come back" |
+| Home | Score, red alarm, jargon tiles | One main button, safety copy, undo; virus warning when the last check says so |
+| Games | Pulse figures, unlabelled icons | Play, Make it run better |
+| Fixing | 15 technical "Run" buttons | Symptom cards, each says what will happen |
+| Settings | Every setting | Language, start with Windows, look, sounds, tours, account, updates |
+
+The expert rows are not reworked away: they are hidden in Simple and stay in Advanced, reworded and with warnings.
+
+**Sixth pass.** All Simple screens and the sign-in screen were shot again in the preview. Fixed: Settings showed animation speed, build details and "applied tweaks" in Simple; two headings both said "Theme"; the tours text described the old behaviour; the planned virus warning on Home was missing.
+
+**Limit of this retest.** It is by screen, not a fresh Sam verdict for each of the 139 rows, and it was judged by the same person who built the changes. A real beginner has not tried the app. Actions that change the PC were never clicked for real.

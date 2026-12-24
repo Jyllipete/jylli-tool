@@ -211,7 +211,7 @@
       account: h => block('account', () => V.account(ctx), h),
       privacy: h => V.group(rows(['analyticsConsent'], h).concat(block('report', () => V.report(ctx), h) || []))
         + block('backup', () => V.backup(ctx), h) + block('data', () => V.data(ctx), h) + block('reset', () => V.reset(ctx, M.resetPlan(effective(S.presence), 'all').length), h),
-      about: h => block('update', () => V.update(ctx), h) + block('health', () => V.health(ctx), h) + block('build', () => V.build(ctx), h) + block('community', () => V.community(ctx), h),
+      about: h => block('update', () => V.update(ctx), h) + block('health', () => `<div class="st-expert">${V.health(ctx)}</div>`, h) + block('build', () => `<div class="st-expert">${V.build(ctx)}</div>`, h) + block('community', () => V.community(ctx), h),
     }
 
     function currentHits() {

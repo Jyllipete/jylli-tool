@@ -46,7 +46,7 @@ html[data-mode="simple"] #sb-cpu, html[data-mode="simple"] #sb-ram, html[data-mo
 /* Simple mode hides the expert chrome: the rights badge, the idle pill, change/restore shortcuts and the raw log (Home covers them). */
 html[data-mode="simple"] :is(#admin-badge, #j-state[data-state="idle"], #j-statusbar) { display: none; }
 html[data-mode="simple"] :is(.st-tile, .st-nav):is([data-arg="gaming"], [data-arg="sensors"], [data-arg="discord"], [data-arg="privacy"]) { display: none; }
-html[data-mode="simple"] .st-row:is([data-key="startInTray"], [data-key="hideOnGame"], [data-key="applyMode"]) { display: none; }
+html[data-mode="simple"] .st-row:is([data-key="startInTray"], [data-key="hideOnGame"], [data-key="applyMode"], [data-key="motionMode"]) { display: none; }
 /* Simple settings: no bulk reset, no "changed from default" counters, and no card left empty by the rows above */
-html[data-mode="simple"] :is(.st-h .nt-sec, .st-nav b) { display: none; }
-html[data-mode="simple"] .st-card:not(:has(.st-row:not([data-key="startInTray"], [data-key="hideOnGame"], [data-key="applyMode"]))):has(.st-row) { display: none; }
+html[data-mode="simple"] :is(.st-h .nt-sec, .st-nav b, .st-expert) { display: none; }
+html[data-mode="simple"] .st-card:not(:has(.st-row:not([data-key="startInTray"], [data-key="hideOnGame"], [data-key="applyMode"], [data-key="motionMode"]))):has(.st-row) { display: none; }

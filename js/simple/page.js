@@ -61,8 +61,10 @@
   // ── Home ──
   function home(c) {
     const load = async ({ S, paint }) => {
-      const [snap, entries] = await Promise.all([call(() => root.api.home2Snapshot()), call(() => root.api.journalList({ limit: 200 }))])
+      const [snap, entries, diag] = await Promise.all([call(() => root.api.home2Snapshot()), call(() => root.api.journalList({ limit: 200 })), call(() => root.api.diag2Cached())])
       if (S.dead) return
+      // from the last check: real-time protection off and no other antivirus
+      S.virusOff = !!(diag && diag.report && (diag.report.findings || []).some(f => f.id === 'shield-defender'))
       S.snap = snap && snap.ok ? snap : null
       S.failed = !S.snap
       S.entries = Array.isArray(entries) ? entries : []
@@ -99,7 +101,8 @@
         const undoList = S.showUndo ? (list.length ? `<ul class="sm-rows">${list.slice(0, UNDO_LIMIT).map(b => `<li><div><b>${esc(names(b))}</b><span>${esc(new Date(b.ts).toLocaleString(root.currentLang === 'fi' ? 'fi-FI' : 'en-GB'))}</span></div>${btn('undo', T('undo'), { id: b.key, icon: 'rotate-left' })}</li>`).join('')}</ul>` : `<p>${esc(T('undoNone'))}</p>`) : ''
         const undoCard = card(T('undoT'), active ? T('undoOn', { n: active }) : T('undoNone'), active ? btn('toggle-undo', S.showUndo ? T('close') : T('undoShow'), { icon: 'rotate-left' }) : '', { icon: 'rotate-left', tour: 'sm-undo', extra: active ? undoList : '' })
         const safety = card(T('safeT'), T('safeB'), btn('safe', T('safeGo'), { icon: 'shield-halved' }), { icon: 'shield-halved', tour: 'sm-safety' })
-        return working(S) + main + checkCard + adminCard + safety + undoCard
+        const virusCard = S.virusOff ? card(T('virusT'), T('virusB'), btn('virus', T('virusGo'), { primary: true, icon: 'shield-halved' }), { icon: 'triangle-exclamation' }) : ''
+        return working(S) + virusCard + main + checkCard + adminCard + safety + undoCard
       },
       load,
       acts: {
@@ -127,6 +130,7 @@
           ctx.S.check = { serious: (d && d.serious) || 0 }
         }),
         details: () => root.showPage('preflight'),
+        virus: () => root.api.openExternal('windowsdefender:'),
         async admin() {
           if (await ask({ title: T('adminT'), body: esc(T('adminAsk')), okText: T('adminGo'), okStyle: 'warning', icon: 'lock' })) root.api.relaunchAdmin()
         },

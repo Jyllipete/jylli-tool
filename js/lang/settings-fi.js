@@ -5,8 +5,8 @@ LANG.fi.settings2 = {
   statusLabel: 'Tila yhdellä silmäyksellä', navLabel: 'Asetusten osiot', sheetLabel: 'Tarkista muutokset',
 
   sec_general: 'Yleiset', sec_appearance: 'Ulkoasu', sec_sound: 'Äänet ja opastus', sec_gaming: 'Pelatessa', sec_sensors: 'Anturit', sec_discord: 'Discord-tila', sec_account: 'Tili', sec_privacy: 'Tietosuoja ja tiedot', sec_about: 'Päivitykset ja tiedot',
-  sub_general: 'Kieli, käynnistys ja muutosten käyttöönotto.',
-  sub_appearance: 'Väri, vaalea tai tumma ja liike.',
+  sub_general: 'Kieli ja käynnistys.',
+  sub_appearance: 'Miltä sovellus näyttää.',
   sub_sound: 'Käyttöliittymän äänet ja opastetut kierrokset.',
   sub_gaming: 'Mitä Jylli Tool tekee, kun pelaat.',
   sub_sensors: 'Mitä tältä koneelta voidaan lukea, ja miksi jotain puuttuu. Tyhjät kohdat ovat normaaleja: kaikki koneet eivät kerro kaikkea.',
