@@ -32,7 +32,7 @@ async function handle(name, args, sender, ctx) {
   if (state === 'slow') t = SLOW
   if (state === 'hybrid') live = Object.assign(live, { cpu: '13th Gen Intel(R) Core(TM) i7-13700H', cpuThreads: 20, cpuPhysical: 14, gpu: 'NVIDIA GeForce RTX 4060 Laptop GPU', vramMB: 8188, sticks: [8, 8], ramGB: 16, isLaptop: true, displayRefresh: 144 })
   if (state === 'threads') live = Object.assign(live, { cpu: 'AMD Ryzen Threadripper PRO 7985WX 64-Cores', cpuThreads: 128, cpuPhysical: 64, sticks: [32, 32, 32, 32, 32, 32, 32, 32], ramGB: 256, gpu: 'NVIDIA GeForce RTX 5090', vramMB: 32607, displayRefresh: 360 })
-  if (state === 'fail') live = Object.assign(live, { gpu: 'Detecting…', vramMB: 0, displayRes: '', displayRefresh: 0, board: '', biosVersion: '' })
+  if (state === 'fail') live = Object.assign(live, { gpu: '', vramMB: 0, displayRes: '', displayRefresh: 0, board: '', biosVersion: '' })
   send({ game: state === 'game' })
   sleep(t.cpu - 40).then(() => send({ admin: true, isAdmin: state !== 'hybrid' }))
   for (const [part, at] of Object.entries(t)) {

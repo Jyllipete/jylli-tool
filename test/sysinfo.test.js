@@ -48,3 +48,10 @@ test('store round-trips, drops volatile fields, survives corruption', () => {
   fs.writeFileSync(f, JSON.stringify({ v: 99, info: A }))
   assert.strictEqual(store.read(f), null)
 })
+
+test('a drive whose model could not be read is not a changed drive', () => {
+  const F = require('../lib/sysinfo/fingerprint')
+  const known = { specV: F.SPEC_V, cpu: 'x', diskModel: 'INTEL SSD', diskType: 'SSD' }
+  assert.deepStrictEqual(F.diff(known, { cpu: 'x', diskType: 'SSD/HDD' }), [])
+  assert.strictEqual(F.diff(known, { cpu: 'x', diskModel: 'Samsung SSD' }).length, 1)
+})
