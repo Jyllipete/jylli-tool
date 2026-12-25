@@ -1,0 +1,24 @@
+# First launch: evidence
+
+Checked 2026-12-25. Plan: one unbroken shot (see [[Decisions]]).
+
+## Checked
+
+- `npm run check` passes; `npm test` 1992 of 1992.
+- Browser preview (synthetic PC): whole flow in EN at 1280x820 and FI at 1060x660, arrow keys, Escape, Finish later and resume from Home. Flat version with a game running.
+- Real app in a Windows 11 VM (software graphics, muted, stand-in sign-in): threshold, sign-in, boot, every scene, Home; Home was not seen early. Finish later, resume, "Make my PC faster", then the Premium film.
+- Installer in the VM: new install, repair and uninstall with the new screens. The payload inside was the released 1.6.6, so the app it opened shows the old first launch. Installer `--selftest` 478 passed; `--shot` in every mode.
+- Sound, rendered offline: setup peak 0.19, no clipped samples, largest sample step 0.015; installer sounds peak 0.21 or less.
+
+## Fixed on the way
+
+Sign-in opening over the language picker; a Finish later reminder that was never drawn; Home flashing between boot and setup; setup creating a restore point and running SFC on its own; lower-case "intel" in a finding; the Premium film playing over Home after Finish later.
+
+## Not checked
+
+- Look, smoothness and sound on real graphics hardware; the new installer's sound by ear.
+- A start of an already set-up app compared frame by frame.
+- An update and a downgrade run by the new installer (screens checked in the preview only).
+- AMD or weak graphics, a laptop, a new customer's Discord sign-in.
+- The sound fix for the flat version and the film hold were not re-run in the real app.
+- Instrument with unread hardware drawn dim: not re-seen after the change.

@@ -41,7 +41,7 @@ Helpers: `tUI` (labels/buttons), `tTitle`/`tSub` (sidebar/header),
 SMART, MHz, GB, FPS, NVMe, Registry, PowerShell, Discord, FiveM, GTA V,
 Windows, process names, file paths. Main.js logs always in English.
 
-Flow: First launch → `language-picker` → save `settings.language`.
+Flow: First launch → threshold (language) → sign-in → boot scan → setup (`js/arrival/`).
 Settings tab toggle calls `setLanguage(lang)`.
 
 ## Working style

@@ -42,6 +42,8 @@ Keep = as is. Reword = same thing, plain words (both modes). Merge = folds into 
 
 ### First launch and frame
 
+Replaced 2026-12-25 by the one-shot first launch ([[ARRIVAL_EVIDENCE]]); the table below is the audit it answered.
+
 | ID | Verdict | Why |
 |---|---|---|
 | F1 | Keep | Clear |

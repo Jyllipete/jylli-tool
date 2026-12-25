@@ -18,6 +18,14 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-12-23: Home rebuilt around "catch up and play": one headline, a recorded score line, one button that runs only safe steps after showing them, games with launch, a slim live strip. The dial and carousel are gone. Why: the old hero repeated the score three times and most suggestions were links. See [[HOME_EVIDENCE]].
 2026-12-23: The BIOS tab is rebuilt around one "BIOS visit" (list, restart, proof afterwards); Overview and History are free, the rest Premium. Why: custom-built PCs cannot be written from Windows, so the value is knowing what to change and whether it took effect.
 
+## 2026-12-25: First launch is one unbroken shot
+
+- One 3D object from the installer to Home, on one black stage. The language is chosen on the sign-in screen's first frame; the boot scan's mark unfolds into the instrument that setup is built around.
+- Setup changes nothing on the PC. It shows up to three read findings and offers "Make my PC faster", which lists its changes first. The restore point and the file check no longer run by themselves.
+- Cut: the priorities and boldness questions, the background ledger, the first-moves list and the administrator card.
+- The Premium film plays after setup.
+- The installer shows pictures rendered ahead of time from the app's own lock (`tools/installer/render-stage.js`), because WPF cannot draw it well live. Run it again if the lock changes, and commit `tools/installer/stage/`.
+
 ## 2026-12-24: Simple and Advanced views
 
 - Simple is the default for a new install; a profile that finished first launch before stays Advanced. This reverses, for Simple only, the 2026-12-08 decision to show every tab to everyone.
