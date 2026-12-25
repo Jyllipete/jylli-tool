@@ -56,11 +56,18 @@ async function renderSound(kind) {
   const rate = 22050, seconds = kind === 4 ? 2.6 : 1.1
   const ctx = new OfflineAudioContext(1, Math.round(rate * seconds), rate)
   const K = window.JylliSynth.studio(ctx)
-  const STEPS = [220, 277.18, 329.63, 440]
-  if (kind < 4) { K.thock(0.02, STEPS[kind], 0.17, 0); K.voice(0.02, STEPS[kind], 0.02, 0.03, 0.14, 0.8, 0) }
-  else {
-    K.impact(0.02, 150, 110, 0.14, 1.6, true)
-    ;[110, 164.81, 220, 277.18, 329.63].forEach((f, i) => K.voice(0.02 + i * 0.03, f, 0.06 / (1 + i * 0.5), 0.18, 0.5, 1.5, 0, i > 1 ? 0.4 : 0))
+  K.master.gain.value = 1.7   // short dry sounds need the level a held tone does not
+  // the installer is the machine being built: dry clicks and a soft stop, no melody. The tones are kept for the app
+  if (kind < 4) {
+    const w = 0.85 + kind * 0.05, pan = (kind % 2 ? 1 : -1) * 0.18   // each ring a little heavier, from its own side
+    K.click(0.02, 0.16 * w, pan, 1100)
+    K.click(0.075, 0.11 * w, pan, 800)
+    K.click(0.14, 0.34 * w, pan * 0.5, 520)
+    K.impact(0.14, 170 - kind * 8, 116, 0.11 * w, 0.32, true)
+  } else {
+    K.click(0.02, 0.3, 0, 600)
+    K.impact(0.02, 150, 110, 0.13, 0.9, true)
+    K.voice(0.05, 220, 0.028, 0.08, 0.2, 1.1, 0, 0.35)
   }
   const data = (await ctx.startRendering()).getChannelData(0)
   const wav = new DataView(new ArrayBuffer(44 + data.length * 2))
@@ -79,18 +86,20 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({ width: 560, height: 580, show: false, webPreferences: { offscreen: false, backgroundThrottling: false } })
   await win.loadFile(path.join(__dirname, 'render-stage.html'))
   const run = (fn, ...args) => win.webContents.executeJavaScript(`(${fn})(...${JSON.stringify(args)})`)
-  const dark = await run(renderFrames, [0, 0, 0]), lit = await run(renderFrames, [1, 1, 1])
-  const light = await run(lightLayer, dark.frames, lit.frames)
-  const parts = [], int = n => { const b = Buffer.alloc(4); b.writeInt32LE(n); return b }
-  const bytes = url => Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')
-  parts.push(int(dark.frames.length))
-  dark.frames.forEach((f, i) => { for (const b of [bytes(f), bytes(light[i])]) parts.push(int(b.length), b) })
   fs.mkdirSync(OUT, { recursive: true })
-  fs.writeFileSync(path.join(OUT, 'stage.bin'), Buffer.concat(parts))
-  // the uninstaller ships inside the app and only ever shows the closed lock: one frame is all it carries
-  const last = dark.frames.length - 1
-  fs.writeFileSync(path.join(OUT, 'still.bin'), Buffer.concat([int(1), ...[bytes(dark.frames[last]), bytes(light[last])].flatMap(b => [int(b.length), b])]))
+  if (!process.argv.includes('sounds')) {
+    const dark = await run(renderFrames, [0, 0, 0]), lit = await run(renderFrames, [1, 1, 1])
+    const light = await run(lightLayer, dark.frames, lit.frames)
+    const parts = [], int = n => { const b = Buffer.alloc(4); b.writeInt32LE(n); return b }
+    const bytes = url => Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')
+    parts.push(int(dark.frames.length))
+    dark.frames.forEach((f, i) => { for (const b of [bytes(f), bytes(light[i])]) parts.push(int(b.length), b) })
+    fs.writeFileSync(path.join(OUT, 'stage.bin'), Buffer.concat(parts))
+    // the uninstaller ships inside the app and only ever shows the closed lock: one frame is all it carries
+    const last = dark.frames.length - 1
+    fs.writeFileSync(path.join(OUT, 'still.bin'), Buffer.concat([int(1), ...[bytes(dark.frames[last]), bytes(light[last])].flatMap(b => [int(b.length), b])]))
+    console.log(`${dark.frames.length} frames, seats at ${dark.seats.join(' ')}, ${Buffer.concat(parts).length} bytes`)
+  }
   for (let k = 0; k <= 4; k++) fs.writeFileSync(path.join(OUT, k === 4 ? 'done.wav' : `ring${k}.wav`), Buffer.from(await run(renderSound, k), 'base64'))
-  console.log(`${dark.frames.length} frames, seats at ${dark.seats.join(' ')}, ${Buffer.concat(parts).length} bytes`)
   app.exit(0)
 }).catch(e => { console.error(e.stack || e); app.exit(1) })

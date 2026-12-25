@@ -268,7 +268,7 @@
     paintDots()
     persist()
     announce(view.title)
-    if (A.score) { A.score.layer(P.SCENES.indexOf(scene) + 1); if (scene !== 'meet') A.score.move() }
+    if (A.score) A.score.layer(P.SCENES.indexOf(scene) + 1)
     pose()
     drawLeader()
     const first = copy.querySelector('[role="radio"][aria-checked="true"]') || copy.querySelector('.ar-btn-primary') || copy.querySelector('.ar-btn')

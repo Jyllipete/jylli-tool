@@ -1,10 +1,17 @@
 'use strict'
-// Setup's sound, made live from the shared kit (js/audio/synth.js): a low bed that gains one voice per scene, a soft thock for a choice,
-// one low note per finding and a dry cadence when the mark closes. The boot score's rules: low-passed, loud hits at 110 Hz or above,
-// every bass tail on the same note, no compressor. Quieter than the boot screen.
+// Setup's sound, made live from the shared kit (js/audio/synth.js), and kept apart from the lock's and the boot screen's: a warm pad
+// whose chord moves with each scene, felted mallets for a choice and a finding, and one resolving hit when the mark closes. It only comes
+// home to A at that hit. Low-passed, loud hits at 110 Hz or above, no compressor. Quieter than the boot screen.
 ;(function (root) {
-  const CHORD = [110, 164.81, 220, 277.18, 329.63]   // A major, the lock's and the boot screen's
-  const NOTES = [220, 277.18, 329.63]
+  const PADS = [                  // one per scene: meet, use, found, ask, ready
+    [185, 220, 277.18],           // F# minor
+    [146.83, 220, 369.99],        // D
+    [123.47, 185, 293.66],        // B minor
+    [164.81, 246.94, 329.63],     // E sus
+    [164.81, 220, 277.18],        // A, over E
+  ]
+  const NOTES = [246.94, 293.66, 369.99]   // the findings, from the chord that is sounding
+  const HOME = [110, 164.81, 220, 277.18]
 
   /** Returns null where sound cannot be made. */
   function create() {
@@ -15,32 +22,46 @@
     const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(ctx.destination)
     const K = root.JylliSynth.studio(ctx, { into: bus })
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
-    let done = false, layers = 0
+    const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 900; soft.connect(bus)
+    let done = false, pad = null, scene = 0
     const now = () => ctx.currentTime + 0.03
+    /** Lets the sounding chord go. */
+    const release = (t, s = 1.6) => {
+      if (!pad) return
+      const { gain, oscs } = pad; pad = null
+      gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0.0001, t, s / 4)
+      for (const o of oscs) o.stop(t + s + 0.1)
+    }
     return {
       context: ctx,
-      /** The bed has at least `n` voices: each scene adds one, going back takes none away. */
+      /** The pad moves to scene `n`'s chord (1 = the first), forwards or back. */
       layer(n) {
-        while (!done && layers < Math.min(n, CHORD.length)) {
-          const i = layers++
-          K.voice(now(), CHORD[i], 0.03 / (1 + i * 0.45), 2.2, 90, 4, (i % 2 ? 1 : -1) * i * 0.09, i > 1 ? 0.45 : 0.1)
-        }
+        const i = Math.max(1, Math.min(n, PADS.length))
+        if (done || i === scene) return
+        scene = i
+        const t = now()
+        release(t)
+        const gain = ctx.createGain(); gain.gain.setValueAtTime(0.0001, t); gain.gain.setTargetAtTime(1, t, 0.6); gain.connect(soft)
+        const oscs = []
+        PADS[i - 1].forEach((f, k) => {
+          for (const det of f < 200 ? [1] : [0.998, 1.002]) {
+            const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * det
+            const g = ctx.createGain(); g.gain.value = 0.017 / (1 + k * 0.6)
+            o.connect(g); g.connect(gain); o.start(t); oscs.push(o)
+          }
+        })
+        pad = { gain, oscs }
       },
-      move() { if (!done) K.whoosh(now(), 0.8, 110, 700, 0.07, -0.25, 0.25, 0.55, false, 0.25) },
-      choose() { if (!done) K.thock(now(), 329.63, 0.08, 0) },
+      choose() { if (!done) K.mallet(now(), 220, 0.05, 0) },
       /** A finding being named. */
-      note(i) {
-        if (done) return
-        const t = now(), f = NOTES[i % NOTES.length], pan = (i - 1) * 0.25
-        K.thock(t, f, 0.15, pan)
-        K.voice(t, f, 0.022, 0.05, 0.25, 1.1, pan)
-      },
+      note(i) { if (!done) K.mallet(now(), NOTES[i % NOTES.length], 0.11, (i - 1) * 0.25) },
       seal() {
         if (done) return
         const t = now()
+        release(t + 0.6, 1)
         K.whoosh(t, 1.2, 110, 1500, 0.15, -0.3, 0.3, 0.7, false, 0.2)
         K.impact(t + 0.85, 150, 110, 0.17, 1.8, true)
-        CHORD.slice(0, 4).forEach((f, i) => K.voice(t + 0.85, f, 0.06 / (1 + i * 0.5), 0.2, 0.7, 1.6, (i % 2 ? 1 : -1) * i * 0.12, 0))
+        HOME.forEach((f, i) => K.voice(t + 0.85, f, 0.06 / (1 + i * 0.5), 0.2, 0.7, 1.6, (i % 2 ? 1 : -1) * i * 0.12, 0))
       },
       /** Fades out over `ms` and releases the device. */
       stop(ms = 400) {

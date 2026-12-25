@@ -86,7 +86,23 @@
       out(g, { pan, send })
     }
 
-    return { master, impact, whoosh, thock, voice }
+    /** A dry mechanical click: a few milliseconds of band-limited noise, for parts seating. No tone, so no melody. */
+    function click(at, level, pan = 0, freq = 900, send = 0.06) {
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.start(at, 0.7, 0.08)
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.1
+      const g = env(at, [[0.002, level], [0.012, level * 0.25], [0.05, 0.0001]])
+      n.connect(f); f.connect(g); out(g, { pan, send })
+    }
+    /** A soft felted mallet on a wooden bar: a rounded attack and one faint partial that dies first. */
+    function mallet(at, f, level, pan = 0) {
+      for (const [mult, k, dur] of [[1, 1, 0.9], [4, 0.07, 0.12]]) {
+        const o = osc('sine', f * mult, at, dur)
+        const g = env(at, [[0.014, level * k], [dur * 0.3, level * k * 0.35], [dur, 0.0001]])
+        o.connect(g); out(g, { pan, send: 0.4 })
+      }
+    }
+
+    return { master, impact, whoosh, thock, voice, click, mallet }
   }
 
   const api = { studio, normalize, PEAK }
