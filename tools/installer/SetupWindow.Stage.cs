@@ -127,9 +127,16 @@ namespace JylliSetup
             ShowFrame(next);
         }
 
+#if PREVIEW
+        internal Action<string> SoundLog;   // the video recorder notes each sound instead of playing it
+#endif
+
         void Play(string name)
         {
             if (!Sounds) return;
+#if PREVIEW
+            if (SoundLog != null) { SoundLog(name); return; }
+#endif
             try
             {
                 if (player != null) player.Dispose();

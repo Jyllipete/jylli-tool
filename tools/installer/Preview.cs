@@ -33,6 +33,8 @@ namespace JylliSetup
 
         internal void SetLaunch(bool value) { ChkLaunch.IsChecked = value; }
 
+        internal void PressPrimary() { BtnPrimary.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
+
         internal void FreezeProgress(JobProgress p, bool closeRefused)
         {
             Prepare();
@@ -180,11 +182,62 @@ namespace JylliSetup
                 app.Shutdown();
                 return code;
             }
+            string record = Option(args, "record");
+            if (record != null) return Record(app, Path.GetFullPath(record), Option(args, "ffmpeg"), Option(args, "lang"));
             FakeSystem sys;
             SetupWindow sw = Create(Option(args, "scenario") ?? "update", Option(args, "lang"), Option(args, "theme"), SystemParameters.ClientAreaAnimation, out sys);
             sw.FitToScreen(new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height));
             app.Run(sw.Window);
             Console.WriteLine("calls: " + string.Join(", ", sys.Calls));
+            return 0;
+        }
+
+        // A new install on a pretend machine, filmed off screen at 30 fps: video.mp4 and sounds.txt (seconds, name) in the folder.
+        static int Record(Application app, string folder, string ffmpeg, string lang)
+        {
+            Directory.CreateDirectory(folder);
+            FakeSystem sys;
+            SetupWindow sw = Create("install", lang, null, true, out sys);
+            sys.Milliseconds = 11000;
+            Window w = sw.Window;
+            w.WindowStartupLocation = WindowStartupLocation.Manual;
+            w.Left = -4000;
+            w.Top = 0;
+            w.ShowInTaskbar = false;
+            w.ShowActivated = false;
+            const double scale = 1.5;
+            const int fps = 30;
+            System.Diagnostics.Process encoder = null;
+            System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
+            List<string> sounds = new List<string>();
+            sw.SoundLog = delegate(string name) { sounds.Add(clock.Elapsed.TotalSeconds.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " " + name); };
+            long written = 0;
+            bool pressed = false;
+            DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
+            timer.Tick += delegate
+            {
+                double t = clock.Elapsed.TotalSeconds;
+                if (!pressed && t > 2.5) { pressed = true; sw.PressPrimary(); }
+                long due = (long)(t * fps);
+                if (due <= written) return;
+                int width = (int)(w.ActualWidth * scale) & ~1, height = (int)(w.ActualHeight * scale) & ~1;
+                RenderTargetBitmap bitmap = new RenderTargetBitmap(width, height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+                bitmap.Render(w);
+                byte[] pixels = new byte[width * height * 4];
+                bitmap.CopyPixels(pixels, width * 4, 0);
+                if (encoder == null)
+                {
+                    encoder = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ffmpeg,
+                        "-y -v error -f rawvideo -pix_fmt bgra -s " + width + "x" + height + " -r " + fps + " -i - -c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p \"" + Path.Combine(folder, "video.mp4") + "\"")
+                        { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true });
+                }
+                for (; written < due; written++) encoder.StandardInput.BaseStream.Write(pixels, 0, pixels.Length);
+                if (t > 2.5 + 11.0 + 4.5) { timer.Stop(); w.Close(); }
+            };
+            w.ContentRendered += delegate { clock.Start(); timer.Start(); };
+            app.Run(w);
+            if (encoder != null) { encoder.StandardInput.Close(); encoder.WaitForExit(); }
+            File.WriteAllLines(Path.Combine(folder, "sounds.txt"), sounds.ToArray());
             return 0;
         }
 
