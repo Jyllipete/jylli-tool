@@ -5,11 +5,7 @@
   root.JylliAppsViews = V
   if (typeof document === 'undefined') return
 
-  const icoHtml = (P, esc, id, cls) => {
-    const f = P.ICONS[id]
-    return `<span class="${cls || 'ap-ico'}" data-id="${esc(id)}" style="--h:${P.hue(id)}">${f ? `<img src="assets/apps/${esc(f)}" alt="" draggable="false">` : `<b>${esc(P.initial(id))}</b>`}</span>`
-  }
-  V.icon = icoHtml
+  V.icon = (P, esc, id, cls) => root.JylliArt.icon({ app: id, name: P.nameOf(id) }, { cls: cls || 'ap-ico' })
 
   /** The level picker used on the Game time view and in the app panel. */
   V.levels = (ctx, a) => {

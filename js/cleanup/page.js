@@ -3,6 +3,8 @@
 // Everything on screen comes from the scan (lib/cleanup) or from a real run event; nothing is estimated here.
 // Pure helpers are exported for node tests (test/cleanup-ui.test.js); the DOM part is guarded by `typeof document`.
 ;(function (root) {
+  // cleanup rows that belong to one program or game show its picture
+  const PROGRAM_OF = { 'clean-discord': { app: 'discord' }, 'clean-spotify': { app: 'spotify' }, 'clean-steam': { app: 'steam' }, 'clean-xbox': { app: 'xbox' }, 'clean-vscode': { app: 'vscode' }, 'clean-nvidia': { app: 'nvidia' }, 'clean-teams-slack': { app: 'teams' }, 'fivem-clear-cache': { id: 'fivem' } }
   const GROUP_ICON = { system: 'window-maximize', browsers: 'globe', gpu: 'microchip', apps: 'layer-group', games: 'gamepad', dev: 'code', permanent: 'triangle-exclamation' }
   const LANE_ORDER = ['safe', 'review', 'permanent']
   const HOLD_MS = 1200
@@ -144,7 +146,7 @@
       return `<article class="cu-card cu-g-${esc(i.group)}${on ? ' on' : ''}${open ? ' open' : ''}" data-id="${esc(i.id)}" data-g="${esc(i.group)}" data-lane="${esc(i.lane)}">
         ${ctrl}
         <div class="cu-ico cu-g-${esc(i.group)}">${JylliIcons.svg(esc(i.icon || GROUP_ICON[i.group]))}</div>
-        <div class="cu-main"><div class="cu-name">${esc(T('n_' + i.id))}</div><div class="cu-desc">${esc(T('d_' + i.id))}</div><div class="cu-chips">${chips(i)}</div>
+        <div class="cu-main"><div class="cu-name">${PROGRAM_OF[i.id] ? JylliArt.mini(PROGRAM_OF[i.id]) : ''}${esc(T('n_' + i.id))}</div><div class="cu-desc">${esc(T('d_' + i.id))}</div><div class="cu-chips">${chips(i)}</div>
           <div class="cu-more"><p>${esc(T('i_' + i.id))}</p>${roots ? `<ul class="cu-roots">${roots}</ul>` : ''}</div></div>
         <div class="cu-size"><div class="cu-num" data-size>${size}</div><div class="cu-meter"><i style="width:${w}%"></i></div><div class="cu-state" data-state></div></div>
         <button type="button" class="cu-exp" data-act="expand" aria-expanded="${open}" aria-label="${esc(T('details'))}">${JylliIcons.svg('chevron-down')}</button>

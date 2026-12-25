@@ -122,22 +122,12 @@
 
   // ── Games ──
   function games(c) {
-    const load = async ({ S, paint, el }) => {
+    const load = async ({ S, paint }) => {
       const r = await call(() => root.api.games2Scan({}))
       if (S.dead) return
       S.games = r && r.games ? r.games.filter(g => !g.hidden) : null
       S.failed = !S.games
       paint()
-      covers(S, el)
-    }
-    const covers = (S, el) => {
-      S.covers = S.covers || new Map()
-      for (const node of el.querySelectorAll('[data-cover]')) {
-        const id = node.dataset.cover
-        const put = url => { const now = el.querySelector(`[data-cover="${CSS.escape(id)}"]`); if (now && url) { now.style.backgroundImage = `url("${url}")`; now.dataset.has = '1' } }
-        if (S.covers.has(id)) put(S.covers.get(id))
-        else root.api.getGameCover(id).then(url => { S.covers.set(id, url); put(url) }).catch(() => {})
-      }
     }
     const view = {
       html(S) {
@@ -148,7 +138,7 @@
         const premium = !!root.settings.isPremium
         return working(S) + `<p class="sm-lead">${esc(T('gamesLead'))}</p><div class="sm-grid" data-tour="sm-games">${S.games.map(g => {
           const todo = premium && g.model.recIds.length, last = S.last && S.last.gameId === g.id ? S.last : null
-          return `<article class="sm-game"><div class="sm-cover" data-cover="${esc(g.id)}">${ic('gamepad')}</div><h3>${esc(g.name)}</h3><div class="sm-a">${btn('play', T('play'), { id: g.id, icon: 'play', primary: true })}${todo ? btn('better', T('better'), { id: g.id, icon: 'rocket' }) : ''}${last ? btn('undo', T('undo'), { id: g.id, icon: 'rotate-left' }) : ''}</div></article>`
+          return `<article class="sm-game"><div class="sm-cover">${JylliArt.cover({ id: g.id, game: g.knownId, name: g.name }, { wide: true })}</div><h3>${esc(g.name)}</h3><div class="sm-a">${btn('play', T('play'), { id: g.id, icon: 'play', primary: true })}${todo ? btn('better', T('better'), { id: g.id, icon: 'rocket' }) : ''}${last ? btn('undo', T('undo'), { id: g.id, icon: 'rotate-left' }) : ''}</div></article>`
         }).join('')}</div>` + more
       },
       load,
@@ -176,7 +166,6 @@
           root.toast(r && r.ok ? T('undoneT') : T('failedT'), r && r.ok ? '' : T('undoFailB'), r && r.ok ? 'ok' : 'err')
           await load(ctx)
         }),
-        covers: ({ S, el }) => covers(S, el),
       },
     }
     screen(c, 'game-opti', view)
@@ -209,7 +198,7 @@
           const list = worth(S)
           const undo = S.stopped ? btn('unstop', T('undo'), { icon: 'rotate-left' }) : ''
           start = list.length
-            ? card(T('startSomeT', { n: list.length }), T('startSomeB'), btn('stop', T('startGo'), { icon: 'power-off' }) + undo, { icon: 'power-off', tour: 'sm-startup', extra: `<ul class="sm-list">${list.map(e => `<li>${esc(e.name)}</li>`).join('')}</ul>` })
+            ? card(T('startSomeT', { n: list.length }), T('startSomeB'), btn('stop', T('startGo'), { icon: 'power-off' }) + undo, { icon: 'power-off', tour: 'sm-startup', extra: `<ul class="sm-list">${list.map(e => `<li>${JylliArt.mini({ name: e.name, path: e.exe })}${esc(e.name)}</li>`).join('')}</ul>` })
             : card(T('startNoneT'), T('startNoneB'), undo, { icon: 'circle-check', tour: 'sm-startup' })
         }
         return working(S) + files + start + tiles(['sm-extras', 'sm-auto'])

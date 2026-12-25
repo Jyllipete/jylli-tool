@@ -19,10 +19,6 @@
 .ga-strip::-webkit-scrollbar { display: none; }
 .ga-thumb { flex: none; width: 64px; height: 96px; padding: 0; border-radius: 9px; border: 1px solid var(--j-line-strong); overflow: hidden; cursor: pointer; background: linear-gradient(160deg, hsl(var(--h) 36% 28%), hsl(calc(var(--h) + 40) 38% 15%)); background-size: cover; background-position: center; display: grid; place-items: center; transition: transform var(--ga-t) var(--ease-out-expo, ease-out), border-color var(--ga-t); }
 .ga-thumb:hover { transform: translateY(-3px); border-color: var(--c-accent); }
-.ga-thumb img, .ga-cover img { width: 100%; height: 100%; object-fit: cover; }
-.ga-thumb .ga-ico, .ga-cover .ga-ico, .ga-d-art .ga-ico { width: 52%; height: auto; object-fit: contain; }
-.ga-thumb.has-cover img:not(.ga-ico) { opacity: 0; } .ga-thumb.has-cover .ga-init { opacity: 0; }
-.ga-init { font-size: 22px; font-weight: 600; color: rgba(255, 255, 255, .82); }
 @keyframes ga-pulse { from { opacity: .45; } to { opacity: 1; } }
 
 /* ── toolbar ── */
@@ -45,7 +41,6 @@
 .ga-card:hover { transform: translateY(-2px); border-color: rgba(var(--c-accent-rgb), .5); }
 .ga-card[aria-selected="true"] { border-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent); }
 .ga-cover { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; background: linear-gradient(160deg, hsl(var(--h) 36% 28%), hsl(calc(var(--h) + 40) 38% 15%)); background-size: cover; background-position: center; overflow: hidden; }
-.ga-cover.has-cover img:not(.ga-ico), .ga-cover.has-cover .ga-init, .ga-cover.has-cover .ga-ico { opacity: 0; }
 .ga-card-b { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px 11px; min-width: 0; }
 .ga-card-b b { font-size: var(--font-size-base, 13px); font-weight: 600; color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
 .ga-card-b i, .ga-card-b svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
@@ -72,7 +67,6 @@
 .ga-d-close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(0, 0, 0, .45); color: white; cursor: pointer; }
 .ga-d-id { display: flex; gap: 14px; align-items: flex-end; min-width: 0; }
 .ga-d-art { flex: none; width: 76px; height: 114px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, hsl(var(--h) 36% 28%), hsl(calc(var(--h) + 40) 38% 15%)); background-size: cover; background-position: center; border: 1px solid var(--j-line-strong); box-shadow: 0 12px 24px -12px rgba(0, 0, 0, .7); }
-.ga-d-art.has-cover img:not(.ga-ico), .ga-d-art.has-cover .ga-init, .ga-d-art.has-cover .ga-ico { opacity: 0; }
 .ga-d-name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ga-d-name h3 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; color: var(--j-t1); overflow-wrap: anywhere; }
 .ga-d-name > span:not(.ga-d-status) { font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
@@ -170,3 +164,7 @@
 
 :root.motion-reduced .ga *, body.game-live .ga * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .ga *, .ga *::before { animation: none !important; transition-duration: 0s !important; } }
+
+/* pictures (js/ui/art.js) inside the hero background show the art alone */
+.ga-d-bg .art > b, .ga-d-bg .art:not([data-art-id]) .art-img, .ga-d-bg .art::after { display: none; }
+.ga-thumb .art-cv.is-mono > b { font-size: 22px; }

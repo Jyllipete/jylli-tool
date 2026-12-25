@@ -1,0 +1,21 @@
+/* Game and program pictures (js/ui/art.js). One tile shape; the caller sets --art-size (icons) or the box (covers). */
+.art { --art-size: 28px; }
+/* two classes, so a container's own `span` rules cannot reshape a tile */
+.art.art-ic, .art.art-cv { position: relative; display: inline-grid; place-items: center; flex: none; overflow: hidden; vertical-align: middle; isolation: isolate; }
+.art-ic { width: var(--art-size); height: var(--art-size); border-radius: 24%; background: var(--art-plate, var(--j-hover)); }
+.art::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--j-line-strong); pointer-events: none; }
+.art.art-sm { --art-size: 20px; margin-right: 8px; }
+.art.art-pu { --art-size: 26px; }
+.art-img { width: 70%; height: 70%; object-fit: contain; }
+.art.is-bleed .art-img { width: 100%; height: 100%; object-fit: cover; }
+.art.art-cv { display: grid; width: 100%; height: 100%; border-radius: inherit; }
+.art-full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* found on this PC: the tile takes the icon's own colour */
+.art.has-art:not([data-art-id]) { background: linear-gradient(160deg, color-mix(in srgb, var(--art-own, var(--j-t2)) 26%, var(--j-card)), var(--j-card)); }
+.art-cv.has-art:not([data-art-id]) .art-img { width: 56%; height: 56%; }
+.art.is-mono { background: linear-gradient(160deg, hsl(var(--art-h, 220) 34% 30%), hsl(calc(var(--art-h, 220) + 40) 36% 17%)); }
+.art.is-mono > b { color: white; font-weight: 700; font-size: calc(var(--art-size) * .44); line-height: 1; }
+.art-cv.is-mono > b { font-size: 26px; }
+.art-late { animation: art-in .24s ease-out both; }
+@keyframes art-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .art-late { animation: none; } }

@@ -53,8 +53,7 @@
 .ap-row:hover { background: var(--j-raised); } .ap-row[aria-selected="true"] { background: rgba(var(--c-accent-rgb), .09); box-shadow: inset 3px 0 0 var(--c-accent); }
 .ap-row[data-running="0"] .ap-nm b { color: var(--j-t2); }
 .ap-row:focus-visible, .ap-sw:focus-visible, .ap-lv button:focus-visible, .ap-d-close:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
-.ap-ico { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; overflow: hidden; flex: none; background-color: hsl(var(--h) 36% 24%); background-image: linear-gradient(160deg, hsl(var(--h) 36% 30%), hsl(calc(var(--h) + 40) 38% 17%)); }
-.ap-ico img { width: 60%; height: 60%; object-fit: contain; } .ap-ico b { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .85); } .ap-ico.big { width: 56px; height: 56px; border-radius: 14px; } .ap-ico.big b { font-size: 22px; }
+.ap-ico { --art-size: 36px; } .ap-ico.big { --art-size: 56px; }
 .ap-nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .ap-nm b { font-size: var(--font-size-base, 13px); font-weight: 600; color: var(--j-t1); white-space: normal; overflow-wrap: break-word; }
 .ap-nm i, .ap-nm svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .ap-nm svg.j-ic { width: 1.2em; height: 1.2em; }

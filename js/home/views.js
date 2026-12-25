@@ -2,6 +2,7 @@
 // Home HTML builders (strings only; the section files own the data flow and the events). Copy: LANG group `home2` via T.
 // Everything user- or machine-derived goes through esc(). Colour comes from css/home.css (data-tone), never from here.
 ;(function (root) {
+  const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const P = () => root.JylliHomePure
   const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]))
   const ic = (name, extra) => JylliIcons.svg(name, extra ? { cls: extra } : undefined)
@@ -101,7 +102,7 @@
       return `<svg class="hm-spark" viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><path d="${P().spark(g.trend.map(v => (v / max) * 100), 60, 20)}" vector-effect="non-scaling-stroke"/></svg>`
     })() : ''
     return `<li class="hm-game" data-game="${esc(g.id)}"${g.running ? ' data-running="1"' : ''}>
-      <div class="hm-cover" style="--gh:${g.hue}" data-cover="${esc(g.id)}" aria-hidden="true"><span>${esc(g.name.slice(0, 2))}</span></div>
+      <div class="hm-cover" aria-hidden="true">${art().cover({ id: g.id, name: g.name })}</div>
       <div class="hm-game-t"><b title="${esc(g.name)}">${g.fav ? ic('star', 'hm-fav') : ''}${esc(g.name)}</b><span>${esc(g.running ? T('playRunning') : g.when)}</span><span class="hm-fps">${esc(g.fps)}</span></div>
       ${spark}
       <div class="hm-game-a">

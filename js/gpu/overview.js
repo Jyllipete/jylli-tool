@@ -173,7 +173,7 @@
       if (!list) { setHtml(box, head + '<div class="gp-sk"></div>'); return }
       if (!list.length) { setHtml(box, head + `<div class="gp-empty"><b>${esc(T('playNoneT'))}</b><span>${esc(T('playNoneS'))}</span></div>`); return }
       setHtml(box, head + `<ul class="gp-played">${list.map(g => `<li data-v="${g.verdict}">
-        <span class="gp-played-n"><b>${esc(g.name)}</b><span>${esc(Tn('playCount', g.count))}</span></span>
+        <span class="gp-played-n"><b>${JylliArt.mini({ id: g.id, name: g.name })}${esc(g.name)}</b><span>${esc(Tn('playCount', g.count))}</span></span>
         <span class="gp-played-v"><b>${esc(T('play_' + g.verdict))}</b><span>${esc(T('playS_' + g.verdict))}${g.hot ? ' ' + esc(T('playHot')) : ''}${g.stutter ? ' ' + esc(T('playStutter')) : ''}</span></span>
         <span class="gp-played-f">${g.avgFps ? `<span class="gp-fps"><b>${Math.round(g.avgFps)}</b> FPS</span>` : ''}${g.low1Fps ? `<span>${esc(T('playLow', { n: Math.round(g.low1Fps) }))}</span>` : ''}</span></li>`).join('')}</ul>`)
     }
@@ -183,7 +183,7 @@
       const paused = S.live === 'paused', frame = paused ? null : S.frame
       setHtml(q('[data-engines]'), P.engineRows(frame).map(e => `<li data-busy="${e.v >= 60 ? 1 : 0}"><span>${esc(T('eng_' + e.id))}</span><span class="gp-bar"><i style="width:${Math.max(0, Math.min(100, e.v || 0))}%"></i></span><b>${e.v == null ? '–' : e.v + ' %'}</b></li>`).join(''))
       const rows = paused ? [] : P.procRows(frame)
-      setHtml(q('[data-progs]'), rows.map(p => `<li><span class="gp-prog-n">${esc(p.name)}</span><span class="gp-prog-v">${p.util} %</span><span class="gp-prog-v">${esc(P.fmtMB(p.mb))}</span></li>`).join(''))
+      setHtml(q('[data-progs]'), rows.map(p => `<li><span class="gp-prog-n">${JylliArt.mini({ name: p.name, exe: p.name })}${esc(p.name)}</span><span class="gp-prog-v">${p.util} %</span><span class="gp-prog-v">${esc(P.fmtMB(p.mb))}</span></li>`).join(''))
       set(q('[data-prognote]'), paused ? T('progPaused') : !frame ? (S.live === 'off' ? T('progOff') : T('progWait')) : rows.length ? '' : T('progNone'))
     }
 

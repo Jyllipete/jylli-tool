@@ -313,7 +313,7 @@
     const games = (f.detail && f.detail.games) || []
     // the same row names the Game settings tab uses
     const name = k => { const last = String(k).split('|').pop(), id = 'k_' + last.replace(/[^\w]/g, '_'), t = root.tG('gamecfg', id); return t === id ? last : t }
-    return games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <span class="ao-count">${esc(g('basis_' + String(x.basis).replace(/-/g, '_')))}</span></div>
+    return games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${JylliArt.mini({ id: x.id, name: x.name })}${esc(x.name)} <span class="ao-count">${esc(g('basis_' + String(x.basis).replace(/-/g, '_')))}</span></div>
       ${x.items.map(i => `<div class="ao-chg"><span class="k">${esc(name(i.key))}</span><span class="v from">${esc(i.from)}</span><span>→</span><span class="v to">${esc(i.to)}</span></div>`).join('')}</div>`).join('')
   }
   const winRow = f => `<li class="ao-win" data-impact="${f.impact}" data-locked="${locked(f)}"><div class="ao-win-h"><span class="ao-win-t">${esc(g(f.titleKey, f.vars || {}))}</span><span class="ao-win-b">${badges(f)}</span></div>
@@ -351,7 +351,7 @@
     return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g(t.choice === 'on' ? 'tuIsOn' : 'tuIsOff'))}</div>
       ${t.choice === 'on' && !t.framesAvailable ? `<p class="ao-item-s">${esc(g('tuNoFrames'))}</p>` : ''}
       ${blocker}${doing ? `<p class="ao-item-s" role="status">${esc(doing)}</p>` : ''}
-      ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
+      ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${JylliArt.mini({ id: x.id, name: x.name })}${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
       ${t.choice === 'on' ? `<label class="ao-tuner-opt"><input type="checkbox" data-tuner="power"${t.power ? ' checked' : ''}> <span>${esc(g('tuPower'))}</span></label>` : ''}
       <div class="ao-tuner-a"><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="${t.choice === 'on' ? 'off' : 'on'}">${esc(g(t.choice === 'on' ? 'tuTurnOff' : 'tuOn'))}</button></div></aside>`
   }
@@ -622,7 +622,7 @@
     const unit = k => (k === 'late' ? '%' : '')
     const rows = (b.rows || []).map(x => `<tr><td>${esc(g('bm_' + x.key))}</td><td class="n">${esc(x.before)}${unit(x.key)}</td><td class="n">${esc(x.after)}${unit(x.key)}</td>
       <td class="n ${x.verdict}">${x.verdict === 'same' ? esc(g('bmSame')) : esc(g(x.verdict === 'better' ? 'bmBetter' : 'bmWorse', { n: Math.abs(x.change), unit: x.unit === 'pct' ? '%' : ' ' + g('bmPoints') }))}</td></tr>`).join('')
-    const games = (b.games || []).map(x => `<li>${esc(x.name)}: ${esc(x.impact.state === 'need' ? g('gfNeed', { n: x.impact.after, min: x.impact.min }) : g('gf_' + x.impact.verdict, { avg: x.impact.avgPct == null ? '–' : x.impact.avgPct, low: x.impact.lowPct == null ? '–' : x.impact.lowPct }))}</li>`).join('')
+    const games = (b.games || []).map(x => `<li>${JylliArt.mini({ id: x.id, name: x.name })}${esc(x.name)}: ${esc(x.impact.state === 'need' ? g('gfNeed', { n: x.impact.after, min: x.impact.min }) : g('gf_' + x.impact.verdict, { avg: x.impact.avgPct == null ? '–' : x.impact.avgPct, low: x.impact.lowPct == null ? '–' : x.impact.lowPct }))}</li>`).join('')
     if (!rows && !games) return ''
     return `<h2 class="ao-h2">${esc(g('proofTitle'))}</h2>${rows ? `<table class="ao-table"><thead><tr><th>${esc(g('metric'))}</th><th>${esc(g('before'))}</th><th>${esc(g('after'))}</th><th>${esc(g('bmChange'))}</th></tr></thead><tbody>${rows}</tbody></table><div class="ao-muted">${esc(g('bmNote'))}</div>` : ''}
       ${games ? `<div class="ao-diff"><div class="ao-diff-g">${esc(g('gfTitle'))}</div><ul class="ao-games">${games}</ul></div>` : ''}`

@@ -28,7 +28,6 @@
 .sm-game { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--j-line); border-radius: 12px; background: var(--j-card); }
 .sm-game h3 { margin: 0; font-size: 15px; }
 .sm-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--jy-r2); background: var(--j-hover) center / cover no-repeat; color: var(--j-t3); }
-.sm-cover[data-has="1"] > * { display: none; }
 .sm-symptom { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; border: 1px solid var(--j-line); border-radius: 12px; background: var(--j-card); color: var(--j-t1); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
 .sm-symptom:hover { background: var(--j-hover); }
 .sm-symptom:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }

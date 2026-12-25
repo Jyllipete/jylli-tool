@@ -40,7 +40,7 @@
         const drv = !nv ? '' : g.driver ? P.GAME_SETTINGS.map(k => setting(g, k, hz)).join('') : `<p class="gp-muted">${esc(T('drvFail'))}</p>`
         body = card || drv ? `<div class="gp-fields">${card}${drv}</div>` : ''
       }
-      return `<li class="gp-game"><div class="gp-game-h"><span class="gp-game-n"><b>${esc(g.name)}</b><span>${esc(exe)}</span></span>${g.running ? `<span class="gp-tag rec">${esc(T('gmRunning'))}</span>` : ''}${insight(g)}</div>${body}${/^fivem\b/.test(g.id) ? `<p class="gp-muted">${esc(T('gmFivem'))}</p>` : ''}</li>`
+      return `<li class="gp-game"><div class="gp-game-h"><span class="gp-game-n"><b>${JylliArt.mini({ id: g.id, name: g.name, exe: g.exe })}${esc(g.name)}</b><span>${esc(exe)}</span></span>${g.running ? `<span class="gp-tag rec">${esc(T('gmRunning'))}</span>` : ''}${insight(g)}</div>${body}${/^fivem\b/.test(g.id) ? `<p class="gp-muted">${esc(T('gmFivem'))}</p>` : ''}</li>`
     }
 
     function paint() {

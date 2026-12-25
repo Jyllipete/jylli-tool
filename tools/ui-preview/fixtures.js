@@ -70,6 +70,8 @@ function respond(name, args, ctx) {
   const lang = ctx.lang, premium = ctx.premium
   if (ctx.lock) { const v = lockScene(name, args, ctx, premium); if (v !== undefined) return v }
   if (/^diag2/.test(name)) return require('./diag-fixture').respond(name, args, ctx)
+  // icons "found on this PC": a generated square for anything asked by path, nothing for the rest (the monogram tile)
+  if (name === 'artIcons') { const { pngFor } = require('./startup-fixture'); return Object.fromEntries((args[0] || []).filter(r => /^[A-Z]:/i.test(r)).map(r => [r, { url: 'data:image/png;base64,' + pngFor(r), size: 32 }])) }
   if (/^compete[A-Z]/.test(name)) return require('./compete-fixture').respond(name, args, ctx)
   if (/^games2|^getGameCover$/.test(name)) return require('./games-fixture').respond(name, args, ctx)
   if (/^gameauto[A-Z]/.test(name)) return require('./gameauto-fixture').respond(name, args, ctx)

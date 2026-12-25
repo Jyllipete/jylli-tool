@@ -54,7 +54,7 @@ async function main_ () {
   fs.rmSync(entry); fs.rmSync(path.join(OUT, '_files.js'))
 
   copy('css'); copy('js')
-  copy('assets/apps'); copy('assets/games'); copy('assets/fa')
+  copy('assets/art'); copy('assets/fa')
   fs.copyFileSync(path.join(ROOT, 'assets', 'icon.png'), path.join(OUT, 'assets', 'icon.png'))
   fs.copyFileSync(path.join(ROOT, 'assets', 'transparent.png'), path.join(OUT, 'assets', 'transparent.png'))
   const html = read('index.html')

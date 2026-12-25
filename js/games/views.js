@@ -2,6 +2,7 @@
 // Games tab "Library": the secondary views (Play history, Automation, History). Each takes the page context `x` and paints into its own host.
 // Numbers come from recorded sessions only; nothing here is estimated. Buttons carry data-act and are handled by page.js (one delegated listener).
 ;(function (root) {
+  const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const api = {}
   root.JylliGamesViews = api
   if (typeof document === 'undefined') return
@@ -24,7 +25,7 @@
     host.innerHTML = `
       <section class="nt-card ga-totals"><div class="ga-tot"><b>${esc(String(sessions))}</b><span>${esc(T('totSessions'))}</span></div><div class="ga-tot"><b>${esc(dur(x, total))}</b><span>${esc(T('totTime'))}</span></div><div class="ga-tot"><b>${esc(String(rows.length))}</b><span>${esc(T('totGames'))}</span></div></section>
       <section class="nt-card ga-table"><div class="ga-th"><span>${esc(T('colGame'))}</span><span>${esc(T('colPlayed'))}</span><span>${esc(T('colAvg'))}</span><span>${esc(T('colLow'))}</span><span>${esc(T('colTrend'))}</span></div>
-      ${rows.map(g => { const s = snap.stats[g.id]; return `<button type="button" class="ga-tr" data-act="open" data-id="${esc(g.id)}"><span class="ga-td-name"><b>${esc(g.name)}</b><i>${esc(agoText(x, s.last))}</i></span><span class="ga-num">${esc(dur(x, s.seconds))}<i>${esc(T('sessionsN', { n: s.sessions }))}</i></span><span class="ga-num">${fps(s.avgFps)}</span><span class="ga-num">${fps(s.low1Fps)}</span><span class="ga-td-spark">${spark(P, s.trend, 96, 28)}</span></button>` }).join('')}
+      ${rows.map(g => { const s = snap.stats[g.id]; return `<button type="button" class="ga-tr" data-act="open" data-id="${esc(g.id)}"><span class="ga-td-name"><b>${art().mini({ game: g.knownId, id: g.id, name: g.name })}${esc(g.name)}</b><i>${esc(agoText(x, s.last))}</i></span><span class="ga-num">${esc(dur(x, s.seconds))}<i>${esc(T('sessionsN', { n: s.sessions }))}</i></span><span class="ga-num">${fps(s.avgFps)}</span><span class="ga-num">${fps(s.low1Fps)}</span><span class="ga-td-spark">${spark(P, s.trend, 96, 28)}</span></button>` }).join('')}
       </section>
       <p class="nt-foot">${esc(T('playFoot'))}</p>`
   }

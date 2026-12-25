@@ -1,6 +1,5 @@
 'use strict'
-// Home "Play": the installed games with what was recorded for each, and launch from here. Covers come from Steam's own cache on this PC
-// (nothing is downloaded); other games get a generated card.
+// Home "Play": the installed games with what was recorded for each, and launch from here. Pictures come from js/ui/art.js.
 ;(function (root) {
   if (typeof document === 'undefined') return
   const H = root.JylliHome = root.JylliHome || {}
@@ -8,7 +7,6 @@
   H.play = function (ctx) {
     const { q, S, T, A, V, set, agoText } = ctx
     const { esc } = V
-    const covers = new Map()
     let data = null, failed = false, starting = null
 
     const hue = id => [...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7)
@@ -19,20 +17,6 @@
       fps: g.avgFps ? (g.low1Fps ? T('playFps', { avg: g.avgFps, low: g.low1Fps }) : T('playFpsAvg', { avg: g.avgFps })) : T('playUnmeasured'),
     })
 
-    function paintCovers() {
-      for (const el of ctx.el.querySelectorAll('[data-cover]')) {
-        const id = el.dataset.cover
-        if (covers.has(id)) { const url = covers.get(id); if (url) { el.style.backgroundImage = `url("${url}")`; el.dataset.has = '1' } continue }
-        covers.set(id, null)
-        A().getGameCover(id).then(url => {
-          if (!url || ctx.disposed()) return
-          covers.set(id, url)
-          const now = ctx.el.querySelector(`[data-cover="${CSS.escape(id)}"]`)
-          if (now) { now.style.backgroundImage = `url("${url}")`; now.dataset.has = '1' }
-        }).catch(() => {})
-      }
-    }
-
     function paint() {
       const host = q('#hm-play-b'), sec = q('#hm-play')
       if (!data && !failed) return
@@ -42,7 +26,6 @@
       if (failed) { set(host, V.empty('gamepad', T('playFailT'), T('playFailB'))); return }
       if (!data.games.length) { set(host, V.empty('gamepad', T('playNoneT'), T('playNoneB'))); return }
       set(host, `<ul class="hm-games">${data.games.map(g => V.gameCard(T, words(g), { premium: data.premium, starting })).join('')}</ul>`)
-      paintCovers()
     }
 
     async function load() {

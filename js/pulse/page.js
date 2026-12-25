@@ -8,14 +8,13 @@
 
   // pure: which segment a deep link or a game event asks for, and the label of the primary action
   const VIEWS = ['live', 'sessions', 'rules', 'preflight']
-  const ICONS = { fortnite: 'gamepad', valorant: 'crosshairs', csgo: 'crosshairs', fivem: 'car', warzone: 'skull', apex: 'shield', minecraft: 'cube', arma: 'helmet-safety', tarkov: 'suitcase', rocketleague: 'futbol', rust: 'fire', r6: 'shield-halved', overwatch: 'bolt' }
   function ctaState(boost, selectedName, busy) {
     if (busy) return { key: 'ctaWorking', disabled: true, icon: 'circle-notch' }
     if (boost && boost.active) return { key: 'ctaEnd', disabled: false, icon: 'stop' }
     if (!selectedName) return { key: 'ctaChoose', disabled: true, icon: 'bolt' }
     return { key: 'ctaBoost', disabled: false, icon: 'bolt', vars: { game: selectedName } }
   }
-  const api = { VIEWS, ICONS, ctaState }
+  const api = { VIEWS, ctaState }
   root.JylliPulsePage = api
   if (isNode) { module.exports = api; return }
   if (typeof document === 'undefined') return
@@ -77,7 +76,7 @@
       return col.cause ? base + ' · ' + UI.causeName(col.cause, T) : base
     } })
     function paintGames() {
-      q('#pu-games').innerHTML = S.presets.map(p => `<button type="button" class="pu-game" data-act="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === S.selected}"${S.live && S.live.game && S.live.game.id === p.id ? ' data-live="1"' : ''}>${JylliIcons.svg(ICONS[p.id] || 'gamepad')}<span>${esc(p.name)}</span></button>`).join('')
+      q('#pu-games').innerHTML = S.presets.map(p => `<button type="button" class="pu-game" data-act="pick" data-id="${esc(p.id)}" aria-pressed="${p.id === S.selected}"${S.live && S.live.game && S.live.game.id === p.id ? ' data-live="1"' : ''}>${JylliArt.icon({ id: p.id, name: p.name }, { cls: 'art-pu' })}<span>${esc(p.name)}</span></button>`).join('')
     }
     function paintLive() {
       const L = S.live; if (!L) return

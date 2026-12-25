@@ -45,7 +45,8 @@ test('every dynamic key family is complete', () => {
 
 test('every known app has a name, and icon files that are named exist', () => {
   for (const a of known.APPS) assert.ok(P.NAMES[a.id], a.id)
-  for (const [id, f] of Object.entries(P.ICONS)) assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'apps', f)), id + ' ' + f)
+  const art = require('../lib/art/catalog')
+  for (const id of Object.keys(P.NAMES)) assert.ok(art.app(id) && fs.existsSync(path.join(__dirname, '..', art.app(id).icon)), id)
 })
 
 test('formatting', () => {

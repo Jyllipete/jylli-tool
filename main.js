@@ -459,6 +459,7 @@ const SpeedTransport = require('./lib/speedtest-transport')
 const Ssdp = require('./lib/ssdp')
 const GamesRegistry = require('./lib/games-registry')
 const GamesKnown = require('./lib/games/known')
+const ArtCatalog = require('./lib/art/catalog')
 const GamesLibrary = require('./lib/games/library')
 // Where FiveM is (lib/fivem/locate.js): every feature asks here, so a FiveM outside %LOCALAPPDATA% is found by all of them or none.
 const FvLoc = require('./lib/fivem/locate')
@@ -2623,7 +2624,7 @@ $apps = Get-ItemProperty $paths -ErrorAction SilentlyContinue |
     @{N='SizeBytes';E={if($_.EstimatedSize){[long]$_.EstimatedSize * 1024}else{0}}},
     @{N='InstallDate';E={$_.InstallDate}},
     @{N='Key';E={$_.PSPath -replace '^[^:]*::',''}},
-    UninstallString, QuietUninstallString
+    UninstallString, QuietUninstallString, DisplayIcon
 $apps | ConvertTo-Json -Depth 2
 `)
   _win32Uninstall = new Map()
@@ -3138,30 +3139,76 @@ async function getGamesRegistry(refresh) {
   return _gamesCache
 }
 ipcMain.handle('get-games-registry', async (_, opts) => { const g = await getGamesRegistry(!!(opts && opts.refresh)); return { ok: true, games: g.games.map(x => ({ id: x.id, source: x.source, name: x.name, aliases: x.aliases })) } })
-// Covers come from Steam's own cache on this PC, downscaled and returned as data: URLs. Nothing is downloaded.
+// A game with its own cover in lib/games/known.js gets that bundled file (`wide` = the landscape one). Other covers come from Steam's own
+// cache on this PC, downscaled and returned as data: URLs. Nothing is downloaded.
+// ─── Pictures of games and programs found on this PC (lib/art/, docs/ART_EVIDENCE.md) ───
+let _art = null
+function artSvc() {
+  if (_art) return _art
+  _art = require('./lib/art').createArt({
+    gameRunning: () => !!_systemContext.gameRunning,
+    listProcesses: async () => {
+      const r = await runPS('Get-Process | Where-Object Path | Select-Object Name, Path | ConvertTo-Json -Compress', 15000)
+      const list = JSON.parse(r.out || '[]')
+      return Array.isArray(list) ? list : [list]
+    },
+  })
+  return _art
+}
+/** A ref is 'game:<library id>', 'proc:<process name>' or a program's full path. */
+async function artIcon(ref) {
+  const art = artSvc()
+  if (ref.startsWith('proc:')) return art.processIcon(ref.slice(5))
+  if (!ref.startsWith('game:')) return art.icon(ref)
+  const g = GamesRegistry.resolve((await getGamesRegistry(false)).games, ref.slice(5))
+  if (!g || !g.install) return null
+  return (await art.xboxLogo(g.install)) || (g.exe ? art.icon(path.join(g.install, g.exe)) : null)
+}
+ipcMain.handle('art-icons', async (_, refs) => {
+  const out = {}
+  if (!Array.isArray(refs)) return out
+  await Promise.all(refs.slice(0, 200).map(async ref => {
+    if (typeof ref !== 'string' || !ref || ref.length > 520) return
+    try { out[ref] = await artIcon(ref) } catch { out[ref] = null }
+  }))
+  return out
+})
+/** Steam keeps a game's art in its library cache, some of it one folder deeper. */
+function steamArtFiles(dir) {
+  const out = []
+  try {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) { for (const f of fs.readdirSync(path.join(dir, e.name))) out.push(path.join(dir, e.name, f)) }
+      else out.push(path.join(dir, e.name))
+    }
+  } catch {}
+  return out.filter(f => /\.jpe?g$/i.test(f))
+}
 const _coverCache = new Map()
-ipcMain.handle('get-game-cover', async (_, id) => {
+// A cover, or null: a game with no cover art gets its icon on a tile instead (art-icons), never a stretched one.
+ipcMain.handle('get-game-cover', async (_, id, wide) => {
   if (typeof id !== 'string' || id.length > 64) return null
-  if (_coverCache.has(id)) return _coverCache.get(id)
+  const shipped = ArtCatalog.game(GamesKnown.knownIdOf(id))
+  if (shipped) return wide ? shipped.wide : shipped.tall
+  const key = (wide ? 'wide:' : 'tall:') + id
+  if (_coverCache.has(key)) return _coverCache.get(key)
   const reg = await getGamesRegistry(false)
   const g = GamesRegistry.resolve(reg.games, id)
   let url = null
   try {
     if (g && g.source === 'steam' && reg.steamRoot) {
       const { nativeImage } = require('electron')
-      const dir = path.join(reg.steamRoot, 'appcache', 'librarycache', g.appid)
+      const files = steamArtFiles(path.join(reg.steamRoot, 'appcache', 'librarycache', String(g.appid)))
+      const want = wide ? /(library_)?header\.jpe?g$/i : /(library_600x900[^\\]*|library_capsule[^\\]*)\.jpe?g$/i
       let best = null
-      const consider = f => { try { const img = nativeImage.createFromPath(f); const s = img.getSize(); if (s.width >= 300 && s.height / s.width >= 1.3 && (!best || s.width > best.s.width)) best = { img, s } } catch {} }
-      for (const f of GamesRegistry.coverCandidates(reg.steamRoot, g.appid, path.join)) if (fs.existsSync(f) && /library_600x900/.test(f)) consider(f)
-      if (!best) { try { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (/\.jpe?g$/i.test(f)) consider(p); else if (fs.statSync(p).isDirectory()) for (const f2 of fs.readdirSync(p)) if (/\.jpe?g$/i.test(f2)) consider(path.join(p, f2)) } } catch {} }
-      if (!best) { const hdr = path.join(dir, 'header.jpg'); if (fs.existsSync(hdr)) { const img = nativeImage.createFromPath(hdr); best = { img, s: img.getSize() } } }
-      if (best) url = best.img.resize({ width: 300 }).toDataURL()
-    } else if (g && g.install && g.exe) {
-      const icon = await app.getFileIcon(path.join(g.install, g.exe), { size: 'large' })
-      url = icon.toDataURL()
+      for (const f of files.filter(f => want.test(f))) {
+        const img = nativeImage.createFromPath(f), s = img.getSize()
+        if (s.width && (!best || s.width > best.s.width)) best = { img, s }
+      }
+      if (best) url = best.img.resize({ width: Math.min(best.s.width, wide ? 460 : 300) }).toDataURL()
     }
   } catch {}
-  _coverCache.set(id, url)
+  _coverCache.set(key, url)
   return url
 })
 // Session replay: frame bins + 1 Hz telemetry recorded while PresentMon runs for a game; see lib/session-recorder.js
@@ -10815,7 +10862,6 @@ function startupSvc() {
 const SU_DELAYS = [30, 60, 120]
 ipcMain.handle('startup2-scan', async (_, req) => { try { return await startupSvc().scan({ forceBoot: !!(req && req.forceBoot) }) } catch (e) { return gmFail(e) } })
 ipcMain.handle('startup2-live', async () => { try { return await startupSvc().live() } catch (e) { return gmFail(e) } })
-ipcMain.handle('startup2-icons', async () => { try { return await startupSvc().icons() } catch (e) { return {} } })
 ipcMain.handle('startup2-run', async (_, req) => {
   const items = Array.isArray(req && req.items) ? req.items.slice(0, 60).map(i => ({ id: gmStr(i && i.id, 400), action: gmStr(i && i.action, 10), sec: SU_DELAYS.includes(Number(i && i.sec)) ? Number(i.sec) : undefined })) : []
   try { return await startupSvc().run({ items }) } catch (e) { return gmFail(e) }

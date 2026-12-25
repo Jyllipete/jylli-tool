@@ -88,7 +88,7 @@ function cover(id, name) {
 
 async function respond(name, args, ctx) {
   const state = ctx.ga || 'full'
-  if (name === 'getGameCover') { const g = REG.find(x => x.id === args[0]); return g && g.source !== 'xbox' ? cover(g.id, g.name) : null }
+  if (name === 'getGameCover') { const art = require('../../lib/art/catalog').game(require('../../lib/games/known').knownIdOf(args[0])); if (art) return args[1] ? art.wide : art.tall; const g = REG.find(x => x.id === args[0]); return g && g.source !== 'xbox' ? cover(g.id, g.name) : null }
   if (!/^games2/.test(name)) return undefined
   const { svc } = rig(state, !!ctx.premium)
   const a = args[0] || {}

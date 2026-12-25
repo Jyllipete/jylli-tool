@@ -63,7 +63,6 @@ test('library: FiveM is a game of its own, apart from GTA V, and only when it is
   assert.strictEqual(known.knownIdOf('fivem'), 'fivem')
   const s = stats.byGame(lib, [{ game: { id: 'fivem' }, durationSec: 60, startedAt: 1 }, { game: { id: 'gtav' }, durationSec: 30, startedAt: 2 }])
   assert.deepStrictEqual([s.fivem.seconds, s['steam:271590'].seconds], [60, 30], 'FiveM play time is not counted as GTA V')
-  assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'games', known.BY_ID.fivem.icon)))
 })
 test('executables: every build of the game file is known; the launcher is never taken for the game, not even as a guess', () => {
   const g = library.build({ registry: [entry()] })[0]

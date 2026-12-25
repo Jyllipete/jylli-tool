@@ -13,7 +13,6 @@
     gog: 'GOG Galaxy', riot: 'Riot Client', xbox: 'Xbox app', playnite: 'Playnite', obs: 'OBS Studio', medal: 'Medal', overwolf: 'Overwolf', onedrive: 'OneDrive', dropbox: 'Dropbox',
     gdrive: 'Google Drive', icue: 'iCUE', synapse: 'Razer Synapse', ghub: 'Logitech G HUB', armoury: 'Armoury Crate', nvidia: 'NVIDIA app', vscode: 'VS Code',
   }
-  const ICONS = { edge: 'microsoft.ico', chrome: 'chrome.ico', brave: 'brave.ico', opera: 'opera.ico', firefox: 'firefox.ico', discord: 'discord.ico', spotify: 'spotify.ico', steam: 'Steam.ico', epic: 'Epic Games.ico', obs: 'obs.ico', nvidia: 'Nvidia App.ico', vscode: 'VS Code.ico' }
 
   const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
   const hue = id => [...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 11)
@@ -86,7 +85,7 @@
   }
   const fmtDur = sec => { const m = Math.round((Number(sec) || 0) / 60); return m < 60 ? { k: 'min', n: Math.max(1, m) } : { k: 'h', n: Math.round(m / 6) / 10 } }
 
-  const api = { VIEWS, VIEW_ICON, CATS, ROW_ICON, NAMES, ICONS, nameOf, initial, hue, fmtMem, fmtPct, fmtVram, chipMatch, chipCounts, matches, sortApps, isSet, rowTone, canSwitch, barParts, spark, ago, fmtDur }
+  const api = { VIEWS, VIEW_ICON, CATS, ROW_ICON, NAMES, nameOf, initial, hue, fmtMem, fmtPct, fmtVram, chipMatch, chipCounts, matches, sortApps, isSet, rowTone, canSwitch, barParts, spark, ago, fmtDur }
   root.JylliAppsPure = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

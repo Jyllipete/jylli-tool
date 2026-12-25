@@ -23,7 +23,7 @@
     if (current) current.destroy()
     const host = el('div', 'jk nt su')
     c.appendChild(host)
-    const S = { snap: null, failed: false, loading: true, view: 'programs', chip: lsGet('su_chip') || 'all', q: '', sel: null, drawer: false, busy: null, history: null, icons: {}, laneOpen: { off: lsGet('su_off') === '1' }, disposed: false }
+    const S = { snap: null, failed: false, loading: true, view: 'programs', chip: lsGet('su_chip') || 'all', q: '', sel: null, drawer: false, busy: null, history: null, laneOpen: { off: lsGet('su_off') === '1' }, disposed: false }
     const unsubs = []
     let liveTimer = null, qTimer = null, polling = false, pressing = false
 
@@ -82,13 +82,6 @@
       if (pendingReveal && entryOf(pendingReveal)) { S.sel = pendingReveal; S.drawer = true; pendingReveal = null; show('programs') }
       if (S.sel && !entryOf(S.sel)) S.sel = null
       paintAll()
-      loadIcons()
-    }
-    async function loadIcons() {
-      let m = null; try { m = await root.api.startup2Icons() } catch (e) { m = null }
-      if (S.disposed || !m || !Object.keys(m).length) return
-      S.icons = { ...S.icons, ...m }
-      if (S.view === 'programs') { paintList(); paintDetail() }
     }
     async function loadHistory() { try { S.history = await root.api.startup2History() } catch (e) { S.history = { runs: [], guard: [], fresh: [], cameBack: [], boots: [] } } if (S.view === 'history') root.JylliStartupViews.history(views.history, ctx) }
     async function liveTick() {
@@ -305,7 +298,6 @@
       toast(T('title'), msg, bad ? 'warn' : 'ok', 5000, ok ? { action: { label: T('undo'), onClick: () => undoRun(r.run.id) } } : undefined)
       say(msg)
       paintAll()
-      loadIcons()
       return r
     }
     async function undoRun(id) {

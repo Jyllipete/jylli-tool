@@ -43,7 +43,10 @@ A game whose old profile is still on (`tweak_game-<id> = applied` and no new row
 Only sessions Jylli recorded (PresentMon while the watcher sees a game it knows by Pulse preset) are counted: time, sessions, average FPS, 1% low, trend. Sessions with fewer than 600 frames are not measurements. **Impact** compares sessions before and after the tuning (first applied row) and is only shown with at least 2 sessions on each side and a change of at least 3 % in the 1% low (average if there are no lows); otherwise it says what is missing or "no clear difference". Games Pulse does not know by name have no history, and the page says so instead of estimating.
 
 ## Free vs Premium
-Library, covers (Steam's own cache, nothing downloaded), Play, favourites, hiding, custom games and Play history are free. Per-game rows, game settings sheets, automation and saved setups lock inline.
+Library, covers (Steam's own cache or bundled with the app, nothing downloaded), Play, favourites, hiding, custom games and Play history are free. Per-game rows, game settings sheets, automation and saved setups lock inline.
+
+## Cover art
+Moved to `docs/ART_EVIDENCE.md` with every other picture.
 
 ## Not verified
 Real writes on a real PC (apply / undo of the four rows), `powercfg /powerthrottling` output format when elevated (parsed by "path present", `unread` when it cannot be read), Xbox game launch, the watcher firing a profile for the aliases above. The read-only path (probe, library, running games, exe ranking) was run on a real PC; everything else on a synthetic one (`npm run preview`, `tools/ui-preview/games-fixture.js`, `?ga=full|first|empty|legacy|running|fail` on `/app`).

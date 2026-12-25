@@ -5,7 +5,7 @@
 const http = require('http'), fs = require('fs'), path = require('path')
 const root = path.join(__dirname, '..', '..')
 const port = Number(process.argv[2]) || 5177
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.ps1': 'text/plain; charset=utf-8', '.csv': 'text/plain; charset=utf-8' }
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ps1': 'text/plain; charset=utf-8', '.csv': 'text/plain; charset=utf-8' }
 const apiKeys = () => [...new Set([...fs.readFileSync(path.join(root, 'preload.js'), 'utf8').matchAll(/^\s{2}([A-Za-z0-9_]+):\s/gm)].map(m => m[1]))]
 
 const SHIM = keys => `(() => {

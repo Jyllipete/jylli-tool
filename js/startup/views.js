@@ -6,12 +6,7 @@
   root.JylliStartupViews = api
   if (typeof document === 'undefined') return
 
-  /** The program's own icon when it has been read, else a coloured monogram. */
-  api.icon = (ctx, e, cls) => {
-    const { P, esc, S } = ctx
-    const img = S.icons && S.icons[e.id]
-    return `<span class="${cls || 'su-ico'}" style="--h:${P.hue(e.id)}" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" width="32" height="32" loading="lazy">` : `<b>${esc(P.initial(e))}</b>`}</span>`
-  }
+  api.icon = (ctx, e, cls) => root.JylliArt.icon({ name: ctx.P.display(e), path: e.exe }, { cls: cls || 'su-ico' })
 
   const when = (ctx, ts) => {
     const { T, P } = ctx

@@ -39,6 +39,8 @@
 
   const meter = (pct, tone) => `<span class="px-meter" data-tone="${tone || ''}" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(pct)))}%"></i></span>`
 
+  const procArt = (r, name) => (root.JylliArt || require('../ui/art')).mini(r.appId ? { app: r.appId, name } : { name: r.name, exe: r.name })
+
   /** The cells of one table row. `max` = { cpu, ram } of the shown rows, so the bars compare programs with each other. */
   V.cells = function (ctx, r, max) {
     const { T, esc, P } = ctx
@@ -47,7 +49,7 @@
     const idText = r.count > 1 ? sub : [sub, 'PID ' + r.pid].filter(Boolean).join(' · ')
     const cpu = r.cpu == null ? '–' : ctx.fmtPct(r.cpu)
     const ramShare = r.ram / Math.max(1, max.ram) * 100
-    return `<th scope="row"><div class="px-name"><button type="button" class="px-title" data-act="details" data-id="${esc(r.id)}" aria-label="${esc(T('detailsA', { name }))}">${esc(name)}</button><span class="px-sub">${esc(idText)}</span></div><div class="px-tags">${V.tags(ctx, r)}</div></th>
+    return `<th scope="row"><div class="px-name"><button type="button" class="px-title" data-act="details" data-id="${esc(r.id)}" aria-label="${esc(T('detailsA', { name }))}">${procArt(r, name)}${esc(name)}</button><span class="px-sub">${esc(idText)}</span></div><div class="px-tags">${V.tags(ctx, r)}</div></th>
       <td class="px-num">${meter(r.cpu == null ? 0 : r.cpu / Math.max(1, max.cpu) * 100, r.cpu >= 50 ? 'warn' : '')}<span>${esc(cpu)}</span></td>
       <td class="px-num">${meter(ramShare, '')}<span>${esc(ctx.fmtMem(r.ram))}</span></td>
       <td class="px-acts"><div>${V.actions(ctx, r)}</div></td>`
@@ -59,7 +61,7 @@
     const state = r.frozen === 'jylli'
       ? `<span class="px-hog-state">${JylliIcons.svg('snowflake')}${esc(T('tagFrozen'))}</span>`
       : `<span class="px-hog-cpu">${esc(ctx.fmtPct(r.cpu))} CPU</span>`
-    return `<button type="button" class="px-title" data-act="details" data-id="${esc(r.id)}" aria-label="${esc(T('detailsA', { name }))}">${esc(name)}</button>
+    return `<button type="button" class="px-title" data-act="details" data-id="${esc(r.id)}" aria-label="${esc(T('detailsA', { name }))}">${procArt(r, name)}${esc(name)}</button>
       <div class="px-hog-sub">${state}<span>${esc(ctx.fmtMem(r.ram))}</span></div><div class="px-hog-act">${V.actions(ctx, r, true)}</div>`
   }
 

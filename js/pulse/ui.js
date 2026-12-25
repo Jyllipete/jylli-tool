@@ -3,6 +3,7 @@
 // the Cockpit window and the tests all use the same markup. A value that was not measured is shown as an en dash with a
 // "Not measured" title, never as 0. Every string that reaches the DOM goes through esc().
 ;(function (root) {
+  const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const isNode = typeof module !== 'undefined' && module.exports
   const Steps = isNode ? require('../../lib/pulse/steps') : root.JylliPulseSteps
   const Score = isNode ? require('../../lib/pulse/score') : root.JylliPulseScore
@@ -171,7 +172,7 @@
       const name = esc((s.game && s.game.name) || (s.game && s.game.id) || '')
       const path = ribbonPath(s.ribbon, 120, 28)
       return `<li><button type="button" class="pu-sess-row" data-act="open-session" data-id="${esc(s.id)}">
-        <span class="pu-sess-main"><b>${name}</b><span class="pu-muted">${esc(when(s.startedAt, T))} · ${esc(clock(s.durationSec))}</span></span>
+        <span class="pu-sess-main"><b>${art().mini({ id: s.game && s.game.id, name: s.game && s.game.name })}${name}</b><span class="pu-muted">${esc(when(s.startedAt, T))} · ${esc(clock(s.durationSec))}</span></span>
         <svg class="pu-spark" viewBox="0 0 120 28" aria-hidden="true">${path ? `<path d="${path}"/>` : ''}</svg>
         <span class="pu-sess-fps">${s.summary && has(s.summary.avgFps) ? esc(n0(s.summary.avgFps)) : DASH}<small>${esc(T('fps_avg'))}</small></span>
         <span class="pu-chip" data-tone="${s.verdict === 'clean' ? 'ok' : s.verdict ? 'warn' : 'idle'}">${esc(verdictName(s.verdict, T))}</span>

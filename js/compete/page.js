@@ -48,7 +48,7 @@
     function listHtml() {
       const list = U.filterGames(st.games, st.query)
       if (!list.length) return `<div class="cp-empty">${esc(T('none'))}</div>`
-      return list.map((g, i) => `<div class="cp-opt${i === st.hi ? ' cp-hi' : ''}" role="option" data-id="${esc(g.id)}" aria-selected="${g.id === st.selected}">${esc(g.name)} ${badge(g.source)}</div>`).join('')
+      return list.map((g, i) => `<div class="cp-opt${i === st.hi ? ' cp-hi' : ''}" role="option" data-id="${esc(g.id)}" aria-selected="${g.id === st.selected}">${JylliArt.mini({ id: g.id, name: g.name })}${esc(g.name)} ${badge(g.source)}</div>`).join('')
     }
 
     function render() {

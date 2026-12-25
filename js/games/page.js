@@ -17,7 +17,6 @@
   const hasKey = k => { try { const L = LANG; return !!((L[currentLang] && L[currentLang].games2 && k in L[currentLang].games2) || (L.en.games2 && k in L.en.games2)) } catch (e) { return false } }
   // one / many: a call with n = 1 uses the key plus _1 when that key exists
   const T = (k, v) => root.tG('games2', v && v.n === 1 && hasKey(k + '_1') ? k + '_1' : k, v)
-  const covers = new Map()     // library id -> data URL | null (asked, none)
   const SCAN_EVERY = 30000, KEYS = ['library', 'play', 'auto', 'history']
   let current = null, pendingReveal = null
 
@@ -29,7 +28,7 @@
       sel: null, tab: 'tune', drawer: false, busy: null, history: null, profiles: null, bundles: null, ready: [], flash: null, disposed: false }
     if (!P.CHIPS.includes(S.chip)) S.chip = 'all'
     const unsubs = []
-    let timer = null, qTimer = null, coverQ = [], coverRun = 0
+    let timer = null, qTimer = null
 
     // ── frame ──
     const bannerSlot = el('div', 'nt-banner-slot')
@@ -149,41 +148,16 @@
         actions += btn('rescan', T('rescan'), 'nt-sec', 'arrows-rotate')
       }
       stage.dataset.tone = tone
-      const strip = s ? recentGames().slice(0, 8).map(g => `<button type="button" class="ga-thumb" data-act="open" data-id="${esc(g.id)}" data-cover="${esc(g.id)}" style="--h:${P.hue(g.id)}" title="${esc(g.name)}" aria-label="${esc(g.name)}">${coverInner(g, true)}</button>`).join('') : ''
+      const strip = s ? recentGames().slice(0, 8).map(g => `<button type="button" class="ga-thumb" data-act="open" data-id="${esc(g.id)}" title="${esc(g.name)}" aria-label="${esc(g.name)}">${coverInner(g)}</button>`).join('') : ''
       const wOn = watcher()
       stage.innerHTML = `<div class="ga-stage-main"><div class="nt-eyebrow"><span class="nt-dot"></span>${esc(eyebrow)}<button type="button" class="ga-pill" data-act="watcher" aria-pressed="${wOn}" title="${esc(T('autoWatchS'))}">${JylliIcons.svg('robot')}${esc(wOn ? T('pillOn') : T('pillOff'))}</button></div>
         <h2 class="nt-title" data-tone="${tone}">${esc(title)}</h2><p class="nt-lead">${esc(lead)}</p><div class="nt-actions">${actions}</div></div>${strip ? `<div class="ga-strip" role="list">${strip}</div>` : ''}`
-      queueCovers(stage)
     }
     const lastPlayedGame = () => { const s = S.snap; return s ? P.sortGames(s.games.filter(g => !g.hidden), 'recent', s.stats, s.lastPlayed).find(g => (s.stats[g.id] && s.stats[g.id].last) || (s.lastPlayed && s.lastPlayed[g.id])) || null : null }
     const recentGames = () => { const s = S.snap; return P.sortGames(s.games.filter(g => !g.hidden), 'recent', s.stats, s.lastPlayed) }
 
-    function coverInner(g, small) {
-      const url = covers.get(g.id)
-      if (url) return `<img src="${esc(url)}" alt="" draggable="false">`
-      const ico = g.icon ? `<img class="ga-ico" src="assets/games/${esc(g.icon)}" alt="" draggable="false">` : ''
-      return ico || `<span class="ga-init">${esc(P.initial(g.name))}</span>`
-    }
-    function queueCovers(scope) {
-      for (const n of scope.querySelectorAll('[data-cover]')) {
-        const id = n.dataset.cover
-        if (covers.has(id)) { applyCover(n, id); continue }
-        if (!coverQ.includes(id)) coverQ.push(id)
-      }
-      pumpCovers()
-    }
-    function applyCover(n, id) { const url = covers.get(id); if (url && !n.dataset.has) { n.dataset.has = '1'; n.style.backgroundImage = `url("${url}")`; n.classList.add('has-cover') } }
-    function pumpCovers() {
-      while (coverRun < 4 && coverQ.length) {
-        const id = coverQ.shift(); if (covers.has(id)) continue
-        coverRun++; covers.set(id, null)
-        Promise.resolve().then(() => root.api.getGameCover(id)).catch(() => null).then(url => {
-          coverRun--; covers.set(id, url || null)
-          if (!S.disposed) for (const n of host.querySelectorAll(`[data-cover="${CSS.escape(id)}"]`)) applyCover(n, id)
-          pumpCovers()
-        })
-      }
-    }
+    // pictures come from the shared component (js/ui/art.js); the tile around it belongs to this page
+    const coverInner = (g, wide) => JylliArt.cover({ game: g.knownId, id: g.id, name: g.name }, { wide })
 
     function paintTools() {
       const s = S.snap, counts = s ? P.chipCounts(s.games.filter(g => !g.hidden)) : {}
@@ -208,13 +182,12 @@
       const focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null
       gridWrap.innerHTML = `<div class="ga-grid" role="listbox" aria-label="${esc(T('listLabel'))}" data-n="${list.length}">${list.map(g => card(g, s)).join('')}</div>`
       if (focusId) { const f = gridWrap.querySelector(`.ga-card[data-id="${CSS.escape(focusId)}"]`); if (f && gridWrap.contains(document.activeElement) === false && host.contains(document.activeElement)) f.focus({ preventScroll: true }) }
-      queueCovers(gridWrap)
     }
     function card(g, s) {
       const dot = P.dotOf(g), st = s.stats[g.id], when = st ? P.ago(st.last) : null
       const sub = g.running ? T('st_running') : when ? T('playedAgo', { when: T('ago_' + when.k, { n: when.n }) }) : T('src_' + P.storeOf(g))
       return `<div class="ga-cardw" data-fav="${g.favorite ? 1 : 0}"><button type="button" class="ga-card" role="option" aria-selected="${g.id === S.sel}" data-act="select" data-id="${esc(g.id)}" data-dot="${dot}">
-        <span class="ga-cover" data-cover="${esc(g.id)}" style="--h:${P.hue(g.id)}">${coverInner(g)}</span>
+        <span class="ga-cover">${coverInner(g)}</span>
         <span class="ga-card-b"><b>${esc(g.name)}</b><i>${esc(sub)}</i></span><span class="ga-dot" data-k="${dot}" title="${esc(T('dot_' + dot))}" aria-label="${esc(T('dot_' + dot))}"></span></button>
         <button type="button" class="ga-fav" data-act="fav" data-id="${esc(g.id)}" aria-pressed="${g.favorite ? 'true' : 'false'}" aria-label="${esc(T(g.favorite ? 'unfav' : 'fav'))}">${JylliIcons.svg('star')}</button></div>`
     }
@@ -227,9 +200,9 @@
       const st = s.stats[g.id], dot = P.dotOf(g)
       const tabs = ['tune', 'perf', ...(g.gamecfg && g.install ? ['cfg'] : []), 'tips']
       if (!tabs.includes(S.tab)) S.tab = 'tune'
-      detail.innerHTML = `<header class="ga-d-hero" style="--h:${P.hue(g.id)}"><div class="ga-d-bg" data-cover="${esc(g.id)}"></div>
+      detail.innerHTML = `<header class="ga-d-hero" style="--h:${P.hue(g.id)}"><div class="ga-d-bg">${coverInner(g, true)}</div>
         <button type="button" class="ga-d-close" data-act="close" aria-label="${esc(T('close'))}">${JylliIcons.svg('xmark')}</button>
-        <div class="ga-d-id"><span class="ga-d-art" data-cover="${esc(g.id)}" style="--h:${P.hue(g.id)}">${coverInner(g)}</span><div class="ga-d-name"><h3>${esc(g.name)}</h3><span>${esc([g.dev, T('src_' + P.storeOf(g))].filter(Boolean).join(' · '))}</span>
+        <div class="ga-d-id"><span class="ga-d-art">${coverInner(g)}</span><div class="ga-d-name"><h3>${esc(g.name)}</h3><span>${esc([g.dev, T('src_' + P.storeOf(g))].filter(Boolean).join(' · '))}</span>
         <span class="ga-d-status" data-k="${dot}"><i></i>${esc(T('dot_' + dot))}</span></div></div>
         <div class="ga-d-actions">${g.launchable ? `<button type="button" class="nt-cta sm" data-act="play" data-id="${esc(g.id)}">${JylliIcons.svg('play')}${esc(T('play'))}</button>` : ''}
           ${g.launchable ? `<button type="button" class="nt-sec sm" data-act="compete" data-id="${esc(g.id)}" title="${esc(T('competeS'))}">${JylliIcons.svg('bolt')}${esc(T('compete'))}</button>` : ''}
@@ -237,7 +210,6 @@
           <button type="button" class="nt-sec sm" data-act="hide" data-id="${esc(g.id)}" aria-label="${esc(g.custom ? T('removeGame') : T('hideGame'))}" title="${esc(g.custom ? T('removeGame') : T('hideGame'))}">${JylliIcons.svg(g.custom ? 'trash' : 'eye-slash')}<span>${esc(g.custom ? T('removeGame') : T('hideGame'))}</span></button></div></header>
         <div class="ga-d-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-act="tab" data-tab="${t}" aria-selected="${S.tab === t}">${esc(T('tab_' + t))}</button>`).join('')}</div>
         <div class="ga-d-body" data-tab="${S.tab}">${S.tab === 'tune' ? tuneHtml(g, s) : S.tab === 'perf' ? perfHtml(g, s, st) : S.tab === 'cfg' ? `<div id="ga-cfg"></div>` : tipsHtml(g)}</div>`
-      queueCovers(detail)
       if (S.tab === 'cfg') mountCfg(g)
     }
 

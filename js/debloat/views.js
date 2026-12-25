@@ -234,7 +234,7 @@
       const head = `<p class="db-prog-sum"><b>${L.apps.length}</b> ${esc(T('pgApps'))}${total ? ` · <b>${esc(ctx.fmt(total))}</b>` : ''}</p>`
       body.innerHTML = head + (rows.length ? `<div class="db-plist">${rows.map(a => `<article class="db-prow${a.system ? ' sys' : ''}${L.sel.has(a.key) ? ' on' : ''}" data-key="${esc(a.key)}">
         <label class="db-check"><input type="checkbox" data-pk="${esc(a.key)}"${L.sel.has(a.key) ? ' checked' : ''}${a.system ? ' disabled' : ''} aria-label="${esc(a.name)}"><span></span></label>
-        <div class="db-main"><div class="db-name">${esc(a.name)}${a.version ? `<small>${esc(a.version)}</small>` : ''}</div><div class="db-desc">${esc(a.publisher || '')}</div>
+        <div class="db-main"><div class="db-name">${JylliArt.mini({ name: a.name, file: a.icon })}${esc(a.name)}${a.version ? `<small>${esc(a.version)}</small>` : ''}</div><div class="db-desc">${esc(a.publisher || '')}</div>
           <div class="db-chips-i">${a.system ? `<span class="db-chip-i keep">${JylliIcons.svg('lock')}${esc(T('pgSystem'))}</span>` : ''}${a.oem ? `<span class="db-chip-i warn">${esc(T('pgOem'))}</span>` : ''}${a.last ? `<span class="db-chip-i${Date.now() - a.last.ts > 180 * DAY ? ' warn' : ''}" title="${esc(new Date(a.last.ts).toLocaleDateString())}">${esc(T('pgOpened', { when: when(ctx, a.last.ts) }))}${a.last.count ? ` · ${a.last.count}×` : ''}</span>` : (a.system ? '' : `<span class="db-chip-i">${esc(T('pgNoRecord'))}</span>`)}</div></div>
         <div class="db-size"><div class="db-num">${a.size ? (() => { const p = ctx.parts(a.size); return `<b>${esc(p.v)}</b><small>${esc(p.u)}</small>` })() : '<b class="muted">–</b>'}</div><div class="db-state">${esc(a.date)}</div></div></article>`).join('')}</div>` : `<p class="db-empty">${esc(T('noMatch'))}</p>`)
       barPaint()
@@ -244,7 +244,7 @@
       try {
         const [apps, pre, ua] = await Promise.all([root.api.listInstalledWin32(), root.api.getPrefetchAges().catch(() => []), root.api.getUserAssist().catch(() => [])])
         const as = assistMap(ua), pm = prefetchMap(pre), oem = (ctx.model() && ctx.model().oem) || []
-        L.apps = (Array.isArray(apps) ? apps : []).filter(a => a && a.DisplayName).map(a => ({ key: a.Key || a.DisplayName, name: a.DisplayName, version: a.DisplayVersion || '', publisher: a.Publisher || '', size: a.SizeBytes || 0, date: installDate(a.InstallDate), system: isSystem(a.DisplayName), oem: isOem(a.DisplayName, oem), last: lastOpened(a.DisplayName, as, pm) }))
+        L.apps = (Array.isArray(apps) ? apps : []).filter(a => a && a.DisplayName).map(a => ({ key: a.Key || a.DisplayName, name: a.DisplayName, version: a.DisplayVersion || '', publisher: a.Publisher || '', icon: String(a.DisplayIcon || '').replace(/,\s*-?\d+$/, '').replace(/^"|"$/g, ''), size: a.SizeBytes || 0, date: installDate(a.InstallDate), system: isSystem(a.DisplayName), oem: isOem(a.DisplayName, oem), last: lastOpened(a.DisplayName, as, pm) }))
         L.sel.clear(); L.state = 'ready'
       } catch (e) { L.state = 'error' }
       paint()

@@ -183,7 +183,7 @@
       if (li) return li
       li = el('li', 'cm-prog')
       li.dataset.name = name
-      li.innerHTML = `<span class="cm-prog-n"><b></b><span></span></span><svg class="cm-trend" viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none"/></svg><span class="cm-prog-v" data-cpu></span><span class="cm-prog-v" data-mb></span><span class="cm-prog-a"></span>`
+      li.innerHTML = `${JylliArt.icon({ name, exe: name }, { cls: 'cm-prog-art' })}<span class="cm-prog-n"><b></b><span></span></span><svg class="cm-trend" viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none"/></svg><span class="cm-prog-v" data-cpu></span><span class="cm-prog-v" data-mb></span><span class="cm-prog-a"></span>`
       progEls.set(name, li)
       return li
     }

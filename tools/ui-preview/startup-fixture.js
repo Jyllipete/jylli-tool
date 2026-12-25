@@ -120,11 +120,6 @@ function rig(state, premium) {
       }
       if (s.includes("'" + 'JJLIVE:' + "'")) { const j = () => 0.9 + Math.random() * 0.2; const p = {}; for (const [k, v] of Object.entries(pc.procs)) p[k] = { n: v.n, mb: Math.round(v.mb * j()) }; return { ok: true, out: 'JJLIVE:' + JSON.stringify({ procs: p }) } }
       if (s.includes("'" + 'JJBOOT:' + "'")) return { ok: true, out: 'JJBOOT:' + JSON.stringify({ status: boot.status, boots: boot.boots, slow: boot.slow, lastBoot: new Date(boot.lastBoot).toISOString() }) }
-      if (s.includes("'" + 'JJICON:' + "'")) {
-        const paths = JSON.parse(/ConvertFrom-Json '((?:[^']|'')*)'/.exec(s)[1].replace(/''/g, "'")).paths
-        const icons = {}; for (const p of paths) if (!/Medal|Overwolf/i.test(p)) icons[p] = pngFor(p)
-        return { ok: true, out: 'JJICON:' + JSON.stringify({ icons }) }
-      }
       let m
       if (s.includes('Register-ScheduledTask')) {
         const name = /-TaskName '((?:[^']|'')+)' -Action/.exec(s)[1], exe = unq(/New-ScheduledTaskAction -Execute '((?:[^']|'')+)'/.exec(s)[1])
@@ -170,7 +165,6 @@ async function respond(name, args, ctx) {
     switch (name) {
       case 'startup2Scan': if (state === 'fail') return { ok: false, error: 'scan failed' }; return await svc.scan(a)
       case 'startup2Live': if (state === 'fail') return { ok: false }; return await svc.live()
-      case 'startup2Icons': return await svc.icons()
       case 'startup2State': return svc.state()
       case 'startup2Run': return await svc.run(a)
       case 'startup2Tune': return await svc.tuneRecommended()
@@ -188,4 +182,4 @@ async function respond(name, args, ctx) {
   } catch (e) { return { ok: false, error: String((e && e.message) || e) } }
 }
 
-module.exports = { respond, rig }
+module.exports = { respond, rig, pngFor }

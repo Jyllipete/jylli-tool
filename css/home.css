@@ -152,8 +152,7 @@
 .hm-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
 .hm-game { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "cover text spark" "cover actions actions"; gap: 4px 12px; padding: 12px; border: 1px solid var(--j-line); border-radius: var(--jy-r2); background: var(--j-card); }
 .hm-game[data-running="1"] { border-color: var(--j-accent); }
-.hm-cover { grid-area: cover; align-self: start; display: flex; align-items: center; justify-content: center; width: 56px; height: 80px; border-radius: var(--jy-r1); background-color: hsl(var(--gh) 24% 22%); background-size: cover; background-position: center; font-size: var(--jy-fs-4); font-weight: 600; color: var(--j-white); text-transform: uppercase; }
-.hm-cover[data-has="1"] span { visibility: hidden; }
+.hm-cover { grid-area: cover; align-self: start; display: flex; align-items: center; justify-content: center; width: 56px; height: 80px; border-radius: var(--jy-r1); overflow: hidden; }
 .hm-game-t { grid-area: text; display: flex; flex-direction: column; min-width: 0; }
 .hm-game-t b { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm-game-t span { font-size: var(--jy-fs-1); color: var(--j-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -6,6 +6,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory()
   else root.JylliGameAutoViews = factory()
 })(typeof window !== 'undefined' ? window : globalThis, function () {
+  const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const ICON = { watcher: 'eye', updateGuard: 'shield-halved', shield: 'bolt', autoPulse: 'wand-magic-sparkles' }
   const EV_ICON = { applied: 'circle-dot', restored: 'rotate-left', failed: 'circle-xmark', skipped: 'minus', info: 'circle-info' }
   const pct = v => Math.round((v - 50) / 45 * 100)
@@ -42,7 +43,7 @@
     const arm = M.armed(st)
     const sub = g ? T('stripPlaying', { since: dur(x.now - st.session.startedAt, x), armed: arm.n, total: arm.total })
       : wp === 'off' ? T('stripOffS') : wp === 'paused' ? T('stripPausedS') : wp === 'degraded' ? T('stripDegradedS') : T('stripWatchS', { n: st.watcher.targets })
-    const det = (st.detected || []).map(d => `<li><span>${esc(d.name)}</span>${d.pulse ? `<em title="${esc(T('detPulseTip'))}">Pulse</em>` : ''}${d.source === 'custom' ? `<em>${esc(T('detCustom'))}</em>` : d.source === 'library' ? `<em>${esc(T('detLibrary'))}</em>` : ''}</li>`).join('')
+    const det = (st.detected || []).map(d => `<li><span>${art().mini({ id: d.id, name: d.name })}${esc(d.name)}</span>${d.pulse ? `<em title="${esc(T('detPulseTip'))}">Pulse</em>` : ''}${d.source === 'custom' ? `<em>${esc(T('detCustom'))}</em>` : d.source === 'library' ? `<em>${esc(T('detLibrary'))}</em>` : ''}</li>`).join('')
     return `<section class="gx-strip" data-tone="${wv.tone}" data-phase="${wp}" aria-live="polite">
       <div class="gx-strip-main"><div class="nt-eyebrow"><span class="nt-dot" aria-hidden="true"></span><span>${esc(eyebrow)}</span></div>
         <h3 class="gx-title">${esc(title)}</h3><p class="gx-sub">${esc(sub)}</p></div>
@@ -148,7 +149,7 @@
     const rows = (st.detected || []).filter(d => d.pulse)
     const off = st.settings.pulseOff || []
     body += `<div class="gx-sub-b"><h4>${esc(T('apPerGame'))}</h4><p class="gx-fine">${esc(T('apPerGameS'))}</p>
-      <div class="gx-games">${rows.map(d => `<label class="gx-game"><span>${esc(d.name)}</span><button type="button" class="gx-sw" role="switch" aria-checked="${off.includes(d.id) ? 'false' : 'true'}" data-act="pulse-game" data-id="${esc(d.id)}" aria-label="${esc(T('apGameAria', { name: d.name }))}"${x.busy['pulse-game:' + d.id] ? ' disabled' : ''}><i></i></button></label>`).join('')}</div>
+      <div class="gx-games">${rows.map(d => `<label class="gx-game"><span>${art().mini({ id: d.id, name: d.name })}${esc(d.name)}</span><button type="button" class="gx-sw" role="switch" aria-checked="${off.includes(d.id) ? 'false' : 'true'}" data-act="pulse-game" data-id="${esc(d.id)}" aria-label="${esc(T('apGameAria', { name: d.name }))}"${x.busy['pulse-game:' + d.id] ? ' disabled' : ''}><i></i></button></label>`).join('')}</div>
       <div class="gx-row-act">${off.length ? btn(x, 'pulse-reset', T('apReset')) : ''}</div>
       <p class="gx-fine">${esc(T('apNoPreset'))}</p></div>`
     if (st.legacyOverrides) body += `<div class="gx-note" data-tone="info"><span>${esc(T('apLegacy', { n: st.legacyOverrides }))}</span>${btn(x, 'dismiss-legacy', T('dismiss'))}</div>`
@@ -177,7 +178,7 @@
     const hist = (st.history || []).filter(h => !cur ? h.id !== last.id : true).slice(0, 4)
     return `<section class="nt-card gx-ledger"><header class="nt-card-h"><div><b>${esc(head)}</b><span>${esc(subl)}</span></div><div class="gx-head-r">${chips}</div></header>
       ${rows ? `<ul class="gx-ev">${rows}</ul>` : `<p class="gx-empty">${esc(T('ledgerNoEvents'))}</p>`}
-      ${hist.length ? `<details class="gx-more" data-key="hist"${x.open && x.open.has('hist') ? ' open' : ''}><summary>${esc(T('histT'))}</summary><ul class="gx-hist">${hist.map(h => `<li><span>${esc(h.game ? h.game.name : '–')}</span><em>${esc(h.summary.clean ? T('allRestored') : T('needsAttention', { n: h.summary.pending.length + h.summary.failedRestores.length }))}</em><time>${esc(new Date(h.startedAt).toLocaleString())}</time></li>`).join('')}</ul></details>` : ''}</section>`
+      ${hist.length ? `<details class="gx-more" data-key="hist"${x.open && x.open.has('hist') ? ' open' : ''}><summary>${esc(T('histT'))}</summary><ul class="gx-hist">${hist.map(h => `<li><span>${h.game ? art().mini({ id: h.game.id, name: h.game.name }) : ''}${esc(h.game ? h.game.name : '–')}</span><em>${esc(h.summary.clean ? T('allRestored') : T('needsAttention', { n: h.summary.pending.length + h.summary.failedRestores.length }))}</em><time>${esc(new Date(h.startedAt).toLocaleString())}</time></li>`).join('')}</ul></details>` : ''}</section>`
   }
 
   const loading = x => `<div class="gx-load" role="status" aria-label="${x.esc(x.T('loading'))}"><span class="j-skeleton gx-sk1"></span><span class="j-skeleton gx-sk2"></span><span class="j-skeleton gx-sk3"></span></div>`

@@ -92,7 +92,7 @@
         stats: { games: sum.games, time: T(total.unit === 'h' ? 'hours' : 'minutes', { n: total.n }), best: sum.bestAvg ? sum.bestAvg + ' FPS' : '–' },
       })
       box.innerHTML = `<ul class="rp-list">${list.map(s => `<li><button type="button" class="rp-item" data-open="${escAttr(s.id)}" aria-pressed="${s.id === S.open}">
-        <span class="rp-item-t"><b>${escHtml(nameOf(s))}</b><i>${escHtml(length(s.durationSec))}</i></span>
+        <span class="rp-item-t"><b>${JylliArt.mini({ id: s.game && s.game.id, name: nameOf(s) })}${escHtml(nameOf(s))}</b><i>${escHtml(length(s.durationSec))}</i></span>
         <span class="rp-item-s">${escHtml(when(s.startedAt))}</span>
         <span class="rp-item-f"><b>${escHtml(fpsText(s.summary.avgFps))}</b> ${escHtml(tUI('replayLow1'))} ${escHtml(String(s.summary.low1Fps ?? '—'))}${s.summary.displayMs != null ? ' · ' + escHtml(T('delayBadge', { ms: Math.round(s.summary.displayMs * 10) / 10 })) : ''}</span></button></li>`).join('')}</ul>`
     }

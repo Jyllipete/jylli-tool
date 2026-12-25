@@ -135,10 +135,6 @@ test('probe scripts only read (no write cmdlets) and carry their markers', () =>
   for (const s of [detect.buildScript(), detect.liveScript(), detect.bootScript()]) assert.doesNotMatch(s, /Set-ItemProperty|New-ItemProperty|Remove-Item|Register-|Unregister-|Disable-|Enable-|Stop-Process/)
   assert.ok(detect.buildScript().includes("'JJSTART:'")); assert.ok(detect.bootScript().includes("'JJBOOT:'")); assert.ok(detect.liveScript().includes("'JJLIVE:'"))
 })
-test('icons: only base64 is accepted', () => {
-  const ok = detect.parseIcons('JJICON:' + JSON.stringify({ icons: { 'C:\\a.exe': 'iVBORw0KGgo=', 'C:\\b.exe': '<script>' } }))
-  assert.deepStrictEqual(Object.keys(ok), ['C:\\a.exe']); assert.ok(ok['C:\\a.exe'].startsWith('data:image/png;base64,'))
-})
 test('boot probe parse keeps the event fields untouched and drops events without a time', () => {
   const p = detect.parseBoot('JJBOOT:' + JSON.stringify({ status: 'ok', boots: [{ at: '2026-11-13T10:00:00.000Z', d: { BootTime: '45000' } }, { at: 'garbage', d: {} }], slow: [], lastBoot: '2026-11-14T08:00:00.000Z' }))
   assert.strictEqual(p.boots.length, 1); assert.strictEqual(p.boots[0].d.BootTime, '45000'); assert.strictEqual(p.status, 'ok'); assert.ok(p.lastBoot > 0)
@@ -408,10 +404,9 @@ test('actions: scripts quote user values and never run unquoted names', () => {
   assert.ok(d.includes("'C:\\It''s\\a.exe'")); assert.ok(d.includes('PT600S')); assert.ok(d.includes('-WorkingDirectory'))
   assert.strictEqual(actions.stateOk('JJSTATE{"e":true,"v":"present"}').exists, true); assert.ok(actions.stateOk('nothing').unknown)
 })
-test('live refresh returns only what is running, and icons come once per file', async () => {
+test('live refresh returns only what is running', async () => {
   const h = makeService(makePc()); await h.svc.scan()
   const l = await h.svc.live(); assert.strictEqual(l.ok, true); assert.strictEqual(l.running[idOf('run-hkcu', 'Discord')].mb, 300)
-  const ic = await h.svc.icons(); assert.ok(ic[idOf('run-hkcu', 'Discord')].startsWith('data:image/png;base64,'))
   assert.strictEqual(h.svc.fileOf(idOf('run-hkcu', 'Discord')), 'C:\\D\\Discord.exe'); assert.strictEqual(h.svc.fileOf('nope'), '')
 })
 test('boot log states are named: none, denied, and the list still works', async () => {

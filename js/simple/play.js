@@ -17,7 +17,7 @@
       if (!S.state) return loading(T('looking'))
       const s = S.state.settings, on = s.watcher && s.autoPulse
       const auto = choice({ id: 'auto', title: T('autoBoost'), text: T('autoBoostB'), state: on ? 'on' : 'off', locked: !premium() })
-      const games = (S.games || []).map(g => `<li><div><b>${esc(g.name)}</b></div>${btn('boost', T('boostPlay'), { id: g.id, icon: 'play' })}</li>`).join('')
+      const games = (S.games || []).map(g => `<li><div><b>${JylliArt.mini({ id: g.id, game: g.knownId, name: g.name })}${esc(g.name)}</b></div>${btn('boost', T('boostPlay'), { id: g.id, icon: 'play' })}</li>`).join('')
       const running = S.compete && S.compete.state && S.compete.state !== 'idle' ? card(T('boostOnT'), T('boostOnB'), btn('stop', T('boostStop')), { icon: 'rocket', cls: 'sm-hero sm-ok' }) : ''
       const one = games ? card(T('oneGameT'), T('oneGameB'), '', { icon: 'gamepad', extra: `<ul class="sm-rows">${games}</ul>` }) : card(T('gamesNoneT'), T('gamesNoneB'), '', { icon: 'gamepad' })
       return working(S) + running + auto + one
