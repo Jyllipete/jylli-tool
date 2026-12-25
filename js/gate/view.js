@@ -2,7 +2,9 @@
 // Discord gate ("Machined lock"): the screen Jylli Tool shows until a Discord session is verified. Pure rules in js/gate/pure.js, the
 // lock in js/gate/core.js, its sound in js/gate/score.js, styles in css/gate.css (prefix gt-), strings in LANG group `gate`. Auth itself
 // stays in the main process (api.authStart / authPoll / authVerify / onAuthProgress): this file only shows what is really happening.
-// JylliGate.show({ mode, onUnlock }) is called by js/boot-logic.js.
+// JylliGate.show({ mode, onUnlock }) is called by js/boot-logic.js. mode 'threshold' is the very first screen: the same lock, centred and
+// unlit, asks only for the language; `chooseLanguage(lang)` answers { enter, isPremium } and, unless there is already a session, the lock
+// glides to its sign-in place and lights up. Nothing is rebuilt on the way, so there is no cut.
 ;(function (root) {
   const P = root.JylliGatePure
   const INVITE = 'https://discord.gg/jylligraffat'
@@ -12,6 +14,8 @@
   const IDLE = ['idle', 'expired', 'noSession']
   const CANCELLABLE = ['opening', 'waiting', 'browserFailed']
   const BAD = ['denied', 'offline', 'timeout', 'rate', 'server', 'blocked']
+  const GLIDE = 1.1                 // seconds the lock takes from the threshold to its sign-in place
+  const DOOR = { en: 'English', fi: 'Suomi' }
 
   // the flat dial: what shows when there is no 3D (no WebGL2, lost graphics, or a game running)
   const C = 160
@@ -42,7 +46,13 @@
     return rgb.map(v => v / 255)
   }
 
-  function show({ mode, onUnlock } = {}) {
+  /** Both languages at once: nobody has chosen yet. */
+  function doorWords() {
+    const k = root.JylliArrivalPure.greetingKey(new Date().getHours())
+    return { title: [LANG.en.arrival[k], LANG.fi.arrival[k]], sub: LANG.en.gate.th_sub + ' · ' + LANG.fi.gate.th_sub }
+  }
+
+  function show({ mode, onUnlock, suggest, chooseLanguage } = {}) {
     const existing = document.getElementById('lock-screen')
     if (existing) return existing
     const { html, raw, esc } = ui
@@ -52,6 +62,14 @@
     el.tabIndex = -1
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Jylli Tool')
     const g = k => html`<span data-g="${k}">${T(k)}</span>`
+    let door = mode === 'threshold'
+    const words = door ? doorWords() : null
+    const doorHtml = () => html`<section class="gt-door">
+        <h1 class="gt-door-title"><span lang="en">${words.title[0]}</span> <span lang="fi">${words.title[1]}</span></h1>
+        <p class="gt-door-sub">${words.sub}</p>
+        <div class="gt-door-btns" role="group" aria-label="${words.sub}">${['en', 'fi'].map(l => html`<button type="button" class="gt-pick" data-pick="${l}" lang="${l}"><b>${l.toUpperCase()}</b><span>${DOOR[l]}</span></button>`)}</div>
+      </section>`
+    if (door) el.classList.add('gt-threshold')
 
     el.innerHTML = String(html`
       <canvas class="gt-canvas" aria-hidden="true"></canvas>
@@ -87,6 +105,7 @@
         </svg>
         <img class="gt-avatar" alt="" hidden>
       </section>
+      ${door ? doorHtml() : ''}
       <footer class="gt-foot">
         <button type="button" class="gt-mute" data-act="mute"></button>
         <span class="gt-ver"></span>
@@ -116,14 +135,30 @@
     const now = () => (performance.now() - t0) / 1000
     let core = null, score = null, raf = 0, mouse = null, game = null, last = 0, slowFrames = 0, frames = 0, still = reduced
     let rung = { done: [], failed: -1 }
+    let box = null, glide = null, chosen = false
 
-    function measure() {
-      if (!core) return
+    function stageBox() {
       const r = stage.getBoundingClientRect()
-      if (r.width > 40 && r.height > 40) core.setBox({ x: r.x, y: r.y, w: r.width, h: r.height })
+      return r.width > 40 && r.height > 40 ? { x: r.x, y: r.y, w: r.width, h: r.height } : null
+    }
+    function measure() {
+      if (!core || glide) return
+      const r = stageBox()
+      if (r) { box = r; core.setBox(r) }
+    }
+    /** From the middle of the window to the sign-in place, the ticks lighting as it goes. */
+    function move(t) {
+      const to = stageBox()
+      if (!to) return
+      const k = Math.min(1, (t - glide.at) / GLIDE), e = root.JylliGL.inOut(k)
+      box = { x: glide.from.x + (to.x - glide.from.x) * e, y: glide.from.y + (to.y - glide.from.y) * e, w: glide.from.w + (to.w - glide.from.w) * e, h: glide.from.h + (to.h - glide.from.h) * e }
+      core.setBox(box)
+      core.ticks(Math.round(P.TICKS * e))
+      if (k >= 1) { glide = null; lastLit = -1; lightTicks() }
     }
     function render3D() {
       if (!core || core.lost) return
+      if (glide) move(now())
       try { core.frame(still ? 30 : now(), { mouse, still }) } catch (e) { flat('frame: ' + (e && e.message)) }
     }
     const draw = () => { if (still) render3D() }
@@ -155,6 +190,7 @@
       measure()
       core.set(P.stepsOf(state, reason), still ? 0 : now())
       lastLit = -1; lightTicks()
+      if (door) core.ticks(0)
       if (still) render3D(); else raf = requestAnimationFrame(loop)
     }
 
@@ -192,6 +228,7 @@
     function setState(s, extra) { state = s; if (extra && 'reason' in extra) reason = extra.reason; render() }
 
     function lightTicks() {
+      if (door || glide) return
       const waiting = state === 'waiting' || state === 'browserFailed'
       const lit = waiting ? P.ticksLeft(deadline, Date.now()) : (state === 'timeout' ? 0 : P.TICKS)
       if (lit === lastLit) return
@@ -365,6 +402,27 @@
       try { onUnlock && onUnlock(granted && granted.isPremium === true) } catch (e) { try { api.startupTrace?.('gate onUnlock threw: ' + (e && e.message)) } catch {} }
     }
 
+    // ── the threshold ──
+    async function pick(lang) {
+      if (!door || chosen) return
+      chosen = true
+      el.classList.add('gt-chosen')
+      startSound(false); if (score) score.choose()
+      currentLang = lang
+      let answer = null
+      try { answer = await chooseLanguage(lang) } catch (e) { try { api.startupTrace?.('choose language: ' + (e && e.message)) } catch {} }
+      if (closed) return
+      if (answer && answer.enter) { granted = { isPremium: answer.isPremium === true }; reveal(); return }
+      const from = box
+      door = false
+      el.classList.remove('gt-threshold', 'gt-chosen')
+      const gone = el.querySelector('.gt-door'); if (gone) gone.remove()
+      if (core && from && !still) glide = { from, at: now() }
+      relang()
+      if (core && !glide) { core.ticks(P.TICKS); measure(); draw() }
+      const cta = actions.querySelector('.gt-cta'); if (cta) cta.focus({ preventScroll: true })
+    }
+
     // ── events ──
     async function copyLink() {
       if (!url) return
@@ -383,6 +441,8 @@
       if (w) { w.dataset.win === 'min' ? api.minimize() : api.close(); return }
       const lg = e.target.closest('[data-lang]')
       if (lg) { setLang(lg.dataset.lang); return }
+      const to = e.target.closest('[data-pick]')
+      if (to) { pick(to.dataset.pick); return }
       const b = e.target.closest('[data-act]')
       if (!b) return
       switch (b.dataset.act) {
@@ -403,12 +463,17 @@
       }
     })
     // the first ring leans towards its slot while the pointer is on the button that would set it there
-    const hover = e => { if (core) core.hover(!!(e.target.closest && e.target.closest('.gt-cta[data-act="start"]'))) }
+    const hover = e => { if (core) core.hover(!!(e.target.closest && e.target.closest('.gt-cta[data-act="start"], .gt-pick'))) }
     el.addEventListener('mouseover', hover)
     el.addEventListener('focusin', hover)
     el.addEventListener('mousemove', e => { mouse = [e.clientX / root.innerWidth * 2 - 1, e.clientY / root.innerHeight * 2 - 1] })
 
     function onKey(e) {
+      if (door) {
+        const picks = [...el.querySelectorAll('.gt-pick')], i = picks.indexOf(document.activeElement)
+        if (/^Arrow/.test(e.key) && picks.length) { e.preventDefault(); picks[(i + 1) % picks.length].focus() }
+        return
+      }
       if (e.key === 'Escape' && CANCELLABLE.includes(state)) { e.preventDefault(); cancel() }
       else if (e.key === 'Enter' && !e.target.closest('button, a') && actions.querySelector('.gt-cta')) { e.preventDefault(); actions.querySelector('.gt-cta').click() }
     }
@@ -460,6 +525,7 @@
 
     try { api.chromeStage && api.chromeStage(true) } catch {}
     relang()
+    if (door) { const first = el.querySelector(`.gt-pick[data-pick="${suggest === 'fi' ? 'fi' : 'en'}"]`); if (first) first.focus({ preventScroll: true }) }
     requestAnimationFrame(() => { el.classList.add('gt-in'); measure(); draw() })
     el.__gate = { close, start, state: () => state }
     return el

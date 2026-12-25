@@ -52,6 +52,10 @@
 
     const parts = {}           // id -> { spec, mode, born, was, items, old }
     let box = null, foldAt = null, foldDur = 0.9, mark = null, flashAt = -9
+    // what first-launch setup adds on top (js/arrival/view.js). Every default leaves the boot screen's picture exactly as it was
+    let unfoldAt = null, unfoldDur = 1, lastNow = null, lastWorld = null, lastCam = null
+    const want = { spread: 0, calm: 0, dim: 1, focus: null, checks: null }
+    const have = { spread: 0, calm: 0, dim: 1, checksIn: 0, part: {} }
 
     // ── what each part is made of ──
     // an item: { m, at: model matrix in part space, base, glow, arc, fade, spin }
@@ -68,7 +72,7 @@
         const w = threads > 48 ? 0.011 : threads > 24 ? 0.02 : 0.032
         for (let i = 0; i < threads; i++) {
           const long = tall.has(i)
-          add(bar(w, long ? 0.15 : 0.085, long ? 0.09 : 0.05), { at: chain(rotZ(-i / threads * TAU), translate(0, long ? 0.5 : 0.467, 0)), base: long ? C.chrome : C.graphite, spin: 0.05 })
+          add(bar(w, long ? 0.15 : 0.085, long ? 0.09 : 0.05), { at: chain(rotZ(-i / threads * TAU), translate(0, long ? 0.5 : 0.467, 0)), base: long ? C.chrome : C.graphite, spin: 0.05, fine: true })
         }
       } else if (id === 'ram') {
         const sticks = (spec.sticks || []).slice(0, 8), half = Math.ceil(sticks.length / 2)
@@ -96,7 +100,7 @@
       } else if (id === 'display') {
         add(ring(1.755, 0.007), { base: C.chrome })
         const hz = clamp(Math.round(spec.hz || 0), 0, 540)
-        for (let i = 0; i < hz; i++) add(bar(0.006, i % 10 ? 0.045 : 0.085, 0.012, 0.001), { at: chain(rotZ(-i / hz * TAU), translate(0, i % 10 ? 1.805 : 1.825, 0)), base: C.steel, order: i / hz })
+        for (let i = 0; i < hz; i++) add(bar(0.006, i % 10 ? 0.045 : 0.085, 0.012, 0.001), { at: chain(rotZ(-i / hz * TAU), translate(0, i % 10 ? 1.805 : 1.825, 0)), base: C.steel, order: i / hz, fine: true })
       } else if (id === 'board') {
         for (let i = 0; i < 4; i++) {
           const turn = rotZ(Math.PI / 4 + i * Math.PI / 2)
@@ -123,8 +127,10 @@
       if (mode === 'live') flashAt = next.born
     }
     function fold(sig, now, dur) {
-      if (foldAt != null) return
-      foldAt = now; foldDur = dur
+      if (foldAt != null && unfoldAt == null) return
+      foldAt = now; foldDur = dur; unfoldAt = null
+      flashAt = now + dur * 0.75
+      if (mark) return
       const g = root.JylliBootPure.glyphPoints(sig), at = ([x, y]) => [(x - 20) / 40 * MARK, -(y - 20) / 40 * MARK]
       const items = [], own = []
       const line = (a, b, w, base, glow, delay) => {
@@ -138,7 +144,35 @@
       const node = lib('node', () => extrude(polygon(12, 0.05), 0.11, 0.014))
       pts.forEach((p, i) => items.push({ m: node, a: 0, mid: p, from: p, base: C.chrome, glow: 0.04, delay: 0.3 + i * 0.035 }))
       mark = { items, own }
-      flashAt = now + dur * 0.75
+    }
+    /** The mark opens back into the parts it was made of. */
+    function unfold(now, dur) {
+      if (foldAt == null || unfoldAt != null) return
+      unfoldAt = now; unfoldDur = dur; flashAt = now
+    }
+    /** How far the parts are folded into the mark: 0 open, 1 the mark. */
+    const folded01 = now => (foldAt == null ? 0 : unfoldAt == null ? inOut(span(now, foldAt, foldAt + foldDur)) : 1 - inOut(span(now, unfoldAt, unfoldAt + unfoldDur)))
+    /**
+     * pose({ spread, calm, dim, focus, checks }), only what is given changes: spread 0..1 pulls the parts apart in depth, calm 0..1 hushes the
+     * fine detail, dim 0..1 is the whole instrument's presence, focus is a list of part ids to bring forward (null = none) and checks
+     * { done, total } lights one outer tick per finished check.
+     */
+    function pose(next) { Object.assign(want, next) }
+    function settle(now, still) {
+      const dt = lastNow == null ? 0 : clamp(now - lastNow, 0, 0.05)
+      lastNow = now
+      const k = still ? 1 : Math.min(1, dt * 4.5), to = (a, b) => a + (b - a) * k
+      have.spread = to(have.spread, want.spread); have.calm = to(have.calm, want.calm); have.dim = to(have.dim, want.dim)
+      have.checksIn = to(have.checksIn, want.checks ? 1 : 0)
+      for (const id of ORDER) have.part[id] = to(have.part[id] || 0, !want.focus ? 0 : want.focus.includes(id) ? 1 : -1)
+    }
+    const depth = id => have.spread * (ORDER.indexOf(id) - 3) * 0.34
+    /** Where a part is on screen (CSS px), for a line from its words to it. `turn` is clockwise from the top, in turns. */
+    function anchor(id, turn = 0.78) {
+      if (!lastWorld || !lastCam) return null
+      const R = id === 'ram' ? 0.75 : RADIUS[id] || 1, a = turn * TAU
+      const p = mul(lastCam.vp, mul(lastWorld, translate(Math.sin(a) * R, Math.cos(a) * R, depth(id) + Math.max(0, have.part[id] || 0) * 0.35)))
+      return { x: (p[12] / p[15] + 1) / 2 * st.cssWidth, y: (1 - p[13] / p[15]) / 2 * st.cssHeight }
     }
     function setBox(r) { box = r }
 
@@ -167,6 +201,9 @@
 
     function drawPart(id, p, now, world, f) {
       const age = now - p.born
+      const h = have.part[id] || 0, up = Math.max(0, h), presence = (h < 0 ? 1 + 0.74 * h : 1) * have.dim
+      if (h || have.spread) world = mul(world, translate(0, 0, depth(id) + up * 0.35))
+      f = 1 - (1 - f) * presence
       if (age < 0 && p.old) {          // it has changed: the old part breaks open
         const k = smooth(span(age, -0.45, 0))
         for (const it of p.old.items) draw(it.m, chain(world, scale(1 + 0.22 * k), it.at), { base: it.base, fade: (1 - k) * (1 - f), glow: 0.3 * (1 - k) })
@@ -176,7 +213,8 @@
       if (age < 0) return
       if (p.mode === 'fail') {
         const R = RADIUS[id], dash = bar(0.012, 0.07, 0.02, 0.002), n = Math.max(10, Math.round(R * 22))
-        for (let i = 0; i < n; i++) draw(dash, chain(world, rotZ(-i / n * TAU), translate(0, R, 0), rotZ(Math.PI / 2)), { base: C.graphite, tint: warn, glow: 0.6, fade: smooth(span(age, 0, 0.3)) * (1 - f) })
+        for (let i = 0; i < n; i++) draw(dash, chain(world, rotZ(-i / n * TAU), translate(0, R, 0), rotZ(Math.PI / 2)), { // after the boot screen (setup) an unread part stays visible but stops calling for attention
+          base: C.graphite, tint: unfoldAt == null ? warn : null, glow: unfoldAt == null ? 0.6 : 0.08, fade: smooth(span(age, 0, 0.3)) * (1 - f) * (unfoldAt == null ? 1 : 0.55) })
         return
       }
       const live = p.mode === 'live'
@@ -185,6 +223,7 @@
       const lit = live ? (fromGhost ? smooth(span(age, 0, 0.4)) : 1) : 0
       const flash = live ? Math.exp(-age * 5) * smooth(span(age, 0, 0.05)) : 0
       for (const it of p.built.items) {
+        const hush = it.fine ? 1 - 0.7 * have.calm : 1
         const late = (it.order || 0) * 0.3                      // segments and hairlines arrive one after another
         const show = fromGhost ? 1 : smooth(span(age, late, late + 0.22))
         if (show <= 0) continue
@@ -197,9 +236,9 @@
         const turn = fromGhost ? 0 : (1 - outExpo(k)) * 0.45
         draw(it.m, chain(world, translate(0, 0, lift), rotZ(turn), scale(grow), model), {
           base: it.base, arc: it.arc,
-          glow: (it.glow || 0) * lit + flash * 0.42,
+          glow: (it.glow || 0) * lit + flash * 0.42 + up * 0.16,
           key: lerp(0.3, 1, lit), tint: lit < 1 ? accent.map(v => v * lerp(0.16, 1, lit)) : null,
-          fade: show * lerp(0.5, 1, lit) * (1 - f),
+          fade: show * lerp(0.5, 1, lit) * (1 - f) * hush,
         })
       }
     }
@@ -209,8 +248,9 @@
     function frame(now, { mouse = null, still = false } = {}) {
       if (st.lost) return
       st.resize()
+      settle(now, still)
       const W = st.width, H = st.height, cam = camera()
-      const f = foldAt == null ? 0 : inOut(span(now, foldAt, foldAt + foldDur))
+      const f = folded01(now)
       const wake = still ? 1 : outExpo(span(now, 0, 1.4))
       const flash = Math.exp(-Math.max(0, now - flashAt) * 4) * (now >= flashAt ? 1 : 0)
       st.begin()
@@ -218,7 +258,7 @@
       gl.uniform3fv(bg.u.uAccent, accent.map(v => v * gain))
       gl.uniform2f(bg.u.uCentre, (cam.ndc[0] + 1) / 2, (cam.ndc[1] + 1) / 2)
       gl.uniform1f(bg.u.uAspect, W / H)
-      gl.uniform1f(bg.u.uGlow, wake)
+      gl.uniform1f(bg.u.uGlow, wake * have.dim)
       gl.uniform1f(bg.u.uFlash, flash)
       st.fill()
 
@@ -234,7 +274,9 @@
 
       const mx = mouse && !still ? mouse[0] : 0, my = mouse && !still ? mouse[1] : 0
       const tilt = 1 - f
-      const world = chain(rotX((-0.32 + my * 0.08 - (1 - wake) * 0.5) * tilt), rotY((mx * 0.14 + (still ? 0.12 : 0.11 * Math.sin(now * 0.55))) * tilt + (1 - wake) * -0.6))
+      const open3d = have.spread * tilt
+      const world = chain(rotX((-0.32 - open3d * 0.3 + my * 0.08 - (1 - wake) * 0.5) * tilt), rotY((open3d * 0.66 + mx * 0.14 + (still ? 0.12 : 0.11 * Math.sin(now * 0.55))) * tilt + (1 - wake) * -0.6), scale(1 - 0.08 * open3d))
+      lastWorld = world; lastCam = cam
       // ignition: until the processor has answered, a ring draws itself where the core will sit and two arcs sweep the frame
       const cpuAt = parts.cpu ? parts.cpu.born : 1e6
       // (with animations off it is one still picture: the finished ring, until the processor is there)
@@ -256,13 +298,21 @@
           draw(dot, chain(folded, translate(Math.sin(-a) * 1.755, Math.cos(-a) * 1.755, 0.05)), { base: C.chrome, glow: 1.6, fade: 1 - f })
         }
       }
-      if (mark) {
+      if (have.checksIn > 0.01 && f < 1) {   // one tick per check, lit as it answers
+        const c = want.checks || { done: 0, total: 14 }, tick = bar(0.022, 0.085, 0.025, 0.003)
+        for (let i = 0; i < c.total; i++) {
+          const on = i < c.done
+          draw(tick, chain(world, rotZ(-(i + 0.5) / c.total * TAU), translate(0, 2.025, 0.02)), { base: on ? C.chrome : C.graphite, glow: on ? 0.55 : 0, fade: have.checksIn * (on ? 1 : 0.55) * (1 - f) * have.dim })
+        }
+      }
+      if (mark && f > 0.001) {
+        const open = unfoldAt != null
         const turn = rotY(lerp(-0.7, 0, outExpo(span(now, foldAt + foldDur * 0.4, foldAt + foldDur * 1.6))))
         for (const it of mark.items) {
-          const k = outExpo(span(now, foldAt + foldDur * (0.35 + it.delay), foldAt + foldDur * (0.95 + it.delay)))
+          const k = open ? f : outExpo(span(now, foldAt + foldDur * (0.35 + it.delay), foldAt + foldDur * (0.95 + it.delay)))
           if (k <= 0) continue
           const mid = [lerp(it.from[0], it.mid[0], k), lerp(it.from[1], it.mid[1], k)]
-          draw(it.m, chain(turn, translate(mid[0], mid[1], 0), rotZ(it.a), scale(1, k, 1)), { base: it.base, glow: it.glow + flash * 0.25, fade: Math.min(1, k * 2) })
+          draw(it.m, chain(turn, translate(mid[0], mid[1], 0), rotZ(it.a), scale(1, k, 1)), { base: it.base, glow: it.glow + flash * 0.25, fade: Math.min(1, k * 2) * have.dim })
         }
       }
       gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND)   // the grading passes draw flat over everything
@@ -280,7 +330,7 @@
       return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] }
     }
 
-    return { set, fold, frame, setBox, markRect, setQuality: st.setQuality, destroy: st.destroy, get quality() { return st.quality }, get lost() { return st.lost } }
+    return { set, fold, unfold, pose, anchor, frame, setBox, markRect, get folded() { return foldAt != null && unfoldAt == null }, setQuality: st.setQuality, destroy: st.destroy, get quality() { return st.quality }, get lost() { return st.lost } }
   }
 
   root.JylliBootCore = { create }

@@ -31,7 +31,7 @@ test('first moves: the game count is the installed games, also with picks saved 
   assert.strictEqual(move(NONE, ['cs2', 'rust']), undefined)
 })
 test('every page that uses the list goes through the shared rule', () => {
-  for (const f of ['js/arrival.js', 'js/premium.js', 'js/fixes/page.js']) assert.match(read(f), /JylliConcierge\.installedGames\(/, f)
+  for (const f of ['js/arrival/view.js', 'js/premium.js', 'js/fixes/page.js']) assert.match(read(f), /JylliConcierge\.installedGames\(/, f)
 })
 test('a leftover folder is not an install: a program has to be in it', () => {
   const { hasProgram } = require('../lib/games/library')

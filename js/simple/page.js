@@ -67,7 +67,8 @@
         const undoCard = card(T('undoT'), active ? T('undoOn', { n: active }) : T('undoNone'), active ? btn('toggle-undo', S.showUndo ? T('close') : T('undoShow'), { icon: 'rotate-left' }) : '', { icon: 'rotate-left', tour: 'sm-undo', extra: active ? undoList : '' })
         const safety = card(T('safeT'), T('safeB'), btn('safe', T('safeGo'), { icon: 'shield-halved' }), { icon: 'shield-halved', tour: 'sm-safety' })
         const virusCard = S.virusOff ? card(T('virusT'), T('virusB'), btn('virus', T('virusGo'), { primary: true, icon: 'shield-halved' }), { icon: 'triangle-exclamation' }) : ''
-        return working(S) + virusCard + (boosted ? main + checkCard + boostCard : boostCard + main + checkCard) + adminCard + safety + undoCard
+        const resume = root.JylliArrival.unfinished(root.settings) ? card(tG('arrival', 'resumeCard'), tG('arrival', 'resumeSub'), btn('setup', tG('arrival', 'resumeGo'), { icon: 'play' }), { icon: 'wand-magic-sparkles' }) : ''
+        return working(S) + resume + virusCard + (boosted ? main + checkCard + boostCard : boostCard + main + checkCard) + adminCard + safety + undoCard
       },
       load,
       acts: {
@@ -96,6 +97,7 @@
         }),
         details: () => root.showPage('preflight'),
         virus: () => root.api.openExternal('windowsdefender:'),
+        setup: () => root.startOnboarding(),
         async admin() {
           if (await ask({ title: T('adminT'), body: esc(T('adminAsk')), okText: T('adminGo'), okStyle: 'warning', icon: 'lock' })) root.api.relaunchAdmin()
         },

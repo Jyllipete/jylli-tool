@@ -39,6 +39,13 @@
         K.thock(t + 0.2, 220, 0.11, 0.15)
       },
       tick() { if (!done) K.thock(now(), 440, 0.035, 0) },
+      /** A language chosen at the threshold: the lock moves off to its place. */
+      choose() {
+        if (done) return
+        const t = now()
+        K.thock(t, 220, 0.16, 0)
+        K.whoosh(t + 0.05, 0.9, 110, 900, 0.09, -0.3, 0.45, 0.6, false, 0.25)
+      },
       /** The slots are lined up and the lock opens. */
       unlock() {
         if (done) return

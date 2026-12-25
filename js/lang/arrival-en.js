@@ -1,0 +1,27 @@
+'use strict'
+// First-launch setup (js/arrival/). English.
+LANG.en.arrival = {
+  greetMorning: 'Good morning.', greetDay: 'Good day.', greetEvening: 'Good evening.', greetNight: 'Good evening.',
+  eyebrowMeet: 'Your PC', meetSub: 'This is your PC. Everything here was just read from it.',
+  modeAsk: 'How much do you want to see?',
+  modeSimpleT: 'Simple', modeSimpleS: 'Recommended. Games, cleaning up and fixing problems.',
+  modeAdvT: 'Advanced', modeAdvS: 'Every tool and setting, for people who tune PCs.',
+  eyebrowUse: 'How you use it', useT: 'What is this PC mostly for?',
+  useFps: 'Competitive games', useOpen: 'Open-world and single-player games', useStream: 'Streaming and recording', useWork: 'Work and everyday use', useMix: 'A bit of everything',
+  lookingGames: 'Looking for your games…', gamesNone: 'No games found on this PC.', gamesN: '{n} games found on this PC.', gamesN_1: '1 game found on this PC.',
+  eyebrowFound: 'What we found', scanT: 'Checking your PC', checksN: '{done} of {total} checks', checksDone: 'Putting it together…',
+  foundN: '{n} things worth fixing', foundN_1: '1 thing worth fixing', foundNone: 'Nothing is holding this PC back',
+  foundSub: 'Read from your PC just now.', foundNoneSub: 'Every check we could read came back fine.',
+  foundFail: 'The check did not finish', foundGame: 'A game is running', foundLater: 'You can run the check later from Home.',
+  untouched: 'Nothing on your PC has been changed.', likely: 'Likely',
+  part_cpu: 'CPU', part_ram: 'RAM', part_gpu: 'GPU', part_storage: 'Storage', part_display: 'Display', part_board: 'Motherboard', part_os: 'Windows',
+  eyebrowAsk: 'One question', askTitle: 'May we count how the app is used?', askBody: 'Anonymous usage statistics help us improve the app. No personal data, ever.',
+  askYes: 'Yes, you may', askNo: 'No thank you',
+  eyebrowReady: 'Ready', readyT: 'You\'re ready.',
+  readyFound: '{n} things are waiting for you.', readyFound_1: '1 thing is waiting for you.', readyClean: 'Your PC is in good shape.',
+  readyBoost: 'Make my PC faster', readyOpen: 'Open Home', boostNote: 'You will see the list before anything changes.',
+  stepOf: 'Step {i} of {n}', continue: 'Continue', back: 'Back',
+  later: 'Finish later', soundOn: 'Sound on', soundOff: 'Sound off', winMin: 'Minimize', winClose: 'Close',
+  escTitle: 'Finish later?', escBody: 'Your answers are kept, and Home will remind you.', escStay: 'Stay', escLater: 'Finish later',
+  resumeCard: 'Finish setting up', resumeSub: 'About a minute. Nothing changes on your PC.', resumeGo: 'Continue setup',
+}

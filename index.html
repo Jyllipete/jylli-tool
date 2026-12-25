@@ -126,25 +126,8 @@
 </div>
 <button id="debug-toggle-btn" onclick="toggleDebugConsole(true)"><svg class="j-ic" aria-hidden="true" focusable="false"><use href="#ji-bug"/></svg> ERRORS</button>
 
-<!-- Arrival: first-launch flow (js/arrival.js) -->
+<!-- First-launch setup (js/arrival/) -->
 <div id="arrival" aria-live="off"></div>
-
-<!-- Language picker (first launch only): the doorstep -->
-<div id="lang-picker">
-  <svg class="ar-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M38 16v21a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8"/></svg>
-  <div class="lang-picker-heading">
-    <div class="lang-picker-title" id="lang-picker-greeting">Jylli Tool</div>
-    <div class="lang-picker-sub">Choose your language / Valitse kieli</div>
-  </div>
-  <div class="lang-picker-btns">
-    <button class="lang-btn" onclick="selectLanguage('en')">
-      <span class="lang-flag">EN</span> English
-    </button>
-    <button class="lang-btn" onclick="selectLanguage('fi')">
-      <span class="lang-flag">FI</span> Suomi
-    </button>
-  </div>
-</div>
 
 <!-- Loading screen: the boot scan (js/boot/sequence.js). Row ids (lstep-*) are read by js/boot/sequence.js -->
 <div id="loading" class="bt">
@@ -507,6 +490,8 @@
 <script src="js/lang/settings-fi.js"></script>
 <script src="js/lang/gate-en.js"></script>
 <script src="js/lang/gate-fi.js"></script>
+<script src="js/lang/arrival-en.js"></script>
+<script src="js/lang/arrival-fi.js"></script>
 <script src="js/lang/pulse-en.js"></script>
 <script src="js/lang/pulse-fi.js"></script>
 <script src="js/lang/home-en.js"></script>
@@ -605,7 +590,8 @@
 <script src="js/ui-helpers.js"></script>
 <script src="js/tours.js"></script>
 <script src="js/tour.js"></script>
-<script src="js/arrival.js"></script>
+<script src="js/arrival/pure.js"></script>
+<script src="js/arrival/arrival.js"></script>
 <script src="js/auto-opti/reactor.js"></script>
 <script src="js/auto-opti/bench.js"></script>
 <script src="js/ui/filter.js"></script>
@@ -978,6 +964,13 @@ async function init(isPremium = false) {
     // the welcome film takes the boot screen over, so the app is never seen in between
     var covered = !_resumePage && window.JylliWelcome ? JylliWelcome.claimBoot() : null
     if (covered) { if (window.JylliBoot && JylliBoot.hush) JylliBoot.hush(); covered.then(hide, hide); return }
+    // first launch: setup takes the living instrument over once the boot screen's words have made way
+    if (!_resumePage && window.JylliArrival && !settings.onboardingDone) {
+      el.classList.add('handing')
+      if (window.JylliBoot && JylliBoot.hush) JylliBoot.hush()
+      setTimeout(function() { var setup = JylliArrival.claimBoot(); if (setup) setup.then(hide, hide); else hide() }, 320)
+      return
+    }
     el.classList.add('complete')
     setTimeout(hide, window.JylliBoot && JylliBoot.leave ? JylliBoot.leave() : 0)
   }
@@ -1044,10 +1037,10 @@ async function init(isPremium = false) {
   })
 
   // Background pre-scan — refresh stale preflight data silently (>6h old or missing)
-  setTimeout(() => {
+  // on a first launch it waits for setup, which runs its own read-only scan
+  setTimeout(() => JylliArrival.whenDone().then(() => {
     const pfTs = parseInt(localStorage.getItem('pf_scan_ts') || '0')
     const stale = (Date.now() - pfTs) / 3600000 > 6 || !localStorage.getItem('pf_tweak_states')
-    // Arrival runs its own scan; a second one would compete with it
     if (stale && settings.onboardingDone) {
       api.runPreflightScan().then(result => {
         if (storePreflightResult(result)) {
@@ -1055,7 +1048,7 @@ async function init(isPremium = false) {
         }
       }).catch(e => api.startupTrace?.(`[preflight] Background scan failed: ${e}`))
     }
-  }, 5000)
+  }), 5000)
 
   // Game Watcher: the main process starts it by itself after its recovery checks (settings.gameWatcherEnabled)
   gameWatcherRunning = !!settings.gameWatcherEnabled
@@ -1142,7 +1135,7 @@ async function init(isPremium = false) {
     toast(tUI('gameExitedMsg'), d.name || d.exe, 'info', 4000)
   })
 
-  // First launch: Arrival (js/arrival.js) starts once the splash is gone
+  // First launch: setup normally takes over from the boot screen itself; this covers a start without one
   if (!settings.onboardingDone) JylliOpenings.add('arrival', 10, () => JylliArrival.maybeStart(), { delay: 300 })
 
   // After a restart: Auto-Optimize checks that its changes survived and shows what changed (js/auto-opti.js)
@@ -1163,11 +1156,12 @@ async function init(isPremium = false) {
   if (settings.onboardingDone && settings.analyticsConsent === undefined) JylliOpenings.add('analytics', 50, askAnalyticsConsent, { delay: 2500 })
 
   // AV tip — shown once if a known aggressive AV is detected
+  // It waits its turn with the other things that want the screen, so it never sits on first-launch setup
   if (!settings.avTipDismissed) {
     api.detectAv?.().then(av => {
       const known = ['norton', 'mcafee', 'bitdefender', 'avast', 'kaspersky', 'malwarebytes', 'f-secure', 'trend micro', 'webroot']
       if (av && known.some(n => av.toLowerCase().includes(n))) {
-        document.getElementById('av-tip-banner').style.display = 'block'
+        JylliOpenings.add('av-tip', 45, () => { document.getElementById('av-tip-banner').style.display = 'block' })
       }
     }).catch(() => {})
   }
@@ -1942,7 +1936,7 @@ const SEARCH_INDEX = [
 ]
 
 // ─── Onboarding ───────────────────────────────────────────────────────────────
-// The first-launch flow is js/arrival.js; this keeps the old entry point (Settings, Home resume card) working.
+// The first-launch setup is js/arrival/; this keeps the old entry point (Settings, Home resume card) working.
 function startOnboarding() { JylliArrival.start({ rerun: true }) }
 
 // ─── Page: Pulse ─────────────────────────────────────────────

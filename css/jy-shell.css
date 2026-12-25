@@ -57,7 +57,6 @@
 #update-btn-install { display:none; }
 #av-tip-banner { display:none;position:fixed;bottom:0;left:0;right:0;z-index:9997;background:var(--j-raised);border-top:1px solid var(--j-warn);padding:10px 20px;animation:slideUp 0.3s ease; }
 #arrival { display:none; }
-#lang-picker { display:none; }
 #confirm-modal { display:none;z-index:9000; }
 #tweak-diff-modal { display:none;z-index:9100; }
 #auto-opti { display:none; }

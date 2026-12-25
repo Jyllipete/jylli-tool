@@ -22,7 +22,7 @@ function walk(dir, out = []) {
 }
 
 // ── 1. no hex / colour literals in the new component code ──
-const NEW_FILES = ['tour', 'tours', 'concierge', 'arrival', 'auto-opti', 'auto-opti/reactor', 'bios/category', 'bios/pure', 'bios/page', 'bios/board-view', 'bios/overview', 'bios/visit', 'bios/settings', 'bios/memory', 'bios/history', 'ui/filter', 'ui/tab-kit'].map(n => path.join(root, 'js', n + '.js'))
+const NEW_FILES = ['tour', 'tours', 'concierge', 'arrival/arrival', 'arrival/pure', 'arrival/view', 'arrival/score', 'auto-opti', 'auto-opti/reactor', 'bios/category', 'bios/pure', 'bios/page', 'bios/board-view', 'bios/overview', 'bios/visit', 'bios/settings', 'bios/memory', 'bios/history', 'ui/filter', 'ui/tab-kit'].map(n => path.join(root, 'js', n + '.js'))
 const files = [path.join(root, 'js', 'ui.js'), ...NEW_FILES, ...walk(path.join(root, 'js', 'pages')), ...walk(path.join(root, 'js', 'processes')), ...walk(path.join(root, 'js', 'history')), ...walk(path.join(root, 'js', 'fixes')), ...walk(path.join(root, 'js', 'replay')), ...walk(path.join(root, 'js', 'support')), ...walk(path.join(root, 'js', 'cleanup')), ...walk(path.join(root, 'js', 'diagnostics')), ...walk(path.join(root, 'js', 'fivem')), ...walk(path.join(root, 'js', 'windows')), ...walk(path.join(root, 'js', 'network')), ...walk(path.join(root, 'js', 'pulse')), ...walk(path.join(root, 'js', 'restore')), ...walk(path.join(root, 'js', 'settings')), ...walk(path.join(root, 'js', 'latency')), ...walk(path.join(root, 'js', 'scheduler'))].filter(f => fs.existsSync(f))
 const COLOR_STYLE = /style\s*=\s*["'`][^"'`]*(color|background|border|box-shadow|fill|stroke)\s*:/i
 for (const f of files) {

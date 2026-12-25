@@ -329,6 +329,17 @@
         if (core) { core.destroy(); core = null }
       },
       reduced,
+      /** First-launch setup takes the living instrument over: the canvas, the drawing and its clock. This screen stops drawing it. */
+      take() {
+        if (!core || core.lost) return null
+        if (raf) cancelAnimationFrame(raf)
+        raf = 0
+        root.removeEventListener('resize', onResize)
+        el.removeEventListener('mousemove', onMouse)
+        const out = { core, canvas: $('bt-canvas'), now, accent, signature: S.signature || (S.info && S.info.signature) || '', still, rect: core.markRect() }
+        core = null
+        return out
+      },
     }
 
     progress()
@@ -370,6 +381,7 @@
       v.hush(600)
       return v.reduced ? 220 : 520
     },
+    handover() { return view ? view.take() : null },
     /** The welcome film is taking the screen: the boot sound makes room. */
     hush() { if (view) view.hush(500) },
     /** The screen is gone: release the graphics and the sound. */

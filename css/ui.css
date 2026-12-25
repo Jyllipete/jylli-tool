@@ -376,12 +376,7 @@
 #confirm-modal-title { font-size: var(--fs-4) !important; font-weight: 600 !important; }
 #confirm-modal-body { font-size: var(--fs-3) !important; color: var(--j-t2) !important; }
 
-#lang-picker { background: var(--j-layer); gap: 20px; font-family: var(--font); }
 
-.lang-picker-title { font: 600 var(--fs-6, 20px)/1.2 var(--font); letter-spacing: -.01em; color: var(--j-t1); }
-.lang-picker-sub { font-size: var(--fs-3); color: var(--j-t3); }
-.lang-btn { height: 40px; padding: 0 14px; border-radius: var(--r-md); font-size: var(--fs-3); }
-.lang-flag { font: 600 var(--fs-1)/1 var(--font-mono); letter-spacing: .06em; }
 
 /* ── Foundation additions (button sizes and states, tooltip, error state, hover tips) ── */
 .j-btn-lg { height: 36px; padding: 0 16px; }

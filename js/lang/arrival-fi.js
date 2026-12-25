@@ -1,0 +1,27 @@
+'use strict'
+// First-launch setup (js/arrival/). Finnish.
+LANG.fi.arrival = {
+  greetMorning: 'Hyvää huomenta.', greetDay: 'Hyvää päivää.', greetEvening: 'Hyvää iltaa.', greetNight: 'Hyvää iltaa.',
+  eyebrowMeet: 'Sinun PC:si', meetSub: 'Tässä on sinun PC:si. Kaikki tämä luettiin siitä juuri äsken.',
+  modeAsk: 'Kuinka paljon haluat nähdä?',
+  modeSimpleT: 'Yksinkertainen', modeSimpleS: 'Suositus. Pelit, siivous ja ongelmien korjaus.',
+  modeAdvT: 'Edistynyt', modeAdvS: 'Kaikki työkalut ja asetukset niille, jotka virittävät koneita.',
+  eyebrowUse: 'Miten käytät sitä', useT: 'Mihin käytät tätä PC:tä eniten?',
+  useFps: 'Kilpapelit', useOpen: 'Avoimen maailman pelit ja yksinpelit', useStream: 'Striimaus ja tallennus', useWork: 'Työ ja arkikäyttö', useMix: 'Vähän kaikkea',
+  lookingGames: 'Etsitään pelejäsi…', gamesNone: 'Tältä PC:ltä ei löytynyt pelejä.', gamesN: 'Tältä PC:ltä löytyi {n} peliä.', gamesN_1: 'Tältä PC:ltä löytyi 1 peli.',
+  eyebrowFound: 'Mitä löysimme', scanT: 'Tarkistetaan PC:täsi', checksN: '{done}/{total} tarkistusta', checksDone: 'Kootaan tuloksia…',
+  foundN: '{n} korjaamisen arvoista asiaa', foundN_1: '1 korjaamisen arvoinen asia', foundNone: 'Mikään ei jarruta tätä PC:tä',
+  foundSub: 'Luettu PC:ltäsi juuri nyt.', foundNoneSub: 'Kaikki luetut tarkistukset olivat kunnossa.',
+  foundFail: 'Tarkistus jäi kesken', foundGame: 'Peli on käynnissä', foundLater: 'Voit ajaa tarkistuksen myöhemmin etusivulta.',
+  untouched: 'PC:lläsi ei ole muutettu mitään.', likely: 'Todennäköinen',
+  part_cpu: 'CPU', part_ram: 'RAM', part_gpu: 'GPU', part_storage: 'Tallennustila', part_display: 'Näyttö', part_board: 'Emolevy', part_os: 'Windows',
+  eyebrowAsk: 'Yksi kysymys', askTitle: 'Saammeko laskea, miten sovellusta käytetään?', askBody: 'Nimettömät käyttötilastot auttavat meitä parantamaan sovellusta. Ei koskaan henkilötietoja.',
+  askYes: 'Kyllä saatte', askNo: 'Ei kiitos',
+  eyebrowReady: 'Valmista', readyT: 'Olet valmis.',
+  readyFound: '{n} asiaa odottaa sinua.', readyFound_1: '1 asia odottaa sinua.', readyClean: 'PC:si on hyvässä kunnossa.',
+  readyBoost: 'Tee PC:stäni nopeampi', readyOpen: 'Avaa etusivu', boostNote: 'Näet listan ennen kuin mitään muutetaan.',
+  stepOf: 'Vaihe {i}/{n}', continue: 'Jatka', back: 'Takaisin',
+  later: 'Viimeistele myöhemmin', soundOn: 'Äänet päällä', soundOff: 'Äänet pois', winMin: 'Pienennä', winClose: 'Sulje',
+  escTitle: 'Viimeistelläänkö myöhemmin?', escBody: 'Vastauksesi säilyvät, ja etusivu muistuttaa sinua.', escStay: 'Pysy tässä', escLater: 'Viimeistele myöhemmin',
+  resumeCard: 'Viimeistele käyttöönotto', resumeSub: 'Noin minuutti. PC:lläsi ei muutu mikään.', resumeGo: 'Jatka käyttöönottoa',
+}

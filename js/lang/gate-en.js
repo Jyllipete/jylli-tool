@@ -4,6 +4,7 @@
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.en.gate = {
   eyebrow: 'Sign in',
+  th_sub: 'Choose your language',
   h_title: 'Your PC, tuned for games.', h_sub: 'Jylli Tool is for members of the Jylli Tool Discord server. Link your Discord once and you are in.',
   noAccount: 'New to Discord? It is a free chat app.', b_register: 'Make an account, then come back',
   tr_share: 'Discord shares your name, picture and your roles in the Jylli server. Never your password or your messages.',

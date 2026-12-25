@@ -37,6 +37,7 @@
       <div class="hm-id"><div id="db-identity-card" class="hm-id-l"></div>
         <div class="hm-pop" id="hm-notes" role="region" aria-label="${esc(T('notesTitle'))}" hidden></div>
         <div class="hm-pop" id="hm-wn-pop" role="region" hidden></div></div>
+      ${root.settings && root.JylliArrival && root.JylliArrival.unfinished(root.settings) ? `<div class="hm-resume"><div><b>${esc(tG('arrival', 'resumeCard'))}</b><span>${esc(tG('arrival', 'resumeSub'))}</span></div><button type="button" class="j-btn j-btn-primary j-btn-sm" data-act="resume-setup">${esc(tG('arrival', 'resumeGo'))}</button></div>` : ''}
       <section class="hm-status" id="db-hero" data-tour="home-rig" data-tone="idle" data-verify="1" aria-busy="true" aria-labelledby="hm-headline">
         <div class="hm-say">
           <h2 id="hm-headline">${esc(T('verdictLoading'))}</h2>
@@ -238,6 +239,7 @@
       dns: b => dockRun(b, quickFlushDNS),
       temp: b => dockRun(b, quickClearTemp),
       specs: () => refreshSpecs(),
+      'resume-setup': () => root.startOnboarding(),
     }
     on(el, 'click', e => {
       const b = e.target.closest('[data-act]')

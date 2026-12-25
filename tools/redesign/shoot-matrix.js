@@ -70,17 +70,11 @@ const JOBS_LIST = [
   { id: 'scene-auto-opti', args: ['--auto-opti'] },
   { id: 'scene-auto-opti-max', args: ['--auto-opti', '--ao-max'] },
   { id: 'scene-tours', args: ['--tours', '--pages', 'dashboard,windows-opti:windows,network,cleanup,preflight'] },
-  // first launch: step through the six Arrival scenes
+  // first launch: walk the setup scenes
   { id: 'scene-arrival', args: ['--arrival', '--pages', 'dashboard', ...ov([
-    ['2-about', IIFE(`document.querySelector('[data-act=begin]')?.click()\n${sleepJs(1200)}\n'a2'`)],
-    ['3-dossier', IIFE(`let i = 0
-while (i++ < 4) {
- document.querySelector('[data-act=next]')?.click()
- ${sleepJs(300)}
-}\n${sleepJs(1500)}\n'a3'`)],
-    ['4-suggest', IIFE(`document.querySelector('[data-act=next]')?.click()\n${sleepJs(2500)}\n'a4'`)],
-    ['5-ask', IIFE(`(document.querySelector('[data-act=keep]') || document.querySelector('[data-act=next]'))?.click()\n${sleepJs(1200)}\n'a5'`)],
-    ['6-ready', IIFE(`(document.querySelector('[data-act=consent-no]') || document.querySelector('[data-act=next]'))?.click()\n${sleepJs(1200)}\n'a6'`)],
+    ['2-use', IIFE(`document.querySelector('#arrival [data-act=next]')?.click()\n${sleepJs(1200)}\n'ok'`)],
+    ['3-found', IIFE(`document.querySelector('#arrival [data-act=next]')?.click()\n${sleepJs(1200)}\n'ok'`)],
+    ['4-ready', IIFE(`document.querySelector('#arrival [data-act=next]')?.click()\n${sleepJs(1200)}\n'ok'`)],
   ])] },
   { id: 'overlays', args: ['--pages', 'dashboard', ...ov([
     ['palette', IIFE(`openCmdPalette()\n${sleepJs(300)}\n'palette'`)],

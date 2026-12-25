@@ -44,7 +44,7 @@
   }
 
   async function suggest() {
-    if (!root.settings.onboardingDone) return null   // first launch setup follows the film and leads on from there
+    if (!root.settings.onboardingDone) return null
     const found = await root.api.detectGames().catch(() => [])
     const ids = root.JylliConcierge.installedGames(found).map(g => g.id || g.name)
     return C.suggestion(ids, root.JylliMode.isSimple(root.settings))
@@ -89,8 +89,10 @@
     if (!how) return false
     pending = true
     load().then(() => { if (how === 'film') prepareSound() }).catch(e => trace(e.message))
-    root.JylliOpenings.add('welcome', 0, async () => {
-      if (!pending) return   // already shown from the boot screen
+    // after first-launch setup (order 10), which is what the film is the finale of
+    root.JylliOpenings.add('welcome', 12, async () => {
+      // already shown from the boot screen; or "Finish later" asked for Home, so it waits for the finished setup or the next start
+      if (!pending || (root.JylliArrival && root.JylliArrival.unfinished(root.settings))) return
       pending = false
       const h = form()
       if (h) await (await show({ how: h })).done
@@ -99,11 +101,11 @@
   }
 
   /**
-   * Called as the boot screen is about to leave. Returns a promise that resolves once the film covers the window (the boot screen can go
+   * Called as the boot screen, or first-launch setup, is about to leave. Returns a promise that resolves once the film covers the window (the boot screen can go
    * then, so the app is never seen in between), or null when the film is not due or something else owns the screen.
    */
   function claimBoot() {
-    if (!pending || current || document.hidden || root._gameRunning || document.querySelector('.modal-overlay.open, .j-modal-backdrop.j-open, #lock-screen')) return null
+    if (!pending || current || !(root.settings && root.settings.onboardingDone) || document.hidden || root._gameRunning || document.querySelector('.modal-overlay.open, .j-modal-backdrop.j-open, #lock-screen')) return null
     const how = form()
     if (!how) return null
     pending = false

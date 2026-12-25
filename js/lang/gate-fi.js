@@ -3,6 +3,7 @@
 globalThis.LANG = globalThis.LANG || { en: {}, fi: {} }
 LANG.fi.gate = {
   eyebrow: 'Kirjautuminen',
+  th_sub: 'Valitse kieli',
   h_title: 'Sinun PC:si, viritetty peleille.', h_sub: 'Jylli Tool on Jylli Tool Discord-palvelimen jäsenille. Yhdistä Discord kerran, niin pääset sisään.',
   noAccount: 'Uusi Discordissa? Se on ilmainen keskustelusovellus.', b_register: 'Tee tili ja palaa tänne',
   tr_share: 'Discord kertoo nimesi, kuvasi ja roolisi Jylli-palvelimella. Ei koskaan salasanaasi tai viestejäsi.',

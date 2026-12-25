@@ -98,6 +98,20 @@
 .gt-mute:hover { color: var(--gt-t1); }
 .gt-ver { font-family: var(--font-mono); }
 
+/* the threshold: the lock alone in the middle, two languages under it */
+.gt-threshold .gt-copy, .gt-threshold .gt-lang { display: none; }
+.gt-threshold .gt-stage { grid-column: 1 / -1; margin-left: calc(-1 * var(--gt-pad)); margin-bottom: clamp(190px, 30vh, 300px); }
+.gt-door { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: clamp(56px, 9vh, 130px); display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity calc(260ms * var(--motion-scale)) var(--ease-out), transform calc(260ms * var(--motion-scale)) var(--ease-out); animation: gt-rise calc(700ms * var(--motion-scale)) var(--ease-out) calc(550ms * var(--motion-scale)) both; }
+.gt-chosen .gt-door { opacity: 0; transform: translateY(8px); pointer-events: none; animation: none; }
+.gt-door-title { margin: 0; font: 600 clamp(26px, 2.8vw, 40px)/1.15 var(--font); letter-spacing: -.028em; text-wrap: balance; }
+.gt-door-sub { margin: 10px 0 0; font-size: var(--fs-2); color: var(--gt-t3); }
+.gt-door-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.gt-pick { display: flex; align-items: center; gap: 14px; width: 210px; height: 56px; padding: 0 20px; border: 1px solid var(--gt-line); border-radius: 12px; background: rgb(255 255 255 / .03); color: var(--gt-t1); font: 600 var(--fs-3)/1 var(--font); cursor: pointer; transition: border-color var(--dur-fast), background var(--dur-fast), transform var(--dur-fast); }
+.gt-pick b { font: 500 var(--fs-1)/1 var(--font-mono); color: var(--gt-accent); }
+.gt-pick:hover, .gt-pick:focus-visible { border-color: var(--gt-accent); background: rgb(255 255 255 / .06); transform: translateY(-1px); }
+body.motion-reduced .gt-door { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gt-door { animation: none; } }
+
 /* narrow window: the lock above, the words below; nothing is dropped */
 @media (max-width: 900px) {
   #lock-screen.gt { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px minmax(150px, 36vh) minmax(0, 1fr) auto; padding: 0; }

@@ -11,14 +11,6 @@
     undo: { segs: [{ type: 'sine', f0: 990, f1: 660, ms: 140 }] },
     warning: { segs: [{ type: 'square', f0: 220, f1: 220, ms: 180, lp: 600 }], gain: 0.7 },
     click: { noise: true, ms: 15 },
-    // Arrival chimes: staggered sines, soft attack
-    welcome: { segs: [
-      { type: 'sine', f0: 659, f1: 659, ms: 260, at: 0, gain: 0.8, attack: 20 },
-      { type: 'sine', f0: 831, f1: 831, ms: 260, at: 90, gain: 0.8, attack: 20 },
-      { type: 'sine', f0: 988, f1: 988, ms: 300, at: 180, gain: 0.8, attack: 20 },
-    ] },
-    step: { segs: [{ type: 'sine', f0: 880, f1: 880, ms: 60, gain: 0.6, attack: 8 }] },
-    ready: { segs: [{ type: 'sine', f0: 440, f1: 659, ms: 380, gain: 0.9, attack: 30 }] },
   }
   const spec = name => SPECS[name] || null
 
