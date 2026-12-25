@@ -25,7 +25,8 @@ namespace JylliSetup
     {
         const double DesignWidth = 936, DesignHeight = 636;
         const int NotesShown = 5;
-        const int AutoCloseSeconds = 3;
+        const double DoneSeconds = 3;      // the last page is seen and its sound heard, however fast the app is
+        const double GiveUpSeconds = 60;   // the app never showed: stay, and stop saying it is opening
 
         readonly Window w;
         readonly ISystem sys;
@@ -46,12 +47,11 @@ namespace JylliSetup
         double shownOverall;
         DateTime started;
         TimeSpan took;
-        int countdown;
-        Point? countdownMouse;
 
         readonly DispatcherTimer watch = new DispatcherTimer();        // is the app running
         readonly DispatcherTimer clock = new DispatcherTimer();        // elapsed time
         readonly DispatcherTimer autoClose = new DispatcherTimer();
+        DateTime launchedAt;
         readonly DispatcherTimer closeNotice = new DispatcherTimer();
         readonly DispatcherTimer copied = new DispatcherTimer();
 
@@ -209,16 +209,6 @@ namespace JylliSetup
             Click("BtnCopy", CopyDetails);
 
             w.PreviewKeyDown += OnKey;
-            w.PreviewMouseDown += delegate { StopCountdown(); };
-            w.PreviewMouseWheel += delegate { StopCountdown(); };
-            w.PreviewMouseMove += delegate(object s, MouseEventArgs e)
-            {
-                if (!autoClose.IsEnabled) return;
-                Point p = e.GetPosition(w);
-                // A page appearing under a resting pointer also raises a move: only real travel counts.
-                if (countdownMouse == null) countdownMouse = p;
-                else if ((p - countdownMouse.Value).Length > 6) StopCountdown();
-            };
             w.Closing += delegate(object s, System.ComponentModel.CancelEventArgs e)
             {
                 if (!busy) return;
@@ -235,11 +225,12 @@ namespace JylliSetup
             };
             clock.Interval = TimeSpan.FromSeconds(1);
             clock.Tick += delegate { RenderElapsed(); };
-            autoClose.Interval = TimeSpan.FromSeconds(1);
+            autoClose.Interval = TimeSpan.FromMilliseconds(250);
             autoClose.Tick += delegate
             {
-                if (--countdown <= 0) { autoClose.Stop(); w.Close(); }
-                else RenderDone();
+                double waited = (DateTime.UtcNow - launchedAt).TotalSeconds;
+                if (waited >= (page == PageId.Done ? DoneSeconds : 0) && sys.IsAppShown()) { autoClose.Stop(); w.Close(); }
+                else if (waited >= GiveUpSeconds) { autoClose.Stop(); if (page == PageId.Done) RenderDone(); }
             };
             closeNotice.Interval = TimeSpan.FromSeconds(5);
             closeNotice.Tick += delegate { closeNotice.Stop(); RenderKeepOpen(); };
@@ -252,7 +243,6 @@ namespace JylliSetup
 
         void OnKey(object sender, KeyEventArgs e)
         {
-            StopCountdown();
             if (e.Key == Key.Escape)
             {
                 e.Handled = true;
@@ -289,7 +279,8 @@ namespace JylliSetup
 
         void Open()
         {
-            if (sys.Launch(InstallDir)) { w.Close(); return; }
+            if (autoClose.IsEnabled) return;   // already opening
+            if (sys.Launch(InstallDir)) { launched = true; WaitForApp(); if (page == PageId.Done) RenderDone(); return; }
             launchFailed = true;
             if (page == PageId.Done) RenderDone();
         }

@@ -86,6 +86,7 @@ namespace JylliSetup
         SpaceCheck CheckSpace(string dir, long alreadyThere);
         JobResult Run(JobSpec spec, Action<JobProgress> report);   // called on a background thread
         bool Launch(string dir);
+        bool IsAppShown();   // its window is on screen
         void OpenFolder(string dir);
         void OpenLog();
         string LogPath { get; }

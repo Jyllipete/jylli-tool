@@ -79,7 +79,10 @@ namespace JylliSetup
             return c;
         }
 
-        public bool Launch(string dir) { Calls.Add("launch " + dir); Console.WriteLine("would open " + dir); return true; }
+        public int ShowsAfter = 1000;   // how long the pretend app takes to show its window
+        DateTime launched = DateTime.MaxValue;
+        public bool IsAppShown() { return launched != DateTime.MaxValue && (DateTime.UtcNow - launched).TotalMilliseconds >= ShowsAfter; }
+        public bool Launch(string dir) { launched = DateTime.UtcNow; Calls.Add("launch " + dir); Console.WriteLine("would open " + dir); return true; }
         public void OpenFolder(string dir) { Calls.Add("folder " + dir); Console.WriteLine("would open the folder " + dir); }
         public void OpenLog() { Calls.Add("log"); Console.WriteLine("would open the log"); }
         public string LogPath { get { return Log.FilePath; } }
@@ -199,6 +202,7 @@ namespace JylliSetup
             FakeSystem sys;
             SetupWindow sw = Create("install", lang, null, true, out sys);
             sys.Milliseconds = 11000;
+            sys.ShowsAfter = 10000;   // the film ends before the pretend app shows
             Window w = sw.Window;
             w.WindowStartupLocation = WindowStartupLocation.Manual;
             w.Left = -4000;

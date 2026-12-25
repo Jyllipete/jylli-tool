@@ -249,23 +249,18 @@ namespace JylliSetup
             {
                 launched = sys.Launch(InstallDir);
                 launchFailed = !launched;
-                if (launched)
-                {
-                    countdown = AutoCloseSeconds;
-                    countdownMouse = null;
-                    autoClose.Start();
-                }
+                if (launched) WaitForApp();
             }
             RenderDone();
             Go(PageId.Done);
             DrawCheck();
         }
 
-        void StopCountdown()
+        /// <summary>The window closes itself once the app is on screen.</summary>
+        void WaitForApp()
         {
-            if (!autoClose.IsEnabled) return;
-            autoClose.Stop();
-            RenderDone();
+            launchedAt = DateTime.UtcNow;
+            autoClose.Start();
         }
 
         void DrawCheck()
@@ -287,7 +282,7 @@ namespace JylliSetup
             G<TextBlock>("DoneTitle").Text = T("done_" + mode, version);
             string sub;
             if (un) sub = result.DataDeleted ? T("done_un_deleted") : ChkRemove.IsChecked == true ? T("done_un_partial") : T("done_un_kept");
-            else if (autoClose.IsEnabled) sub = T("done_opening", countdown);
+            else if (autoClose.IsEnabled) sub = T("done_opening");
             else if (launched) sub = T("done_opened");
             else sub = T(launchFailed ? "done_launchfail" : "done_idle");
             G<TextBlock>("DoneSub").Text = sub;

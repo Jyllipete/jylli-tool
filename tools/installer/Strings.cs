@@ -124,7 +124,7 @@ namespace JylliSetup
             A("done_Repair", "Jylli Tool is repaired", "Jylli Tool on korjattu");
             A("done_Downgrade", "Jylli Tool {0} is installed", "Jylli Tool {0} on asennettu");
             A("done_Uninstall", "Jylli Tool is uninstalled", "Jylli Tool on poistettu");
-            A("done_opening", "Jylli Tool is opening. This window closes in {0} s.", "Jylli Tool avautuu. Ikkuna sulkeutuu {0} s kuluttua.");
+            A("done_opening", "Jylli Tool is opening. This window closes when it is ready.", "Jylli Tool avautuu. Ikkuna sulkeutuu, kun se on auki.");
             A("done_opened", "Jylli Tool is open.", "Jylli Tool on avattu.");
             A("done_idle", "Open it now, or close this window.", "Avaa se nyt tai sulje ikkuna.");
             A("done_launchfail", "Jylli Tool didn't open. Open its folder and start it from there.", "Jylli Tool ei avautunut. Avaa sen kansio ja käynnistä sieltä.");

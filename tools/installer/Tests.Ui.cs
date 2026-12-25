@@ -117,7 +117,7 @@ namespace JylliSetup
             Same("100", u.Text("Pct"), "bar full");
             Same(1, u.Sys.Calls.Count(c => c.StartsWith("run ")), "one job");
             Same(1, u.Sys.Calls.Count(c => c.StartsWith("launch ")), "opens the app once");
-            Check(u.Text("DoneSub").Contains("closes in"), "countdown shown");
+            Check(u.Text("DoneSub").Contains("closes when"), "says it is waiting for the app");
             Check(u.Until(() => u.Closed, 6), "closes by itself after opening the app");
 
             u = new Ui("install");
@@ -127,14 +127,16 @@ namespace JylliSetup
             Wait(4);
             Check(!u.Closed && u.Visible("BtnDoneOpen"), "without opening the app the window stays, with a working button");
             u.Click("BtnDoneOpen");
-            Check(u.Closed && u.Sys.Calls.Any(c => c.StartsWith("launch ")), "Open Jylli Tool opens and closes");
+            Check(u.Sys.Calls.Any(c => c.StartsWith("launch ")) && u.Until(() => u.Closed, 6), "Open Jylli Tool opens, then closes");
 
             u = new Ui("install");
+            u.Sys.ShowsAfter = 6000;
             u.Click("BtnPrimary");
             u.Until(() => u.Visible("PageDone"), 8);
             u.Press(Key.Tab);
             Wait(4);
-            Check(!u.Closed && u.Text("DoneSub") == "Jylli Tool is open.", "any key stops the countdown");
+            Check(!u.Closed, "stays while the app is not on screen yet");
+            Check(u.Until(() => u.Closed, 5), "a key press does not keep it open once the app is up");
             u.Dispose();
         }
 
@@ -157,7 +159,7 @@ namespace JylliSetup
 
             u = new Ui("downgrade");
             u.Press(Key.Enter);
-            Check(u.Closed && u.Sys.Calls.Count == 1 && u.Sys.Calls[0].StartsWith("launch "), "newer version: the default only opens it");
+            Check(u.Until(() => u.Closed, 5) && u.Sys.Calls.Count == 1 && u.Sys.Calls[0].StartsWith("launch "), "newer version: the default only opens it");
             u = new Ui("downgrade");
             u.Click("BtnSecondary");
             Check(u.Visible("PageProgress"), "installing the older one is a deliberate second button");

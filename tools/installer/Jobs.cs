@@ -59,6 +59,15 @@ namespace JylliSetup
         public SpaceCheck CheckSpace(string dir, long alreadyThere) { return Engine.CheckSpace(dir, alreadyThere, BuildInfo.UnpackedSize, payloadBytes); }
         public bool Launch(string dir) { return Engine.Launch(dir); }
 
+        // Electron shows its window only once the first page is drawn, so a window here means the app can be seen.
+        public bool IsAppShown()
+        {
+            bool shown = false;
+            foreach (Process p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Engine.AppExe)))
+                using (p) shown |= p.MainWindowHandle != IntPtr.Zero;
+            return shown;
+        }
+
         public void OpenFolder(string dir) { Shell("explorer.exe", "\"" + dir + "\""); }
         public void OpenLog() { Shell("notepad.exe", "\"" + Log.FilePath + "\""); }
 
