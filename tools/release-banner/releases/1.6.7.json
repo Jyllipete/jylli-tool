@@ -1,0 +1,6 @@
+{
+  "version": "1.6.7",
+  "shots": [{ "page": "dashboard" }, { "page": "fivem" }, { "page": "settings" }],
+  "en": { "headline": "A new first impression", "chips": ["New Home", "FiveM", "Simple view"] },
+  "fi": { "headline": "Uusi ensivaikutelma", "chips": ["Uusi etusivu", "FiveM", "Helppo näkymä"] }
+}

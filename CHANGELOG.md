@@ -1,6 +1,33 @@
 # Changelog
 
-## v1.6.6 (nykyinen)
+## v1.6.7 (nykyinen)
+
+- Uusi — Helppo ja Laaja näkymä. Helppo näyttää arjen asiat selkokielellä ja on oletus uusissa asennuksissa. Nykyiset käyttäjät pysyvät Laajassa näkymässä
+- Uusi — Tee PC:stäni nopeampi: yksi painike Helpossa näkymässä. Windowsin suojaukset pysyvät päällä
+- Uusi — Etusivu: tilanne ja pisteiden historia, muutokset viime käynnin jälkeen sekä pelin käynnistys, josta FPS tallentuu
+- Uusi — Ajan tasalle: yksi painike, tulos jokaisesta vaiheesta, kumoaminen ja keskeytys
+- Uusi — Tarkistus siitä, onko päänäyttösi vahingossa kiinni emolevyssä
+- Uusi — Kansikuvat ja kuvakkeet peleille ja ohjelmille
+- Uusi — Premium: tervetuloelokuva, kun Premium on käytössä ensimmäistä kertaa
+- Parannus — Ensikäynnistys: kielen valinta, kirjautuminen, käynnistystarkistus ja käyttöönotto yhtenä jatkumona, joka ei muuta koneella mitään
+- Parannus — Asennusohjelmassa uusi lukkoanimaatio ja ääni
+- Parannus — Käynnistysruutu: koneesi osista rakentuva 3D-näkymä ja äänet, jotka voi mykistää. Laitteiston luku nopeutui noin 10 sekunnista 2 sekuntiin
+- Parannus — Kirjautuminen: uusi 3D-lukko, joka etenee vain, kun vaihe on oikeasti tehty
+- Parannus — FiveM tunnistetaan omaksi pelikseen kaikkialla, eikä peliaikaa enää lasketa GTA V:lle
+- Parannus — Selkeämmät tekstit, varoitukset ennen nettiyhteyden katkaisevia muutoksia ja uudet opastuskierrokset
+- Korjaus — PCI Express -virransäästön säätö ei koskaan mennyt päälle, vaikka näytti tehdyltä
+- Korjaus — Epäonnistuneet virta- ja käynnistysasetusten muutokset näkyvät nyt epäonnistuneina
+- Korjaus — Kaupan linkeistä avatut Steam ja pelit eivät enää käynnisty järjestelmänvalvojana
+- Korjaus — Poistettujen pelien jäännöskansioita ei enää lasketa asennetuiksi peleiksi
+- Korjaus — "Etsi käynnissä olevat pelit" ei löytänyt mitään
+- Korjaus — Käynnistysruutu näyttää RAM-muistin, näytönohjaimen muistin, ajurin ja järjestelmälevyn oikein
+- Korjaus — Näytönohjaimen nimi ei enää jää tilaan "Tunnistetaan…"
+- Korjaus — Kirjautuminen näytti väärän vaiheen ja harhaanjohtavia virheitä, ja ikkuna saattoi jäädä selaimen taakse
+- Korjaus — Asennusohjelma saattoi jäädä auki
+- Korjaus — Osa Historian muutoksista näkyi sisäisinä tunnisteina
+- Korjaus — Opastuskierrokset eivät enää ilmesty pelin aikana
+
+## v1.6.6
 
 - Korjaus — Windows.old-kansion poisto saattoi seurata linkkejä käytössä olevaan järjestelmään. Nyt se käyttää Windowsin omaa siivousta
 - Korjaus — "Sovellusten jäännöskansiot" saattoi tarjota poistettavaksi oikeita sovellustietoja (esimerkiksi .minecraft tai OBS:n näkymät). Nyt tarjotaan vain tyhjiä tai pelkkiä lokeja sisältäviä kansioita

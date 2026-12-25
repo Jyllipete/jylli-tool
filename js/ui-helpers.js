@@ -141,10 +141,10 @@ function _promptModalResolve() {
 let _wnData = null
 
 function _wnParseTag(item) {
-  const m = item.match(/^(New Fix|New|Fix|Update|Uutta|Uusi|Korjaus|Päivitys)\s*[—\-]\s*/i)
+  const m = item.match(/^(New Fix|New|Fix|Update|Uutta|Uusi|Korjaus|Päivitys|Improved|Parannus)\s*[—\-]\s*/i)
   if (!m) return { tag: 'default', label: null, rest: item }
   const raw = m[1].toLowerCase()
-  const tag = (raw === 'fix' || raw === 'korjaus') ? 'fix' : (raw === 'update' || raw === 'päivitys') ? 'update' : 'new'
+  const tag = (raw === 'fix' || raw === 'korjaus') ? 'fix' : ['update', 'päivitys', 'improved', 'parannus'].includes(raw) ? 'update' : 'new'
   return { tag, label: raw === 'new fix' ? 'New' : m[1], rest: item.slice(m[0].length) }
 }
 
