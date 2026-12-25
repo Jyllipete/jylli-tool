@@ -73,7 +73,7 @@ $cscArgs = @(
 if ($Uninstaller) { $cscArgs += "/resource:$here\stage\still.bin,stage.bin" }
 else {
     $cscArgs += "/resource:$here\stage\stage.bin,stage.bin"
-    foreach ($wav in 'ring0','ring1','ring2','ring3','done') { $cscArgs += "/resource:$here\stage\$wav.wav,$wav.wav" }
+    foreach ($wav in 'ring0','ring1','ring2','ring3','done','start') { $cscArgs += "/resource:$here\stage\$wav.wav,$wav.wav" }
 }
 if ($Uninstaller) { $cscArgs += '/define:UNINSTALLER' }
 if ($Preview)     { $cscArgs += '/define:PREVIEW' }

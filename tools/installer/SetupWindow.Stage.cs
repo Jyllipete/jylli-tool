@@ -104,6 +104,7 @@ namespace JylliSetup
             if (mode == Mode.Uninstall || metal.Count == 0) return;
             if (page == PageId.Progress)
             {
+                Play("start.wav");
                 stageTarget = 0;
                 ShowFrame(0);
                 StageTo(0);
@@ -139,11 +140,44 @@ namespace JylliSetup
 #endif
             try
             {
+                byte[] next;
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+                using (MemoryStream m = new MemoryStream())
+                {
+                    s.CopyTo(m);
+                    next = m.ToArray();
+                }
+                // SoundPlayer plays one thing at a time: what is left of the last sound is laid under the new one, so nothing is cut off
+                if (playing != null) next = Mix(next, playing, WavHeader + (int)(sincePlay.Elapsed.TotalSeconds * SampleRate) * 2);
+                playing = next;
+                sincePlay.Restart();
                 if (player != null) player.Dispose();
-                player = new SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream(name));
+                player = new SoundPlayer(new MemoryStream(next));
                 player.Play();
             }
             catch (Exception e) { Log.Write("sound: " + e.Message); }
+        }
+
+        const int WavHeader = 44, SampleRate = 22050;   // as render-stage.js writes them: 16-bit mono
+        byte[] playing;
+        readonly System.Diagnostics.Stopwatch sincePlay = new System.Diagnostics.Stopwatch();
+
+        /// <summary>`fresh` with the rest of `old` (from byte `from`) added on top.</summary>
+        internal static byte[] Mix(byte[] fresh, byte[] old, int from)
+        {
+            int rest = Math.Max(0, old.Length - from);
+            byte[] both = new byte[Math.Max(fresh.Length, WavHeader + rest)];
+            Array.Copy(fresh, both, fresh.Length);
+            for (int i = 0; i + 1 < rest; i += 2)
+            {
+                int sum = BitConverter.ToInt16(both, WavHeader + i) + BitConverter.ToInt16(old, from + i);
+                short v = (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, sum));
+                both[WavHeader + i] = (byte)v;
+                both[WavHeader + i + 1] = (byte)(v >> 8);
+            }
+            Array.Copy(BitConverter.GetBytes(both.Length - 8), 0, both, 4, 4);
+            Array.Copy(BitConverter.GetBytes(both.Length - WavHeader), 0, both, 40, 4);
+            return both;
         }
 
         void RenderSoundButton()

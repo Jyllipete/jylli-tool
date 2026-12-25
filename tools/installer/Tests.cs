@@ -267,6 +267,10 @@ namespace JylliSetup
                 Console.WriteLine("uninstall view: data " + u.DataBytes + " bytes, open changes " + u.OpenChanges);
             }
             Check(f.DataDir.EndsWith("jylli-tool"), "data folder name");
+            byte[] one = new byte[48], two = new byte[50];
+            one[44] = 10; two[46] = 5; two[48] = 7;
+            byte[] both = SetupWindow.Mix(one, two, 46);
+            Check(both.Length == 48 && both[44] == 15 && both[46] == 7 && BitConverter.ToInt32(both, 40) == 4, "sounds are laid over each other");
         }
     }
 }

@@ -53,27 +53,32 @@ async function lightLayer(dark, lit) {
 }
 
 async function renderSound(kind) {
-  const rate = 22050, seconds = kind === 4 ? 2.6 : 1.1
+  // one unlock, in order: the start (5), four rings opening (0..3), the lock giving way (4). Everything swells in and lets go slowly, and
+  // the installer lays each new sound over the tail of the last, so they run into each other. A chord climbs to the home chord
+  const rate = 22050, seconds = [2.6, 2.6, 2.6, 2.6, 3.4, 2.2][kind]
   const ctx = new OfflineAudioContext(1, Math.round(rate * seconds), rate)
   const K = window.JylliSynth.studio(ctx)
-  K.master.gain.value = 1.3   // short sounds need the level a held tone does not
-  // the installer is the machine being built: each ring turns in and lands as machined metal (its partials are not in tune with each
-  // other, so it rings without playing the lock's melody, which is kept for the app)
-  const metal = (at, f, level, release) => [[1, 1], [2.76, 0.42], [5.4, 0.14]]
-    .forEach(([m, k], i) => K.voice(at, f * m, level * k, 0.004, 0.02, release / (1 + i * 0.7), (i - 1) * 0.3, 0.45))
+  K.master.gain.value = 2.5
+  const bloom = (at, notes, level, stagger, release) => notes.forEach((f, i) =>
+    K.voice(at + i * stagger, f, level / (1 + i * 0.55), 0.14 + i * 0.04, 0.12, release, 0, 0.45))
+  const RINGS = [
+    [146.83, 220, 293.66, 369.99],    // D
+    [164.81, 246.94, 329.63, 415.3],  // E
+    [185, 277.18, 369.99, 440],       // F# minor
+    [164.81, 246.94, 369.99, 493.88], // E, held open: it wants to resolve
+  ]
   if (kind < 4) {
-    const pan = (kind % 2 ? 1 : -1) * 0.25, f = 262 - kind * 18   // each ring a little bigger than the last
-    K.whoosh(0.01, 0.2, 300, 2600, 0.09, -pan, pan, 0.75, false, 0.2)
-    K.click(0.14, 0.3, pan, 2100, 0.2)
-    K.click(0.14, 0.34, pan * 0.5, 750, 0.15)
-    K.impact(0.14, 200, 118, 0.15, 0.42, true)
-    metal(0.14, f, 0.07, 0.75)
+    K.whoosh(0.01, 0.7, 180, 1500 + kind * 150, 0.045, 0, 0, 0.35, false, 0.3)
+    K.thock(0.06, RINGS[kind][1], 0.075, 0)   // the catch letting go
+    bloom(0.08, RINGS[kind], 0.06, 0.05, 1.7)
+  } else if (kind === 4) {
+    K.whoosh(0.01, 1.5, 160, 3000, 0.08, 0, 0, 0.3, false, 0.4)
+    K.thock(0.05, 220, 0.11, 0); K.thock(0.21, 329.63, 0.13, 0)   // unlatched: two soft steps up
+    K.impact(0.34, 140, 110, 0.1, 1.6, true)
+    bloom(0.34, [110, 220, 277.18, 329.63, 440, 554.37], 0.075, 0.07, 2.2)
   } else {
-    K.whoosh(0.01, 0.8, 200, 3200, 0.12, -0.4, 0.4, 0.45, false, 0.35)
-    K.click(0.36, 0.34, 0, 2100, 0.35)
-    K.impact(0.36, 180, 110, 0.17, 1.5, true)
-    metal(0.36, 196, 0.075, 1.8)
-    metal(0.38, 294, 0.035, 1.6)
+    K.whoosh(0.01, 1.4, 130, 900, 0.06, 0, 0, 0.65, false, 0.35)
+    bloom(0.05, [110, 164.81, 220], 0.045, 0.12, 1.3)
   }
   const data = (await ctx.startRendering()).getChannelData(0)
   const wav = new DataView(new ArrayBuffer(44 + data.length * 2))
@@ -81,7 +86,7 @@ async function renderSound(kind) {
   text(0, 'RIFF'); wav.setUint32(4, 36 + data.length * 2, true); text(8, 'WAVEfmt ')
   wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, rate, true)
   wav.setUint32(28, rate * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); text(36, 'data'); wav.setUint32(40, data.length * 2, true)
-  const tail = Math.round(rate * 0.08)   // ends at zero, never with a click
+  const tail = Math.round(rate * 0.4)   // ends at zero, never with a click
   for (let i = 0; i < data.length; i++) wav.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i] * Math.min(1, (data.length - i) / tail))) * 32767, true)
   let bin = ''; const bytes = new Uint8Array(wav.buffer)
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
@@ -106,6 +111,6 @@ app.whenReady().then(async () => {
     fs.writeFileSync(path.join(OUT, 'still.bin'), Buffer.concat([int(1), ...[bytes(dark.frames[last]), bytes(light[last])].flatMap(b => [int(b.length), b])]))
     console.log(`${dark.frames.length} frames, seats at ${dark.seats.join(' ')}, ${Buffer.concat(parts).length} bytes`)
   }
-  for (let k = 0; k <= 4; k++) fs.writeFileSync(path.join(OUT, k === 4 ? 'done.wav' : `ring${k}.wav`), Buffer.from(await run(renderSound, k), 'base64'))
+  for (let k = 0; k <= 5; k++) fs.writeFileSync(path.join(OUT, ['ring0', 'ring1', 'ring2', 'ring3', 'done', 'start'][k] + '.wav'), Buffer.from(await run(renderSound, k), 'base64'))
   app.exit(0)
 }).catch(e => { console.error(e.stack || e); app.exit(1) })
