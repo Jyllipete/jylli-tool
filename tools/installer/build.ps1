@@ -69,10 +69,16 @@ $cscArgs = @(
     "/resource:$data,data.txt",
     "/resource:$root\assets\icon.png,icon.png"
 )
+# The stage beside the text (render-stage.js). The uninstaller ships inside the app and gets one still picture and no sound.
+if ($Uninstaller) { $cscArgs += "/resource:$here\stage\still.bin,stage.bin" }
+else {
+    $cscArgs += "/resource:$here\stage\stage.bin,stage.bin"
+    foreach ($wav in 'ring0','ring1','ring2','ring3','done') { $cscArgs += "/resource:$here\stage\$wav.wav,$wav.wav" }
+}
 if ($Uninstaller) { $cscArgs += '/define:UNINSTALLER' }
 if ($Preview)     { $cscArgs += '/define:PREVIEW' }
 if ($wrap)        { $cscArgs += "/resource:$payload,payload" }
-$cscArgs += @('App.cs', 'Core.cs', 'Engine.cs', 'Jobs.cs', 'Strings.cs', 'SetupWindow.cs', 'SetupWindow.Work.cs', 'BuildInfo.cs' | ForEach-Object { Join-Path $here $_ })
+$cscArgs += @('App.cs', 'Core.cs', 'Engine.cs', 'Jobs.cs', 'Strings.cs', 'SetupWindow.cs', 'SetupWindow.Work.cs', 'SetupWindow.Stage.cs', 'BuildInfo.cs' | ForEach-Object { Join-Path $here $_ })
 if ($Preview) { $cscArgs += @('Preview.cs', 'Tests.cs', 'Tests.Ui.cs' | ForEach-Object { Join-Path $here $_ }) }
 
 & $csc @cscArgs

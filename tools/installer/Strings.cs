@@ -12,13 +12,9 @@ namespace JylliSetup
         static Strings()
         {
             A("tagline", "Tune. Monitor. Perform.", "Viritä. Seuraa. Suorita.");
-            A("rail_review", "Review", "Tarkista");
-            A("rail_install", "Install", "Asenna");
-            A("rail_update", "Update", "Päivitä");
-            A("rail_repair", "Repair", "Korjaa");
-            A("rail_remove", "Remove", "Poista");
-            A("rail_done", "Done", "Valmis");
             A("rail_free", "{1} free on {0}", "{0} {1} vapaana");
+            A("tip_mute", "Turn sound off", "Äänet pois");
+            A("tip_unmute", "Turn sound on", "Äänet päälle");
             A("tip_min", "Minimize", "Pienennä");
             A("tip_close", "Close", "Sulje");
             A("tip_lang", "Vaihda suomeksi", "Switch to English");
@@ -122,20 +118,6 @@ namespace JylliSetup
             A("keep_open", "Keep this window open until setup finishes.", "Pidä ikkuna auki, kunnes asennus valmistuu.");
             A("cant_stop", "Setup is changing files, so it can't be stopped now.", "Asennus muuttaa tiedostoja, joten sitä ei voi nyt keskeyttää.");
 
-            A("feat_title", "What you get", "Mitä saat");
-            A("s1t", "One-click tweaks", "Säädöt yhdellä klikkauksella");
-            A("s1d", "Windows tweaks matched to your hardware. Each one can be undone.", "Laitteistoosi sopivat Windows-säädöt. Jokaisen voi perua.");
-            A("s2t", "Live hardware monitor", "Laitteiston reaaliaikaseuranta");
-            A("s2d", "CPU, GPU, memory and disk sensors, with an in-game FPS overlay.", "Suorittimen, näytönohjaimen, muistin ja levyjen anturit sekä FPS-näyttö pelissä.");
-            A("s3t", "Deep clean", "Perusteellinen siivous");
-            A("s3d", "Clear temporary files, free standby memory and remove bloatware.", "Tyhjennä väliaikaiset tiedostot, vapauta valmiustilan muisti ja poista turhat ohjelmat.");
-            A("s4t", "Built for games", "Tehty peleille");
-            A("s4d", "Per-game profiles for Valorant, CS2, Fortnite, FiveM and more.", "Pelikohtaiset profiilit: Valorant, CS2, Fortnite, FiveM ja muut.");
-            A("s5t", "Change journal", "Muutosloki");
-            A("s5d", "See each change with its value before and after, and put it back.", "Näet muutosten arvot ennen ja jälkeen ja voit palauttaa ne.");
-            A("s6t", "Restore points", "Palautuspisteet");
-            A("s6d", "Create, check and restore Windows restore points.", "Luo, tarkista ja palauta Windowsin palautuspisteitä.");
-            A("slide_n", "Feature {0} of {1}", "Ominaisuus {0}/{1}");
 
             A("done_Install", "Jylli Tool {0} is installed", "Jylli Tool {0} on asennettu");
             A("done_Update", "Updated to {0}", "Päivitetty versioon {0}");

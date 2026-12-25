@@ -172,23 +172,6 @@
       </Setter>
     </Style>
 
-    <Style x:Key="Dot" TargetType="Button">
-      <Setter Property="Width" Value="20"/>
-      <Setter Property="Height" Value="24"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Background" Value="{StaticResource Line3}"/>
-      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border Background="Transparent">
-              <Border Height="4" Margin="3,0" CornerRadius="2" Background="{TemplateBinding Background}"/>
-            </Border>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
     <Style TargetType="CheckBox">
       <Setter Property="Foreground" Value="{StaticResource T2}"/>
       <Setter Property="FontSize" Value="13"/>
@@ -309,35 +292,30 @@
     </Border>
     <Border Margin="28" CornerRadius="16" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line2}" BorderThickness="1">
       <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="248"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="360"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
-        <!-- Rail -->
-        <Border x:Name="Rail" Grid.Column="0" Background="{StaticResource Bg}" CornerRadius="15,0,0,15" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+        <!-- The stage: the app's own lock, seating one ring at a time as the install goes (SetupWindow.Stage.cs) -->
+        <Border x:Name="Rail" Grid.Column="0" Background="#0C0C0E" CornerRadius="15,0,0,15" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
           <Grid>
-            <Border CornerRadius="15,0,0,0" Height="240" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="0.55">
-              <Border.Background>
-                <RadialGradientBrush Center="0.2,0" GradientOrigin="0.2,0" RadiusX="1" RadiusY="0.9">
-                  <GradientStop x:Name="GlowStop" Color="#388B7CF6" Offset="0"/>
+            <Image x:Name="Stage" Width="340" Height="340" VerticalAlignment="Center" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality">
+              <Image.OpacityMask>
+                <RadialGradientBrush>
+                  <GradientStop Color="#FF000000" Offset="0.82"/>
                   <GradientStop Color="#00000000" Offset="1"/>
                 </RadialGradientBrush>
-              </Border.Background>
-            </Border>
-            <Grid Margin="24,28,24,22">
+              </Image.OpacityMask>
+            </Image>
+            <Grid Margin="28,26,28,22">
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <StackPanel>
-                <Grid Width="56" Height="56" HorizontalAlignment="Left">
-                  <Border x:Name="BrandMark" CornerRadius="12" RenderOptions.BitmapScalingMode="HighQuality"/>
-                  <Border CornerRadius="12" BorderBrush="{StaticResource Line3}" BorderThickness="1"/>
-                </Grid>
-                <TextBlock Text="Jylli Tool" FontFamily="{StaticResource Display}" FontSize="20" FontWeight="SemiBold" Margin="0,16,0,0"/>
-                <TextBlock x:Name="Tagline" FontSize="12.5" Foreground="{StaticResource T3}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                <Border Background="{DynamicResource AccentTint}" BorderBrush="{DynamicResource AccentLine}" BorderThickness="1" CornerRadius="6" Padding="8,2" HorizontalAlignment="Left" Margin="0,12,0,0">
-                  <TextBlock x:Name="VersionChip" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" Typography.NumeralAlignment="Tabular"/>
-                </Border>
+                <StackPanel Orientation="Horizontal">
+                  <Border x:Name="BrandMark" Width="30" Height="30" CornerRadius="7" RenderOptions.BitmapScalingMode="HighQuality"/>
+                  <TextBlock Text="Jylli Tool" FontFamily="{StaticResource Display}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+                <TextBlock x:Name="Tagline" FontSize="12" Foreground="{StaticResource T3}" Margin="0,8,0,0" TextWrapping="Wrap"/>
               </StackPanel>
-              <StackPanel x:Name="Journey" Grid.Row="1" Margin="0,40,0,0" VerticalAlignment="Top"/>
               <StackPanel Grid.Row="2">
-                <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,14"/>
+                <TextBlock x:Name="VersionChip" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" Margin="0,0,0,6" Typography.NumeralAlignment="Tabular"/>
                 <TextBlock x:Name="FactSystem" Style="{StaticResource Caption}"/>
                 <TextBlock x:Name="FactDrive" Style="{StaticResource Caption}" Margin="0,3,0,0" Typography.NumeralAlignment="Tabular"/>
               </StackPanel>
@@ -350,13 +328,14 @@
           <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,10,0">
+              <Button x:Name="BtnSound" Style="{StaticResource TitleBtn}" FontFamily="{StaticResource Icons}" FontSize="12" Visibility="Collapsed"/>
               <Button x:Name="BtnLang" Style="{StaticResource TitleBtn}" Width="44" FontSize="11.5" FontWeight="SemiBold"/>
               <Button x:Name="BtnMin" Style="{StaticResource TitleBtn}" Content="&#xE921;" FontFamily="{StaticResource Icons}"/>
               <Button x:Name="BtnX" Style="{StaticResource TitleBtn}" Content="&#xE8BB;" FontFamily="{StaticResource Icons}"/>
             </StackPanel>
           </Grid>
 
-          <Grid Grid.Row="1" Margin="36,0,36,24">
+          <Grid Grid.Row="1" Margin="32,0,32,24">
 
             <!-- Welcome -->
             <Grid x:Name="PageWelcome" KeyboardNavigation.TabNavigation="Local">
@@ -427,13 +406,6 @@
                           </WrapPanel>
                         </StackPanel>
                       </Grid>
-                    </StackPanel>
-                  </Border>
-
-                  <Border x:Name="CardFeatures" Style="{StaticResource CardBox}" Padding="16,14,16,8">
-                    <StackPanel>
-                      <TextBlock x:Name="FeaturesTitle" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
-                      <UniformGrid x:Name="Features" Columns="2"/>
                     </StackPanel>
                   </Border>
 
@@ -524,21 +496,6 @@
                 </Grid>
               </StackPanel>
               <StackPanel x:Name="Steps" Grid.Row="2" Margin="0,14,0,0" VerticalAlignment="Top"/>
-              <Border x:Name="Carousel" Grid.Row="3" Style="{StaticResource CardBox}" Margin="0,8,0,12" Padding="14,12,14,4">
-                <StackPanel>
-                  <Grid x:Name="Slide" Height="48">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource AccentTint}" VerticalAlignment="Top" Margin="0,2,0,0">
-                      <TextBlock x:Name="SlideIcon" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{DynamicResource AccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                      <TextBlock x:Name="SlideTitle" Style="{StaticResource CardTitle}"/>
-                      <TextBlock x:Name="SlideText" FontSize="12.5" Foreground="{StaticResource T2}" TextWrapping="Wrap" Margin="0,3,0,0" LineHeight="16"/>
-                    </StackPanel>
-                  </Grid>
-                  <StackPanel x:Name="Dots" Orientation="Horizontal" Margin="51,0,0,0"/>
-                </StackPanel>
-              </Border>
               <TextBlock x:Name="KeepOpen" Grid.Row="4" Style="{StaticResource Caption}"/>
             </Grid>
 

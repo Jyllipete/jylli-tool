@@ -26,7 +26,6 @@ namespace JylliSetup
         const double DesignWidth = 936, DesignHeight = 636;
         const int NotesShown = 5;
         const int AutoCloseSeconds = 3;
-        static readonly string[] SlideGlyph = { "\uE945", "\uE9D9", "\uE74D", "\uE7FC", "\uE777", "\uE81C" };
 
         readonly Window w;
         readonly ISystem sys;
@@ -47,11 +46,10 @@ namespace JylliSetup
         double shownOverall;
         DateTime started;
         TimeSpan took;
-        int slide, countdown;
+        int countdown;
         Point? countdownMouse;
 
         readonly DispatcherTimer watch = new DispatcherTimer();        // is the app running
-        readonly DispatcherTimer carousel = new DispatcherTimer();
         readonly DispatcherTimer clock = new DispatcherTimer();        // elapsed time
         readonly DispatcherTimer autoClose = new DispatcherTimer();
         readonly DispatcherTimer closeNotice = new DispatcherTimer();
@@ -88,7 +86,7 @@ namespace JylliSetup
             ChkLaunch.IsChecked = true;
             ChkRemove.IsChecked = false;
             PathBox.Text = typedDir;
-            BuildDots();
+            LoadStage();
             Render();
         }
 
@@ -149,7 +147,6 @@ namespace JylliSetup
             set("AccentTint", accent, 0x24);
             set("AccentLine", accent, 0x59);
             w.Resources["AccentColor"] = ToColor(accent, 255);
-            G<GradientStop>("GlowStop").Color = ToColor(accent, 0x38);
         }
 
         // A 1366x768 screen at 150 % has only about 470 units of height: scale the whole window down to fit.
@@ -183,6 +180,7 @@ namespace JylliSetup
             Click("BtnMin", delegate { w.WindowState = WindowState.Minimized; });
             Click("BtnX", delegate { w.Close(); });
             Click("BtnLang", delegate { lang = 1 - lang; Render(); });
+            Click("BtnSound", delegate { muted = !muted; RenderSoundButton(); });
 
             Click("BtnPrimary", Primary);
             Click("BtnSecondary", Secondary);
@@ -235,8 +233,6 @@ namespace JylliSetup
                 bool now = sys.IsAppRunning();
                 if (now != appRunning) { appRunning = now; RenderWelcome(); }
             };
-            carousel.Interval = TimeSpan.FromSeconds(5);
-            carousel.Tick += delegate { if (!G<Border>("Carousel").IsMouseOver) SetSlide((slide + 1) % SlideGlyph.Length, true); };
             clock.Interval = TimeSpan.FromSeconds(1);
             clock.Tick += delegate { RenderElapsed(); };
             autoClose.Interval = TimeSpan.FromSeconds(1);
@@ -251,7 +247,7 @@ namespace JylliSetup
             copied.Tick += delegate { copied.Stop(); G<Button>("BtnCopy").Content = T("b_copy"); };
 
             w.Loaded += delegate { watch.Start(); Enter(PageGrid(page)); };
-            w.Closed += delegate { watch.Stop(); carousel.Stop(); clock.Stop(); autoClose.Stop(); };
+            w.Closed += delegate { watch.Stop(); clock.Stop(); autoClose.Stop(); stageTimer.Stop(); };
         }
 
         void OnKey(object sender, KeyEventArgs e)
@@ -359,6 +355,7 @@ namespace JylliSetup
             G<Button>("BtnX").ToolTip = T("tip_close");
             G<Button>("BtnLang").ToolTip = T("tip_lang");
             G<Button>("BtnLang").Content = Finnish ? "EN" : "FI";
+            RenderSoundButton();
             RenderRail();
             RenderWelcome();
             RenderProgressTexts();
@@ -377,41 +374,6 @@ namespace JylliSetup
             if (mode == Mode.Uninstall) s = sys.CheckSpace(facts.Existing.Location, 0);
             drive.Text = s.Known ? T("rail_free", s.Drive, Bytes(s.Free)) : "";
 
-            StackPanel journey = G<StackPanel>("Journey");
-            journey.Children.Clear();
-            string middle = mode == Mode.Uninstall ? "rail_remove" : mode == Mode.Update ? "rail_update" : mode == Mode.Repair ? "rail_repair" : "rail_install";
-            string[] labels = { T("rail_review"), T(middle), T("rail_done") };
-            int at = page == PageId.Welcome ? 0 : page == PageId.Done ? 3 : 1;
-            for (int i = 0; i < labels.Length; i++)
-            {
-                bool done = i < at, active = i == at, failed = active && page == PageId.Error;
-                Grid dot = new Grid { Width = 24, Height = 24 };
-                Ellipse ring = new Ellipse { StrokeThickness = 1.5 };
-                ring.Stroke = failed ? Res("Danger") : active ? Res("Accent") : done ? Res("AccentLine") : Res("Line3");
-                ring.Fill = failed ? Res("DangerTint") : active || done ? Res("AccentTint") : Brushes.Transparent;
-                dot.Children.Add(ring);
-                TextBlock mark = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 11, FontWeight = FontWeights.SemiBold };
-                if (done || failed)
-                {
-                    mark.Text = failed ? "" : "";
-                    mark.FontFamily = (FontFamily)w.Resources["Icons"];
-                }
-                else mark.Text = (i + 1).ToString();
-                mark.Foreground = failed ? Res("Danger") : active || done ? Res("AccentText") : Res("T3");
-                dot.Children.Add(mark);
-
-                StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
-                row.Children.Add(dot);
-                row.Children.Add(new TextBlock
-                {
-                    Text = labels[i], Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-                    Foreground = active ? Res("T1") : done ? Res("T2") : Res("T3"),
-                    FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal
-                });
-                journey.Children.Add(row);
-                if (i < labels.Length - 1)
-                    journey.Children.Add(new Rectangle { Width = 1.5, Height = 20, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(11.25, 4, 0, 4), Fill = done ? Res("AccentLine") : Res("Line2") });
-            }
         }
 
         void RenderWelcome()
@@ -451,8 +413,6 @@ namespace JylliSetup
 
             See(G<Border>("CardLocation"), mode == Mode.Install);
             if (mode == Mode.Install) RenderLocation();
-            See(G<Border>("CardFeatures"), mode == Mode.Install && !optionsOpen);
-            if (mode == Mode.Install) RenderFeatures();
 
             bool noRoom = mode != Mode.Install && mode != Mode.Uninstall && !space.Ok;
             See(G<Border>("NoticeSpace"), noRoom);
@@ -571,26 +531,6 @@ namespace JylliSetup
             return new Border { Child = g, Padding = new Thickness(16, 8, 16, 8), BorderBrush = Res("Line"), BorderThickness = new Thickness(0, 1, 0, 0) };
         }
 
-        // A first-time user decides here: the same five facts the progress page walks through, at a glance.
-        void RenderFeatures()
-        {
-            G<TextBlock>("FeaturesTitle").Text = T("feat_title");
-            System.Windows.Controls.Primitives.UniformGrid grid = G<System.Windows.Controls.Primitives.UniformGrid>("Features");
-            grid.Children.Clear();
-            for (int i = 0; i < SlideGlyph.Length; i++)
-            {
-                TextBlock glyph = new TextBlock { Text = SlideGlyph[i], FontFamily = (FontFamily)w.Resources["Icons"], FontSize = 14, Foreground = Res("AccentText"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                Border tile = new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(8), Background = Res("AccentTint"), VerticalAlignment = VerticalAlignment.Center, Child = glyph };
-                TextBlock title = new TextBlock { Text = T("s" + (i + 1) + "t"), FontSize = 12.5, Foreground = Res("T2"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
-                DockPanel row = new DockPanel { Height = 40, Background = Brushes.Transparent };
-                row.ToolTip = new TextBlock { Text = T("s" + (i + 1) + "d"), TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };
-                DockPanel.SetDock(tile, Dock.Left);
-                row.Children.Add(tile);
-                row.Children.Add(title);
-                grid.Children.Add(row);
-            }
-        }
-
         void RenderRepair()
         {
             G<TextBlock>("RepairTitle").Text = T("rc_title");
@@ -669,6 +609,7 @@ namespace JylliSetup
             page = next;
             RenderRail();
             if (old == next) return;
+            StagePage();
             Grid from = PageGrid(old);
             from.BeginAnimation(UIElement.OpacityProperty, null);
             from.Visibility = Visibility.Collapsed;

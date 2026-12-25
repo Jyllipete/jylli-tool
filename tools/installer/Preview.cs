@@ -41,7 +41,6 @@ namespace JylliSetup
             OnProgress(p);
             RenderElapsed();
             clock.Stop();
-            carousel.Stop();
             if (closeRefused) ShowCantStop();
             busy = false;
         }

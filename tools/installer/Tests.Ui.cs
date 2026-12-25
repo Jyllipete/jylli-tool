@@ -92,9 +92,9 @@ namespace JylliSetup
         static void InstallFlow()
         {
             Ui u = new Ui("install");
-            Check(u.Visible("PageWelcome") && u.Visible("CardLocation") && u.Visible("CardFeatures"), "install page");
+            Check(u.Visible("PageWelcome") && u.Visible("CardLocation") && u.Visible("BtnSound"), "install page");
             u.Click("BtnChange");
-            Check(u.Visible("Options") && !u.Visible("CardFeatures"), "Change opens the options");
+            Check(u.Visible("Options"), "Change opens the options");
             u.Find<TextBox>("PathBox").Text = @"\\server\share";
             Wait(0.1);
             Check(!u.Enabled("BtnPrimary") && u.Visible("PathNote"), "a bad path blocks Install and says why");

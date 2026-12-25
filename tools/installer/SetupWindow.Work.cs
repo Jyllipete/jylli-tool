@@ -24,37 +24,6 @@ namespace JylliSetup
 
         readonly List<StepRow> stepRows = new List<StepRow>();
 
-        // ---- carousel ----------------------------------------------------------------------
-
-        void BuildDots()
-        {
-            StackPanel dots = G<StackPanel>("Dots");
-            for (int i = 0; i < SlideGlyph.Length; i++)
-            {
-                Button b = new Button { Style = (Style)w.Resources["Dot"] };
-                int index = i;
-                b.Click += delegate { SetSlide(index, false); carousel.Stop(); carousel.Start(); };
-                dots.Children.Add(b);
-            }
-            SetSlide(0, false);
-        }
-
-        void SetSlide(int i, bool animate)
-        {
-            slide = i;
-            G<TextBlock>("SlideIcon").Text = SlideGlyph[i];
-            G<TextBlock>("SlideTitle").Text = T("s" + (i + 1) + "t");
-            G<TextBlock>("SlideText").Text = T("s" + (i + 1) + "d");
-            StackPanel dots = G<StackPanel>("Dots");
-            for (int d = 0; d < dots.Children.Count; d++)
-            {
-                Button b = (Button)dots.Children[d];
-                b.Background = d == i ? Res("Accent") : Res("Line3");
-                System.Windows.Automation.AutomationProperties.SetName(b, T("slide_n", d + 1, SlideGlyph.Length));
-            }
-            if (animate && motion) G<Grid>("Slide").BeginAnimation(UIElement.OpacityProperty, Ease(0, 1, 320));
-        }
-
         // ---- work --------------------------------------------------------------------------
 
         public void StartJob()
@@ -104,11 +73,9 @@ namespace JylliSetup
             fill.Width = 0;
             G<TextBlock>("Pct").Text = "0";
             BuildSteps();
-            See(G<Border>("Carousel"), mode != Mode.Uninstall);
             RenderProgressTexts();
             Go(PageId.Progress);
             clock.Start();
-            if (mode != Mode.Uninstall) carousel.Start();
             w.TaskbarItemInfo.ProgressState = TaskbarItemProgressState.Normal;
             w.TaskbarItemInfo.ProgressValue = 0;
 
@@ -196,7 +163,6 @@ namespace JylliSetup
         void RenderProgressTexts()
         {
             G<TextBlock>("ProgTitle").Text = T("p_" + mode, version);
-            SetSlide(slide, false);
             RenderSteps(result != null && result.Ok);
             RenderElapsed();
             RenderKeepOpen();
@@ -230,6 +196,7 @@ namespace JylliSetup
             progress = p;
             shownOverall = Math.Max(shownOverall, Math.Min(0.99, p.Overall));
             SetBar(shownOverall);
+            StageTo(shownOverall);
             RenderSteps(false);
         }
 
@@ -249,7 +216,6 @@ namespace JylliSetup
             busy = false;
             took = DateTime.UtcNow - started;
             clock.Stop();
-            carousel.Stop();
             closeNotice.Stop();
             G<TranslateTransform>("SheenMove").BeginAnimation(TranslateTransform.XProperty, null);
             See(G<Border>("Sheen"), false);
