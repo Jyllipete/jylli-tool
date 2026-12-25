@@ -513,6 +513,7 @@ async function autoOptiMaxShots(win, dir, logs, report) {
 }
 
 async function main() {
+  app.commandLine.appendSwitch('mute-audio')   // shots are pictures: never play the app's sounds on the PC
   await app.whenReady()
   fs.mkdirSync(OUT, { recursive: true })
   const report = []
