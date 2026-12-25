@@ -56,18 +56,24 @@ async function renderSound(kind) {
   const rate = 22050, seconds = kind === 4 ? 2.6 : 1.1
   const ctx = new OfflineAudioContext(1, Math.round(rate * seconds), rate)
   const K = window.JylliSynth.studio(ctx)
-  K.master.gain.value = 1.7   // short dry sounds need the level a held tone does not
-  // the installer is the machine being built: dry clicks and a soft stop, no melody. The tones are kept for the app
+  K.master.gain.value = 1.3   // short sounds need the level a held tone does not
+  // the installer is the machine being built: each ring turns in and lands as machined metal (its partials are not in tune with each
+  // other, so it rings without playing the lock's melody, which is kept for the app)
+  const metal = (at, f, level, release) => [[1, 1], [2.76, 0.42], [5.4, 0.14]]
+    .forEach(([m, k], i) => K.voice(at, f * m, level * k, 0.004, 0.02, release / (1 + i * 0.7), (i - 1) * 0.3, 0.45))
   if (kind < 4) {
-    const w = 0.85 + kind * 0.05, pan = (kind % 2 ? 1 : -1) * 0.18   // each ring a little heavier, from its own side
-    K.click(0.02, 0.16 * w, pan, 1100)
-    K.click(0.075, 0.11 * w, pan, 800)
-    K.click(0.14, 0.34 * w, pan * 0.5, 520)
-    K.impact(0.14, 170 - kind * 8, 116, 0.11 * w, 0.32, true)
+    const pan = (kind % 2 ? 1 : -1) * 0.25, f = 262 - kind * 18   // each ring a little bigger than the last
+    K.whoosh(0.01, 0.2, 300, 2600, 0.09, -pan, pan, 0.75, false, 0.2)
+    K.click(0.14, 0.3, pan, 2100, 0.2)
+    K.click(0.14, 0.34, pan * 0.5, 750, 0.15)
+    K.impact(0.14, 200, 118, 0.15, 0.42, true)
+    metal(0.14, f, 0.07, 0.75)
   } else {
-    K.click(0.02, 0.3, 0, 600)
-    K.impact(0.02, 150, 110, 0.13, 0.9, true)
-    K.voice(0.05, 220, 0.028, 0.08, 0.2, 1.1, 0, 0.35)
+    K.whoosh(0.01, 0.8, 200, 3200, 0.12, -0.4, 0.4, 0.45, false, 0.35)
+    K.click(0.36, 0.34, 0, 2100, 0.35)
+    K.impact(0.36, 180, 110, 0.17, 1.5, true)
+    metal(0.36, 196, 0.075, 1.8)
+    metal(0.38, 294, 0.035, 1.6)
   }
   const data = (await ctx.startRendering()).getChannelData(0)
   const wav = new DataView(new ArrayBuffer(44 + data.length * 2))

@@ -8,7 +8,7 @@ Checked 2026-12-25. Plan: one unbroken shot (see [[Decisions]]).
 - Browser preview (synthetic PC): whole flow in EN at 1280x820 and FI at 1060x660, arrow keys, Escape, Finish later and resume from Home. Flat version with a game running.
 - Real app in a Windows 11 VM (software graphics, muted, stand-in sign-in): threshold, sign-in, boot, every scene, Home; Home was not seen early. Finish later, resume, "Make my PC faster", then the Premium film.
 - Installer in the VM: new install, repair and uninstall with the new screens. The payload inside was the released 1.6.6, so the app it opened shows the old first launch. Installer `--selftest` 478 passed; `--shot` in every mode.
-- Sound, rendered offline: setup peak 0.17, installer sounds peak 0.17 or less, largest sample step 0.03, no clipping. Each part has its own sound: dry clicks in the installer, the lock and boot sounds unchanged, a moving pad with mallets in setup, one resolving hit at the seal.
+- Sound, rendered offline: setup peak 0.17, installer sounds peak 0.35 or less, no clipping. Each part has its own sound: machined-metal seats in the installer (dry clicks alone were judged too dull), the lock and boot sounds unchanged, a moving pad with mallets in setup, one resolving hit at the seal.
 
 ## Fixed on the way
 
