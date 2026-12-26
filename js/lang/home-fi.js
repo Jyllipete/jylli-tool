@@ -20,7 +20,7 @@ LANG.fi.home2 = {
   "verdictWeak_health": "Pikatarkistus kannattaa ajaa", "verdictWeak_tuned": "Konetta voi vielä virittää", "verdictWeak_protected": "Aloita palautuspisteestä",
   "leadNone": "Tee tarkistus, niin Jylli voi antaa koneelle luvun. Mitään ei arvata sillä välin.", "leadQuick": "Perustuu pikatarkistukseen. Täysi Vitals-tarkistus tekee luvusta paljon tarkemman.",
   "leadStale": "Viimeisin tarkistus on vanha. Tarkista uudelleen nähdäksesi koneen tämänhetkisen kunnon.", "leadPartial": "Perustuu {n}/3 kaistaan. Muut jätetään pois, kunnes ne voidaan mitata.", 
-  "trendUp": "+{n} {d} päivässä", "trendDown": "Jotain muuttui {d} päivässä (−{n})", "trendFlat": "Vakaa {d} päivää", "trendFlat_1": "Vakaa 1 päivän", "trendUp_1": "+{n} 1 päivässä", "trendDown_1": "Jotain muuttui eilisestä (−{n})", 
+  "navDot": "Kuntopisteet ovat alle 70", "trendUp": "+{n} {d} päivässä", "trendDown": "Jotain muuttui {d} päivässä (−{n})", "trendFlat": "Vakaa {d} päivää", "trendFlat_1": "Vakaa 1 päivän", "trendUp_1": "+{n} 1 päivässä", "trendDown_1": "Jotain muuttui eilisestä (−{n})", 
 
   "notNow": "Ei nyt", 
 

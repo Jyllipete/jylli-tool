@@ -33,11 +33,11 @@
 }
 :root[data-glass] .j-nav { gap: 4px; }
 :root[data-glass] #j-nav .j-nav-item { justify-content: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 22px; transition: background-color var(--dur-fast), transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)); }
-:root[data-glass] #j-nav .j-nav-item > span:not(.j-ic-wrap):not(.j-nav-dot):not(.j-nav-count) { display: none; }
+:root[data-glass] #j-nav .j-nav-item > span:not(.j-ic-wrap):not(.j-nav-dot):not(.j-nav-count):not(.health-score-badge) { display: none; }
 :root[data-glass] #j-nav .j-nav-item:active { transform: scale(.92); }
 :root[data-glass] #j-nav .j-nav-active::before { display: none; }
 :root[data-glass] #j-nav .j-nav-active { background: var(--j-hover); box-shadow: var(--lg-rim); }
-:root[data-glass] #j-nav .j-nav-dot { position: absolute; top: 7px; right: 7px; }
+:root[data-glass] #j-nav :is(.j-nav-dot, .health-score-badge) { position: absolute; top: 7px; right: 7px; margin: 0; }
 :root[data-glass] #j-nav .j-nav-count, :root[data-glass] #j-nav .nav-aom-badge { display: block; position: absolute; right: 0; bottom: 1px; min-width: 14px; padding: 1px 4px; border-radius: 8px; background: var(--j-raised); font: 600 9px/1.4 var(--font); text-align: center; }
 :root[data-glass] #j-nav .md-switch, :root[data-glass] #j-nav #sidebar-toggle-btn, :root[data-glass] #sidebar-ver { display: none; }
 

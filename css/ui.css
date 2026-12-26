@@ -281,6 +281,7 @@
 .j-nav-item { position: relative; }
 .j-nav-item .nav-aom-badge { margin-left: auto; font: 500 var(--fs-1)/1 var(--font-mono); color: var(--j-t3); }
 .j-nav-item .health-score-badge { margin-left: auto; }
+.j-collapsed .j-nav-item .health-score-badge { position: absolute; top: 8px; right: 10px; margin: 0; }
 .j-collapsed .j-nav-item .nav-aom-badge { display: none; }
 
 #j-head .j-section-head { padding: 20px 32px 0; position: static; }

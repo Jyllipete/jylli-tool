@@ -4,6 +4,9 @@
 // js/icons.js, which tools/redesign/build-icons.js generates from this table. One weight: 20 px Regular, plus
 // Filled where FILLED lists it (selected navigation state).
 module.exports.MAP = {
+  'bed': 'bed', 'briefcase': 'briefcase', 'forward': 'fast_forward', 'check-double': 'select_all_on', 'flag-checkered': 'flag_checkered',
+  'calendar-day': 'calendar_today', 'calendar-plus': 'calendar_add', 'clone': 'copy', 'file-csv': 'document_csv', 'file-code': 'braces',
+  'hand': 'hand_right', 'circle-user': 'person_circle', 'circle-minus': 'subtract_circle',
   'angles-left': 'chevron_double_left', 'angles-right': 'chevron_double_right',
   'arrow-down': 'arrow_down', 'arrow-left': 'arrow_left', 'arrow-right': 'arrow_right', 'arrow-up': 'arrow_up',
   'arrow-pointer': 'cursor', 'arrow-rotate-right': 'arrow_clockwise', 'arrows-rotate': 'arrow_sync',

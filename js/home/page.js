@@ -174,7 +174,10 @@
       const b = ex || document.createElement('span')
       b.className = 'health-score-badge'
       b.dataset.tone = idx.score < 55 ? 'danger' : 'warn'
-      if (!ex) (nav.querySelector('.nav-label') || nav.querySelector('span'))?.appendChild(b)
+      b.title = T('navDot')
+      b.setAttribute('role', 'img')
+      b.setAttribute('aria-label', T('navDot'))
+      if (!ex) nav.appendChild(b)
     }
 
     function paintAll() {

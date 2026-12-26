@@ -21,7 +21,7 @@ LANG.en.home2 = {
   "verdictWeak_health": "A quick check is worth running", "verdictWeak_tuned": "There is room to tune this PC", "verdictWeak_protected": "Start with a restore point",
   "leadNone": "Run a checkup and Jylli can put a number on this PC. Nothing is guessed in the meantime.", "leadQuick": "Based on the quick check. A full Vitals checkup makes this number far more exact.",
   "leadStale": "Your last checkup is old. Check again to see how the PC is doing today.", "leadPartial": "Based on {n} of 3 pillars. The others are left out until they can be measured.", 
-  "trendUp": "+{n} in {d} days", "trendDown": "Some things changed in {d} days (−{n})", "trendFlat": "Steady for {d} days", "trendFlat_1": "Steady for 1 day", "trendUp_1": "+{n} in 1 day", "trendDown_1": "Something changed since yesterday (−{n})", 
+  "navDot": "Health score is below 70", "trendUp": "+{n} in {d} days", "trendDown": "Some things changed in {d} days (−{n})", "trendFlat": "Steady for {d} days", "trendFlat_1": "Steady for 1 day", "trendUp_1": "+{n} in 1 day", "trendDown_1": "Something changed since yesterday (−{n})", 
 
   "notNow": "Not now", 
 
