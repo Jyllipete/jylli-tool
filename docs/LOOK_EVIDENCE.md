@@ -67,10 +67,19 @@ styles were on, controls that do nothing on a solid material stayed enabled, and
 From an elevated script: the helper started through Explorer runs **not** elevated, the elevated side reads it over the pipe, a theme is kept,
 and `--restore` (what the uninstaller runs) exits 0, stops the helper and leaves the values as they were.
 
+## The installed app (test VM, a build of this branch, 2026-12-26)
+
+| Step | Result |
+|---|---|
+| Silent install; the helper is in `app.asar.unpacked` | pass |
+| Keep a theme with the installed helper (started through Explorer, driven by a script) | pass, sign-in entry written |
+| Install again over it with `--updated`, helper running | helper file replaced, theme and entry kept |
+| Reboot | helper started at sign-in, theme still on |
+| Uninstall through the uninstaller's window | colours, light/dark and the sign-in entry back to the start; no helper, no files left |
+
 ## Not proven yet (treat as untested)
 
-- The installed app: the uninstaller window itself running the restore, an update, the packaged helper path.
-- A real reboot and sign-in (the entry was only run by hand).
+- The installed app's own window starting the helper (it needs a Discord sign-in in the VM; the same Explorer call was made by script).
+- An update from the released 1.6.7 by the in-app updater.
 - Glass while dragging by eye, virtual desktop and Alt+Tab flashes.
-- Picture and Spotlight wallpapers, mixed display scaling,
-  high contrast, battery, Windows 11 builds older than 26300, Windows 10.
+- Picture and Spotlight wallpapers, mixed display scaling, high contrast, battery, Windows 11 builds older than 26300, Windows 10.
