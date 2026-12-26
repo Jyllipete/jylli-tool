@@ -18,7 +18,7 @@ function pretend(mode) {
   const status = () => {
     const sys = ((S.pending && S.pending.doc) || S.kept).system || {}
     return {
-      version: 1, caps, kept: S.kept, pending: S.pending, changedByJylli: S.changed, off: [], paused: null, windows: 4, sheets: 0, onBattery: false, highContrast: false, safeMode: false,
+      version: 1, caps, kept: S.kept, pending: S.pending, changedByJylli: S.changed, off: {}, paused: null, windows: 4, sheets: 0, onBattery: false, highContrast: false, safeMode: false,
       current: { appsLight: sys.appsLight !== false, systemLight: sys.systemLight === true, accent: sys.accent || '#4c7ddb', accentOnTaskbar: false, accentOnTitles: false, transparency: true, backgroundType: 0, position: 'fill',
         monitors: [{ id: 'one', x: 0, y: 0, w: 2560, h: 1440, scale: 100, path: '' }, { id: 'two', x: -1920, y: 180, w: 1920, h: 1080, scale: 100, path: '' }] },
     }

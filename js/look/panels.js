@@ -19,7 +19,8 @@
     if (S.doc.windows && S.doc.windows.enabled && st.current && st.current.transparency === false) add('warn', T('transT'), T('transS'), 'transparency-on', T('transGo'))
     if (st.highContrast) add('info', T('hcT'), T('hcS'))
     if (st.paused === 'game') add('info', T('gameT'), T('gameS'))
-    if (st.off && st.off.length) add('warn', T('offT'), T('offS', { list: st.off.join(', ') }))
+    const off = Object.keys(st.off || {})   // { effect: why } from the helper
+    if (off.length) add('warn', T('offT'), T('offS', { list: off.join(', ') }))
     if (st.caps && !st.caps.win11) add('info', T('win10T'), T('win10S'))
     return out.join('')
   }
@@ -34,7 +35,9 @@
   function actions(ctx) {
     const { T, S } = ctx
     const warns = S.pickedWarnings || []
-    return `${btn('try', T('try'), 'j-btn-primary', 'wand-sparkles', !S.picked || S.busy ? ' disabled' : '')}${btn('reset-all', T('resetAll'), 'j-btn-ghost', 'rotate-left', S.busy || !S.view.status.changedByJylli || !S.view.status.changedByJylli.length ? ' disabled' : '')}
+    // Window styles, programs' own rules, the schedule and the taskbar are not Windows settings, so changedByJylli does not list them.
+    const d = S.doc, something = (S.view.status.changedByJylli || []).length || (d.windows && d.windows.enabled) || (d.rules || []).length || d.schedule || d.taskbar
+    return `${btn('try', T('try'), 'j-btn-primary', 'wand-sparkles', !S.picked || S.busy ? ' disabled' : '')}${btn('reset-all', T('resetAll'), 'j-btn-ghost', 'rotate-left', S.busy || !something ? ' disabled' : '')}
       <div class="lk-warns">${warns.map(w => `<span>${icon('triangle-exclamation')}${esc(T('w_' + w.k, { ratio: w.ratio }))}</span>`).join('')}</div>`
   }
 
