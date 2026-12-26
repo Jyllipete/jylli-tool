@@ -5,7 +5,7 @@ const R = require('../js/routes')
 // Every id the old UI could pass to showPage (builders table + shims + CMD_PAGES)
 const OLD_IDS = ['dashboard', 'preflight', 'fixes', 'restore-points', 'performance', 'gaming', 'network', 'privacy-cleanup', 'startup-manager',
   'process-manager', 'latency-monitor', 'bios-tuner', 'pulse', 'fivem', 'scheduler', 'changelog', 'settings',
-  'windows-opti', 'hardware', 'debloater', 'cleanup', 'game-opti', 'app-optimizer']
+  'windows-opti', 'hardware', 'debloater', 'cleanup', 'game-opti', 'app-optimizer', 'compete']
 
 test('every legacy page id resolves to a section and tab', () => {
   for (const id of OLD_IDS) {

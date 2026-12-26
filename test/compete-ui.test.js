@@ -16,8 +16,9 @@ test('search ignores punctuation and word order', () => {
 })
 
 test('core choices only list plans this PC offers; Custom needs 8 to 64 CPUs', () => {
-  assert.deepStrictEqual(U.coreChoices({ kinds: ['skip0'], logical: 16 }), ['all', 'skip0', 'custom'])
-  assert.deepStrictEqual(U.coreChoices({ kinds: ['pcores', 'skip0'], logical: 20 }), ['all', 'pcores', 'skip0', 'custom'])
+  assert.deepStrictEqual(U.coreChoices({ kinds: ['skip0'], logical: 16 }), ['all', 'custom'])   // no measured gain: only for who already chose it
+  assert.deepStrictEqual(U.coreChoices({ kinds: ['skip0'], logical: 16 }, 'skip0'), ['all', 'skip0', 'custom'])
+  assert.deepStrictEqual(U.coreChoices({ kinds: ['pcores', 'skip0'], logical: 20 }), ['all', 'pcores', 'custom'])
   assert.deepStrictEqual(U.coreChoices({ kinds: [], logical: 4 }), ['all'])
   assert.deepStrictEqual(U.coreChoices(null), ['all'])
 })
@@ -66,6 +67,43 @@ test('every skip reason the planner and the steps can give has text', () => {
   loadLang(['en'])
   const t = global.LANG.en.compete
   const reasons = ['laptop', 'x3d', 'unknown', 'already-high', 'not-balanced', 'no-high', 'already-set', 'not-on-this-pc', 'custom-too-few', 'custom-invalid', 'custom-all',
-    'denied', 'not-changed', 'not-switched', 'not-purged', 'not-pinned', 'not-started', 'none-running', 'error', 'not-applied', 'bad-exe', 'unproven']
+    'denied', 'not-changed', 'not-switched', 'not-purged', 'not-pinned', 'not-started', 'none-running', 'error', 'not-applied', 'bad-exe', 'unproven',
+    'own-rule', 'ram-free', 'unknown-ram', 'no-gain', 'no-helper', 'gfx-unsupported', 'gfx-no-file', 'gfx-unreadable', 'gfx-already', 'gfx-running', 'gfx-not-written']
   for (const r of reasons) assert.ok(t['r_' + r], r)
+})
+
+test('the page starts from the same defaults as the planner', () => {
+  const Plan = require('../lib/compete/plan')
+  assert.deepStrictEqual(U.DEFAULTS, Plan.DEFAULTS)
+  assert.deepStrictEqual(U.LEVELS, Plan.GRAPHICS)
+  assert.strictEqual(U.isPick({}), true)
+  assert.strictEqual(U.isPick({ standby: true }), false)
+  assert.strictEqual(U.requestOpts({ graphics: 'ultra' }).graphics, 'look')
+  // every row of the page is a step of the planner (the measured test itself is not a step)
+  const ids = Plan.STEPS.map(s => s.id)
+  for (const g of U.GROUPS) for (const r of g.rows) if (r.id !== 'proof') assert.ok(ids.includes(r.id), r.id)
+})
+
+test('each change says how sure it is: measured only when the test on this PC said so', () => {
+  assert.strictEqual(U.tagFor('power', { id: 'power', state: 'apply', measured: true }), 'measured')
+  assert.strictEqual(U.tagFor('power', { id: 'power', state: 'skipped', reason: 'no-gain' }), 'measured')
+  assert.strictEqual(U.tagFor('power', { id: 'power', state: 'testing' }), 'testing')
+  assert.strictEqual(U.tagFor('power', null), 'unmeasured')
+  assert.strictEqual(U.tagFor('graphics', null), 'known')
+  assert.strictEqual(U.tagFor('tray', null), null)
+})
+
+test('a result shows only what was measured, against the usual when there is one', () => {
+  assert.deepStrictEqual(U.resultRows(null), [])
+  const rows = U.resultRows({ avgFps: 158.6, low1Fps: null, displayMs: 13.84, compare: { metrics: { avg: { usual: 146, of: 6, beats: 5 } } } })
+  assert.deepStrictEqual(rows.map(r => r.key), ['avg', 'display'])
+  assert.deepStrictEqual(rows[0], { key: 'avg', now: 159, usual: 146, beats: 5, of: 6, better: 'up' })
+  assert.strictEqual(rows[1].now, 13.8)
+  assert.strictEqual(rows[1].usual, null)
+})
+
+test('a graphics level still waiting for the game to close is said so', () => {
+  assert.strictEqual(U.statusFor({ state: 'idle' }, 6, { why: 'stopped', name: 'FiveM', graphics: { state: 'pending' } }).key, 'endedPending')
+  assert.strictEqual(U.statusFor({ state: 'running', name: 'x', armed: false, steps: [] }, 6).key, 'arming')
+  assert.strictEqual(U.statusFor({ state: 'waiting', attached: true, name: 'x' }, 6).key, 'joining')
 })

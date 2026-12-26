@@ -10,6 +10,9 @@
   const { T, plain, esc, btn, card, call, ask, askList, list, choice, working, loading, failed, screen, said, failedToast, premium, premiumTag } = root.JylliSimpleKit
   const locked = (title, text, id) => card(title, text, premiumTag(id), { icon: 'lock' })
 
+  // ── Competitive Mode: the same page as in Advanced ──
+  root.JylliSimple.register('sm-compete', c => root.buildCompete(c))
+
   // ── Game boost: on by itself, or for one game now ──
   root.JylliSimple.register('sm-gameboost', c => screen(c, 'sm-gameboost', {
     html(S) {
@@ -39,7 +42,7 @@
         const game = ctx.S.games.find(x => x.id === ctx.id)
         if (!game || !(await ask({ title: T('boostPlay'), body: esc(T('boostPlayAsk', { name: game.name })), okText: T('boostPlay'), okStyle: 'warning', icon: 'rocket' }))) return
         ctx.work(T('starting', { name: game.name }), async () => {
-          const r = await call(() => root.api.competeStart({ gameId: game.id, opts: {} }))
+          const r = await call(() => root.api.competeStart({ gameId: game.id }))   // no opts: what was last chosen for this game applies
           if (!r || !r.ok) failedToast(T('startFailB'))
           ctx.S.compete = await call(() => root.api.competeState())
         })

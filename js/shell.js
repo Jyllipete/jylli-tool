@@ -11,7 +11,7 @@
   const SECTION_SUB_KEYS = { home: 'navHomeSub', optimize: 'navOptimizeSub', gaming: 'navGamingSub', clean: 'navCleanSub', system: 'navSystemSub', settings: 'navSettingsSub', personalize: 'navPersonalizeSub', premium: 'navPremiumSub' }
   const TAB_KEYS = {
     personalize: 'navPersonalize', premium: 'navPremium', windows: 'tabWindows', cpumem: 'tabCPUMem', gpu: 'tabGPU', power: 'tabPower', network: 'tabNetwork', fixes: 'tabFixes',
-    pulse: 'tabPulse', games: 'tabGames', apps: 'tabApps', fivem: 'tabFiveM', latency: 'tabLatency', replay: 'tabReplay',
+    compete: 'tabCompete', pulse: 'tabPulse', games: 'tabGames', apps: 'tabApps', fivem: 'tabFiveM', latency: 'tabLatency', replay: 'tabReplay',
     cleanup: 'tabCleanup', debloat: 'tabDebloater', startup: 'tabStartup',
     diagnostics: 'tabDiagnostics', processes: 'tabProcesses', devices: 'tabDevices', bios: 'tabBios', scheduler: 'tabScheduler', restore: 'tabRestore', history: 'tabHistory',
   }
@@ -26,7 +26,8 @@
     network: c => JylliNetworkPage.mount(c),   // js/network: the Path stage, Overview / Tune / Measure / History
     fixes: c => buildFixes(c),
     pulse: c => buildPulse(c),
-    games: async c => { await buildGameOpti(c) },   // Competitive Mode is open to everyone; buildGameOpti shows the pitch under it for free accounts
+    compete: c => buildCompete(c),   // js/compete: one game, what will change, live view and result (free core; Premium parts lock inline)
+    games: async c => { await buildGameOpti(c) },   // the game library; free accounts see the Premium pitch under it
     apps: c => buildAppOptimizer(c),
     fivem: c => JylliFivemPage.mount(c),
     latency: c => JylliLatencyPage.mount(c),

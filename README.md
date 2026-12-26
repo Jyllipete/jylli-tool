@@ -105,10 +105,10 @@ Replay keeps your game sessions and warns when a game gets noticeably slower, sa
 
 ## The whole app
 
-Five sections plus Premium, Personalize and Settings, 26 pages. **Free** pages work in full. **Free+** pages work for free and have extra Premium tools. **Premium** pages need Premium.
+Five sections plus Premium, Personalize and Settings, 27 pages. **Free** pages work in full. **Free+** pages work for free and have extra Premium tools. **Premium** pages need Premium.
 
 <details>
-<summary><b>See all 26 pages</b></summary>
+<summary><b>See all 27 pages</b></summary>
 
 | Section | Page | Plan | What it does |
 |---|---|---|---|
@@ -119,10 +119,11 @@ Five sections plus Premium, Personalize and Settings, 26 pages. **Free** pages w
 | Optimize | GPU | Free+ | Card limits, NVIDIA driver settings. Premium: power finder, per game |
 | Optimize | Power | Free+ | Plans, sleep, battery, live draw. Premium: performance plan, PCIe |
 | Optimize | Network | Free | Route check, adapter and DNS switches |
+| Gaming | Competitive Mode | Free+ | One game: graphics levels put back after, stutter guard, changes measured on your PC |
 | Gaming | Pulse | Premium | Frame-by-frame view and a boost that reverts when the game closes |
 | Gaming | Replay | Free | Recorded sessions and slower-game warnings |
 | Gaming | Latency | Premium | Which driver stalls the PC |
-| Gaming | Games | Free+ | Your library and Competitive Mode. Premium: per-game changes |
+| Gaming | Games | Free+ | Your library of installed games. Premium: per-game changes |
 | Gaming | Apps | Free+ | What background programs cost while you play |
 | Gaming | FiveM | Premium | Launch analysis, graphics, connection, mods, repair |
 | Clean | Cleanup | Free+ | Safe-first cleanup. Premium: autopilot and space explorers |

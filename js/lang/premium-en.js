@@ -15,7 +15,7 @@ LANG.en.premiumFeat = {
   name_fivem: 'FiveM tools', text_fivem: 'Graphics, field of view, connection, mods and repair for FiveM.',
   name_gameTune: 'Per-game tuning', text_gameTune: 'Sets each installed game up on its own and reads every change back.',
   name_gameSheets: 'Game settings sheets', text_gameSheets: 'Changes a game’s own settings file from here, with undo.',
-  name_compete: 'Competitive extras', text_compete: 'Puts your game on its own cores, shields it and pauses services for the match.',
+  name_compete: 'Competitive Mode, complete', text_compete: 'Lighter graphics that are put back afterwards, a stutter guard, changes measured on your PC, core control and closing background apps.',
   name_quietApps: 'Quiet apps', text_quietApps: 'Keeps programs far in the background while you play.',
   name_fpsHud: 'FPS overlay', text_fpsHud: 'A small frame counter on top of your game.',
   name_aria: 'Aria', text_aria: 'Watches your session and tells you when something on the PC stands out.',

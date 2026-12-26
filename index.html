@@ -690,6 +690,7 @@
 <script src="js/fivem/page.js"></script>
 <script src="js/gameconfig/sheet.js"></script>
 <script src="js/compete/pure.js"></script>
+<script src="js/compete/views.js"></script>
 <script src="js/compete/page.js"></script>
 <script src="js/games/pure.js"></script>
 <script src="js/apps/pure.js"></script>
@@ -817,7 +818,7 @@ window.addEventListener('beforeunload', () => {
 // Pages with live data (dashboard, process-manager, pulse, latency-monitor, bios-tuner)
 // are excluded and always rebuild.
 const _PAGE_CACHE = new Map()
-const _PAGE_CACHE_NO_STORE = new Set(['dashboard', 'process-manager', 'changelog', 'replay', 'pulse', 'latency-monitor', 'bios-tuner', 'preflight', 'hardware', 'fivem', 'game-opti', 'scheduler', 'settings', 'debloater', 'performance', 'gaming', 'privacy-cleanup'])
+const _PAGE_CACHE_NO_STORE = new Set(['dashboard', 'process-manager', 'changelog', 'replay', 'pulse', 'latency-monitor', 'bios-tuner', 'preflight', 'hardware', 'fivem', 'compete', 'game-opti', 'scheduler', 'settings', 'debloater', 'performance', 'gaming', 'privacy-cleanup'])
 function invalidatePageCache(...pages) {
   if (pages.length === 0) _PAGE_CACHE.clear()
   else pages.forEach(p => _PAGE_CACHE.delete(p))
@@ -1238,7 +1239,7 @@ function toggleSidebar() {
 const CMD_PAGES = {
   home: ['house', 'dashboard health'], premium: ['premium', 'premium upgrade unlock lisenssi avaa'], windows: ['window', 'tweaks säädöt optimize quality of life elämänlaatu explorer'], cpumem: ['microchip', 'cpu ram memory muisti'],
   gpu: ['display', 'graphics näytönohjain nvidia amd'], power: ['bolt', 'power plan virta'], network: ['globe', 'ping dns internet verkko'],
-  pulse: ['bolt', 'boost fps'], replay: ['clock', 'sessions'], latency: ['wave-square', 'dpc isr driver stutter'], games: ['gamepad', 'peli competitive'],
+  compete: ['trophy', 'competitive mode fps stutter boost kilpailutila nykiminen peli'], pulse: ['bolt', 'boost fps'], replay: ['clock', 'sessions'], latency: ['wave-square', 'dpc isr driver stutter'], games: ['gamepad', 'peli library kirjasto'],
   apps: ['layer', 'discord browser obs'], fivem: ['car', 'gta server cache'], cleanup: ['broom', 'temp disk space tila'], debloat: ['trash', 'bloatware uninstall poista'],
   startup: ['rocket', 'boot autostart'], diagnostics: ['stethoscope', 'bsod crash health kaatuminen'], fixes: ['wrench', 'repair sfc dism korjaa'],
   processes: ['diagram-project', 'task manager prosessit'], devices: ['keyboard', 'mouse monitor controller hiiri näyttö'], bios: ['server', 'uefi xmp expo'], personalize: ['palette', 'personalize windows theme glass wallpaper accent ulkoasu teema lasi taustakuva'],
@@ -1387,7 +1388,7 @@ const _NAV_ORDER = [
   'startup-manager','process-manager','latency-monitor','bios-tuner',
   'pulse','fivem','scheduler','changelog','settings',
   // compat aliases (not in sidebar, kept for shim routing)
-  'restore-points','fixes','windows-opti','debloater','hardware','game-opti','app-optimizer','cleanup'
+  'restore-points','fixes','windows-opti','debloater','hardware','compete','game-opti','app-optimizer','cleanup'
 ]
 
 function showPage(page, tabId) {
@@ -3140,16 +3141,20 @@ function storePreflightResult(r) {
   return true
 }
 
+// ─── Page: Competitive Mode ───────────────────────────────────────────────────
+// js/compete/{pure,views,page}.js on the engine in lib/compete. Open to everyone; its Premium parts lock inline.
+function buildCompete(c) {
+  const host = document.createElement('div')
+  host.id = 'cp-host'
+  c.appendChild(host)
+  const panel = JylliCompetePage.mount(host)
+  registerPageCleanup(JylliMode.isSimple(settings) ? 'sm-compete' : 'compete', () => { try { panel.destroy() } catch {} })
+}
+
 // ─── Page: Games ──────────────────────────────────────────────────────────────
-// Competitive Mode (js/compete/page.js) is open to everyone and stays on top. Below it is the Library (js/games/*, engine lib/games): the real list of
-// every installed game, Play, per-game tuning that is read back, play history. Library and Play are free; per-game changes lock inline (Premium).
+// The Library (js/games/*, engine lib/games): the real list of every installed game, Play, per-game tuning that is read back, play history.
+// Library and Play are free; per-game changes lock inline (Premium). Each game's Compete button opens the Competitive Mode page.
 async function buildGameOpti(c) {
-  const cpHost = document.createElement('div')
-  cpHost.id = 'cp-host'
-  c.appendChild(cpHost)
-  const cpPanel = JylliCompetePage.mount(cpHost)
-  window.__gaCompete = cpPanel
-  registerPageCleanup('game-opti', () => { window.__gaCompete = null; try { cpPanel.destroy() } catch {} })
   const gaHost = document.createElement('div')
   gaHost.id = 'ga-host'
   c.appendChild(gaHost)

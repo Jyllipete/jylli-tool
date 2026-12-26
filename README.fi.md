@@ -105,10 +105,10 @@ Toisto säilyttää pelikerrat ja varoittaa, jos peli hidastuu selvästi, ja ker
 
 ## Koko sovellus
 
-Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 26 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseksi. **Ilmainen+** toimii ilmaiseksi ja sisältää lisäksi Premium-työkaluja. **Premium** vaatii Premiumin.
+Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 27 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseksi. **Ilmainen+** toimii ilmaiseksi ja sisältää lisäksi Premium-työkaluja. **Premium** vaatii Premiumin.
 
 <details>
-<summary><b>Näytä kaikki 26 sivua</b></summary>
+<summary><b>Näytä kaikki 27 sivua</b></summary>
 
 | Osio | Sivu | Taso | Mitä tekee |
 |---|---|---|---|
@@ -119,10 +119,11 @@ Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 26 sivua. **Ilmainen** sivu to
 | Optimoi | GPU | Ilmainen+ | Kortin rajat, NVIDIA-ajurin asetukset. Premium: tehorajan haku, pelikohtaiset |
 | Optimoi | Virta | Ilmainen+ | Virrankäyttö, lepotila, akku. Premium: suorituskykyvirtasuunnitelma, PCIe |
 | Optimoi | Verkko | Ilmainen | Reittitesti, sovittimen ja DNS:n kytkimet |
+| Pelaaminen | Kilpailutila | Ilmainen+ | Yksi peli: jälkeenpäin palautettava grafiikkataso, nykimissuoja, koneellasi mitatut muutokset |
 | Pelaaminen | Pulse | Premium | Ruutukohtainen näkymä ja tehostus, joka palautuu pelin sulkeutuessa |
 | Pelaaminen | Toisto | Ilmainen | Nauhoitetut pelikerrat ja hidastumisvaroitukset |
 | Pelaaminen | Viive | Premium | Mikä ajuri pysäyttää koneen |
-| Pelaaminen | Pelit | Ilmainen+ | Pelikirjasto ja Kilpailutila. Premium: pelikohtaiset muutokset |
+| Pelaaminen | Pelit | Ilmainen+ | Asennettujen pelien kirjasto. Premium: pelikohtaiset muutokset |
 | Pelaaminen | Sovellukset | Ilmainen+ | Mitä taustaohjelmat maksavat pelatessa |
 | Pelaaminen | FiveM | Premium | Käynnistysanalyysi, grafiikka, yhteys, modit, korjaus |
 | Siivous | Siivous | Ilmainen+ | Turvallinen siivous. Premium: automaatti ja tilan selaimet |

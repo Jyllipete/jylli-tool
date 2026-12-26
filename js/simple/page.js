@@ -133,7 +133,7 @@
       html(S) {
         if (S.failed) return card(T('gamesFailT'), T('failedB'), btn('reload', T('retry'), { primary: true }), { icon: 'triangle-exclamation' })
         if (!S.games) return loading(T('gamesLooking'))
-        const more = tiles(['sm-gameboost', ...(S.games.some(g => g.id === 'fivem') ? ['sm-fivem'] : []), 'sm-programs', 'sm-results'])
+        const more = tiles(['sm-compete', 'sm-gameboost', ...(S.games.some(g => g.id === 'fivem') ? ['sm-fivem'] : []), 'sm-programs', 'sm-results'])
         if (!S.games.length) return card(T('gamesNoneT'), T('gamesNoneB'), btn('reload', T('retry')), { icon: 'gamepad' }) + more
         const premium = !!root.settings.isPremium
         return working(S) + `<p class="sm-lead">${esc(T('gamesLead'))}</p><div class="sm-grid" data-tour="sm-games">${S.games.map(g => {

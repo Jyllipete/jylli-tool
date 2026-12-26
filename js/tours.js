@@ -141,6 +141,11 @@
       { sel: '.dv-dots', en: { t: 'What the dots mean', b: 'Green was read from the device, orange is a likely answer, red could not be read.' }, fi: { t: 'Mitä pisteet tarkoittavat', b: 'Vihreä on luettu laitteelta, oranssi on todennäköinen, punaista ei voitu lukea.' } },
       { sel: '.dv-card[data-cat="mouse"]', en: { t: 'Check your mouse', b: 'Open it to measure how often it reports while you move it.' }, fi: { t: 'Testaa hiiri', b: 'Avaa se ja mittaa, kuinka usein hiiri raportoi, kun liikutat sitä.' } },
     ] },
+    compete: { v: 1, stops: [
+      T('compete-stage', ['One game, the whole PC', 'Pick the game. We show what its own recordings say holds it back.'], ['Yksi peli, koko kone', 'Valitse peli. Näytämme, mikä sen omien tallenteiden mukaan rajoittaa sitä.']),
+      T('compete-plan', ['Every change, before it happens', 'Each one says whether it was measured on this PC, is known to help, or is not measured yet.'], ['Jokainen muutos etukäteen', 'Jokaisesta näet, onko se mitattu tällä koneella, tiedetäänkö sen auttavan vai onko se vielä mittaamatta.']),
+      T('compete-go', ['Press it and play', 'Everything is put back when the game closes, and the result is shown here.'], ['Paina ja pelaa', 'Kaikki palautetaan, kun peli sulkeutuu, ja tulos näkyy tässä.']),
+    ] },
     games: { v: 2, stops: [
       T('ga-stage', ['Your games at a glance', 'How many of your installed games are tuned, what you played last, and one button for the next step. Watching for games to start is switched on here.'], ['Pelisi yhdellä silmäyksellä', 'Kuinka monta asennettua peliäsi on viritetty, mitä pelasit viimeksi ja yksi painike seuraavaan vaiheeseen. Pelien käynnistymisen seuranta kytketään päälle tästä.']),
       T('ga-grid', ['Everything installed, found for you', 'Steam, Epic, Xbox and games you add yourself. Search, filter and sort. Covers come from files already on this PC, nothing is downloaded.'], ['Kaikki asennetut, löydettynä puolestasi', 'Steam, Epic, Xbox ja itse lisäämäsi pelit. Hae, suodata ja järjestä. Kannet tulevat tämän koneen omista tiedostoista, mitään ei ladata.']),

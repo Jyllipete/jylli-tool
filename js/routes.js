@@ -15,6 +15,7 @@
       { id: 'network', page: 'network' },
     ] },
     { id: 'gaming', icon: 'gamepad', tabs: [
+      { id: 'compete', page: 'compete' },
       { id: 'pulse', page: 'pulse', premium: true },
       { id: 'replay', page: 'replay' },
       { id: 'latency', page: 'latency-monitor', premium: true },

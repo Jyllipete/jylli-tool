@@ -15,7 +15,7 @@ LANG.fi.premiumFeat = {
   name_fivem: 'FiveM-työkalut', text_fivem: 'Grafiikat, näkökenttä, yhteys, modit ja korjaus FiveM:lle.',
   name_gameTune: 'Pelikohtaiset säädöt', text_gameTune: 'Säätää jokaisen asennetun pelin erikseen ja lukee jokaisen muutoksen takaisin.',
   name_gameSheets: 'Peliasetusten muokkaus', text_gameSheets: 'Muuttaa pelin omaa asetustiedostoa täältä, kumottavasti.',
-  name_compete: 'Kilpailutilan lisät', text_compete: 'Antaa pelille omat ytimet, suojaa sen ja pysäyttää palvelut ottelun ajaksi.',
+  name_compete: 'Koko Kilpailutila', text_compete: 'Kevyempi grafiikka, joka palautetaan jälkeenpäin, nykimissuoja, koneellasi mitatut muutokset, ydinten hallinta ja taustaohjelmien sulkeminen.',
   name_quietApps: 'Hiljaiset sovellukset', text_quietApps: 'Pitää ohjelmat kaukana taustalla, kun pelaat.',
   name_fpsHud: 'FPS-peittoruutu', text_fpsHud: 'Pieni ruutulaskuri pelin päällä.',
   name_aria: 'Aria', text_aria: 'Seuraa pelikertaa ja kertoo, kun koneessa jokin poikkeaa.',

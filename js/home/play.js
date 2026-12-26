@@ -53,7 +53,7 @@
     const acts = {
       launch: b => launch(b.dataset.game),
       game: b => openGame(b.dataset.game),
-      compete: b => { showPage('game-opti'); try { JylliCompetePage.request(b.dataset.game) } catch {} },
+      compete: b => { try { JylliCompetePage.open(b.dataset.game) } catch { showPage('compete') } },
       games: () => showPage('game-opti'),
     }
     return { paint, load, acts }

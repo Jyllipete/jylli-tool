@@ -157,6 +157,8 @@ LANG.fi.simple = {
   s_power: 'Hiljainen tai täysi teho',
   v_net: 'Internet',
   s_net: 'Testaa yhteys',
+  v_compete: 'Kilpailutila',
+  s_compete: 'Yksi peli, koko kone, kaikki palautetaan',
   v_gameboost: 'Pelitehostus',
   s_gameboost: 'Anna pelille koko kone',
   v_fivem: 'FiveM',

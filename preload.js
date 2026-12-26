@@ -291,6 +291,9 @@ contextBridge.exposeInMainWorld('api', {
   competeBrowse:        ()           => ipcRenderer.invoke('compete-browse'),
   onCompeteState:       (cb)         => on('compete-state', cb),
   onCompeteEnded:       (cb)         => on('compete-ended', cb),
+  competePreview:       (req)        => ipcRenderer.invoke('compete-preview', req),
+  onCompeteLive:        (cb)         => on('compete-live', cb),
+  onCompeteGfx:         (cb)         => on('compete-gfx-restored', cb),
 
   // Game History / Custom Games
   addCustomGame:        (exe, name)  => ipcRenderer.invoke('add-custom-game', { exe, name }),

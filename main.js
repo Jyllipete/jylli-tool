@@ -11520,6 +11520,13 @@ const CompeteLevels = require('./lib/compete/levels')
 const CompetePlanner = require('./lib/compete/plan')
 const CompeteGuard = require('./lib/compete/guard')
 let _compete = null, _competeGfx = null, _competeGuard = null, _competeLiveTimer = null, _competeRetry = null
+let _competeActs = [], _competeDelays = []   // for the live view: what the guard held back, and the latest display delays
+/** Median delay from the game starting a frame to it being on screen, over the latest frames; null with too few readings. */
+function competeDelay() {
+  if (_competeDelays.length < 60) return null
+  const v = _competeDelays.slice().sort((a, b) => a - b)
+  return Math.round(v[v.length >> 1] * 10) / 10
+}
 const competeSend = (ch, payload) => { try { mainWindow?.webContents.send(ch, payload) } catch {} }
 const competeLog = (msg, level = 'info') => competeSend('log', { msg, level, ts: new Date().toLocaleTimeString() })
 const competeMeta = ctx => ({ via: 'manual', batchId: ctx.batchId })
@@ -11637,6 +11644,7 @@ function competeGuard() {
       _puBg = { name: top ? top.n : null, cpu: top ? top.cpu : 0 }; _puBgPollerAt = Date.now(); puBgFlag(false)
       _hub.ingest('pulse', { 'bg.cpu': _puBg.cpu }, { rateHz: 1 })
     },
+    onAct: a => { _competeActs = [{ n: a.n, why: a.why, cpu: a.cpu, io: a.io }, ..._competeActs.filter(x => x.n !== a.n)].slice(0, 5) },
     log: m => debugLog('[compete] ' + m),
   })
   return _competeGuard
@@ -11683,9 +11691,15 @@ const competeCapture = {
     const gfx = (_compete.view().steps || []).find(s => s.id === 'graphics' && s.ok)
     const ok = await captureStart({ owner: 'compete', id: _competeTrack.id, name: _competeTrack.name, exe: ctx.game.exe, gamePid: ctx.game.pid, tag: { compete: '1', ...(gfx ? { gfx: gfx.level } : {}) } })
     clearInterval(_competeLiveTimer)
-    if (ok) _competeLiveTimer = setInterval(() => {
-      try { if (_competeProof) _competeProof.tick() } catch {}
-      try { if (windowShown()) competeSend('compete-live', { ...pulseSvc().live(), guard: competeGuard().tick(), proof: _competeProof ? _competeProof.view() : null }) } catch {}
+    _competeActs = []; _competeDelays = []
+    // Sent also without frames: the guard's and the test's state still belong on the page. Nothing is sent while the window is hidden.
+    _competeLiveTimer = setInterval(() => {
+      try { if (ok && _competeProof) _competeProof.tick() } catch {}
+      try {
+        if (!windowShown()) return
+        const live = ok ? pulseSvc().live() : {}
+        competeSend('compete-live', { ...live, delayMs: ok ? competeDelay() : null, acts: _competeActs, guard: competeGuard().tick(), proof: _competeProof ? _competeProof.view() : null })
+      } catch {}
     }, 1000)
     return ok
   },
@@ -11709,6 +11723,39 @@ const competeCapture = {
   },
 }
 
+/** What the planner needs to know about this PC right now (lib/compete/plan.js). */
+async function competeFacts(game, gameId) {
+  const profile = capsProfileFresh()
+  const caps = profile ? Caps.deriveCaps(profile) : null
+  const form = (caps && caps.form) || (cachedSysInfo && typeof cachedSysInfo.isLaptop === 'boolean' ? (cachedSysInfo.isLaptop ? 'laptop' : 'desktop') : null)
+  const r = await runPS("$p = ((powercfg /getactivescheme) -join ' '); $l = ((powercfg /list) -join [char]10); ConvertTo-Json -Compress @{ plan = $p; list = $l }", 12000)
+  let j = null; try { j = JSON.parse(String(r.out || '').trim()) } catch {}
+  const m = j && /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*(?:\((.*?)\))?/i.exec(String(j.plan || ''))
+  const cp = cpumemSvc().corePlans()
+  try { const e = await gameEnvRead(null); _competeEnv = { driver: e.driver } } catch { /* a changed driver is then noticed at the next start */ }
+  return {
+    form, dualCcdX3d: caps && caps.cpu ? caps.cpu.dualCcdX3d === true : null,
+    activePlan: m ? { guid: m[1], name: m[2] || m[1] } : null,
+    highPerfAvailable: j ? new RegExp(Pu2Plan.HIGH_PERF, 'i').test(String(j.list || '')) : null,
+    coreKinds: cp.kinds, logical: cp.logical,
+    ramPct: Math.round((1 - os.freemem() / os.totalmem()) * 100),
+    coreRule: !!competeCoreRule(game.exe),
+    frames: presentMonAvailable(),
+    guard: competeGuard().available(),
+    proof: competeProof().saved(gameId),
+  }
+}
+const competeGraphicsPreview = async (gameId, level) => { const k = competeKind(gameId); return k ? competeGraphics().preview(k, level, competeSide(gameId)) : { ok: false, reason: 'unsupported' } }
+const competeSvcLookup = async exe => { const s = CompeteAct.lookupScript(exe); return s ? CompeteAct.parseLookup((await runPS(s, 10000)).out) : null }
+/** This game's recorded sessions in one line: typical average and slowest frames, delay, and which part limits it. */
+function competeHistory(gameId) {
+  try {
+    const t = competeTrack(gameId, gameId)
+    const rows = SessionRec.list(SESSIONS_DIR(), fs, path).filter(s => s.game && s.game.id === t.id && s.summary && s.summary.avgFps > 0).slice(0, 8)
+    const mid = key => { const v = rows.map(r => r.summary[key]).filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null }
+    return { sessions: rows.length, avg: mid('avgFps'), low1: mid('low1Fps'), display: mid('displayMs'), side: competeSide(gameId) }
+  } catch { return { sessions: 0 } }
+}
 function competeSvc() {
   if (_compete) return _compete
   const mk = (id, fn) => async ctx => { try { return await fn(ctx) } catch (e) { return { ok: false, reason: 'error' } } }
@@ -11716,34 +11763,14 @@ function competeSvc() {
     isPremium: () => !!auth && auth.isPremium(),
     resolveGame: competeResolveGame,
     listLines: async () => String((await runPS(CompeteAct.listScript(), 15000)).out || '').split(/\r?\n/),
-    lookup: async exe => { const s = CompeteAct.lookupScript(exe); return s ? CompeteAct.parseLookup((await runPS(s, 10000)).out) : null },
+    lookup: competeSvcLookup,
     alive: async g => { const a = CompeteAct.aliveArgs(g); if (!a) return false; const r = await runFile('tasklist', a, { timeout: 8000 }); return r.ok ? CompeteAct.parseAliveTasklist(r.out, g) : true },   // a failed tasklist never ends the session
     launch: async spec => {
       if (spec.kind === 'url') { openStoreLink(spec.url); return }
       if (spec.kind === 'shell') { spawn('explorer.exe', [spec.target], { detached: true, stdio: 'ignore' }).unref(); return }
       spawn(spec.exe, [], { cwd: spec.cwd, detached: true, stdio: 'ignore' }).unref()
     },
-    facts: async (game, gameId) => {
-      const profile = capsProfileFresh()
-      const caps = profile ? Caps.deriveCaps(profile) : null
-      const form = (caps && caps.form) || (cachedSysInfo && typeof cachedSysInfo.isLaptop === 'boolean' ? (cachedSysInfo.isLaptop ? 'laptop' : 'desktop') : null)
-      const r = await runPS("$p = ((powercfg /getactivescheme) -join ' '); $l = ((powercfg /list) -join [char]10); ConvertTo-Json -Compress @{ plan = $p; list = $l }", 12000)
-      let j = null; try { j = JSON.parse(String(r.out || '').trim()) } catch {}
-      const m = j && /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*(?:\((.*?)\))?/i.exec(String(j.plan || ''))
-      const cp = cpumemSvc().corePlans()
-      try { const e = await gameEnvRead(null); _competeEnv = { driver: e.driver } } catch { /* a changed driver is then noticed at the next start */ }
-      return {
-        form, dualCcdX3d: caps && caps.cpu ? caps.cpu.dualCcdX3d === true : null,
-        activePlan: m ? { guid: m[1], name: m[2] || m[1] } : null,
-        highPerfAvailable: j ? new RegExp(Pu2Plan.HIGH_PERF, 'i').test(String(j.list || '')) : null,
-        coreKinds: cp.kinds, logical: cp.logical,
-        ramPct: Math.round((1 - os.freemem() / os.totalmem()) * 100),
-        coreRule: !!competeCoreRule(game.exe),
-        frames: presentMonAvailable(),
-        guard: competeGuard().available(),
-        proof: competeProof().saved(gameId),
-      }
-    },
+    facts: competeFacts,
     apply: {
       priority: mk('priority', async ctx => {
         const g = ctx.game
@@ -11802,7 +11829,7 @@ function competeSvc() {
     emit: (ch, p) => { competeSend(ch, p); try { presenceRefresh() } catch {} },
     prefs: { read: () => cuRead('jt_compete.json', {}), write: v => cuWrite('jt_compete.json', v) },
     graphics: {
-      preview: async (gameId, level) => { const k = competeKind(gameId); return k ? competeGraphics().preview(k, level, competeSide(gameId)) : { ok: false, reason: 'unsupported' } },
+      preview: competeGraphicsPreview,
       apply: async (gameId, level) => { const k = competeKind(gameId); return k ? competeGraphics().apply(k, level, competeSide(gameId)) : { ok: false, reason: 'unsupported' } },
       restore: async () => { const r = await competeGraphics().restore(); if (r.state === 'pending') competeRetryGraphics(); return r },
     },
@@ -11834,7 +11861,27 @@ function competeCoreRule(exe) {
 ipcMain.handle('compete-state', async () => {
   const cp = cpumemSvc().corePlans()
   const prefs = cuRead('jt_compete.json', {})
-  return { ...competeSvc().status(), premium: !!auth && auth.isPremium(), cores: cp, last: prefs.last || null, opts: prefs.opts || {}, services: CompeteSvc.SERVICES.map(s => s.name) }
+  return { ...competeSvc().status(), premium: !!auth && auth.isPremium(), cores: cp, last: prefs.last || null, opts: prefs.opts || {}, results: prefs.results || {}, services: CompeteSvc.SERVICES.map(s => s.name) }
+})
+/** What Competitive Mode would do for this game with these options, and what its own recordings say limits it. Changes nothing. */
+ipcMain.handle('compete-preview', async (_, req) => {
+  await getGamesRegistry(false)
+  const gameId = String((req && req.gameId) || '')
+  const game = competeResolveGame(gameId)
+  if (!game) return { ok: false, error: 'unknown-game' }
+  const premium = !!auth && auth.isPremium()
+  const opts = CompetePlanner.normalize(req && req.opts)
+  const spec = { install: game.install || null, customExe: game.customExe || null, only: game.only || null }
+  const lines = String((await runPS(CompeteAct.listScript(), 15000)).out || '').split(/\r?\n/)
+  const match = CompeteLaunch.matchProcess(lines, spec)
+  const found = match ? await competeSvcLookup(match.exe) : null
+  const running = !!found && (found.ws == null || found.ws >= Compete.JOIN_MIN_MB)
+  const facts = await competeFacts({ exe: match ? match.exe : null }, gameId).catch(() => ({}))
+  const gfx = premium && opts.graphics !== 'off' ? await competeGraphicsPreview(gameId, opts.graphics).catch(() => ({ ok: false, reason: 'corrupt' })) : null
+  const first = CompetePlanner.graphicsStep({ opts, premium, gfx, attached: running })
+  const planned = CompetePlanner.plan({ opts, facts: { ...facts, gameCls: found ? found.cls : null }, premium })
+  const steps = (first ? [first] : []).concat(planned.steps)
+  return { ok: true, running, history: competeHistory(gameId), steps: steps.map(x => ({ id: x.id, state: x.state, reason: x.reason, level: x.level, changes: x.changes, measured: x.measured })) }
 })
 ipcMain.handle('compete-games', async (_, req) => {
   const g = await getGamesRegistry(!!(req && req.refresh))
@@ -14337,6 +14384,7 @@ function spawnPresentMon(outputFile, gamePid) {
           if (proc._pulseTap && _pulse2) _pulse2.onSample(x)
           if (proc._pulseTap && _tuner) _tuner.sample(x)
           if (proc._pulseTap && _competeProof) _competeProof.sample(x)
+          if (proc._pulseTap && _captureOwner === 'compete' && x.display != null) { _competeDelays.push(x.display); if (_competeDelays.length > 600) _competeDelays.shift() }
         }
         if (v > 0 && (proc._pulseTap || (_sessionRec && _sessionRec.active))) {
           if (_sessionRec && _sessionRec.active) { _sessionRec.onFrame(v); if (_pmFrames.modeIdx >= 0) _sessionRec.onPresentMode(_pmFrames.lastMode) }

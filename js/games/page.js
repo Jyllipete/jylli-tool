@@ -319,7 +319,7 @@
           else { afterEdit(await root.api.games2Hide({ id, on: true }).catch(() => null)); toast(T('title'), T('hidden', { name: g.name }), 'info', 6000, { action: { label: T('undo'), onClick: async () => afterEdit(await root.api.games2Hide({ id, on: false }).catch(() => null)) } }) }
           S.sel = defaultSel(); paintAll(); break }
         case 'play': { const r = await root.api.games2Launch({ gameId: id }).catch(() => null); toast(T('title'), r && r.ok ? T('launching', { name: (gameOf(id) || {}).name || '' }) : T('launchFailed'), r && r.ok ? 'ok' : 'warn'); if (r && r.ok) setTimeout(() => load({ quiet: true }), 12000); break }
-        case 'compete': { const p = root.__gaCompete; if (p && p.select) p.select(id); break }
+        case 'compete': root.JylliCompetePage.open(id); break
         case 'folder': root.api.games2OpenFolder({ gameId: id }); break
         case 'row': { const g = gameOf(id), r = g && g.model.rows.find(x => x.id === b.dataset.row); if (g && r) execute([{ gameId: id, row: r.id, action: P.isSet(r) ? 'restore' : 'apply' }], g.name); break }
         case 'tunegame': { const g = gameOf(id); if (g) execute(g.model.recIds.map(row => ({ gameId: id, row, action: 'apply' })), g.name); break }

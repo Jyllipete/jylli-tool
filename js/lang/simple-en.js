@@ -157,6 +157,8 @@ LANG.en.simple = {
   s_power: 'Quiet or full speed',
   v_net: 'Internet',
   s_net: 'Test the connection',
+  v_compete: 'Competitive Mode',
+  s_compete: 'One game, the whole PC, put back after',
   v_gameboost: 'Game boost',
   s_gameboost: 'Give a game the whole PC',
   v_fivem: 'FiveM',
