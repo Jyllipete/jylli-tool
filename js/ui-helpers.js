@@ -185,13 +185,22 @@ function _wnUpdateStaticText() {
   if (closeBtn) closeBtn.innerHTML   = `${JylliIcons.svg('xmark')} ${tUI('whatsNewClose')}`
 }
 
+async function _wnOffered(newest) {
+  const u = await api.settings2UpdateState().catch(() => null)
+  return ((u && u.notes) || []).filter(r => JylliUpdatePure.compare(r.version, newest) > 0)
+    .map(r => ({ version: r.version, date: r.date, items: (currentLang === 'fi' && r.items_fi?.length ? r.items_fi : r.items).map(escHtml) }))
+}
+
 async function showWhatsNew(version) {
   _wnUpdateStaticText()
   try {
-    const data = await api.getWhatsNew(currentLang)
+    let data = await api.getWhatsNew(currentLang)
     if (!data?.length) return
+    // A version that is not installed yet is not in the app's own list: its notes came with the update check.
+    if (version && !data.some(e => e.version === String(version))) data = (await _wnOffered(data[0].version)).concat(data)
+    const v = version ? data.find(e => e.version === String(version)) : data[0]
+    if (!v) return toast(tUI('whatsNewTitle'), tG('update', 'notesMissing'), 'info')   // never another version's notes instead
     _wnData = data
-    const v = (version ? data.find(e => e.version === String(version)) : null) || data[0]
     document.getElementById('wn-sidebar').innerHTML = _wnRenderSidebar(data, v.version)
     document.getElementById('wn-ver').textContent   = `${tUI('wnVersion')} ${v.version}${v.date ? " · " + v.date : ""}`
     document.getElementById('wn-items').innerHTML   = _wnRenderItems(v.items)

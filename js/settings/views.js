@@ -177,16 +177,26 @@
     const st = u.status
     const ico = { idle: 'circle-question', checking: 'rotate spin', current: 'circle-check', available: 'circle-arrow-up', downloading: 'download', ready: 'power-off', error: 'triangle-exclamation', unsupported: 'code' }[st] || 'circle-question'
     const tone = { current: 'ok', available: 'accent', ready: 'accent', error: 'warn' }[st] || 'idle'
-    const sub = st === 'error' ? c.T('upS_error_' + (u.errorKind || 'other')) : c.T('upS_' + st, { v: u.version || '' })
+    const failed = st === 'error' && (u.phase === 'download' || u.phase === 'install') ? u.phase : null
+    const waiting = st === 'ready' && u.game
+    const vars = { v: u.version || '', from: u.from || v }
+    const title = waiting ? c.T('upT_waiting') : failed ? c.T('upT_error_' + failed, vars) : c.T('upT_' + st, vars)
+    const sub = waiting ? c.T('upS_waiting') : failed === 'install' ? c.T('upS_error_install') : st === 'error' ? c.T('upS_error_' + (u.errorKind || 'other')) : c.T('upS_' + st, vars)
     const when = c.P.age(u.lastCheckAt, c.S.now())
-    const actions = st === 'available' ? V.button(c, { act: 'update-download', text: c.T('upDownload'), icon: 'download', primary: true }) + V.button(c, { act: 'whats-new', arg: u.version || '', text: c.T('upNotes'), icon: 'star' })
-      : st === 'ready' ? V.button(c, { act: 'update-install', text: c.T('upRestart'), icon: 'power-off', primary: true })
-      : st === 'unsupported' || st === 'downloading' ? ''
+    const retry = () => V.button(c, { act: 'update-download', text: c.T('retry'), icon: 'rotate', primary: true })
+    const notes = () => V.button(c, { act: 'whats-new', arg: u.version || '', text: c.T('upNotes'), icon: 'star' })
+    const actions = failed ? retry() + (failed === 'install' ? V.button(c, { act: 'update-page', text: c.T('upPage'), icon: 'arrow-up-right-from-square' }) : '')
+      : st === 'available' ? V.button(c, { act: 'update-download', text: c.T('upDownload'), icon: 'download', primary: true }) + notes()
+      : st === 'downloading' ? V.button(c, { act: 'update-cancel', text: c.T('cancel') })
+      : st === 'ready' ? (waiting ? '' : V.button(c, { act: 'update-install', text: c.T('upRestart'), icon: 'power-off', primary: true })) + notes()
+      : st === 'unsupported' ? ''
       : V.button(c, { act: 'update-check', id: 'settings-check-update-btn', text: c.T(st === 'error' ? 'retry' : 'upCheck'), icon: 'rotate', busy: st === 'checking', disabled: st === 'checking' })
+    const mb = n => Math.round(n / 1048576)
+    const amount = st === 'downloading' && u.total ? c.T('upAmount', { p: u.percent, a: mb(u.transferred), b: mb(u.total) }) : ''
     return `<div class="st-card st-up" data-block="update" data-tone="${tone}"><div class="st-up-top"><span class="st-up-ico">${icon(ico)}</span>
-        <div class="st-up-t" aria-live="polite"><b>${c.esc(c.T('upT_' + st, { v: u.version || '' }))}</b><span>${c.esc(sub)}</span></div><div class="st-up-a">${actions}</div></div>
+        <div class="st-up-t" aria-live="polite"><b>${c.esc(title)}</b><span>${c.esc(sub)}</span></div><div class="st-up-a">${actions}</div></div>
       ${st === 'downloading' ? `<div class="st-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${u.percent}" aria-label="${c.esc(c.T('upT_downloading'))}"><i data-w="${u.percent}"></i></div>` : ''}
-      <div class="st-up-meta"><span>${c.esc(c.T('installed'))} <b class="mono" id="settings-ver-label">${c.esc(v)}</b></span>${st === 'unsupported' ? '' : `<span>${c.esc(when ? c.T('lastChecked', { t: c.T(when.key, { n: when.n }) }) : c.T('neverChecked'))}</span>`}</div></div>`
+      <div class="st-up-meta"><span>${c.esc(c.T('installed'))} <b class="mono" id="settings-ver-label">${c.esc(v)}</b></span>${amount ? `<span class="mono">${c.esc(amount)}</span>` : ''}${st === 'unsupported' ? '' : `<span>${c.esc(when ? c.T('lastChecked', { t: c.T(when.key, { n: when.n }) }) : c.T('neverChecked'))}</span>`}</div></div>`
   }
 
   V.health = function (c) {

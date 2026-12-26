@@ -554,10 +554,6 @@ tkOpFailed:'Toiminto epäonnistui.', tkAdminReq:'Vaatii järjestelmänvalvojan o
       // Toast messages
       tipTrayTitle:'Vinkki: piilota telakkaan pelatessa', tipTrayBody:'Paina telakkapalkin kuvaketta piilottaaksesi Jylli Tool — lopettaa taustatoiminnot ja estää kokonäytön häiriöt',
       bugReportSent:'Virheraportti lähetetty', bugReportThanks:'Kiitos — tutustumme asiaan.',
-      updateAvailableTitle:'Päivitys v{v} saatavilla',
-      updateDownloading:'Ladataan…',
-      updateRetry:'Yritä uudelleen',
-      updateDownloadFailed:'Lataus epäonnistui — klikkaa Yritä uudelleen.',
       unknownGameTitle:'Tunnistamaton peli havaittu',
       unknownGameYes:'Lisää Watcheriin',
       unknownGameAdded:'Lisätty Game Watcheriin',
@@ -1773,5 +1769,5 @@ Object.assign(LANG.fi.concierge, {
 
 Object.assign(LANG.fi.ui, {"ramCleanedTitle":"RAM siivottu","ramFreeNow":"{mb} MB vapaana nyt","ramStandbyCleared":"Valmiustilaluettelo tyhjennetty","ramCleanFailed":"RAM-muistin siivous epäonnistui","ramNeedsAdmin":"Käynnistä Jylli Tool järjestelmänvalvojana","trayPulseOn":"Pulse päällä","trayPulseOff":"Pulse pois","trayPulseOnSub":"Käynnistetty ilmaisinalueelta ({preset})","trayPulseOffSub":"Pysäytetty ilmaisinalueelta"})
 Object.assign(LANG.fi.ui, {"ariaFpsDropTitle":"FPS putosi","ariaFpsDropMsg":"1 % low putosi arvoon {fps} FPS","wnVersion":"Versio","whatsNewUnavailable":"Julkaisutietoja ei voitu ladata"})
-Object.assign(LANG.fi.ui, {"cmdEscHint":"ESC sulkee","updReady":"Uusi Jylli Toolin versio on ladattavissa.","updWhatsNew":"Katso uudistukset","updDownload":"Lataa","updInstall":"Käynnistä uudelleen ja asenna","avTipTitle":"Virustorjunta havaittu: lisää poikkeus parhaan suorituskyvyn saamiseksi.","avTipBody":"Virustorjunta voi merkitä tai hidastaa Jylli Toolin laitteistoseurantaa. Lisää tämä kansio sen poikkeuksiin:","pleaseWait":"Odota hetki","updImprovements":"{n} parannusta.","updImprovements_1":"{n} parannus."})
+Object.assign(LANG.fi.ui, {"cmdEscHint":"ESC sulkee","avTipTitle":"Virustorjunta havaittu: lisää poikkeus parhaan suorituskyvyn saamiseksi.","avTipBody":"Virustorjunta voi merkitä tai hidastaa Jylli Toolin laitteistoseurantaa. Lisää tämä kansio sen poikkeuksiin:","pleaseWait":"Odota hetki",})
 Object.assign(LANG.fi.ui, {"cmdHintMove":"Siirry","cmdHintOpen":"Avaa","cmdHintClose":"Sulje"})

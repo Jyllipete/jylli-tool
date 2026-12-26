@@ -1,0 +1,61 @@
+/* Update card (bottom right) and its title bar button. js/update/card.js. Colour and shape come from the theme tokens. */
+.up-mark { position: relative; display: block; flex: none; }
+.up-mark > .j-brandmark { position: absolute; inset: 0; }
+.up-mark-base { background: var(--j-t3); opacity: .5; }
+.up-mark-fill { clip-path: inset(calc(100% - var(--up-p, 0%)) 0 0 0); transition: clip-path calc(240ms * var(--motion-scale)) linear; }
+[data-view="available"] > .up-mark .up-mark-base, [data-view="available"] > .up-head .up-mark-base { background: var(--j-t1); opacity: .85; }
+
+#up-card { position: fixed; right: 16px; bottom: calc(var(--shell-statusbar-h) + 10px); z-index: calc(var(--z-modal-backdrop) - 10); width: 360px; max-height: calc(100vh - var(--shell-statusbar-h) - var(--shell-titlebar-h) - 24px); overflow-y: auto; display: flex; flex-direction: column; background: var(--j-card); border: 1px solid var(--j-line-strong); border-radius: var(--jy-r2); box-shadow: var(--jy-shadow-dialog); color: var(--j-t1); }
+#up-card[hidden], #up-chip[hidden] { display: none; }
+.up-head { display: flex; align-items: center; gap: 12px; padding: 16px 12px 12px 16px; }
+.up-head .up-mark { width: 40px; height: 40px; }
+.up-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.up-id h2 { margin: 0; font: 600 16px/1.3 var(--jy-font-display, var(--font)); letter-spacing: -.01em; }
+.up-id span { font: 400 12px/1.4 var(--font); color: var(--j-t2); font-variant-numeric: tabular-nums; }
+.up-x { align-self: flex-start; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--jy-r1); background: transparent; color: var(--j-t2); cursor: pointer; }
+.up-x:hover { background: var(--j-hover); color: var(--j-t1); }
+.up-x .j-ic { width: 16px; height: 16px; }
+.up-body { padding: 0 16px; }
+.up-h { margin: 0; padding: 12px 0 8px; border-top: 1px solid var(--j-line); font: 600 12px/1.3 var(--font); color: var(--j-t2); }
+.up-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+.up-list li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.up-list em { font: 600 11px/1.5 var(--font); font-style: normal; color: var(--j-t3); }
+.up-list em[data-kind="new"], .up-list em[data-kind="security"] { color: var(--j-accent-text); }
+.up-list span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 400 13px/1.45 var(--font); color: var(--j-t1); overflow-wrap: anywhere; }
+.up-link { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--j-accent-text); font: 500 12px/1.4 var(--font); cursor: pointer; }
+.up-link:hover { text-decoration: underline; }
+.up-link .j-ic { width: 12px; height: 12px; }
+.up-all { margin-top: 10px; }
+.up-note { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--j-line); font: 400 12px/1.5 var(--font); color: var(--j-t2); }
+.up-msg { padding: 0 0 12px; }
+.up-msg b { display: block; font: 600 13.5px/1.4 var(--font); }
+.up-msg[data-tone="ok"] b { color: var(--j-ok); }
+.up-msg[data-tone="warn"] b { color: var(--j-warn); }
+.up-msg p { margin: 2px 0 0; font: 400 12.5px/1.5 var(--font); color: var(--j-t2); }
+.up-prog { padding-top: 14px; }
+.up-track { height: 4px; overflow: hidden; border-radius: 2px; background: var(--j-hover); }
+.up-track i { display: block; width: 100%; height: 100%; background: var(--j-accent); transform-origin: left; transform: scaleX(1); clip-path: inset(0 calc(100% - var(--up-p, 0%)) 0 0); transition: clip-path calc(240ms * var(--motion-scale)) linear; }
+.up-prog-t { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font: 400 12px/1.4 var(--font); color: var(--j-t2); font-variant-numeric: tabular-nums; }
+.up-prog-t b { font-weight: 600; color: var(--j-t1); white-space: nowrap; }
+.up-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 16px 16px; }
+
+#up-chip { -webkit-app-region: no-drag; display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px 0 7px; border: 1px solid var(--j-line-strong); border-radius: 13px; background: var(--j-card); color: var(--j-t1); font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+#up-chip:hover, #up-chip[aria-expanded="true"] { background: var(--j-hover); }
+#up-chip .up-mark { width: 18px; height: 18px; }
+#up-chip[data-view="ready"] { background: var(--j-accent); border-color: transparent; color: var(--j-on-accent); }
+#up-chip[data-view="ready"] .up-mark-base, #up-chip[data-view="ready"] .up-mark-fill { background: var(--j-on-accent); opacity: 1; }
+#up-chip[data-view="waiting"] { padding: 0 7px; }
+#up-chip[data-view="waiting"] .up-chip-t { display: none; }
+.up-chip-dot { display: none; width: 6px; height: 6px; border-radius: 3px; background: var(--j-warn); }
+#up-chip[data-view="waiting"] .up-chip-dot { display: block; background: var(--j-t3); }
+#up-chip[data-view="failed"] .up-chip-dot, #up-chip[data-view="notInstalled"] .up-chip-dot { display: block; }
+#up-card :focus-visible, #up-chip:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+.up-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* in a narrow window the centred toasts would sit on the card: they move above it */
+@media (max-width: 1200px) { body.up-open #toast-container, :root[data-glass] body.up-open #toast-container { bottom: calc(var(--shell-statusbar-h) + var(--up-h, 260px) + 18px); } }
+
+/* Liquid Glass: the card floats like the other glass panels */
+:root[data-glass] #up-card { right: 14px; border: 0; border-radius: 26px; background: var(--lg-float); box-shadow: var(--lg-rim), var(--lg-lift); backdrop-filter: var(--lg-blur); }
+:root[data-glass] #up-chip { border: 0; box-shadow: var(--lg-rim); }
+body.game-live .up-mark-fill, body.game-live .up-track i { transition: none; }

@@ -62,6 +62,7 @@
 <link rel="stylesheet" href="css/lg-surfaces.css">
 <link rel="stylesheet" href="css/lg-home.css">
 <link rel="stylesheet" href="css/lg-motion.css">
+<link rel="stylesheet" href="css/update.css">
 </head>
 <body>
 
@@ -85,29 +86,6 @@
 
 <!-- Toast container -->
 <div id="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
-
-<!-- Update banner -->
-<div id="update-banner">
-  <div id="update-banner-inner">
-    <span id="update-banner-icon">⬆</span>
-    <div id="update-banner-text">
-      <span id="update-banner-title">Update available</span>
-      <span id="update-banner-sub">
-        <span id="update-banner-text-ready" data-i18n="updReady">A new version of Jylli Tool is ready to download.</span>
-        <button id="update-banner-whats-new" onclick="showWhatsNew(_pendingUpdateVersion)" data-i18n="updWhatsNew">See what's new</button>
-      </span>
-    </div>
-    <div id="update-banner-actions">
-      <div id="update-progress-wrap">
-        <div id="update-progress-bar"></div>
-        <span id="update-progress-pct">0%</span>
-      </div>
-      <button id="update-btn-download" onclick="startUpdateDownload()" data-i18n="updDownload">Download</button>
-      <button id="update-btn-install" onclick="api.installUpdate()" data-i18n="updInstall">Restart and install</button>
-      <button id="update-btn-dismiss" onclick="document.getElementById('update-banner').style.display='none'">✕</button>
-    </div>
-  </div>
-</div>
 
 <!-- AV Tip Banner -->
 <div id="av-tip-banner">
@@ -484,6 +462,8 @@
 <script src="js/lang/replay-fi.js"></script>
 <script src="js/lang/support-en.js"></script>
 <script src="js/lang/support-fi.js"></script>
+<script src="js/lang/update-en.js"></script>
+<script src="js/lang/update-fi.js"></script>
 <script src="js/lang/startup-en.js"></script>
 <script src="js/lang/startup-fi.js"></script>
 <script src="js/lang/scheduler-en.js"></script>
@@ -538,6 +518,8 @@
 <script src="js/icons.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/shell-status.js"></script>
+<script src="js/update/pure.js"></script>
+<script src="js/update/card.js"></script>
 <script src="js/lang/glass-en.js"></script>
 <script src="js/lang/glass-fi.js"></script>
 <script src="js/glass/range.js"></script>
@@ -783,6 +765,7 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tUI(el.dataset.i18nAria)) })   // icon-only buttons
   if (typeof genUpdateRebootBar === 'function') genUpdateRebootBar()
   window.JylliShellStatus?.paint()   // the status bar writes its own text; without this it stayed in the old language for a minute
+  window.JylliUpdate?.repaint()
 }
 
 function initLanguage() {
@@ -1174,40 +1157,8 @@ async function init(isPremium = false) {
     }).catch(() => {})
   }
 
-  // Wire update events first, then check — so we never miss a fast response
-  api.offUpdateAvailable?.()
-  api.onUpdateAvailable?.((info) => {
-    window._pendingUpdateVersion = info.version
-    document.getElementById('update-banner-title').textContent = tUI('updateAvailableTitle').replace('{v}', info.version)
-    document.getElementById('update-banner').style.display = 'block'
-    api.getWhatsNew?.().then(wn => {
-      const entry = (wn || []).find(e => e.version === info.version)
-      if (entry?.items?.length) {
-        const sub = document.getElementById('update-banner-sub')
-        const span = document.createElement('span')
-        const n = entry.items.length
-        span.textContent = tUI(n === 1 ? 'updImprovements_1' : 'updImprovements').replace('{n}', n) + ' '
-        sub.prepend(span)
-      }
-    }).catch(() => {})
-  })
-  api.offUpdateProgress?.()
-  api.onUpdateProgress?.((progress) => {
-    const pct = Math.round(progress.percent || 0)
-    document.getElementById('update-progress-wrap').style.display = 'flex'
-    document.getElementById('update-progress-bar').style.setProperty('--pct', pct + '%')
-    document.getElementById('update-progress-pct').textContent = pct + '%'
-  })
-  api.offUpdateDownloaded?.()
-  api.onUpdateDownloaded?.((info) => {
-    document.getElementById('update-progress-wrap').style.display = 'none'
-    document.getElementById('update-btn-download').style.display = 'none'
-    document.getElementById('update-btn-install').style.display = 'inline-block'
-    showWhatsNew(info.version || window._pendingUpdateVersion)
-  })
-
-  // Check for updates after a short delay so the window is fully ready
-  setTimeout(() => api.checkUpdate?.().catch(() => {}), 3000)
+  // The update card and its title bar button follow the one update state main holds (js/update/card.js)
+  window.JylliUpdate?.start()
 
   // Sync Pulse active state across page navigations
   api.offPulseTick?.()
@@ -1797,21 +1748,6 @@ function clearDebugConsole() {
   debugErrorCount = 0
   const btn = document.getElementById('debug-toggle-btn')
   if (btn) { btn.classList.remove('has-errors'); btn.textContent = '' }
-}
-
-// ─── Update Download ──────────────────────────────────────────────────────────
-async function startUpdateDownload() {
-  const btn = document.getElementById('update-btn-download')
-  btn.disabled = true
-  btn.textContent = tUI('updateDownloading')
-  document.getElementById('update-progress-wrap').style.display = 'flex'
-  const r = await api.downloadUpdate()
-  if (r && !r.ok) {
-    btn.disabled = false
-    btn.textContent = tUI('updateRetry')
-    document.getElementById('update-banner-sub').textContent = tUI('updateDownloadFailed')
-    document.getElementById('update-progress-wrap').style.display = 'none'
-  }
 }
 
 // ─── Search System ────────────────────────────────────────────────────────────

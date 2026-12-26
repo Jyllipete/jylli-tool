@@ -52,9 +52,6 @@
 .j-titlebar .j-crumb { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* Fixed styles of shell markup that used to be inline (index.html). JS still shows and hides these with element.style.display. */
-#update-banner { display:none; }
-#update-progress-wrap { display:none; }
-#update-btn-install { display:none; }
 #av-tip-banner { display:none;position:fixed;bottom:0;left:0;right:0;z-index:9997;background:var(--j-raised);border-top:1px solid var(--j-warn);padding:10px 20px;animation:slideUp 0.3s ease; }
 #arrival { display:none; }
 #confirm-modal { display:none;z-index:9000; }

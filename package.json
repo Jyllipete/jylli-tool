@@ -12,7 +12,7 @@
     "preview": "electron tools/ui-preview/preview-main.js",
     "build:uninstaller": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/installer/build.ps1 -Uninstaller",
     "build:installer": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/installer/build.ps1",
-    "dist": "npm run build:uninstaller && npm run build && npm run build:installer",
+    "dist": "npm run build:uninstaller && npm run build && npm run build:installer && node tools/release/embed-notes.js",
     "promo:analyze": "node tools/promo/analyze.js",
     "promo:shoot": "node tools/promo/shoot.js",
     "promo:render": "electron tools/promo/render.js",

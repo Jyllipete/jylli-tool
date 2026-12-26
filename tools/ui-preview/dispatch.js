@@ -17,5 +17,9 @@ module.exports = async function dispatch(name, args, sender, ctx) {
   if (/^win2/.test(name)) { r = await require('./windows-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^(net2|netTopology$|getSpeedHistory$|benchmarkDns$|runSpeedTest$|runPingTestsV2$)/.test(name)) { r = await require('./network-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
   if (/^fivem2/.test(name)) { r = await require('./fivem-fixture').handle(name, args, sender, ctx); if (r !== undefined) return r }
+  if (ctx.up) {
+    r = require('./update-fixture').respond(name, args, ctx); if (r !== undefined) return r
+    if (name === 'loadSettings' || name === 'getSettings') return Object.assign({}, await respond(name, args, Object.assign({}, ctx, { st: ctx.st || 'full' })), ctx.th ? { theme: ctx.th } : {}, ctx.scheme ? { colorScheme: ctx.scheme } : {})
+  }
   return respond(name, args, ctx)
 }

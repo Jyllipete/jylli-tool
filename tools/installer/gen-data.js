@@ -42,7 +42,7 @@ function build(mainSource, themeSource) {
   return out.join('\n') + '\n'
 }
 
-module.exports = { build }
+module.exports = { build, releases }
 
 if (require.main === module) {
   const [root, outFile] = process.argv.slice(2)

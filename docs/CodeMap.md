@@ -219,6 +219,13 @@ Keep it updated when files, IPC names, state files or preview flags change.
 
 - Discord Rich Presence: `lib/discord/` (`presence.js` = the only place that decides what is published, pure; `copy.js` EN/FI presence text; `controller.js` connection + backoff + 4.5 s throttle + operation tokens, fresh `discord-rpc` client per attempt); wiring in main.js (`// ─── Discord Rich Presence wiring`: `presenceSvc`, `presenceRefresh`, `discordTaskBegin/Progress/End`), IPC `discord-*`, prefs `settings.discordPresence` (main-owned) + `discordRpcEnabled`; UI = Settings › Discord status in `js/settings/`, LANG `dp*`; `test/discord-*.test.js`; the client only sends details/state/timestamps/image keys/buttons (no activity type)
 
+### Updates (card and title bar button)
+
+- State: `lib/settings/update-state.js` (the only description; also sanitizes release notes). Main: `// ─── Auto-Updater` in main.js (checks 8 s after start and every 6 h, not during a game; `updateAutoDownload`; install runs from `will-quit` only, once; settings key `updateWanted` detects a failed install). IPC `check-update`, `download-update`, `cancel-update`, `install-update`, `settings2-update-state`; one event, `settings2-update`
+- UI: `js/update/{pure,card}.js`, `css/update.css`, `js/lang/update-{en,fi}.js` (group `update`); Settings > Updates & about shows the same state
+- Notes of a not-yet-installed version: `jylliNotes` line in latest.yml (`tools/release/embed-notes.js`, part of `npm run dist`)
+- Preview `/app?up=available|downloading|ready|waiting|failed|notInstalled|nonotes[&th=glass][&scheme=light][&lang=fi]` (`tools/ui-preview/update-fixture.js`); tests `test/update.test.js`; `docs/UPDATE_EVIDENCE.md`
+
 ### Support bundle
 
 - Support bundle (Settings > Privacy): `lib/support/bundle.js` (the only list of what it contains), `lib/privacy.js` `redact()`, `lib/support/activity.js` (`jt_activity.log`, the log pane kept), IPC `support2-*` in main.js, `auth.authorized` -> jylli-bot `POST /v2/support-bundle`, sheet `js/support/sheet.js` + `css/support.css` (`sb-`), LANG group `support2`; `docs/SUPPORT_EVIDENCE.md`; preview `/app?sb=ok|noticket|signedout|offline`

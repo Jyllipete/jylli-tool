@@ -161,6 +161,7 @@ contextBridge.exposeInMainWorld('api', {
   settings2UpdateState: ()         => ipcRenderer.invoke('settings2-update-state'),
   onSettings2Update:    (cb)       => { const h = (_, d) => cb(d); ipcRenderer.on('settings2-update', h); return () => ipcRenderer.removeListener('settings2-update', h) },
   downloadUpdate:     ()           => ipcRenderer.invoke('download-update'),
+  cancelUpdate:       ()           => ipcRenderer.invoke('cancel-update'),
   installUpdate:      ()           => ipcRenderer.invoke('install-update'),
   getWhatsNew:        (lang)       => ipcRenderer.invoke('get-whats-new', lang),
   onWindowsHealthProgress: (cb) => on('windows-health-progress', cb),
@@ -172,9 +173,6 @@ contextBridge.exposeInMainWorld('api', {
   onDebloatProgress:  (cb) => on('debloat-progress', cb),
   onPingResultV2:     (cb) => on('ping-result-v2', cb),
   onGameWatcherEvent: (cb) => on('game-watcher-event', cb),
-  onUpdateAvailable:  (cb) => on('update-available', cb),
-  onUpdateProgress:   (cb) => on('update-progress', cb),
-  onUpdateDownloaded: (cb) => on('update-downloaded', cb),
   openExternal:       (url)        => ipcRenderer.invoke('open-external', url),
   setDiscordRpc:          (enabled)      => ipcRenderer.invoke('set-discord-rpc', enabled),
   setStartup:             (enabled)      => ipcRenderer.invoke('set-startup', enabled),
@@ -272,9 +270,6 @@ contextBridge.exposeInMainWorld('api', {
   offTierUpdate:            ()       => ipcRenderer.removeAllListeners('tier-update'),
   offGameDetected:          ()       => ipcRenderer.removeAllListeners('game-detected'),
   offGameExited:            ()       => ipcRenderer.removeAllListeners('game-exited'),
-  offUpdateAvailable:       ()       => ipcRenderer.removeAllListeners('update-available'),
-  offUpdateProgress:        ()       => ipcRenderer.removeAllListeners('update-progress'),
-  offUpdateDownloaded:      ()       => ipcRenderer.removeAllListeners('update-downloaded'),
   offTrayPulseChanged:      ()       => ipcRenderer.removeAllListeners('tray-pulse-changed'),
 
   // CPU Affinity / IRQ Pinning

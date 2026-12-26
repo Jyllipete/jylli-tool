@@ -540,10 +540,6 @@ tkOpFailed:'Operation failed.', tkAdminReq:'Administrator Required', tkAdminReqM
       // Toast messages
       tipTrayTitle:'Tip: hide to tray while gaming', tipTrayBody:'Press the tray icon to hide Jylli Tool — stops background activity and prevents fullscreen interference',
       bugReportSent:'Bug Report Sent', bugReportThanks:'Thanks — we\'ll look into it.',
-      updateAvailableTitle:'Update v{v} available',
-      updateDownloading:'Downloading…',
-      updateRetry:'Retry',
-      updateDownloadFailed:'Download failed — click Retry to try again.',
       unknownGameTitle:'Unrecognized game detected',
       unknownGameYes:'Add to Watcher',
       unknownGameAdded:'Added to Game Watcher',
@@ -1591,5 +1587,5 @@ Object.assign(LANG.en.concierge, {
 
 Object.assign(LANG.en.ui, {"ramCleanedTitle":"RAM cleaned","ramFreeNow":"{mb} MB free now","ramStandbyCleared":"Standby list cleared","ramCleanFailed":"Cleaning RAM failed","ramNeedsAdmin":"Run Jylli Tool as administrator","trayPulseOn":"Pulse on","trayPulseOff":"Pulse off","trayPulseOnSub":"Started from the tray ({preset})","trayPulseOffSub":"Stopped from the tray"})
 Object.assign(LANG.en.ui, {"ariaFpsDropTitle":"FPS dropped","ariaFpsDropMsg":"1% low fell to {fps} FPS","wnVersion":"Version","whatsNewUnavailable":"The release notes could not be loaded"})
-Object.assign(LANG.en.ui, {"cmdEscHint":"ESC to close","updReady":"A new version of Jylli Tool is ready to download.","updWhatsNew":"See what's new","updDownload":"Download","updInstall":"Restart and install","avTipTitle":"Antivirus detected: add an exclusion for best performance.","avTipBody":"Your antivirus may flag or slow Jylli Tool’s hardware monitoring. Add this folder to its exclusions:","pleaseWait":"Please wait","updImprovements":"{n} improvements.","updImprovements_1":"{n} improvement."})
+Object.assign(LANG.en.ui, {"cmdEscHint":"ESC to close","avTipTitle":"Antivirus detected: add an exclusion for best performance.","avTipBody":"Your antivirus may flag or slow Jylli Tool’s hardware monitoring. Add this folder to its exclusions:","pleaseWait":"Please wait",})
 Object.assign(LANG.en.ui, {"cmdHintMove":"Move","cmdHintOpen":"Open","cmdHintClose":"Close"})

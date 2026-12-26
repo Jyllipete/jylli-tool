@@ -351,6 +351,7 @@ function liveGameReason(reason, on, exe) {
   if (!after) _liveFivemExe = null
   else if (before && on && FvLoc.isGameExe(name) && name !== _liveFivemExe) { try { cpumemSvc().gameStarted(name) } catch {} }   // its core plan belongs to this file
   if (on && FvLoc.isGameExe(name)) _liveFivemExe = name
+  if (before !== after) { try { updateGameChanged(after) } catch {} }
   if (!before && after) {
     try { cpumemSvc().gameStarted(exe) } catch {}
     try { gpuSvc().gameStarted() } catch {}
@@ -957,13 +958,6 @@ function createWindow(opts = {}) {
     if (_ariaFpsTimer)  { clearInterval(_ariaFpsTimer);  _ariaFpsTimer  = null }
   })
 
-  mainWindow.webContents.on('did-finish-load', () => {
-    if (opts.resume) return
-    // Auto-check for updates 10s after load so the UI is settled before any prompt appears
-    setTimeout(() => {
-      if (autoUpdater) autoUpdater.checkForUpdates().catch(() => {})
-    }, 10000)
-  })
 }
 
 // Applies one tweak of a game bundle and records why it did not apply, so the bundle is only reported as active when it really is.
@@ -1384,7 +1378,12 @@ app.on('will-quit', (e) => {
     try { gameShieldShutdown() } catch {}   // if the restore above ran out of time, at least start the programs Game Shield stopped
     if (_updateReady && autoUpdater) {
       _installingUpdate = true
-      try { autoUpdater.quitAndInstall(true, false); return } catch {}
+      updateRememberWanted()
+      try {
+        autoUpdater.quitAndInstall(true, _installAndRestart)
+        setTimeout(() => app.exit(0), 8000)   // if the installer could not be started nothing else would close the app
+        return
+      } catch {}
     }
     app.exit(0)
   })
@@ -2072,7 +2071,7 @@ ipcMain.handle('get-tweak-states', async () => {
 // read tokens nor write a premium flag.
 const PROTECTED_SETTINGS = ['authToken', 'hmacSecret', 'discordUserId', 'authExpiry', 'isPremium', 'settingsHmac']
 // Written by the main process itself; a stale copy held by the renderer must never overwrite them.
-const MAIN_OWNED_SETTINGS = ['aom_bench', 'aom_tuner', 'aom_tuner_power', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
+const MAIN_OWNED_SETTINGS = ['aom_bench', 'aom_tuner', 'aom_tuner_power', 'discordPresence', 'declaredRig', 'lastRestorePointAt', 'lastAutoSnapshot', 'autoSnapshotDays', 'thermalLastAudit', 'aria_insights', 'updateLastCheckAt', 'updateWanted', 'gameShieldEnabled', 'gameShieldExclusions', 'updateGuardEnabled', 'gameWatcherEnabled', 'autoPulseEnabled', 'gameShieldTier3Threshold', 'gameShieldMidSessionThreshold']
 ipcMain.handle('load-settings', () => {
   startupTrace('IPC load-settings handler called')
   const s = { ...loadSettings() }
@@ -2094,6 +2093,7 @@ ipcMain.handle('save-settings', (_, data) => {
   const saved = saveSettings(clean)
   if (saved && typeof clean.language === 'string') presenceSet({ lang: clean.language === 'fi' ? 'fi' : 'en' })
   if (saved) silentModeSync()   // turned on or off in the middle of a game: takes effect at once
+  if (saved && clean.updateAutoDownload && !current.updateAutoDownload) updateMaybeAutoDownload()
   if (saved && (JylliMode.modeOf(clean) !== JylliMode.modeOf(current) || clean.language !== current.language)) updateTrayMenu()
   return saved
 })
@@ -8939,23 +8939,27 @@ ipcMain.handle('run-preflight-scan', async () => { const r = await runPreflightC
 //   Jylli Tool Setup.exe
 //   Jylli Tool Setup.exe.blockmap
 let autoUpdater = null
+let CancellationToken = null
 let _updateReady = false        // a downloaded update is waiting to be installed
 let _installingUpdate = false
+let _installAndRestart = false  // "Restart and update": the new version opens again; a normal quit installs silently and stays closed
+let _dlToken = null, _dlAuto = false, _updateTaskbar = false, _updateGamePoll = null
 const UpdateState = require('./lib/settings/update-state')
-let _update = UpdateState.initial()
+let _update = UpdateState.initial({ from: app.getVersion() })
 try {
-  const { autoUpdater: au } = require('electron-updater')
-  autoUpdater = au
+  const lib = require('electron-updater')
+  autoUpdater = lib.autoUpdater
+  CancellationToken = lib.CancellationToken
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = true
 
   const updLog = msg => sendLog({ msg, level: 'info', ts: new Date().toLocaleTimeString() })
 
   autoUpdater.on('checking-for-update',  ()     => updateEvent({ type: 'check' }))
-  autoUpdater.on('update-available',     (info) => { updateChecked({ type: 'available', version: info.version }); updLog(`Update available: v${info.version} — click "Update" to download`); mainWindow?.webContents.send('update-available', info) })
+  autoUpdater.on('update-available',     (info) => { updateChecked({ type: 'available', version: info.version, size: info.files?.[0]?.size, notes: info.jylliNotes }); updLog(`Update available: v${info.version}`) })
   autoUpdater.on('update-not-available', ()     => updateChecked({ type: 'not-available' }))
-  autoUpdater.on('download-progress',    (p)    => { updateEvent({ type: 'progress', percent: p.percent }); mainWindow?.webContents.send('update-progress', p) })
-  autoUpdater.on('update-downloaded',    (info) => { _updateReady = true; updateEvent({ type: 'downloaded', version: info.version }); mainWindow?.webContents.send('update-downloaded', info) })
+  autoUpdater.on('download-progress',    (p)    => updateEvent({ type: 'progress', percent: p.percent, transferred: p.transferred, total: p.total, bytesPerSecond: p.bytesPerSecond }))
+  autoUpdater.on('update-downloaded',    (info) => { _updateReady = true; updateEvent({ type: 'downloaded', version: info.version }); updateGameCheck() })
   autoUpdater.on('error', (err) => {
     const msg = err?.message || ''
     updateEvent({ type: 'error', message: msg })
@@ -8967,20 +8971,111 @@ try {
   // electron-updater not available
 }
 
-// Where the update stands (lib/settings/update-state.js). Pushed to the page on every change.
+// Where the update stands (lib/settings/update-state.js). Pushed to the page on every change; the page has no update state of its own.
 function updateEvent(ev) {
+  const before = _update
   _update = UpdateState.reduce(_update, ev)
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('settings2-update', updateSnapshot())
+  if (_update === before || !mainWindow || mainWindow.isDestroyed()) return
+  mainWindow.webContents.send('settings2-update', updateSnapshot())
+  updateTaskbar()
+}
+// Download progress on the taskbar button. Only cleared if we set it: tweak batches use the same bar.
+function updateTaskbar() {
+  try {
+    if (_update.status === 'downloading') { _updateTaskbar = true; mainWindow.setProgressBar(Math.max(0.02, _update.percent / 100)) }
+    else if (_updateTaskbar) { _updateTaskbar = false; mainWindow.setProgressBar(-1) }
+  } catch {}
 }
 /** A check came back with an answer: remember when. */
 function updateChecked(ev) {
   const at = Date.now()
   try { saveSettings({ ...loadSettings(), updateLastCheckAt: at }) } catch {}
   updateEvent({ ...ev, at })
+  updateMaybeAutoDownload()
 }
 function updateSnapshot() {
-  if (!autoUpdater || !app.isPackaged) return UpdateState.initial({ status: 'unsupported' })
+  if (!autoUpdater || !app.isPackaged) return UpdateState.initial({ status: 'unsupported', from: app.getVersion() })
   return _update.lastCheckAt ? _update : { ..._update, lastCheckAt: Number(loadSettings().updateLastCheckAt) || null }
+}
+
+const updateGameRunning = async () => _liveGameReasons.size > 0 || await anyGameRunning().catch(() => false)
+// A game without a game session is only seen by looking: while one holds the update back, look again until it is gone.
+async function updateGameCheck() {
+  const on = await updateGameRunning()
+  updateEvent({ type: 'game', on })
+  if (on && !_updateGamePoll) _updateGamePoll = setInterval(updateGameCheck, 20000)
+  if (!on && _updateGamePoll) { clearInterval(_updateGamePoll); _updateGamePoll = null; updateMaybeAutoDownload() }
+}
+// A game session started or ended (liveGameReason). An automatic download steps aside for the game and resumes after it.
+function updateGameChanged(running) {
+  if (running && _dlAuto) updateCancel()
+  updateEvent({ type: 'game', on: running })
+  if (!running) setTimeout(updateGameCheck, 4000)
+}
+
+async function updateCheck() {
+  if (!autoUpdater) return { ok: false, reason: 'electron-updater not installed' }
+  try {
+    await autoUpdater.checkForUpdates()
+    const available = ['available', 'downloading', 'ready'].includes(_update.status)
+    return { ok: true, available, version: available ? _update.version : null }
+  } catch (e) { updateEvent({ type: 'error', message: e.message }); return { ok: false, reason: e.message } }
+}
+const updateRetryable = () => _update.status === 'available' || (_update.status === 'error' && (_update.phase === 'download' || _update.phase === 'install'))
+async function updateDownload({ auto = false } = {}) {
+  if (!autoUpdater) return { ok: false }
+  if (_update.status === 'downloading' || _update.status === 'ready') return { ok: true }
+  // after a failed download or install the updater may not know the release any more: ask again first
+  if (_update.status !== 'available') await updateCheck()
+  if (_update.status === 'downloading' || _update.status === 'ready') return { ok: true }
+  if (!updateRetryable()) return { ok: false, reason: 'none' }
+  const token = CancellationToken ? new CancellationToken() : undefined
+  _dlToken = token; _dlAuto = auto
+  updateEvent({ type: 'download' })
+  try { await autoUpdater.downloadUpdate(token); return { ok: true } }
+  catch (e) {
+    if (token?.cancelled) return { ok: false, reason: 'cancelled' }
+    updateEvent({ type: 'error', message: e.message }); return { ok: false, reason: e.message }
+  } finally { if (_dlToken === token) { _dlToken = null; _dlAuto = false } }
+}
+function updateCancel() {
+  if (_update.status !== 'downloading' || !_dlToken) return { ok: false }
+  updateEvent({ type: 'cancelled' })
+  _dlToken.cancel()
+  _dlAuto = false
+  return { ok: true }
+}
+// Settings > About "Download updates automatically". Never while a game runs.
+let _updateAutoPending = false
+async function updateMaybeAutoDownload() {
+  if (_updateAutoPending || _update.status !== 'available' || !loadSettings().updateAutoDownload) return
+  _updateAutoPending = true
+  try {
+    if (await updateGameRunning()) return void updateGameCheck()
+    if (_update.status === 'available') updateDownload({ auto: true })
+  } finally { _updateAutoPending = false }
+}
+
+// One check shortly after the start, then every 6 hours (the app can live in the tray for days). Not during a game.
+app.whenReady().then(() => {
+  try {
+    const s = loadSettings(), wanted = s.updateWanted
+    if (wanted && typeof wanted === 'string') {
+      delete s.updateWanted
+      saveSettings(s)
+      const num = v => String(v).split('.').map(n => parseInt(n, 10) || 0)
+      const a = num(app.getVersion()), b = num(wanted)
+      const older = a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+      if (older < 0 && app.isPackaged) updateEvent({ type: 'install-failed', version: wanted })
+    }
+  } catch {}
+  const tick = async () => { if (autoUpdater && app.isPackaged && !await updateGameRunning()) updateCheck() }
+  setTimeout(tick, 8000)
+  setInterval(tick, 6 * 3600 * 1000)
+}).catch(() => {})
+// The version being installed, so the next start can say when it did not happen.
+function updateRememberWanted() {
+  try { saveSettings({ ...loadSettings(), updateWanted: _update.version }) } catch {}
 }
 
 // ─── Auth IPC (v2: Discord OAuth + bot-signed entitlement — see lib/auth.js) ───
@@ -9117,24 +9212,17 @@ ipcMain.handle('auth-recheck', async () => {
 // Premium state for the offline boot fallback — true only for a verified, unexpired entitlement.
 ipcMain.handle('get-cached-tier', () => !!auth && auth.hasSession() && auth.isPremium())
 
-ipcMain.handle('check-update', async () => {
-  if (!autoUpdater) return { ok: false, reason: 'electron-updater not installed' }
-  try {
-    await autoUpdater.checkForUpdates()
-    const available = ['available', 'downloading', 'ready'].includes(_update.status)
-    return { ok: true, available, version: available ? _update.version : null }
-  } catch (e) { updateEvent({ type: 'error', message: e.message }); return { ok: false, reason: e.message } }
-})
-
-ipcMain.handle('download-update', async () => {
-  if (!autoUpdater) return { ok: false }
-  updateEvent({ type: 'download' })
-  try { await autoUpdater.downloadUpdate(); return { ok: true } }
-  catch (e) { updateEvent({ type: 'error', message: e.message }); return { ok: false, reason: e.message } }
-})
-
-ipcMain.handle('install-update', () => {
-  autoUpdater?.quitAndInstall(false, true)
+ipcMain.handle('check-update', () => updateCheck())
+ipcMain.handle('download-update', () => updateDownload())
+ipcMain.handle('cancel-update', () => updateCancel())
+ipcMain.handle('install-update', async () => {
+  if (!_updateReady || !autoUpdater) return { ok: false, reason: 'not-ready' }
+  if (await updateGameRunning()) { updateGameCheck(); return { ok: false, reason: 'game' } }
+  // Quit the normal way: will-quit puts everything back first, then starts the installer exactly once.
+  _installAndRestart = true
+  app.isQuitting = true
+  app.quit()
+  return { ok: true }
 })
 
 // ─── Settings ────────────────────────────────────────────────────────────────

@@ -45,6 +45,7 @@
     ariaFpsHudEnabled: v => root.settingsToggleFpsHud(v),
     discordRpcEnabled: v => root.settingsToggleDiscordRpc(v),
     analyticsConsent: v => root.settingsToggleAnalytics(v),
+    updateAutoDownload: v => { settings.updateAutoDownload = !!v; return save() },
   }
   async function applyValue(entry, value) {
     try {
@@ -213,7 +214,7 @@
       account: h => block('account', () => V.account(ctx), h),
       privacy: h => V.group(rows(['analyticsConsent'], h).concat(block('report', () => V.report(ctx), h) || []))
         + block('backup', () => V.backup(ctx), h) + block('data', () => V.data(ctx), h) + block('reset', () => V.reset(ctx, M.resetPlan(effective(S.presence), 'all').length), h),
-      about: h => block('update', () => V.update(ctx), h) + block('health', () => `<div class="st-expert">${V.health(ctx)}</div>`, h) + block('build', () => `<div class="st-expert">${V.build(ctx)}</div>`, h) + block('community', () => V.community(ctx), h),
+      about: h => block('update', () => V.update(ctx), h) + V.group(rows(['updateAutoDownload'], h)) + block('health', () => `<div class="st-expert">${V.health(ctx)}</div>`, h) + block('build', () => `<div class="st-expert">${V.build(ctx)}</div>`, h) + block('community', () => V.community(ctx), h),
     }
 
     function currentHits() {
@@ -247,7 +248,7 @@
       const dpName = { off: 'dpStateOff', connecting: 'dpStateConnecting', waiting: 'dpStateWaiting', live: 'dpStateLive', paused: 'dpStatePaused' }
       const up = u && u.status
       setHtml(tiles, V.tiles(ctx, [
-        { id: 'version', sec: 'about', icon: 'cube', label: S.version ? 'v' + S.version : T('tVersion'), loading: u === undefined, value: u === undefined ? ' ' : u === null ? T('unknown') : T('up_' + up, { v: u.version || '', p: u.percent }), tone: up === 'current' ? 'ok' : up === 'available' || up === 'ready' ? 'accent' : up === 'error' ? 'warn' : 'idle' },
+        { id: 'version', sec: 'about', icon: 'cube', label: S.version ? 'v' + S.version : T('tVersion'), loading: u === undefined, value: u === undefined ? ' ' : u === null ? T('unknown') : T(up === 'error' && u.phase && u.phase !== 'check' ? 'up_error_' + u.phase : 'up_' + up, { v: u.version || '', p: u.percent }), tone: up === 'current' ? 'ok' : up === 'available' || up === 'ready' ? 'accent' : up === 'error' ? 'warn' : 'idle' },
         { id: 'account', sec: 'account', icon: 'discord', brand: true, avatar: S.avatar, label: a && a.linked ? T(S.premium ? 'premium' : 'free') : T('tAccount'), loading: a === undefined, value: a === undefined ? ' ' : a === null ? T('unknown') : a.linked ? (a.profile && a.profile.name) || T('acctUnnamed') : U('settingsNotLinked'), tone: a && a.linked ? 'ok' : a === undefined ? 'idle' : 'warn' },
         { id: 'startup', sec: 'general', icon: 'power-off', label: T('tStartup'), loading: S.info === undefined, value: S.info === undefined ? ' ' : T('su_' + sup), tone: sup === 'on' ? 'ok' : sup === 'broken' ? 'warn' : 'idle' },
         { id: 'discord', sec: 'discord', icon: 'tower-broadcast', label: T('sec_discord'), loading: st === undefined, value: st === undefined ? ' ' : st === null ? T('unknown') : U(dpName[st.state] || 'dpStateOff'), tone: st && st.state === 'live' ? 'ok' : st && st.state === 'waiting' ? 'warn' : 'idle' },
@@ -490,6 +491,8 @@
       },
       'update-download': () => { root.api.downloadUpdate().catch(() => {}).then(() => load('update')) },
       'update-install': () => root.api.installUpdate(),
+      'update-cancel': () => root.api.cancelUpdate(),
+      'update-page': () => root.api.openExternal(root.JylliUpdatePure.RELEASES_URL),
       'whats-new': b => root.showWhatsNew(b.dataset.arg || undefined),
       health,
       reapply: async () => { S.busy = 'reapply'; paintSection('about'); await root.reapplyReverted((S.health && S.health.reverted) || []); S.busy = null; await health() },
