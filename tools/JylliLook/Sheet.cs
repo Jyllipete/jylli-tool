@@ -12,7 +12,8 @@ namespace JylliLook
         public readonly bool Blur;
         Color tint = Color.Black;
         int alpha, corner = 2;
-        bool dark = true;
+        bool? dark;
+        bool shown;
 
         public Sheet(bool blur)
         {
@@ -58,17 +59,31 @@ namespace JylliLook
                 if (!Blur) Native.SetLayeredWindowAttributes(Handle, 0, (byte)alpha, 2);
                 Invalidate();
             }
-            if (darkMode != dark) { dark = darkMode; Native.Attr(Handle, Native.DWMWA_DARK, dark ? 1 : 0); }
+            if (darkMode != dark) { dark = darkMode; Native.Attr(Handle, Native.DWMWA_DARK, darkMode ? 1 : 0); }
             if (cornerPreference != corner) { corner = cornerPreference; Native.Attr(Handle, Native.DWMWA_CORNER, corner); }
         }
 
         public void Behind(IntPtr target, Native.RECT r)
         {
+            Show(target, r);
+            if (shown) return;
+            shown = true;
+            if (!Blur) return;
+            // Windows paints the backdrop of a window it thinks is inactive as a flat colour. Telling our own sheet it is active,
+            // then showing it once more, makes the blur real (measured on build 26300; a topmost probe window hid this).
+            Native.SendMessage(Handle, 0x86, (IntPtr)1, IntPtr.Zero);                 // WM_NCACTIVATE
+            Native.ShowWindow(Handle, 0);
+            Show(target, r);
+            Native.SendMessage(Handle, 0x86, (IntPtr)1, IntPtr.Zero);
+        }
+
+        void Show(IntPtr target, Native.RECT r)
+        {
             Native.SetWindowPos(Handle, target, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top,
                 Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER | Native.SWP_NOSENDCHANGING | Native.SWP_SHOWWINDOW);
         }
 
-        public void HideSheet() { if (IsHandleCreated) Native.ShowWindow(Handle, 0); }
+        public void HideSheet() { shown = false; if (IsHandleCreated) Native.ShowWindow(Handle, 0); }
 
         protected override void WndProc(ref Message m)
         {

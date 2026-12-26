@@ -59,7 +59,9 @@
   // ── advanced ─────────────────────────────────────────────────────────
   function control(ctx, c, w) {
     const { T, S } = ctx, caps = S.view.status.caps || {}
-    const off = c.need && !caps[c.need]
+    const see = w.material === 'clear' || w.material === 'glass'
+    const flat = !see && (c.id === 'opacity' || c.id === 'tint' || c.id === 'tintStrength')
+    const off = (c.need && !caps[c.need]) || flat
     const set = w[c.id] !== undefined
     let ui = ''
     if (c.type === 'choice') ui = select('win-' + c.id, T('c_' + c.id), c.options.map(o => [o, T('o_' + c.id + '_' + o)]), w[c.id] || c.options[0], off ? ' disabled' : '')
@@ -67,7 +69,7 @@
     else if (c.type === 'toggle') ui = Ctl().sw({ on: w[c.id] === true, disabled: !!off, label: T('c_' + c.id), key: 'lk-' + c.id, attrs: { 'data-act': 'win-toggle', 'data-id': c.id } })
     else if (c.type === 'color') ui = `<input type="color" class="lk-color" data-ch="win-${c.id}" value="${esc(/^#/.test(w[c.id] || '') ? w[c.id] : root.JylliLookColor.WIN.unset)}" data-empty="${set ? '0' : '1'}" aria-label="${esc(T('c_' + c.id))}"${off ? ' disabled' : ''}>` +
       (c.id === 'border' ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" data-act="border-none" aria-pressed="${w.border === 'none'}"${off ? ' disabled' : ''}>${esc(T('noBorder'))}</button>` : '')
-    const note = off ? T('why_' + c.why) : T('h_' + c.id) === 'h_' + c.id ? T('m_' + c.method) : T('m_' + c.method) + '. ' + T('h_' + c.id)
+    const note = flat ? T('why_solid') : off ? T('why_' + c.why) : T('h_' + c.id) === 'h_' + c.id ? T('m_' + c.method) : T('m_' + c.method) + '. ' + T('h_' + c.id)
     return `<div class="lk-row"${off ? ' data-off="1"' : ''}><div class="lk-row-t"><b>${esc(T('c_' + c.id))}</b><small>${esc(note)}</small></div>
       ${set && !off ? `<button type="button" class="lk-reset" data-act="unset" data-id="${c.id}" title="${esc(T('resetOne'))}" aria-label="${esc(T('resetOne') + ': ' + T('c_' + c.id))}">${icon('rotate-left')}</button>` : ''}<div class="lk-row-c">${ui}</div></div>`
   }
@@ -107,7 +109,7 @@
       return `<div class="lk-row lk-app"><div class="lk-row-t"><b>${esc(exe)}</b><small>${esc(notes.join('. ') || T('allWorks'))}</small></div><div class="lk-row-c">
         ${fixed ? `<span class="lk-tag">${esc(T('alwaysSkipped'))}</span>` : select('rule', exe, [['default', T('ruleDefault')], ['exclude', T('ruleExclude')], ['custom', T('ruleCustom')]], mode, ` data-exe="${esc(exe)}"`)}
         ${mode === 'custom' ? select('rule-material', T('c_material'), ['none', 'clear', 'glass', 'mica', 'micaalt', 'acrylic'].map(o => [o, T('o_material_' + o)]), (r.windows && r.windows.material) || 'none', ` data-exe="${esc(exe)}"`) +
-          Ctl().range({ min: 60, max: 100, value: (r.windows && r.windows.opacity) || 100, unit: '%', label: T('c_opacity') + ' ' + exe, attrs: { 'data-ch': 'rule-opacity', 'data-exe': exe } }) : ''}
+          (r.windows && (r.windows.material === 'clear' || r.windows.material === 'glass') ? Ctl().range({ min: 60, max: 100, value: r.windows.opacity || 100, unit: '%', label: T('c_opacity') + ' ' + exe, attrs: { 'data-ch': 'rule-opacity', 'data-exe': exe } }) : '') : ''}
       </div></div>`
     })
     return `<p class="lk-hint">${esc(T('appsHint'))}</p>${rows.join('') || `<p class="lk-hint">${esc(T('noApps'))}</p>`}<div class="lk-foot">${btn('programs', T('refresh'), 'j-btn-ghost', 'rotate-left')}</div>`

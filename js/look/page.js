@@ -201,7 +201,7 @@
       accent: n => change(d => { (d.system || (d.system = {})).accent = n.value }),
       position: n => change(d => { d.system.wallpaper.position = n.value }),
       battery: n => change(d => { d.battery = n.value }),
-      rule: n => setRule(n.dataset.exe, old => (n.value === 'exclude' ? { exe: n.dataset.exe, mode: 'exclude' } : n.value === 'custom' ? { exe: n.dataset.exe, mode: 'custom', windows: (old && old.windows) || { material: 'none', opacity: 100 } } : null)),
+      rule: n => setRule(n.dataset.exe, old => (n.value === 'exclude' ? { exe: n.dataset.exe, mode: 'exclude' } : n.value === 'custom' ? { exe: n.dataset.exe, mode: 'custom', windows: (old && old.windows) || { material: 'clear', opacity: 90 } } : null)),
       'rule-material': n => setRule(n.dataset.exe, old => ({ exe: n.dataset.exe, mode: 'custom', windows: { ...(old && old.windows), material: n.value } })),
       'rule-opacity': n => setRule(n.dataset.exe, old => ({ exe: n.dataset.exe, mode: 'custom', windows: { ...(old && old.windows), opacity: Number(n.value) } }), 300),
       'sched-time': n => change(d => { if (/^\d\d:\d\d$/.test(n.value)) d.schedule.entries[Number(n.dataset.i)].from = n.value }),
