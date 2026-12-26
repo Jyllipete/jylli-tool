@@ -5,11 +5,12 @@
 - Browser preview with the mock API: Home, Windows, Games, Cleanup, Settings in dark; Home and Windows in light; rail, dock and capsule at 1024x768 and 1280x820.
 - `npm run dist` builds the installer.
 
+- The real app, run hidden and muted next to a running FiveM (dev build, not elevated, throw-away profile, sign-in stubbed for the run): the theme applies at start-up from the saved setting, Home, Windows, GPU, Games, Processes and Settings show it, the wallpaper backdrop loads, calm state is on while the game runs, and switching to Jylli removes the dock and backdrop and switching back restores them.
+
 ## Not checked
 - Frame rate and idle CPU in Electron (a game was running on the PC).
-- The real app: wallpaper backdrop, restart keeping the choice, Undo, palette, dialogs, theme switch both ways.
+- In the real app: Undo, palette and dialogs, the installed (elevated) build, and the moving parts as seen on screen.
 - Every other page, Finnish, 1060x660, 1920x1080, keyboard and reduced motion.
-- The calm state while a real game runs.
 
 ## Differences from the plan
 - Dock and capsule have no live blur or SVG refraction: they sit over the static scene.
