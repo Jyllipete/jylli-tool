@@ -443,7 +443,7 @@ namespace JylliSetup
                 if (!File.Exists(helper)) return;
                 using (Process p = Start(helper, "--restore"))
                 {
-                    if (!p.WaitForExit(30000)) Log.Write("look restore: still running after 30 s");
+                    if (!p.WaitForExit(90000)) Log.Write("look restore: still running after 90 s");   // removing the effects engine can restart Explorer
                     else Log.Write("look restore: exit code " + p.ExitCode);
                 }
             }

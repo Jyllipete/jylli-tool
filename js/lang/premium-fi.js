@@ -41,7 +41,7 @@ LANG.fi.premiumFeat = {
   name_driverReset: 'Ajurin uudelleenasennus', text_driverReset: 'Poistaa näytönohjaimen ajurin puhtaasti ja asentaa uuden.',
 
   name_scheduler: 'Ajastin', text_scheduler: 'Ajaa siivouksen, tarkistukset ja palautuspisteet valitsemiesi päivien mukaan.',
-  name_themes: 'Omat teemat', text_themes: 'Rakentaa oman Windows-ilmeen, tallentaa sen ja ajaa sen aikataululla.',
+  name_themes: 'Omat teemat', text_themes: 'Tehtäväpalkin tehosteet, valmiit työpöydät ja oma Windows-ilme, tallennettuna ja aikataulutettuna.',
   name_freeze: 'Jäädytys', text_freeze: 'Pysäyttää ohjelman sulkematta sitä ja herättää sen, kun haluat.',
   name_biosVisit: 'BIOS-käynti', text_biosVisit: 'Muistilista seuraavaan BIOS-käyntiin ja tarkistus siitä, mikä jäi voimaan.',
   name_biosSettings: 'BIOS-asetukset', text_biosSettings: 'Lukee BIOS-asetukset ja muuttaa niitä paluureitin kanssa, jos emolevy sen sallii.',

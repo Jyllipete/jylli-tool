@@ -147,8 +147,10 @@
       T('ga-detail', ['One game at a time', 'Play it, tune it, see how it ran. Every change is read back from Windows and can be undone. A guessed program file is never changed until you confirm it.'], ['Yksi peli kerrallaan', 'Pelaa, viritä, katso miten se pyöri. Jokainen muutos luetaan takaisin Windowsista ja sen voi perua. Arvattua ohjelmatiedostoa ei muuteta ennen kuin vahvistat sen.']),
       T('ga-views', ['Library, Play history, Automation, History', 'Play history shows only sessions Jylli really recorded. Automation applies a profile when a game starts. History lists every change with its own undo.'], ['Kirjasto, Pelihistoria, Automaatio, Historia', 'Pelihistoria näyttää vain sessiot, jotka Jylli oikeasti tallensi. Automaatio ottaa profiilin käyttöön pelin käynnistyessä. Historia listaa jokaisen muutoksen omalla peruutuksellaan.']),
     ] },
-    personalize: { v: 1, stops: [
+    personalize: { v: 2, stops: [
       T('lk-stage', ['Your desktop, as a model', 'Point at a theme and it shows here first. Nothing in Windows changes until you press the button.'], ['Työpöytäsi pienoismallina', 'Osoita teemaa, niin se näkyy ensin tässä. Windowsissa mikään ei muutu ennen kuin painat painiketta.']),
+      T('lk-desktops', ['Ready-made desktops', 'A whole setup in one go. Each card lists every change and what it uses in the background.'], ['Valmiit työpöydät', 'Koko asetelma kerralla. Jokainen kortti näyttää kaikki muutokset ja taustamuistin käytön.']),
+      T('lk-areas', ['Or change one thing', 'Pick a part of Windows, or search. Effects for the taskbar and Start are downloaded only if you ask.'], ['Tai muuta yhtä asiaa', 'Valitse Windowsin osa tai hae. Tehtäväpalkin ja Käynnistä-valikon tehosteet ladataan vain pyynnöstäsi.']),
       T('lk-acts', ['Try, then decide', 'Every change is shown for 15 seconds. Keep it, or it goes back by itself. "Put everything back" returns your own settings.'], ['Kokeile ja päätä', 'Jokainen muutos näkyy 15 sekuntia. Säilytä se, tai se palautuu itsestään. "Palauta kaikki" tuo omat asetuksesi takaisin.']),
     ] },
     premium: { v: 1, stops: [

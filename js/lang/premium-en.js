@@ -41,7 +41,7 @@ LANG.en.premiumFeat = {
   name_driverReset: 'Driver reinstall', text_driverReset: 'Removes the graphics driver cleanly and installs a fresh one.',
 
   name_scheduler: 'Scheduler', text_scheduler: 'Runs cleanup, checks and restore points on the days you pick.',
-  name_themes: 'Own themes', text_themes: 'Builds your own Windows look, saves it and runs it on a schedule.',
+  name_themes: 'Own themes', text_themes: 'Taskbar effects, ready-made desktops and your own Windows look, saved and run on a schedule.',
   name_freeze: 'Freeze', text_freeze: 'Pauses a program without closing it and wakes it when you want.',
   name_biosVisit: 'BIOS visit', text_biosVisit: 'A checklist for your next BIOS visit, and a check of what stayed.',
   name_biosSettings: 'BIOS settings', text_biosSettings: 'Reads your BIOS settings and changes them with a way back, where the board allows it.',

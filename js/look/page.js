@@ -274,6 +274,8 @@
 
     stageHost.dataset.tour = 'lk-stage'
     acts.dataset.tour = 'lk-acts'
+    deskRow.dataset.tour = 'lk-desktops'
+    navRow.dataset.tour = 'lk-areas'
     // The search box lives outside the re-rendered parts, so typing never loses focus.
     find.hidden = true
     find.innerHTML = `<input type="search" class="lk-name lk-search" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('searchPh'))}"><button type="button" class="lk-area" data-act="only-changed" aria-pressed="false">${esc(T('onlyChanged'))}</button>`
