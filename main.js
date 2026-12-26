@@ -1371,6 +1371,7 @@ app.on('will-quit', (e) => {
   stopSensorBridge()
   try { _telemetry?.stop() } catch {}
   try { _fivem?.shutdown() } catch {}
+  try { _fivemFov?.shutdown() } catch {}   // puts the game's own FOV code back before the engine is closed
   const duration = Date.now() - sessionStartTime
   const sessionEndPromise = duration > 10000
     ? webhookSessionEnd(duration, sessionPageVisits, sessionTweaksCount)
@@ -9002,6 +9003,7 @@ function refreshAuth({ force = false } = {}) {
 function stopPremiumLive() {
   _ariaEnabled = false
   ariaStop()
+  try { _fivemFov?.shutdown() } catch {}
   try { if (_latency) _latency.shutdown('premium-ended') } catch {}   // a recording is saved, the sampler stops
 }
 
@@ -13012,6 +13014,36 @@ fvHandle('fivem2-legacy-restore', (a, s) => s.legacyRestore(fvStr(a.id, 40)))
 fvHandle('fivem2-sessions', (a, s) => s.sessionList())
 fvHandle('fivem2-session', (a, s) => s.session(fvStr(a.id, 16)))
 // Connect: only a saved server (host and port were validated when it was added), through explorer.exe so FiveM starts without elevation.
+// FOV changer (lib/fivem/fov): Flawless Widescreen hidden, driven by our sliders. Downloaded on first use into an admin-only folder.
+let _fivemFov = null
+function fovSvc() {
+  if (!_fivemFov) {
+    const dir = path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', 'JylliTool', 'fov')
+    const q = v => "'" + String(v).replace(/'/g, "''") + "'"
+    const run = (file, args, timeout) => new Promise(resolve => require('child_process').execFile(file, args, { timeout, windowsHide: true }, err => resolve(err ? (Number.isInteger(err.code) ? err.code : -1) : 0)))
+    _fivemFov = require('./lib/fivem/fov').create({
+      fs, path, env: process.env, dir, scripts: path.join(__dirname, 'assets', 'fov', 'engine'),
+      state: { read: () => cuRead('jt_fivem_fov.json', null), write: v => cuWrite('jt_fivem_fov.json', v) },
+      spawn: require('child_process').spawn,
+      download: require('./lib/fivem/fov/download'),
+      unzip: async (zip, dest) => { const r = await runPS(`Expand-Archive -LiteralPath ${q(zip)} -DestinationPath ${q(dest)} -Force -ErrorAction Stop`, 60000); if (!r.ok) throw new Error('unzip') },
+      lock: async d => { if (await run('icacls', [d, '/inheritance:r', '/grant:r', '*S-1-5-18:(OI)(CI)F', '*S-1-5-32-544:(OI)(CI)F'], 15000)) throw new Error('lock') },
+      signer: async f => { const r = await runPS(`$s = Get-AuthenticodeSignature -LiteralPath ${q(f)}; "$($s.Status)|$($s.SignerCertificate.Subject)"`, 30000); const [status, subject] = String(r.out || '').split('|'); return { status, subject } },
+      runInstaller: f => run(f, ['/q', '/norestart'], 300000),
+      listEngines: async () => { const r = await runPS(`Get-Process -Name FlawlessWidescreen -EA SilentlyContinue | ForEach-Object { "$($_.Id)|$($_.Path)" }; exit 0`, 8000); return r.ok ? r.out.split(/\r?\n/).filter(Boolean).map(l => ({ pid: Number(l.split('|')[0]), path: l.split('|')[1] || null })) : null },
+      kill: pid => process.kill(pid),
+      isFivemRunning: async () => /running/.test((await runPS(`if (Get-Process -EA SilentlyContinue | Where-Object { $_.Name -match '^(FiveM|FiveM_b)' }) { 'running' }`, 5000)).out || ''),
+    })
+  }
+  return _fivemFov
+}
+const fovHandle = (name, fn) => fvHandle(name, a => fn(a, fovSvc()))
+fovHandle('fivem2-fov-status', (a, s) => s.status())
+fovHandle('fivem2-fov-setup', (a, s) => s.setup())
+fovHandle('fivem2-fov-consent', (a, s) => s.consent(a.kind === 'tp' ? 'tp' : 'base'))
+fovHandle('fivem2-fov-set', (a, s) => s.set(a.values))
+fovHandle('fivem2-fov-enable', (a, s) => s.enable(a.on === true))
+fovHandle('fivem2-fov-remove', (a, s) => s.remove())
 fvHandle('fivem2-connect', (a, s) => {
   const id = fvStr(a.id, 16)
   const sv = s.servers().servers.find(x => x.id === id)

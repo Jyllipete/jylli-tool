@@ -3,7 +3,7 @@
 ;(function (root) {
   const TONE = { measuring: 'idle', clean: 'ok', 'no-replies': 'danger', unreachable: 'danger', 'loss-home': 'danger', 'loss-isp': 'danger', 'loss-transit': 'danger', 'loss-server': 'danger',
     'jitter-home': 'warn', 'jitter-path': 'warn', spikes: 'warn', far: 'warn' }
-  const VIEWS = ['overview', 'performance', 'graphics', 'connection', 'mods', 'repair']
+  const VIEWS = ['overview', 'performance', 'graphics', 'fov', 'connection', 'mods', 'repair']
   const HOME_VERDICTS = ['loss-home', 'jitter-home']   // the cause is on the player's side of the route: the Network tab can help
   const FRESH_MS = 10 * 60000, FRESH_ROUNDS = 60      // coming back to the tab shows a result this recent instead of measuring again
 

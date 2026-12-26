@@ -253,3 +253,14 @@ article.fv-twk:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   .fv-twk-b, .fv-btns { justify-content: flex-start; }
 }
 html.motion-reduced .fv *, html.motion-reduced .fv, body.game-live .fv * , body.game-live .fv-view { animation: none !important; transition: none !important; }
+
+/* FOV view */
+.fv-fov { display: grid; gap: 14px; max-width: 720px; }
+.fv-fov .fv-block[hidden] { display: none; }
+.fv-fov-row { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr) 3.5em; gap: 12px; align-items: center; padding: 4px 0; }
+.fv-fov-row input[type="range"] { width: 100%; accent-color: var(--c-accent); }
+.fv-fov-row input[type="range"]:disabled { opacity: .45; }
+.fv-fov-row output { text-align: right; }
+.fv-fov-check { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
+.fv-fov-foot { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+@media (max-width: 640px) { .fv-fov-row { grid-template-columns: 1fr 3.5em; } .fv-fov-row label { grid-column: 1 / -1; } }

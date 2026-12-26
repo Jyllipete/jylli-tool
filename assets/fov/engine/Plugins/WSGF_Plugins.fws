@@ -1,0 +1,52 @@
+<Plugin Schema="1.0" NameSpace="WSGF_Plugins" Base="null" Reponame="publicrepo">
+	<Schema Version="1.0"/>
+	<UpdateURL>$BASE/$PNS.fws</UpdateURL>
+	<FriendlyName> WSGF Plugins</FriendlyName>
+	<Version major="1" minor="1" build="1">
+<Changes>
+ - 24/04/2020: Added fix for Grand Theft Auto V\r\n
+ - 23/09/2019: Added fix for Ni no Kuni\r\n
+ - 17/09/2019: Added fix for Ni no Kuni II\r\n
+ - 09/09/2019: Added fix for The Dark Pictures Anthology Manof Medan\r\n
+ - 06/09/2019: Added fix for Wolfenstein Youngblood\r\n
+ - 05/09/2019: Added fix for Spyro Reignited Trilogy\r\n
+</Changes>
+	</Version>
+	<Summary>Flawless Widescreen plugins</Summary>
+	<GlobalDependencies>
+		<Dependency name="StandardBase" src="$BASE/GlobalDependencies/Scripts/StandardBase.lua" type="LUAScript" Description="Script" Hash="0"/>
+		<Dependency name="StandardTheme" src="$BASE/GlobalDependencies/Scripts/StandardTheme.lua" type="LUAScript" Description="Script" Hash="0"/>
+	</GlobalDependencies>
+	<Modules>
+		<Module NameSpace="GTAV">
+			<SubVersion Release="2">
+				<Changes>Grand Theft Auto V - a complete overhaul of the HaYDeN fix to make it work.</Changes>
+			</SubVersion>
+			<FixRating>100</FixRating>
+			<FriendlyName>Grand Theft Auto V (updated)</FriendlyName>
+			<Architecture>64</Architecture>
+			<Author>Rose</Author>
+			<TypeDesc>Memory Hack</TypeDesc>
+			<Package src="$BASE/Modules/$MNS/$MNS.package" type="zip"/>
+			<Links>
+				<Link label="Link 1" desc="Buy Rose a coffee" url="https://ko-fi.com/J3J3U4PJ"/>
+                <Link label="Link 2" desc="Become Rose's patron" url="https://www.patreon.com/rozzi"/>
+			</Links>
+			<Summary>In Grand Theft Auto V cutscenes are affected by black bars at resolutions wider than 16:9. This solution removes the pillarboxing.\r\n\r\nVertical FOV modification is also possible for each of the listed views.\r\n\r\nSafety of any of these modifications in Online is unknown.\r\n\r\nAt 32:9 and wider, some UI confirmation prompts may be cut off or invisible after enabling the pillarbox fix.</Summary>
+			<Dependencies>
+				<Dependency name="LargeIcon" src="$BASE/Modules/$MNS/Dependencies/Icons/LargeIcon.png" type="Icon" Description="48x48 Icon" Hash="0"/>
+				<Dependency name="SmallIcon" src="$BASE/Modules/$MNS/Dependencies/Icons/SmallIcon.png" type="Icon" Description="16x16 Icon" Hash="0"/>
+				<Dependency name="Main" src="$BASE/Modules/$MNS/Dependencies/Scripts/$MNS.lua" type="LUAScript" Description="Script" Hash="0"/>
+				<Dependency name="UI Background" src="$BASE/Modules/$MNS/Dependencies/Images/Background.jpg" type="Image" Description="Background Image" Hash="0"/>
+			</Dependencies>
+			<Steps>
+				<Step StepNumber="1">
+					<TypeDesc>Memory Hack</TypeDesc>
+					<Summary>This is the step summary</Summary>
+					<InitFunction Dependency="Main" Function="Init"/>
+					<DeInitFunction Dependency="Main" Function="DeInit"/>
+				</Step>
+			</Steps>
+		</Module>
+	</Modules>
+</Plugin>

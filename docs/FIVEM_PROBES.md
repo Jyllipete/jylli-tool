@@ -29,3 +29,13 @@ Nothing in the app depends on an open item. Fit Check, route memory and the cons
 - Apply "No power throttling" (administrator) and undo it.
 - Play one recorded session and check the FPS trace lines up with the run strip.
 - Before/after FPS with the "lower CPU load" preset.
+
+## FOV changer (needs the real game; the player decides, because of the ban risk)
+
+**Passed 2026-12-26 on one PC (build 3889):** setup in the running app and the view changing in game ("works"). The rest is open.
+
+- Set up in the running app (administrator): the folder is created, locked, and the status is "Off".
+- Set up on a Windows without Visual C++ 2010: both runtimes install.
+- Turn on, start FiveM: "Waiting" becomes "Working". The game exe is `FiveM_b<build>_GTAProcess.exe` while the script asks for `FiveM.exe`.
+- Move each slider and the black bar switch in game; "Turn off" puts the view back; so does quitting Jylli Tool.
+- Antivirus: nothing removes or blocks the engine.

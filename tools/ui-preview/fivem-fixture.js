@@ -14,6 +14,7 @@ const Hist = require('../../lib/fivem/history')
 const Fit = require('../../lib/fivem/fit')
 const Launch = require('../../lib/fivem/launches')
 const Over = require('../../lib/fivem/overview')
+const FovL = require('../../lib/fivem/fov/limits')
 
 const INI = '[Game]\r\nIVPath=C:\\Games\\Grand Theft Auto V\r\nUpdateChannel=canary\r\nDisableNVSP=0\r\nEnableFullMemoryDump=0\r\nSavedBuildNumber=3258\r\nTelemetry=1\r\n'
 const XML = ['TextureQuality 2', 'ShaderQuality 2', 'AnisotropicFiltering 16', 'ShadowQuality 3', 'Shadow_Distance 1.000000', 'Shadow_SoftShadows 2', 'UltraShadows_Enabled true', 'ReflectionQuality 3', 'SSAO 2',
@@ -131,6 +132,16 @@ function shelf(ctx) {
 }
 
 const timers = new Map()
+// FOV view: --fv-state fovnew (nothing set up) | fovwait | fovon | fovbad (unsupported) | fovfail | fovchanged; otherwise set up and off.
+let fov = { values: FovL.preset() }
+function fovView(st) {
+  if (fov.st !== st) fov = { values: FovL.preset(), st }   // another preview state starts clean
+  const s = { fovwait: 'waiting', fovon: 'working', fovbad: 'unsupported', fovfail: 'failed' }[st]
+  const files = fov.files || (st === 'fovnew' ? 'missing' : st === 'fovchanged' ? 'changed' : 'ok')
+  const on = fov.on != null ? fov.on : !!s && st !== 'fovfail'
+  const consent = fov.consent || (files === 'ok' && st !== 'fovnew')
+  return { ok: true, files, on, state: on ? s || 'waiting' : st === 'fovfail' ? 'failed' : 'off', consent, tpConsent: !!fov.tpConsent, values: fov.values, preset: FovL.preset(), min: FovL.MIN, max: FovL.MAX, bytes: FovL.DOWNLOAD.bytes }
+}
 function stopRoute(k) { const t = timers.get(k); if (!t) return; clearTimeout(t.first); clearInterval(t.burst); clearInterval(t.slow); timers.delete(k) }
 async function handle(name, args, sender, ctx) {
   const req = args && args[0]
@@ -184,6 +195,12 @@ async function handle(name, args, sender, ctx) {
     case 'fivem2GfxPreset': { const g = Gfx.read(GFX); return { ok: true, changes: Gfx.preset(req && req.name, g.values, 6144), current: g.values } }
     case 'fivem2Legacy': return { ok: true, legacy: ['fivem-network', 'fivem-mmcss'] }
     case 'fivem2Mods': return shelf(ctx)
+    case 'fivem2FovStatus': return fovView(st)
+    case 'fivem2FovSetup': fov.files = 'ok'; return fovView(st)
+    case 'fivem2FovConsent': fov[req && req.kind === 'tp' ? 'tpConsent' : 'consent'] = true; return fovView(st)
+    case 'fivem2FovSet': fov.values = FovL.clean(req && req.values, fov.values); return fovView(st)
+    case 'fivem2FovEnable': fov.on = !!(req && req.on); return fovView(st)
+    case 'fivem2FovRemove': fov.files = 'missing'; fov.on = false; return fovView(st)
     case 'fivem2Logs': {
       const text = ['[ 1203.554] CitizenFX build 3258 started', '[ 1203.9] Loaded resource chat', '[ 1480.1] warning: resource spawnmanager took 410ms', '[ 2110.7] DXGI_ERROR_DEVICE_HUNG: the GPU stopped responding', '[ 2111.0] error: failed to load d3d11_extra.dll', '[ 2111.4] Unhandled exception at 0x00007FF', '[ 2111.5] crash dump written'].join('\n')
       const lines = Sig.parse(text)

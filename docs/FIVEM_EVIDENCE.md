@@ -157,3 +157,27 @@ Six views: Overview, Performance, Graphics, Connection, Mods, Repair. What each 
 | Turning a mod off | The file is moved to `JylliTool-disabled` next to `FiveM.app`, never deleted or overwritten; refused while FiveM runs |
 
 Not added, because no gain is proven or the evidence disagrees: `nui_useInProcessGpu` (docs and source give different defaults), an audio limiter, `net_maxMtu`, `SavedBuildNumber`.
+
+## FOV changer
+
+Flawless Widescreen 1.0.15 (Hayden, 2014) runs hidden as the engine; the GTA V script is WSGF's with a Jylli block at the end.
+`lib/fivem/fov/limits.js` is the only list of sliders, ranges, defaults, downloads and the consent version. These are changes to
+the running game's memory, not to files or Windows, so they are not in the change journal: switching off puts the game's code back.
+
+| What the view says or does | Basis |
+|---|---|
+| "This changes FiveM while it runs" | The script scans the game's code and writes into it (`GTAV.lua` `Enable_Inject`) |
+| "FiveM or a server can ban you for it" | A search result quotes FiveM's ban FAQ as detecting external programs that inject into the client; the page returned 404 on 2026-12-26, so it was not read. No official rule on FOV tools was found either way. Not verified, and stated as a risk, never as safe |
+| Third person is separate and off | The team's own guide: most servers ban for it |
+| Download | Official portable x64 zip over https, SHA-256 pinned. Its exe and DLLs were byte-identical to an installed 1.0.15 |
+| No self-update | Script updates travel over plain http into a program running as administrator: every check is off in `settings.xml`, and no connection was seen in the probe |
+| Files | Admin-only folder `%ProgramData%\JylliTool\fov`; every exe, dll, lua and fws is re-hashed before a start |
+| Visual C++ 2010 | 64-bit program and 32-bit assembler helper, so both; run only with a valid Microsoft signature |
+| Licence | Free to use and redistribute with its notice (`assets/fov/licences`). It is downloaded, not shipped (its `bass.dll` is free for non-commercial use only). **Open:** scripts belong to their authors; permission to ship the modified GTA V script has not been asked |
+| Not done, on purpose | No renaming, disguising or Defender exclusion: nothing hides it from anti-cheat |
+
+**In game:** 2026-12-26, one PC (build 3889): set up in the running app, and the player reported that it works. Stand-in
+program only for: "not supported", stale-controller switch-off, removal. Not reported one by one: off and quit putting the view
+back, third person, black bar removal, a PC without Visual C++ 2010. See `docs/FIVEM_PROBES.md` "FOV changer".
+
+Reported by the player the same day: it cannot be switched on in the middle of a game. The view tells the player to close FiveM first.

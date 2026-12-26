@@ -2,7 +2,7 @@
 // FiveM tab frame: the view switch, the shared state and what the views share (ctx). Each view is its own file in js/fivem/ and
 // registers in JylliFivem.views; a view builder returns { refresh?, hidden?, destroy? }. Everything shown comes from lib/fivem.
 ;(function (root) {
-  const ICONS = { overview: 'house', performance: 'gauge-high', graphics: 'sliders', connection: 'satellite-dish', mods: 'puzzle-piece', repair: 'screwdriver-wrench' }
+  const ICONS = { overview: 'house', performance: 'gauge-high', graphics: 'sliders', fov: 'eye', connection: 'satellite-dish', mods: 'puzzle-piece', repair: 'screwdriver-wrench' }
 
   async function mount(c) {
     if (!root.settings || !root.settings.isPremium) { await root.JylliPremium.build(c, 'fivem'); return }
