@@ -36,7 +36,7 @@
         <p>${esc(t.why)}</p>
         ${t.how ? `<div><span class="bs-k">${esc(T('stepsH'))}</span><p>${esc(t.how)}</p>${lines.map(l => `<p class="bs-where">${esc(l)}</p>`).join('')}</div>` : ''}
         <p class="bs-muted">${esc(T('howRead'))}: ${esc(T('src_' + r.source))}</p>
-        ${r.visit && needsSteps(r) ? `<div class="bs-actions">${inVisit ? `<span class="bs-tag">${JylliIcons.svg('check')}${esc(T('a_inVisit'))}</span>` : `<button type="button" class="nt-sec sm" data-act="addvisit" data-id="${esc(r.id)}">${JylliIcons.svg(S.model.premium ? 'plus' : 'lock')}${esc(T('a_addVisit'))}</button>`}</div>` : ''}
+        ${r.visit && needsSteps(r) ? `<div class="bs-actions">${inVisit ? `<span class="bs-tag">${JylliIcons.svg('check')}${esc(T('a_inVisit'))}</span>` : `<button type="button" class="nt-sec sm" data-act="addvisit" data-id="${esc(r.id)}" ${root.JylliSign.attrs('biosVisit')}>${JylliIcons.svg('plus')}${esc(T('a_addVisit'))}${root.JylliSign.tag('biosVisit', { word: !S.model.premium })}</button>`}</div>` : ''}
       </div>` : ''
     return `<li class="bs-row" data-row="${esc(r.id)}" data-state="${r.state}">
       <button type="button" class="bs-row-h" data-act="row" data-id="${esc(r.id)}" aria-expanded="${open}"${open ? ` aria-controls="bs-b-${esc(r.id)}"` : ''}>
@@ -89,7 +89,7 @@
       </div>
       <div class="bs-block"><h3 class="bs-h">${esc(T('setH'))}</h3><p class="bs-muted">${esc(T('setRisk'))}</p>${groups}</div>
       <div class="bs-block bs-myths"><h3 class="bs-h">${esc(T('mythH'))}</h3><ul>${(m.myths || []).map(id => `<li>${JylliIcons.svg('ban')}<span>${esc(T('myth_' + id))}</span></li>`).join('')}</ul></div>
-      ${m.premium ? '' : `<div class="bs-block bs-pro"><div><h3 class="bs-h">${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-act="premium">${JylliIcons.svg('gem')}${esc(T('proGo'))}</button></div>`}
+      ${m.premium ? '' : `<div class="bs-block bs-pro" data-sg-home><div><h3 class="bs-h">${root.JylliSign.tag('biosVisit', { press: true })} ${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-sg-open="biosVisit">${root.JylliSign.mark('biosVisit', 'j-ic')}${esc(T('proGo'))}</button></div>`}
       ${doctor(ctx)}`
   }
 

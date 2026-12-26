@@ -452,7 +452,7 @@
       'reset-section': b => reset(b.dataset.arg),
       goto: b => { if (S.q) search(''); goto(b.dataset.arg) },
       'clear-search': () => { search(''); searchIn.focus() },
-      premium: () => root.JylliPremium && JylliPremium.open(),
+      premium: b => (b && b.dataset.feature ? root.JylliSign.show(b.dataset.feature) : root.showPage('premium')),
       'welcome-film': () => root.JylliWelcome && JylliWelcome.play({ replay: true }),
       'repair-startup': async () => { flag('startAtLogin', 'saving'); const r = await applyValue(SC.get('startAtLogin'), true); await load('info'); saved('startAtLogin', r.ok) },
       'hud-config': () => root.api.openFpsHudSettings().catch(() => toast(T('saveFailed'), '', 'err')),

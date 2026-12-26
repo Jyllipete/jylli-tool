@@ -118,6 +118,7 @@
     play: opts => show({ replay: !!(opts && opts.replay), how: reducedMotion() ? 'still' : 'film' }),
     seek: t => film && film.seek(t),
     get active() { return !!current },
+    get due() { return pending },
     get playedThisSession() { return playedThisSession },
   }
 })(typeof window !== 'undefined' ? window : globalThis)

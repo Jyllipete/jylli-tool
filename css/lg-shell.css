@@ -58,7 +58,6 @@
 .lg-fly-ic { display: grid; place-items: center; width: 20px; color: var(--j-t2); }
 .lg-fly-ic .j-ic { width: 18px; height: 18px; }
 .lg-fly-name { flex: 1; min-width: 0; }
-.lg-fly-pro { font: 600 10px/1.4 var(--font); color: var(--j-accent-text); }
 .lg-fly-hint { padding: 8px 10px 2px; font: 400 11px/1.35 var(--font); color: var(--j-t3); }
 .lg-fly-modes { display: flex; gap: 4px; margin-top: 6px; padding: 3px; border-radius: 16px; background: var(--j-sunken); }
 .lg-fly-mode { flex: 1; height: 30px; border: 0; border-radius: 13px; background: none; color: var(--j-t2); font: 500 12.5px var(--font); cursor: pointer; }

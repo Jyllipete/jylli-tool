@@ -215,7 +215,7 @@
       if (S.disposed) return res
       if (!res || !res.ok) {
         if (res && res.aborted) ctx.toast(T('rpFailT'), res.guidance || T('rpFailS'), 'err', 9000)
-        else if (res && res.error === 'premium_required') { ctx.toast(T('premiumT'), T('premiumS'), 'info'); if (root.JylliPremium) root.JylliPremium.open() }
+        else if (res && res.error === 'premium_required') { ctx.toast(T('premiumT'), T('premiumS'), 'info'); root.JylliSign.show('gpuSched') }
         else ctx.toast(T('runFailT'), (res && res.error) || T('runFailS'), 'err')
         paintAll(); return res
       }
@@ -252,7 +252,7 @@
       } else {
         const code = String((r && r.error) || 'failed').replace(/-/g, '_')
         ctx.toast(T('setFailT'), T(has('setErr_' + code) ? 'setErr_' + code : 'setErr_failed'), 'err', 8000)
-        if (r && r.error === 'premium_required' && root.JylliPremium) root.JylliPremium.open()
+        if (r && r.error === 'premium_required') root.JylliSign.show('gameGpu')
         await loadGames(true)
       }
       views.overview.paintChecks(); paintView()

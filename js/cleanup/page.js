@@ -345,12 +345,11 @@
       try { const g = await root.api.cleanup2AutopilotGet(); if (g && g.ok) rule = g.rule } catch (e) { /* default */ }
       const modes = ['off', 'weekly', 'threshold']
       autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico">${JylliIcons.svg('wand-magic-sparkles')}</span>
-        <div><h3>${esc(T('autoTitle'))}${prem ? '' : `<span class="cu-prem">${esc(T('premium'))}</span>`}</h3><p>${esc(T('autoSub'))}</p></div></div>
-        <div class="cu-auto-c">${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${rule.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${rule.mode === k}"><span>${esc(T('auto_' + k, { gb: Math.round(rule.thresholdBytes / 1073741824) }))}</span></button>`).join('')}</div>`
-          : `<button type="button" class="cu-sec" data-unlock>${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button>`}</div></section>`
+        <div><h3>${esc(T('autoTitle'))} ${root.JylliSign.tag('autopilot', { word: !prem, press: true })}</h3><p>${esc(T('autoSub'))}</p></div></div>
+        <div class="cu-auto-c" ${root.JylliSign.attrs('autopilot')}>${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${rule.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${rule.mode === k}"><span>${esc(T('auto_' + k, { gb: Math.round(rule.thresholdBytes / 1073741824) }))}</span></button>`).join('')}</div>`
+          : `<button type="button" class="cu-sec" data-sg-open="autopilot">${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button>`}</div></section>`
     }
     autoSlot.addEventListener('click', async e => {
-      const u = e.target.closest('[data-unlock]'); if (u) { try { root.premiumStoreAction().run() } catch (x) { /* ignore */ } return }
       const b = e.target.closest('[data-mode]'); if (!b) return
       const r = await root.api.cleanup2AutopilotSet({ mode: b.dataset.mode })
       if (r && r.ok) { paintAuto(); try { root.toast('', T('autoSaved'), 'ok', 2500) } catch (x) { /* ignore */ } }

@@ -19,12 +19,12 @@
     function headline(o) {
       const h = o.headline, v = h.v || {}
       const vars = { cpu: fmt(v.cpu, 1), gpu: fmt(v.gpu, 1), frame: fmt(v.frame, 1), fps: fmt(v.fps, 0), low1: fmt(v.low1, 0) || '–', when: v.at ? when(v.at) : '', reason: v.reason || '' }
-      return `<header class="fv-head" data-tone="${esc(h.tone)}"><p class="fv-eyebrow"><span class="fv-dot"></span><span>${esc(o.run && o.run.startedAt ? T('lastPlayed', { when: when(o.run.startedAt) }) : T('eyOverview'))}</span></p>` +
+      return `<header class="fv-head" data-tone="${esc(h.tone)}" data-sg-home><p class="fv-eyebrow">${root.JylliSign.tag('fivem', { cls: 'sg-lg' })}<span class="fv-dot"></span><span>${esc(o.run && o.run.startedAt ? T('lastPlayed', { when: when(o.run.startedAt) }) : T('eyOverview'))}</span></p>` +
         `<h2 class="fv-title">${esc(T('hl_' + h.id, vars))}</h2><p class="fv-lead">${esc(T('hlb_' + h.id, vars))}</p>${actions(o)}</header>`
     }
     function actions(o) {
       const sv = S.servers.find(s => s.id === S.active) || S.servers[0]
-      const connect = sv && o.installed ? `<button type="button" class="fv-cta" data-act="connect" data-id="${esc(sv.id)}">${JylliIcons.svg('rocket')}<span>${esc(T('connectTo', { name: sv.name || sv.host }))}</span></button>` : ''
+      const connect = sv && o.installed ? `<button type="button" class="fv-cta" data-act="connect" data-id="${esc(sv.id)}" ${root.JylliSign.attrs('fivem')}>${root.JylliSign.mark('fivem', 'j-ic')}<span>${esc(T('connectTo', { name: sv.name || sv.host }))}</span></button>` : ''
       return `<div class="fv-actions">${connect}<button type="button" class="fv-sec" data-act="reload"${S.loading ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(S.loading ? T('checking') : T('recheck'))}</span></button></div>`
     }
 

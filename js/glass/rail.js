@@ -31,10 +31,10 @@
       const b = make('button', 'lg-fly-item')
       b.type = 'button'
       b.dataset.tab = t.id
-      const icon = make('span', 'lg-fly-ic'); icon.innerHTML = root.JylliIcons.svg((root.JylliDockPure.ITEMS[t.id] || ['house'])[0])
+      const icon = make('span', 'lg-fly-ic'); icon.innerHTML = root.JylliSign.navIcon((root.JylliDockPure.ITEMS[t.id] || ['house'])[0])
       const label = id === 'home' ? tUI('navHome') : id === 'settings' ? tUI('navSettings') : root.Shell.tabLabel(t.id)
       b.append(icon, make('span', 'lg-fly-name', label))
-      if (t.premium && !ctx.settings().isPremium) b.append(make('span', 'lg-fly-pro', tG('premium', 'badge')))
+      if (t.premium) { const sig = make('span', 'lg-fly-sig'); sig.innerHTML = root.JylliSign.tag(root.JylliPremiumCatalog.ofTab(t.id)); b.append(sig) }
       if (at.section === id && (tabs.length === 1 || at.tab === t.id)) b.setAttribute('aria-current', 'page')
       b.onclick = () => { close(true); showPage(t.page, t.id) }
       if (!simple) b.oncontextmenu = e => { e.preventDefault(); root.JylliGlass.togglePin(ctx, t.id) }

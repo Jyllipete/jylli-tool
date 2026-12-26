@@ -301,7 +301,7 @@
         case 'tune': tuneAll(); break
         case 'undorun': undoRun(b.dataset.run); break
         case 'level': {
-          if (b.dataset.locked) { try { root.JylliPremium.open() } catch (er) { /* pitch is optional */ } break }
+          if (b.dataset.locked) { root.JylliSign.show('quietApps'); break }
           await rules({ picks: { [id]: b.dataset.level } }); break
         }
         case 'gt-toggle': { const on = !(S.snap && S.snap.gametime.enabled); if (await rules({ enabled: on })) toast(T('gtT'), on ? T('gtTurnedOn') : T('gtTurnedOff'), on ? 'ok' : 'info'); break }

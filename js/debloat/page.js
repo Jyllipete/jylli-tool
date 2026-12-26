@@ -476,12 +476,11 @@
       const prem = !!(root.settings && root.settings.isPremium)
       const modes = ['off', 'update', 'quiet']
       guardSlot.innerHTML = `<section class="db-guard${prem ? '' : ' locked'}"><div class="db-guard-t"><span class="db-guard-ico">${JylliIcons.svg('shield-halved')}</span>
-        <div><h3>${esc(T('guardTitle'))}${prem ? '' : `<span class="db-prem">${esc(T('premium'))}</span>`}</h3><p>${esc(T('guardSub'))}</p></div></div>
-        <div class="db-guard-c">${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${S.guard.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${S.guard.mode === k}"><span>${esc(T('guard_' + k))}</span></button>`).join('')}</div>`
-          : `<span class="db-guard-free">${esc(T('guardFree'))}</span><button type="button" class="db-sec" data-unlock>${JylliIcons.svg('unlock')}<span>${esc(T('unlockGuard'))}</span></button>`}</div></section>`
+        <div><h3>${esc(T('guardTitle'))} ${root.JylliSign.tag('debloatGuard', { word: !prem, press: true })}</h3><p>${esc(T('guardSub'))}</p></div></div>
+        <div class="db-guard-c" ${root.JylliSign.attrs('debloatGuard')}>${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${S.guard.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${S.guard.mode === k}"><span>${esc(T('guard_' + k))}</span></button>`).join('')}</div>`
+          : `<span class="db-guard-free">${esc(T('guardFree'))}</span><button type="button" class="db-sec" data-sg-open="debloatGuard">${JylliIcons.svg('unlock')}<span>${esc(T('unlockGuard'))}</span></button>`}</div></section>`
     }
     guardSlot.addEventListener('click', async e => {
-      const u = e.target.closest('[data-unlock]'); if (u) { try { root.premiumStoreAction().run() } catch (x) { /* ignore */ } return }
       const b = e.target.closest('[data-mode]'); if (!b) return
       const r = await root.api.debloat2GuardSet(b.dataset.mode)
       if (r && r.ok) { S.guard = r.guard; paintGuard(); ctx.toast('', T('guardSaved'), 'ok', 2500) }

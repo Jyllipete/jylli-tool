@@ -150,7 +150,7 @@
     }
     async function flip(id) {
       const it = item(id); if (!it || S.phase !== 'ready') return
-      if (it.locked) { if (root.JylliPremium) root.JylliPremium.open(); return }
+      if (it.locked) { root.JylliSign.show(root.JylliPremiumCatalog.ofSwitch('cpumem', it.id)); return }
       const action = P.flipAction(it)
       if (it.status === 'drifted' || action === 'apply') {
         if (!(await gate([id]))) { paintAll(); return }
@@ -184,7 +184,7 @@
       if (S.disposed) return res
       if (!res || !res.ok) {
         if (res && res.aborted) ctx.toast(T('rpFailT'), res.guidance || T('rpFailS'), 'err', 9000)
-        else if (res && res.error === 'premium_required') { ctx.toast(T('premiumT'), T('premiumS'), 'info'); if (root.JylliPremium) root.JylliPremium.open() }
+        else if (res && res.error === 'premium_required') { ctx.toast(T('premiumT'), T('premiumS'), 'info'); root.JylliSign.show('corePower') }
         else ctx.toast(T('runFailT'), (res && res.error) || T('runFailS'), 'err')
         paintAll(); return res
       }

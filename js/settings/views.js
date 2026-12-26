@@ -57,14 +57,16 @@
 
   /** One setting. row: { value, note, noteTone, disabled, locked, wide, control (custom HTML) } */
   V.row = function (c, e, row) {
+    // a Premium setting carries its feature's tag, for owners too
+    const sig = e.premium && root.JylliSign ? root.JylliPremiumCatalog.ofSwitch('setting', e.key) : null
     const changed = e.track && !c.M.same(row.value, e.def)
     const saved = c.S.save[e.key] && c.S.save[e.key].state === 'saved'
     const canReset = changed && e.reset && !row.disabled && !row.locked
     const control = row.locked
-      ? `<button type="button" class="nt-sec sm" data-act="premium" data-fk="${e.key}">${icon('crown')}${c.esc(c.T('getPremium'))}</button>`
+      ? `<button type="button" class="nt-sec sm" data-act="premium"${sig ? ` data-feature="${sig}"` : ''} data-fk="${e.key}">${c.esc(c.T('getPremium'))}</button>`
       : row.control != null ? row.control : e.type === 'bool' ? V.switchCtl(c, e, row.value, row.disabled) : V.segCtl(c, e, row.value, row.disabled)
-    return `<div class="st-row${row.wide ? ' wide' : ''}" data-key="${e.key}"${changed ? ' data-changed="1"' : ''}>
-      <div class="st-txt"><span class="st-name">${mark(c, V.title(c, e))}${row.locked || e.premium ? `<span class="st-tag">${c.esc(c.T('premium'))}</span>` : ''}${changed ? `<span class="st-dot" role="img" aria-label="${c.esc(c.T('changedMark'))}" title="${c.esc(c.T('changedMark'))}"></span>` : ''}</span>
+    return `<div class="st-row${row.wide ? ' wide' : ''}" data-key="${e.key}"${changed ? ' data-changed="1"' : ''}${sig && !row.locked ? ' ' + root.JylliSign.attrs(sig) : ''}${sig ? ' data-sg-home' : ''}>
+      <div class="st-txt"><span class="st-name">${mark(c, V.title(c, e))}${sig ? root.JylliSign.tag(sig, { word: true, press: !!row.locked }) : ''}${changed ? `<span class="st-dot" role="img" aria-label="${c.esc(c.T('changedMark'))}" title="${c.esc(c.T('changedMark'))}"></span>` : ''}</span>
         <span class="st-desc">${mark(c, row.desc != null ? row.desc : V.desc(c, e))}</span>${note(c, e, row)}</div>
       <div class="st-side"><span class="st-saved" data-on="${saved ? 1 : 0}" aria-hidden="true">${icon('check')}${c.esc(c.T('saved'))}</span>
         ${canReset ? `<button type="button" class="st-icobtn st-reset" data-act="reset-key" data-key="${e.key}" data-fk="reset:${e.key}" aria-label="${c.esc(c.T('resetRow') + ': ' + V.title(c, e))}" title="${c.esc(c.T('resetRow') + ' (' + V.valueText(c, e, e.def) + ')')}">${icon('rotate-left')}</button>` : ''}
@@ -144,7 +146,7 @@
         <div class="st-acct-t"><span class="st-acct-n"><b>${c.esc(name)}</b>${a.linked ? `<span class="st-pill" data-state="${c.S.premium ? 'premium' : 'free'}">${c.esc(c.T(c.S.premium ? 'premium' : 'free'))}</span>` : ''}</span>
           <span class="st-desc">${c.esc(a.linked ? c.T(c.S.premium ? 'acctPremiumS' : 'acctFreeS') : c.T('acctNoneS'))}</span>
           ${a.linked && a.discordUserId ? `<span class="st-id"><span>Discord ID</span><code class="mono">${c.esc(a.discordUserId)}</code><button type="button" class="st-icobtn" data-act="copy-id" data-fk="copy-id" aria-label="${c.esc(c.T('copyId'))}" title="${c.esc(c.T('copyId'))}">${icon('copy')}</button></span>` : ''}</div>
-        <div class="st-acct-a">${a.linked && c.S.premium ? V.button(c, { act: 'welcome-film', text: c.T('welcomeFilm'), icon: 'star' }) : ''}${a.linked && !c.S.premium ? V.button(c, { act: 'premium', text: c.T('getPremium'), icon: 'crown' }) : ''}${V.button(c, { act: 'unlink', id: 'settings-discord-unlink-btn', text: c.U('settingsUnlink'), icon: 'right-from-bracket', disabled: !a.linked })}</div></div></div>`
+        <div class="st-acct-a">${a.linked && c.S.premium ? V.button(c, { act: 'welcome-film', text: c.T('welcomeFilm'), icon: 'star' }) : ''}${a.linked && !c.S.premium ? V.button(c, { act: 'premium', text: c.T('getPremium'), icon: 'unlock' }) : ''}${V.button(c, { act: 'unlink', id: 'settings-discord-unlink-btn', text: c.U('settingsUnlink'), icon: 'right-from-bracket', disabled: !a.linked })}</div></div></div>`
   }
 
   // ── privacy & data ──

@@ -81,7 +81,7 @@
       S.conflicts = r.error === 'conflicts' ? r.conflicts : null
       const failed = r.result && r.result.failed
       if (failed && failed.length && !quiet) toast(T('partT'), T('partS', { list: failed.map(k => T('c_' + k) === 'c_' + k ? k : T('c_' + k)).join(', ') }), 'warn', 8000)
-      if (r.error === 'premium') root.JylliPremium && root.JylliPremium.open()
+      if (r.error === 'premium') root.JylliSign.show('themes')
       render(); countdown()
       return !!r.ok
     }
@@ -154,7 +154,7 @@
       'reset-all': () => reset(['all']),
       'reset-force': () => reset(S.resetWhat || ['all'], true),
       reset: b => reset([b.dataset.what]),
-      premium: () => root.JylliPremium && root.JylliPremium.open(),
+      premium: () => root.JylliSign.show('themes'),
       advanced: () => { S.advanced = !S.advanced; lsSet('lk_adv', S.advanced ? '1' : ''); if (S.advanced && S.tab === 'apps' && !S.programs) loadPrograms(); render() },
       tab: b => { S.tab = b.dataset.v; lsSet('lk_tab', S.tab); render(); if (S.tab === 'apps' && !S.programs) loadPrograms() },
       state: b => { S.inactive = b.dataset.v === 'inactive'; render() },

@@ -219,7 +219,6 @@
 .db-guard-ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; color: var(--c-accent); background: var(--j-accent-soft); border: 1px solid var(--c-accent-ring); }
 .db-guard-c { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .db-guard-free { font-size: var(--font-size-sm, 12px); color: var(--j-t3); max-width: 34ch; }
-.db-prem { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--c-accent); background: var(--j-accent-soft); border: 1px solid var(--c-accent-ring); }
 
 /* ───────── shared view bits ───────── */
 .db-wait { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px 12px; font-size: var(--font-size-sm, 12px); color: var(--j-t3); }

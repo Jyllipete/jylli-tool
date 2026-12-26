@@ -64,6 +64,13 @@ function lockScene(name, args, ctx, premium) {
   return undefined
 }
 // The Premium welcome film is already seen in every preview unless asked for: ?wf=first|upgrade|still
+// ?pm=fresh (default: nothing opened yet) | used (some features on and opened, the Premium page seen) | amd (no NVIDIA, no FiveM)
+const PM_ON = { gameWatcherEnabled: true, autoPulseEnabled: true, gameShieldEnabled: true, aom_intensity: 'max', tweak_cstates: 'applied' }
+const premiumRecord = ctx => (ctx.pm === 'used' ? { ...PM_ON, premiumPageSeen: 1, premiumUsed: Object.fromEntries(['pulse', 'latency', 'fivem', 'gameTune', 'powerPlans', 'spaceMap'].map(id => [id, 1])) } : {})
+function premiumStatus(ctx) {
+  const on = ctx.pm === 'used'
+  return { ok: true, premium: ctx.premium, states: require('../../lib/premium/status').build({ settings: on ? PM_ON : {}, files: { autopilot: on ? { mode: 'weekly' } : null }, gpu: ctx.pm === 'amd' ? 'AMD Radeon RX 7800 XT' : 'NVIDIA GeForce RTX 4070 Ti', fivem: ctx.pm !== 'amd' }) }
+}
 const welcomeRecord = ctx => (ctx.wf === 'still' ? { premiumWelcome: { v: 1, startedAt: 1 } } : ctx.wf ? (ctx.wf === 'first' ? { onboardingDone: false } : {}) : { premiumWelcome: { v: 1, completedAt: 1 } })
 
 function respond(name, args, ctx) {
@@ -104,9 +111,10 @@ function respond(name, args, ctx) {
     case 'relaunchAdmin': return { ok: true }
     case 'getMetrics': return metrics(Date.now() / 3000)
     case 'loadSettings': case 'getSettings':
-      return { language: lang, experienceMode: ctx.mode === 'unset' ? undefined : ctx.mode || (ctx.arrival ? undefined : 'advanced'), onboardingDone: !ctx.arrival, ...welcomeRecord(ctx), toursEnabled: !!ctx.tours, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, isPremium: premium,
+      return { language: lang, experienceMode: ctx.mode === 'unset' ? undefined : ctx.mode || (ctx.arrival ? undefined : 'advanced'), onboardingDone: !ctx.arrival, ...welcomeRecord(ctx), ...premiumRecord(ctx), toursEnabled: !!ctx.tours, analyticsConsent: false, avTipDismissed: true, adminRelaunchDismissed: true, isPremium: premium,
                accentColor: ctx.accent || undefined, theme: ctx.theme || undefined, ...tweakKeys() }
     case 'saveSettings': return true
+    case 'premiumStatus': return premiumStatus(ctx)
     case 'authVerify': return { ok: true, reason: 'ok', isPremium: premium }
     case 'getCachedTier': return premium
     case 'authAccount': return { linked: true, discordUserId: '80351110224678912', profile: { name: 'Pete J', avatar: null } }

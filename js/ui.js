@@ -39,7 +39,6 @@
 
   // tone: neutral | ok | warn | danger | info | accent
   ui.badge = (text, tone = 'neutral') => html`<span class="${cls('j-badge', 'j-badge-' + tone)}">${text}</span>`
-  ui.pro = label => html`<span class="j-badge j-badge-pro">${label || 'Pro'}</span>`
   ui.kbd = text => html`<kbd class="j-kbd">${text}</kbd>`
 
   ui.switch = ({ id, checked, onchange, disabled, label } = {}) => raw(root.JylliControls.sw({ as: 'input', id, on: checked, disabled, label, attrs: { onchange } }))
@@ -69,7 +68,7 @@
   ui.stat = ({ label, value, unit, sub, spark, tone, id } = {}) => html`<div class="${cls('j-stat', tone && 'j-stat-' + tone)}" ${raw(attrs({ id }))}><div class="j-stat-label">${label}</div><div class="j-stat-value"><span data-v>${value}</span>${unit ? html`<span class="j-stat-unit">${unit}</span>` : ''}</div>${sub ? html`<div class="j-stat-sub">${sub}</div>` : ''}${spark ? html`<div class="j-stat-spark">${spark}</div>` : ''}</div>`
 
   // tabs: [{ id, label, count, pro, locked }]; onSwitch is the handler source, called with the tab id: "switchTab('page', '{id}')"
-  ui.tabs = (tabs, active, onSwitch) => html`<div class="j-tabs" role="tablist">${tabs.map(t => html`<button class="${cls('j-tab', t.id === active && 'j-tab-active')}" role="tab" aria-selected="${t.id === active}" type="button" onclick="${String(onSwitch).replace(/\{id\}/g, String(t.id).replace(/[^\w-]/g, ''))}">${t.label}${t.count != null ? html`<span class="j-tab-count">${t.count}</span>` : ''}${t.pro ? ui.pro(t.pro === true ? 'Pro' : t.pro) : ''}</button>`)}</div>`
+  ui.tabs = (tabs, active, onSwitch) => html`<div class="j-tabs" role="tablist">${tabs.map(t => html`<button class="${cls('j-tab', t.id === active && 'j-tab-active')}" role="tab" aria-selected="${t.id === active}" type="button" onclick="${String(onSwitch).replace(/\{id\}/g, String(t.id).replace(/[^\w-]/g, ''))}">${t.label}${t.count != null ? html`<span class="j-tab-count">${t.count}</span>` : ''}${t.tag ? raw(t.tag) : ''}</button>`)}</div>`
   ui.segmented = (items, active, onSwitch) => html`<div class="j-seg" role="tablist">${items.map(t => html`<button class="${cls('j-seg-item', t.id === active && 'j-seg-active')}" type="button" onclick="${String(onSwitch).replace(/\{id\}/g, String(t.id).replace(/[^\w-]/g, ''))}">${t.label}</button>`)}</div>`
 
   ui.empty = ({ icon: ic = 'inbox', title, sub, action } = {}) => html`<div class="j-empty">${ic ? html`<div class="j-empty-icon">${icon(ic)}</div>` : ''}<div class="j-empty-title">${title}</div>${sub ? html`<div class="j-empty-sub">${sub}</div>` : ''}${action ? html`<div class="j-empty-action">${action}</div>` : ''}</div>`

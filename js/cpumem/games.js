@@ -20,7 +20,7 @@
     const look = (map, exe) => { for (const [k, v] of Object.entries(map || {})) if (k.toLowerCase() === exe) return v; return undefined }
 
     function premiumPitch() {
-      return `<section class="cm-head" data-tone="idle"><h2 class="cm-title">${esc(T('gmPitchT'))}</h2><p class="cm-lead">${esc(T('gmPitchS'))}</p><ul class="cm-ticks">${[1, 2, 3].map(n => `<li>${JylliIcons.svg('check')}${esc(T('gmPitch' + n))}</li>`).join('')}</ul><div class="cm-actions"><button type="button" class="cm-cta" data-act="premium">${JylliIcons.svg('crown')}${esc(T('gmUnlock'))}</button></div></section>`
+      return `<section class="cm-head" data-tone="idle"><h2 class="cm-title">${root.JylliSign.tag('gameCores', { press: true })} ${esc(T('gmPitchT'))}</h2><p class="cm-lead">${esc(T('gmPitchS'))}</p><ul class="cm-ticks">${[1, 2, 3].map(n => `<li>${JylliIcons.svg('check')}${esc(T('gmPitch' + n))}</li>`).join('')}</ul><div class="cm-actions"><button type="button" class="cm-cta" data-sg-open="gameCores">${root.JylliSign.mark('gameCores', 'j-ic')}${esc(T('gmUnlock'))}</button></div></section>`
     }
 
     /** One dot per logical processor, lit when the plan keeps it. */
@@ -72,7 +72,7 @@
       const typed = (slot.querySelector('[data-add]') || {}).value || ''
       const list = P.gameRows(S.rules, st.prio, st.added)
       const known = [...new Set([...st.running, ...((S.facts && S.facts.games) || [])].map(withExe).filter(x => x && !list.includes(x)))]
-      slot.innerHTML = `<section class="cm-head" data-tone="idle"><h2 class="cm-title">${esc(T('gmTitle'))}</h2><p class="cm-lead">${esc(T('gmLead'))}</p></section>
+      slot.innerHTML = `<section class="cm-head" data-tone="idle"><h2 class="cm-title">${root.JylliSign.tag('gameCores')} ${esc(T('gmTitle'))}</h2><p class="cm-lead">${esc(T('gmLead'))}</p></section>
         <section class="cm-block">
           <form class="cm-add" novalidate><label><span class="cm-sr">${esc(T('exeLabel'))}</span><input type="text" data-add list="cm-games-list" placeholder="game.exe" spellcheck="false" autocomplete="off" value="${esc(typed)}"></label><datalist id="cm-games-list">${known.map(g => `<option value="${esc(g)}"></option>`).join('')}</datalist>
             <button type="submit" class="cm-sec sm">${esc(T('gmAdd'))}</button><button type="button" class="cm-sec sm" data-act="find"${st.finding ? ' disabled' : ''}>${JylliIcons.svg(st.finding ? 'circle-notch' : 'magnifying-glass', st.finding ? { cls: 'j-spin' } : undefined)}${esc(T('findGames'))}</button></form>
@@ -186,14 +186,15 @@
     slot.addEventListener('click', e => {
       const t = e.target.closest('[data-act]'); if (!t || !slot.contains(t)) return
       const row = t.closest('.cm-game')
-      if (t.dataset.act === 'premium') { if (root.JylliPremium) root.JylliPremium.open() }
-      else if (t.dataset.act === 'find') find()
+      if (row) root.JylliSign.markUsed('gameCores')
+      if (t.dataset.act === 'find') find()
       else if (t.dataset.act === 'remove' && row && !st.busy) remove(row.dataset.exe)
       else if (t.dataset.act === 'bnStart') bnStart()
       else if (t.dataset.act === 'bnStop') bnStop()
     })
     slot.addEventListener('change', e => {
       if (st.busy) { paint(); return }                              // put the control back to what Windows has
+      if (e.target.closest('.cm-game')) root.JylliSign.markUsed('gameCores')
       const row = e.target.closest('.cm-game'); if (!row || st.busy) return
       const exe = row.dataset.exe, f = e.target.dataset.f
       const kind = (row.querySelector('[data-f="plan"]') || {}).value || '', remember = !!(row.querySelector('[data-f="remember"]') || {}).checked

@@ -1,0 +1,74 @@
+/* The Premium tag (js/premium/sign.js): the feature's own one-line mark on a plate. Theme tokens only.
+   locked: grey mark, dashed outline, the word Premium. new: accent mark on graphite. used: quiet mark on graphite. */
+
+.sg-mark { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.sg-tag {
+  --sg-graphite: color-mix(in srgb, var(--j-ink) 86%, var(--j-accent));
+  display: inline-flex; align-items: center; gap: 6px; flex: none; vertical-align: middle;
+  font: 600 11px/1 var(--font, inherit); letter-spacing: .01em; text-transform: none; white-space: nowrap; color: var(--j-t2);
+}
+.sg-plate {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; flex: none;
+  background: var(--sg-graphite);
+  border: 1px solid color-mix(in srgb, var(--j-white) 14%, var(--sg-graphite));
+  color: color-mix(in srgb, var(--j-white) 74%, var(--j-ink));
+}
+.sg-tag[data-sg="new"] .sg-plate {
+  color: color-mix(in srgb, var(--j-accent) 72%, var(--j-white));
+  border-color: color-mix(in srgb, var(--j-accent) 70%, var(--sg-graphite));
+}
+.sg-tag[data-sg="locked"] { color: var(--j-t3); }
+.sg-tag[data-sg="locked"] .sg-plate { background: transparent; border: 1px dashed var(--j-line-strong); color: var(--j-t3); }
+
+/* a locked tag that opens the Premium page */
+button.sg-tag { appearance: none; border: 0; background: none; padding: 2px; margin: -2px; border-radius: 8px; cursor: pointer; }
+button.sg-tag:hover, button.sg-tag:hover .sg-plate { color: var(--j-t1); }
+button.sg-tag:hover .sg-plate { border-color: var(--j-t2); }
+button.sg-tag:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 1px; }
+
+.sg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* sizes: tabs and rows use the default, headings the large one */
+.sg-lg .sg-plate { width: 30px; height: 30px; border-radius: 9px; }
+.sg-lg .sg-mark { width: 20px; height: 20px; stroke-width: 1.7; }
+.sg-head { display: inline-flex; align-items: center; gap: 10px; font: 600 var(--fs-4, 14px)/1.2 var(--font); color: var(--j-t1); }
+.sg-head-row { margin: 2px 0 8px; }
+.sg-line { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: var(--fs-2, 12px); color: var(--j-t2); }
+.sg-line b { color: var(--j-t1); font-weight: 600; margin-right: 4px; }
+.jh-sig { margin-bottom: 6px; }
+.fv-eyebrow .sg-tag, .sd-eyebrow .sg-tag { margin-right: 4px; }
+.sg-head-row[hidden] { display: none; }
+h2 > .sg-tag, h3 > .sg-tag { margin-right: 6px; }
+.j-tab .sg-tag, .cmd-item-name .sg-tag { margin-left: 7px; }
+.lg-fly-sig { display: inline-flex; margin-left: auto; padding-left: 8px; }
+.cmd-item-name .sg-plate { width: 16px; height: 16px; border-radius: 5px; }
+.cmd-item-name .sg-mark { width: 11px; height: 11px; stroke-width: 2.1; }
+.j-tab .sg-plate { width: 18px; height: 18px; border-radius: 5px; }
+.j-tab .sg-mark { width: 12px; height: 12px; stroke-width: 2; }
+.j-seg-item .sg-tag { margin-left: 2px; }
+.j-seg-item .sg-plate { width: 16px; height: 16px; border-radius: 5px; }
+.j-seg-item .sg-mark { width: 11px; height: 11px; stroke-width: 2.1; }
+.j-seg-item .sg-word { display: none; }
+.j-btn .sg-plate, .nt-sec .sg-plate { width: 18px; height: 18px; border-radius: 5px; }
+.j-btn .sg-mark, .nt-sec .sg-mark { width: 12px; height: 12px; }
+
+/* the sidebar item, and its lit dot until the owner has opened the page */
+.j-nav-item > .sg-mark { width: 20px; height: 20px; stroke-width: 1.6; }
+.sg-mark.j-ic { fill: none; }
+.j-nav-item[data-sg-dot], .lg-app[data-sg-dot] { position: relative; }
+.j-nav-item[data-sg-dot]::after, .lg-app[data-sg-dot]::after { content: ''; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--j-accent); }
+
+/* where "open" landed */
+.sg-here { outline: 2px solid var(--j-accent); outline-offset: 4px; border-radius: 8px; animation: sg-here 2.6s ease-out 1 both; }
+@keyframes sg-here { 0%, 70% { outline-color: var(--j-accent); } 100% { outline-color: transparent; } }
+
+/* the marks write themselves once (Premium page, after the welcome film) */
+.sg-draw .sg-mark path { stroke-dasharray: 1; animation: sg-draw 1.1s cubic-bezier(.5, .05, .25, 1) both; animation-delay: var(--sg-delay, 0ms); }
+@keyframes sg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+:root[data-motion="reduced"] .sg-draw .sg-mark path, :root[data-motion="reduced"] .sg-here,
+html.motion-reduced .sg-draw .sg-mark path, html.motion-reduced .sg-here,
+body.motion-reduced .sg-draw .sg-mark path, body.motion-reduced .sg-here,
+body.game-live .sg-draw .sg-mark path, body.game-live .sg-here { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sg-draw .sg-mark path, .sg-here { animation: none; } }

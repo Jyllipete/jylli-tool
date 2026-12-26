@@ -36,12 +36,14 @@
       for (const w of hits) { const text = ctx.has(w.key) ? T(w.key) : ui(w.key); notes.push(w.vars.n ? text.replace('{n}', w.vars.n) : text) }
       return notes.map(n => `<span class="cm-note">${JylliIcons.svg('circle-exclamation')}${esc(n)}</span>`).join('')
     }
+    const sigOf = it => root.JylliPremiumCatalog.ofSwitch('cpumem', it.id)
     function chipsOf(it) {
       const c = []
       if (it.rec) c.push(`<span class="cm-tag rec">${esc(T('tagRec'))}</span>`)
-      if (it.premium) c.push(`<span class="cm-tag">${esc(T('tagPremium'))}</span>`)
       if (it.reboot) c.push(`<span class="cm-tag">${esc(T('tagRestart'))}</span>`)
       if (it.tier >= 2) c.push(`<span class="cm-tag risk">${esc(T('tagCaution'))}</span>`)
+      // the Premium mark comes after Caution, so it never reads as a recommendation
+      if (it.premium) c.push(root.JylliSign.tag(sigOf(it), { word: true, press: !!it.locked }))
       return c.join('')
     }
 
@@ -49,11 +51,11 @@
       const id = it.id, look = it.status === 'restart' ? { glyph: 'arrows-rotate', tone: 'accent' } : it.lane === 'repair' && it.status === 'off' ? { glyph: 'triangle-exclamation', tone: 'warn' } : P.statusLook(it.status), on = P.isOn(it), busy = S.runIds.has(id), open = S.open.has(id)
       const flip = (label, cls) => `<button type="button" class="cm-sec sm${cls || ''}" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(label)}</button>`
       let ctl = ''
-      if (it.locked) ctl = `<button type="button" class="cm-sec sm" data-act="premium">${esc(T('unlock'))}</button>`
+      if (it.locked) ctl = `<button type="button" class="cm-sec sm" data-sg-open="${sigOf(it)}">${esc(T('unlock'))}</button>`
       else if (it.retired) ctl = it.remembered === 'applied' ? flip(T('restore')) : ''
       else if (it.lane === 'repair' && it.status === 'native') ctl = ''                  // nothing was limited, so there is nothing to flip
       else if (it.status === 'drifted') ctl = flip(T('putBack'), ' warn')
-      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id } })
+      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id, ...(it.premium ? { 'data-sig': sigOf(it) } : {}) } })
       return `<article class="cm-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-row"' : ''}${open ? ' data-open="1"' : ''}>
         <div class="cm-main"><button type="button" class="cm-row-h" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="cmd-${esc(id)}"><span class="cm-glyph" data-tone="${look.tone}">${JylliIcons.svg(look.glyph)}</span><span class="cm-txt"><span class="cm-name">${esc(nameOf(id))}<span class="cm-tags">${chipsOf(it)}</span></span><span class="cm-desc">${esc(descOf(id))}</span>${notesOf(it)}</span></button><span class="cm-state" data-tone="${look.tone}">${esc(statusText(it))}</span><div class="cm-ctl">${ctl}</div></div>
         <div class="cm-details" id="cmd-${esc(id)}"${open ? '' : ' hidden'}></div></article>`
@@ -101,7 +103,6 @@
         row.querySelector('.cm-details').hidden = !open
         if (open) details(row, id)
       } else if (t.dataset.act === 'flip') ctx.flip(id)
-      else if (t.dataset.act === 'premium') { if (root.JylliPremium) root.JylliPremium.open() }
       else if (t.dataset.act === 'lane') { const l = t.dataset.lane; lsSet('sec_col_cm_' + l, laneCollapsed(l) ? '0' : '1'); paintLanes() }
       else if (t.dataset.act === 'clear') { S.q = ''; S.chip = 'all'; qIn.value = ''; paintChips(); paintLanes(); qIn.focus() }
     })

@@ -306,7 +306,10 @@
   }
 
   const locked = f => !!f.premium && !premiumOn()
-  const badges = f => `<span class="ao-badge" data-k="ev-${f.evidence}">${esc(g('ev_' + f.evidence))}</span>${riskLabel(f)}${locked(f) ? ` <span class="ao-badge" data-k="medium">${JylliIcons.svg('lock')} ${esc(g('premium'))}</span>` : ''}`
+  // the Premium feature a finding belongs to, and the way to it from this overlay
+  const premiumId = f => (f.premium ? root.JylliPremiumCatalog.ofSwitch('auto', f.id) : null)
+  const toPremium = id => { close(); root.JylliSign.show(id) }
+  const badges = f => `<span class="ao-badge" data-k="ev-${f.evidence}">${esc(g('ev_' + f.evidence))}</span>${riskLabel(f)}${premiumId(f) ? ` ${root.JylliSign.tag(premiumId(f), { word: true, press: true })}` : ''}`
 
   /** The game settings the run would change, old and new value, before anything is written. */
   function gameDiff(f) {
@@ -336,8 +339,8 @@
     if (!t || !t.ok) return ''
     if (!t.choice) {
       if (!offer) return ''
-      return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g('tuTitle'))}</div><p class="ao-item-s">${esc(g('tuLead'))}</p>
-        <div class="ao-tuner-a">${t.premium ? `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="on">${esc(g('tuOn'))}</button><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="off">${esc(g('tuNo'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="buy">${esc(g('maxBuyBtn'))}</button>`}</div></aside>`
+      return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${root.JylliSign.tag('liveTuner', { press: true })} ${esc(g('tuTitle'))}</div><p class="ao-item-s">${esc(g('tuLead'))}</p>
+        <div class="ao-tuner-a">${t.premium ? `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="on" ${root.JylliSign.attrs('liveTuner')}>${esc(g('tuOn'))}</button><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="off">${esc(g('tuNo'))}</button>` : `<button type="button" class="j-btn j-btn-primary j-btn-sm" data-tuner="buy">${esc(g('maxBuyBtn'))}</button>`}</div></aside>`
     }
     if (!t.premium) return ''
     // what it is doing right now, and what stops it: Auto-Pulse would pause it for the whole session without a word
@@ -348,7 +351,7 @@
     const gain = l => l.capped && l.latPct != null ? g('tvGainCapped', { lat: l.latPct, low: l.lowPct }) : g('tvGain', { avg: l.avgPct, low: l.lowPct }) + (l.latPct >= 1 ? ', ' + g('tvGainDelay', { lat: l.latPct }) : '')
     const row = l => `<div class="ao-chg"><span class="k">${esc(g('lv_' + l.lever))}</span><span class="v ${l.verdict === 'keep' ? 'to' : 'from'}">${esc(l.verdict ? g('tv_' + l.verdict) : g('tvTesting', { n: l.pairs }))}</span>${l.verdict === 'keep' ? `<span class="v">${esc(gain(l))}</span>` : ''}</div>`
     const games = (t.games || []).filter(x => x.levers.length)
-    return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${JylliIcons.svg('gauge-high')} ${esc(g(t.choice === 'on' ? 'tuIsOn' : 'tuIsOff'))}</div>
+    return `<aside class="ao-tuner" id="ao-tuner"><div class="ao-tuner-t">${root.JylliSign.tag('liveTuner')} ${esc(g(t.choice === 'on' ? 'tuIsOn' : 'tuIsOff'))}</div>
       ${t.choice === 'on' && !t.framesAvailable ? `<p class="ao-item-s">${esc(g('tuNoFrames'))}</p>` : ''}
       ${blocker}${doing ? `<p class="ao-item-s" role="status">${esc(doing)}</p>` : ''}
       ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${JylliArt.mini({ id: x.id, name: x.name })}${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
@@ -358,7 +361,7 @@
   function wireTuner(r, offer) {
     r.querySelectorAll('[data-tuner]').forEach(b => { b.onclick = async () => {
       const act = b.dataset.tuner
-      if (act === 'buy') { try { root.JylliPremium.open() } catch {} return }
+      if (act === 'buy') { toPremium('liveTuner'); return }
       b.disabled = true
       if (act === 'autopulse') {
         const done = await root.api.gameautoSet({ autoPulse: false }).catch(() => null)
@@ -434,7 +437,7 @@
   function wireCards(r) {
     r.querySelectorAll('[data-link]').forEach(b => { b.onclick = () => root.api.openExternal(b.dataset.link) })
     r.querySelectorAll('[data-hvci]').forEach(b => { b.onclick = () => hvciOptIn(b) })
-    r.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { try { root.JylliPremium.open() } catch {} } })
+    r.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => toPremium('maxMode') })
   }
 
   /** Redraw in place, keeping the scroll position and the focused control. */
@@ -475,7 +478,7 @@
       ...(withSelection ? { ...selection(A.findings, A.on), modules: A.modsOff, startupItems: A.startupOn ? [...A.startupOn] : undefined } : {}) }
   }
   async function setIntensity(mode) {
-    if (mode === 'max' && !premiumOn()) { root.toast(g('maxLockedT'), g('maxLockedM'), 'warn', 8000, { action: { label: root.tUI('premiumLockCta'), run: () => root.JylliPremium && root.JylliPremium.open() } }); return }
+    if (mode === 'max' && !premiumOn()) { root.toast(g('maxLockedT'), g('maxLockedM'), 'warn', 8000, { action: { label: root.tUI('premiumLockCta'), run: () => toPremium('maxMode') } }); return }
     if (A.intensity === mode) return
     A.intensity = mode; A.expertOk.clear()
     const s = root.settings; if (s) { s.aom_intensity = mode; try { root.api.saveSettings(s) } catch {} }
@@ -487,7 +490,7 @@
   const riskLabel = f => (f.risk >= 2 ? `<span class="ao-badge" data-k="risk${f.risk}">${esc(g('risk_' + f.risk))}</span>` : '')
   const riskBlock = f => { const id = f.riskOf || (f.steps && f.steps[0] && f.steps[0].id); const h = id && root.tRisk ? root.tRisk(id) : ''; return h ? `<div class="ao-risk">${h}</div>` : '' }
   function modeSwitchHtml() {
-    const b = (id, k, locked) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.intensity === id}" data-intensity="${id}"><b>${esc(g(k))}${locked ? ' ' + JylliIcons.svg('lock') + '' : ''}</b><span>${esc(g(k + 'S'))}</span></button>`
+    const b = (id, k, locked) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.intensity === id}" data-intensity="${id}"${id === 'max' ? ' ' + root.JylliSign.attrs('maxMode') : ''}><b>${esc(g(k))}${id === 'max' ? ' ' + root.JylliSign.tag('maxMode', { word: locked }) : ''}</b><span>${esc(g(k + 'S'))}</span></button>`
     return `<div class="ao-tiles ao-modes" role="radiogroup" aria-label="${esc(g('modeLabel'))}">${b('safe', 'modeSafe', false)}${b('max', 'modeMax', !premiumOn())}</div>`
   }
   function expertHtml() {
@@ -545,7 +548,7 @@
     const redraw = async () => { await refreshPlan(); rerender() }
     r.querySelectorAll('[data-intensity]').forEach(b => { b.onclick = () => setIntensity(b.dataset.intensity) })
     const mg = r.querySelector('#ao-max-go'); if (mg) mg.onclick = () => setIntensity('max')
-    const mb = r.querySelector('#ao-max-buy'); if (mb) mb.onclick = () => { try { root.JylliPremium.open() } catch {} }
+    const mb = r.querySelector('#ao-max-buy'); if (mb) mb.onclick = () => toPremium('maxMode')
     r.querySelectorAll('.ao-tile[data-use]').forEach(b => { b.onclick = () => {
       if (A.useCase === b.dataset.use) return
       A.useCase = b.dataset.use; A.expertOk.clear()   // a typed confirmation belongs to the plan it was given for

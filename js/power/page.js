@@ -218,17 +218,18 @@
       const id = it.id, look = P.statusLook(it.status), on = P.isOn(it), busy = S.runIds.has(id), open = S.open.has(id)
       const chips = []
       if (it.rec) chips.push(`<span class="nt-chip-s rec">${JylliIcons.svg('thumbs-up')}${esc(T('tagRec'))}</span>`)
-      if (it.premium) chips.push(`<span class="nt-chip-s">${JylliIcons.svg('crown')}${esc(T('tagPremium'))}</span>`)
       if (it.reboot) chips.push(`<span class="nt-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>`)
       if (it.tier >= 2) chips.push(`<span class="nt-chip-s risk2">${JylliIcons.svg('circle-exclamation')}${esc(T('tagCaution'))}</span>`)
+      const sig = it.premium ? root.JylliPremiumCatalog.ofSwitch('power', it.id) : null
+      if (sig) chips.push(root.JylliSign.tag(sig, { word: true, press: !!it.locked }))
       const notes = []
       if (it.caution) notes.push(ui('applic_' + it.caution))
       for (const w of it.warn || []) if (w.when === 'laptop' && S.facts && S.facts.laptop) notes.push(ui(w.key))
       let ctl
-      if (it.locked) ctl = `<button type="button" class="nt-sec sm" data-act="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
+      if (it.locked) ctl = `<button type="button" class="nt-sec sm" data-sg-open="${sig}">${esc(T('unlock'))}</button>`
       else if (it.retired) ctl = it.remembered === 'applied' ? `<button type="button" class="nt-sec sm" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('restore'))}</button>` : ''
       else if (it.status === 'drifted') ctl = `<button type="button" class="nt-sec sm warn" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('putBack'))}</button>`
-      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id } })
+      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id, ...(sig ? { 'data-sig': sig } : {}) } })
       return `<article class="nt-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-row"' : ''}${open ? ' data-open' : ''}>
         <div class="nt-main"><button type="button" class="nt-head" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="ntd-${esc(id)}"><span class="nt-glyph" data-tone="${look.tone}">${JylliIcons.svg(look.glyph)}</span><span class="nt-txt"><span class="nt-name">${esc(nameOf(id))}</span><span class="nt-desc">${esc(descOf(id))}</span>${notes.length ? `<span class="nt-note">${JylliIcons.svg('triangle-exclamation')}${esc(notes[0])}</span>` : ''}</span></button>
         <span class="nt-chips">${chips.join('')}</span><span class="nt-state" data-tone="${look.tone}">${esc(statusText(it))}</span><div class="nt-ctl">${ctl}</div></div>
@@ -282,7 +283,6 @@
       switch (t.dataset.act) {
         case 'open': toggleOpen(id); break
         case 'flip': flip(id); break
-        case 'premium': if (root.JylliPremium) root.JylliPremium.open(); break
         case 'lane': { const l = t.dataset.lane; lsSet('sec_col_pw_' + l, laneCollapsed(l) ? '0' : '1'); paintLanes(); break }
         case 'clear': S.q = ''; S.chip = 'all'; qIn.value = ''; paintChips(); paintLanes(); break
         case 'rescan': rescan(); break
@@ -343,7 +343,7 @@
     }
     async function flip(id) {
       const it = item(id); if (!it || S.phase !== 'ready') return
-      if (it.locked) { if (root.JylliPremium) root.JylliPremium.open(); return }
+      if (it.locked) { root.JylliSign.show('powerPlans'); return }
       const action = P.flipAction(it)
       if (it.status === 'drifted' || action === 'apply') {
         if (!(await gate([id]))) { paintTune(); return }
@@ -375,7 +375,7 @@
       if (S.disposed) return res
       if (!res || !res.ok) {
         if (res && res.aborted) ctx.toast(T('rpFailT'), res.guidance || T('rpFailS'), 'err', 9000)
-        else if (res && res.error === 'premium_required') { ctx.toast(T('premiumT'), T('premiumS'), 'info'); if (root.JylliPremium) root.JylliPremium.open() }
+        else if (res && res.error === 'premium_required') { ctx.toast(T('premiumT'), T('premiumS'), 'info'); root.JylliSign.show('powerPlans') }
         else ctx.toast(T('runFailT'), (res && res.error) || T('runFailS'), 'err')
         paintAll(); return res
       }

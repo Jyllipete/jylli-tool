@@ -151,6 +151,10 @@
       T('lk-stage', ['Your desktop, as a model', 'Point at a theme and it shows here first. Nothing in Windows changes until you press the button.'], ['Työpöytäsi pienoismallina', 'Osoita teemaa, niin se näkyy ensin tässä. Windowsissa mikään ei muutu ennen kuin painat painiketta.']),
       T('lk-acts', ['Try, then decide', 'Every change is shown for 15 seconds. Keep it, or it goes back by itself. "Put everything back" returns your own settings.'], ['Kokeile ja päätä', 'Jokainen muutos näkyy 15 sekuntia. Säilytä se, tai se palautuu itsestään. "Palauta kaikki" tuo omat asetuksesi takaisin.']),
     ] },
+    premium: { v: 1, stops: [
+      T('pm-head', ['Everything Premium opens', 'Each feature has its own mark. You will see the same mark on the switch, button or tab where the feature lives.'], ['Kaikki, mitä Premium avaa', 'Jokaisella ominaisuudella on oma merkkinsä. Näet saman merkin kytkimessä, painikkeessa tai välilehdellä, jossa ominaisuus on.']),
+      T('pm-first', ['Lit means new to you', 'A lit mark is something you have not opened yet. After that it stays, only quieter.'], ['Valaistu tarkoittaa uutta', 'Valaistu merkki on jotain, mitä et ole vielä avannut. Sen jälkeen se jää, mutta hillitympänä.']),
+    ] },
     prolock: { v: 2, stops: [
       T('prolock-card', ['This page is part of Premium', 'The rest of the app is fully yours. Premium adds this page and the advanced controls behind it, and one purchase covers all of them.'], ['Tämä sivu kuuluu Premiumiin', 'Muu sovellus on täysin käytössäsi. Premium lisää tämän sivun ja sen taakse jäävät edistyneet säätimet, ja yksi ostos kattaa ne kaikki.']),
       T('prolock-cta', ['When you are ready', 'This opens the store in your browser. Nothing is purchased here.'], ['Kun olet valmis', 'Tämä avaa kaupan selaimessa. Mitään ei osteta täällä.']),

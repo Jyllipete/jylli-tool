@@ -33,7 +33,7 @@
     const { T, esc, S } = ctx
     const m = S.model
     if (!m || !m.ok || m.isVM) { slot.innerHTML = m && m.isVM ? `<div class="bs-block"><p class="nt-empty">${esc(T('l_vm'))}</p></div>` : ''; return }
-    if (!m.premium) { slot.innerHTML = `<div class="bs-block bs-pro"><div><h3 class="bs-h">${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-act="premium">${JylliIcons.svg('gem')}${esc(T('proGo'))}</button></div>`; return }
+    if (!m.premium) { slot.innerHTML = `<div class="bs-block bs-pro" data-sg-home><div><h3 class="bs-h">${root.JylliSign.tag('memCheck', { press: true })} ${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-sg-open="memCheck">${root.JylliSign.mark('memCheck', 'j-ic')}${esc(T('proGo'))}</button></div>`; return }
     const s = st(ctx)
     const size = k => (s.plan && s.plan.sizes[k]) || 0
     const noRoom = s.plan && !size(s.size)

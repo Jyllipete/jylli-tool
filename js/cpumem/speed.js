@@ -96,15 +96,15 @@
 
     function paintChecks() {
       const box = q('[data-checks]')
-      const head = `<div class="cm-sh"><h3 class="cm-h">${esc(T('checksTitle'))}</h3><span class="cm-muted">${esc(T('checksSub'))}</span></div>`
-      if (!S.premium) { box.innerHTML = `${head}<div class="cm-line"><span class="cm-line-t"><b>${esc(T('checksLockedT'))}</b><span>${esc(T('checksLockedS'))}</span></span><button type="button" class="cm-sec sm" data-act="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button></div>`; return }
+      const head = `<div class="cm-sh"><h3 class="cm-h">${root.JylliSign.tag('memCheck', { press: true })} ${esc(T('checksTitle'))}</h3><span class="cm-muted">${esc(T('checksSub'))}</span></div>`
+      if (!S.premium) { box.innerHTML = `${head}<div class="cm-line"><span class="cm-line-t"><b>${esc(T('checksLockedT'))}</b><span>${esc(T('checksLockedS'))}</span></span><button type="button" class="cm-sec sm" data-sg-open="memCheck">${esc(T('unlock'))}</button></div>`; return }
       const busy = text => `<p class="cm-muted">${JylliIcons.svg('circle-notch', { cls: 'j-spin' })} ${esc(text)}</p>`
       const r = st.ram, tm = st.timings
       const ram = st.ramBusy ? busy(T('ramRunning')) : r ? `<p class="cm-note" data-tone="${r.ok && r.passed ? 'ok' : 'bad'}">${esc(!r.ok ? T('ramFail') : r.passed ? Tn('ramPass', r.passes || 0) : Tn('ramErrors', r.errors || 0))}</p>` : ''
       const tim = st.timingsBusy ? busy(T('timingsRunning')) : tm ? (tm.ok ? `<dl class="cm-facts">${[['CL', tm.cl], ['tRCD', tm.trcd], ['tRP', tm.trp], ['tRAS', tm.tras], ['CR', tm.cr]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : `<p class="cm-note" data-tone="warn">${esc(T(tm.error === 'not_found' ? 'timingsMissing' : 'timingsFail'))}</p>`) : ''
       box.innerHTML = `${head}
-        <div class="cm-line"><span class="cm-line-t"><b>${esc(T('ramTitle'))}</b><span>${esc(T('ramSub'))}</span></span><button type="button" class="cm-sec sm" data-act="ram"${st.ramBusy || st.run ? ' disabled' : ''}>${esc(T('ramRun'))}</button></div>${ram}
-        <div class="cm-line"><span class="cm-line-t"><b>${esc(T('timingsTitle'))}</b><span>${esc(T('timingsSub'))}</span></span><button type="button" class="cm-sec sm" data-act="timings"${st.timingsBusy ? ' disabled' : ''}>${esc(T('timingsRead'))}</button></div>${tim}`
+        <div class="cm-line"><span class="cm-line-t"><b>${esc(T('ramTitle'))}</b><span>${esc(T('ramSub'))}</span></span><button type="button" class="cm-sec sm" data-act="ram" ${root.JylliSign.attrs('memCheck')}${st.ramBusy || st.run ? ' disabled' : ''}>${esc(T('ramRun'))}</button></div>${ram}
+        <div class="cm-line"><span class="cm-line-t"><b>${esc(T('timingsTitle'))}</b><span>${esc(T('timingsSub'))}</span></span><button type="button" class="cm-sec sm" data-act="timings" ${root.JylliSign.attrs('memCheck')}${st.timingsBusy ? ' disabled' : ''}>${esc(T('timingsRead'))}</button></div>${tim}`
     }
 
     function paint() { if (disposed) return; paintHead(); paintResult(); paintCores(); paintRuns(); paintChecks() }
@@ -142,7 +142,6 @@
       switch (t.dataset.act) {
         case 'start': start(); break
         case 'cancel': try { await ctx.api.cpumem2SpeedCancel() } catch (x) { /* already over */ } break
-        case 'premium': if (root.JylliPremium) root.JylliPremium.open(); break
         case 'clearRuns': {
           if (!st.confirmClear) { st.confirmClear = true; paintRuns(); q('[data-act="clearRuns"]').focus(); break }
           st.confirmClear = false

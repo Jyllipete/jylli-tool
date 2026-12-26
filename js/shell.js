@@ -7,10 +7,10 @@
   const R = root.JylliRoutes
 
   // LANG ui keys. Labels are looked up at render time so a language switch only needs a re-render.
-  const SECTION_KEYS = { home: 'navHome', optimize: 'navOptimize', gaming: 'navGaming', clean: 'navClean', system: 'navSystem', settings: 'navSettings', personalize: 'navPersonalize' }
-  const SECTION_SUB_KEYS = { home: 'navHomeSub', optimize: 'navOptimizeSub', gaming: 'navGamingSub', clean: 'navCleanSub', system: 'navSystemSub', settings: 'navSettingsSub', personalize: 'navPersonalizeSub' }
+  const SECTION_KEYS = { home: 'navHome', optimize: 'navOptimize', gaming: 'navGaming', clean: 'navClean', system: 'navSystem', settings: 'navSettings', personalize: 'navPersonalize', premium: 'navPremium' }
+  const SECTION_SUB_KEYS = { home: 'navHomeSub', optimize: 'navOptimizeSub', gaming: 'navGamingSub', clean: 'navCleanSub', system: 'navSystemSub', settings: 'navSettingsSub', personalize: 'navPersonalizeSub', premium: 'navPremiumSub' }
   const TAB_KEYS = {
-    personalize: 'navPersonalize', windows: 'tabWindows', cpumem: 'tabCPUMem', gpu: 'tabGPU', power: 'tabPower', network: 'tabNetwork', fixes: 'tabFixes',
+    personalize: 'navPersonalize', premium: 'navPremium', windows: 'tabWindows', cpumem: 'tabCPUMem', gpu: 'tabGPU', power: 'tabPower', network: 'tabNetwork', fixes: 'tabFixes',
     pulse: 'tabPulse', games: 'tabGames', apps: 'tabApps', fivem: 'tabFiveM', latency: 'tabLatency', replay: 'tabReplay',
     cleanup: 'tabCleanup', debloat: 'tabDebloater', startup: 'tabStartup',
     diagnostics: 'tabDiagnostics', processes: 'tabProcesses', devices: 'tabDevices', bios: 'tabBios', scheduler: 'tabScheduler', restore: 'tabRestore', history: 'tabHistory',
@@ -41,6 +41,7 @@
     scheduler: c => buildScheduler(c),
     restore: c => buildRestorePoints(c),
     history: c => buildChangelog(c),
+    premium: c => JylliPremiumPage.mount(c),   // js/premium: everything Premium opens, with its state and a way there
     personalize: c => JylliLookPage.mount(c),   // js/look: presets, desktop model, 15 second trial; free basics, Premium depth
     settings: c => buildSettings(c),
   }
@@ -50,11 +51,11 @@
 
   function navItem(s) {
     const e = R.entry(s.id, (root._activeTab || {})[s.id])
-    return html`<button class="j-nav-item" type="button" data-section="${s.id}" data-page="${e.page}" title="${sectionLabel(s.id)}" onclick="Shell.go('${s.id}')">${raw(root.JylliIcons.svg(s.icon))}<span>${sectionLabel(s.id)}</span>${s.id === 'system' ? html`<span class="j-nav-dot" id="badge-restore" style="display:none" aria-hidden="true"></span><span class="j-nav-count" id="badge-preflight" style="display:none">!</span><span class="j-nav-count" id="badge-boost" style="display:none">LIVE</span>` : ''}</button>`
+    return html`<button class="j-nav-item" type="button" data-section="${s.id}" data-page="${e.page}" title="${sectionLabel(s.id)}" onclick="Shell.go('${s.id}')">${raw(root.JylliSign.navIcon(s.icon))}<span>${sectionLabel(s.id)}</span>${s.id === 'system' ? html`<span class="j-nav-dot" id="badge-restore" style="display:none" aria-hidden="true"></span><span class="j-nav-count" id="badge-preflight" style="display:none">!</span><span class="j-nav-count" id="badge-boost" style="display:none">LIVE</span>` : ''}</button>`
   }
 
   const simpleLabel = x => tG(x.key[0], x.key[1])
-  const simpleNavItem = x => html`<button class="j-nav-item" type="button" data-section="${x.id}" data-page="${x.page}" title="${simpleLabel(x)}" onclick="showPage('${x.page}')">${raw(root.JylliIcons.svg(x.icon))}<span>${simpleLabel(x)}</span></button>`
+  const simpleNavItem = x => html`<button class="j-nav-item" type="button" data-section="${x.id}" data-page="${x.page}" title="${simpleLabel(x)}" onclick="showPage('${x.page}')">${raw(root.JylliSign.navIcon(x.icon))}<span>${simpleLabel(x)}</span></button>`
   const modeSwitch = simple => html`<div class="md-switch" role="group" aria-label="${tG('simple', 'modeSwitch')}">${['simple', 'advanced'].map(m => html`<button type="button" data-mode="${m}" aria-pressed="${String((m === 'simple') === simple)}" onclick="settingsSetMode('${m}')">${tG('simple', m === 'simple' ? 'modeSimple' : 'modeAdvanced')}</button>`)}</div>`
 
   // Built once per language and mode; afterwards only the active item changes, so badge state set elsewhere survives page changes.
@@ -87,7 +88,10 @@
     if (!head) return
     const s = R.section(route.section)
     const single = !s || s.tabs.length === 1   // Simple mode's own "Speed up" has no section of tabs
-    const tabs = single ? '' : root.ui.tabs(visibleTabs(s, route.tab).map(t => ({ id: t.id, label: tabLabel(t.id), pro: t.premium && !settings.isPremium && tG('premium', 'badge') })), route.tab, "Shell.tab('{id}')")
+    // opening a page that is Premium as a whole counts as having opened the feature
+    const whole = id => root.JylliPremiumCatalog.ofTab(id)
+    if (route.premium && whole(route.tab)) root.JylliSign.markUsed(whole(route.tab))
+    const tabs = single ? '' : root.ui.tabs(visibleTabs(s, route.tab).map(t => ({ id: t.id, label: tabLabel(t.id), tag: t.premium && root.JylliSign.tag(whole(t.id)) })), route.tab, "Shell.tab('{id}')")
     const rp = route.section === 'home' ? root.ui.button({ label: tUI('createRp'), icon: 'shield-halved', variant: 'secondary', size: 'sm', id: 'create-rp-btn', onclick: 'quickCreateRP()' }) : ''
     const help = root.ui.button({ label: tG('tour', 'help'), icon: 'circle-question', variant: 'ghost', size: 'sm', id: 'tour-help-btn', title: tG('tour', 'help') + ' (F1)', onclick: 'JylliTour.replay()' })
     const actions = root.ui.html`${rp}${help}`
@@ -121,6 +125,7 @@
     renderHead(route)
     if (root.JylliRestoreUI) root.JylliRestoreUI.paint()
     announce('jylli-route')
+    if (root.JylliSign) root.JylliSign.paintDot()   // after the dock has been rebuilt for this route
   }
   // the Liquid Glass shell follows the route and the game state (js/glass/)
   const announce = type => { if (root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new root.CustomEvent(type)) }

@@ -6,8 +6,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = V
   if (typeof document === 'undefined') return
 
-  const act = (ctx, name, r, cls, icon, label, aria, extra) =>
-    `<button type="button" class="${cls}" data-act="${name}" data-id="${ctx.esc(r.id)}" aria-label="${ctx.esc(aria)}"${extra || ''}>${icon ? `${JylliIcons.svg(icon)}` : ''}${label ? `<span>${ctx.esc(label)}</span>` : ''}</button>`
+  const act = (ctx, name, r, cls, icon, label, aria, extra, lead) =>
+    `<button type="button" class="${cls}" data-act="${name}" data-id="${ctx.esc(r.id)}" aria-label="${ctx.esc(aria)}"${extra || ''}>${lead || (icon ? JylliIcons.svg(icon) : '')}${label ? `<span>${ctx.esc(label)}</span>` : ''}</button>`
 
   /** Freeze / Resume / End for one row. A protected row offers none of them and says so. */
   V.actions = function (ctx, r, compact) {
@@ -22,7 +22,8 @@
     let h = ''
     if (r.frozen !== 'other') {
       const locked = !(S.snap && S.snap.premium)
-      h += act(ctx, locked ? 'premium' : 'freeze', r, 'nt-sec sm', busy ? 'circle-notch spin' : locked ? 'crown' : 'snowflake', T('freeze'), T(locked ? 'freezeLockedA' : 'freezeA', { name }), dis)
+      // Premium: the button carries the mark as its icon; a locked one also says Premium beside it
+      h += act(ctx, locked ? 'premium' : 'freeze', r, 'nt-sec sm', busy ? 'circle-notch spin' : 'snowflake', T('freeze'), T(locked ? 'freezeLockedA' : 'freezeA', { name }), dis + (locked ? ' data-sg-open="freeze"' : ' ' + root.JylliSign.attrs('freeze')), busy ? '' : root.JylliSign.mark('freeze', 'j-ic')) + (locked ? root.JylliSign.tag('freeze', { word: true }) : '')
     }
     if (!compact) h += act(ctx, 'kill', r, 'nt-sec sm warn', 'xmark', T('end'), T('endA', { name }), dis)
     return h

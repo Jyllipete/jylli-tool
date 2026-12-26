@@ -26,7 +26,9 @@
     const facts = opts.facts || []
     const caps = C.captionsFor({ signature: opts.signature })
     const thanks = opts.name ? T('thanksName', { name: opts.name }) : T('thanks')
-    const words = c => (c.key === 'thanks' ? thanks : T(c.key))
+    // the number of features is counted from the one catalog, never written into the copy
+    const count = { n: root.JylliPremiumCatalog ? root.JylliPremiumCatalog.FEATURES.length : 0 }
+    const words = c => (c.key === 'thanks' ? thanks : T(c.key, count))
     const capHtml = c => (c.title ? `<h1 class="wf-cap wf-title" data-cap="${c.key}">${esc(words(c))}</h1>` : `<p class="wf-cap wf-cap-${c.pos}" data-cap="${c.key}">${esc(words(c))}</p>`)
     const tools = root.JylliPremium ? root.JylliPremium.ORDER.map(id => ({ icon: root.JylliPremium.TABS[id].icon, name: root.tG('premium', 'name_' + id) })) : []
     const toolHtml = t => `<span class="wf-tool">${root.JylliIcons.svg(t.icon)}<span>${esc(t.name)}</span></span>`
@@ -42,7 +44,7 @@
       <div class="wf-words">${caps.filter(c => c.pos !== 'end').map(capHtml).join('')}</div>
       <div class="wf-end">
         ${endCaps.map(capHtml).join('')}
-        <p class="wf-owned">${esc(T('precision'))}</p>
+        <p class="wf-owned">${esc(T('precision', count))}</p>
         <div class="wf-owned wf-owned-tools">${tools.map(toolHtml).join('')}</div>
         <div class="wf-actions">
           <button type="button" class="wf-btn wf-primary" data-act="open">${esc(T('open'))}</button>
@@ -87,7 +89,7 @@
       glyphEl.style.opacity = '0'
       factEls.concat(toolEls).forEach(n => n.classList.remove('on'))
       capEls.forEach((n, key) => n.classList.toggle('on', key === 'thanks' || key === 'support'))
-      announce([thanks, T('support'), T('precision')].join(' '))
+      announce([thanks, T('support'), T('precision', count)].join(' '))
       if (renderer && !renderer.lost) renderer.frame(C.DURATION - 1, null); else el.classList.add('is-flat')
       showActions()
     }
@@ -237,7 +239,7 @@
       const b = e.target.closest('[data-act]'); if (!b) return
       if (b.dataset.act === 'mute') setMuted(!muted)
       else if (b.dataset.act === 'skip') close('skip')
-      else if (b.dataset.act === 'open') close('open')
+      else if (b.dataset.act === 'open') close('open', 'premium')   // the page that lists what was just opened
       else if (b.dataset.act === 'next' && suggestion) close('next', suggestion.page)
     })
     el.addEventListener('pointermove', e => { aim[0] = e.clientX / el.clientWidth * 2 - 1; aim[1] = e.clientY / el.clientHeight * 2 - 1 })

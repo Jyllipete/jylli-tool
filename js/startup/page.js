@@ -224,7 +224,7 @@
         const bulk = l === 'worth' && s.rec.length ? `<button type="button" class="nt-sec sm" data-act="tune">${esc(T('laneAll', { n: s.rec.length }))}</button>` : l === 'off' && !filtering ? `<button type="button" class="nt-sec sm" data-act="lane-toggle" data-lane="off" aria-expanded="${open}">${esc(T(open ? 'laneHide' : 'laneShow'))}</button>` : ''
         return `<div class="su-lane" data-lane="${l}"><span class="su-lane-i">${JylliIcons.svg(P.LANE_ICON[l])}</span><span class="su-lane-t"><b>${esc(T('lane_' + l))}</b><i>${esc(T('laneS_' + l))}</i></span><span class="su-lane-n">${by[l].length}</span>${bulk}</div>${open ? by[l].map(rowHtml).join('') : ''}`
       }).join('')
-      const changed = setHtml(listWrap, `<div class="su-list" role="listbox" aria-label="${esc(T('listLabel'))}"><div class="su-th" aria-hidden="true"><span></span><span>${esc(T('colName'))}</span><span class="su-th-c"></span><span>${esc(T('colImpact'))}</span><span></span></div>${body}</div>`)
+      const changed = setHtml(listWrap, `<div class="sg-line" data-sg-home>${root.JylliSign.tag('startupGuard', { press: true })}<span><b>${esc(root.tG('premiumFeat', 'name_startupGuard'))}</b> ${esc(root.tG('premiumFeat', 'text_startupGuard'))}</span></div><div class="su-list" role="listbox" aria-label="${esc(T('listLabel'))}"><div class="su-th" aria-hidden="true"><span></span><span>${esc(T('colName'))}</span><span class="su-th-c"></span><span>${esc(T('colImpact'))}</span><span></span></div>${body}</div>`)
       if (changed && focusId) { const f = listWrap.querySelector(`.su-row[data-id="${CSS.escape(focusId)}"]`); if (f) f.focus({ preventScroll: true }) }
     }
     function rowHtml(e) {
@@ -257,8 +257,8 @@
       const why = e.lane === 'off' || e.lane === 'delayed' ? '' : T('why_' + e.why)
       const delayBtns = e.canDelay ? `<div class="su-lv" role="group" aria-label="${esc(T('dDelayT'))}">${P.DELAYS.map(sec => `<button type="button" data-act="delay" data-id="${esc(e.id)}" data-sec="${sec}">${esc(T('dDelay', { s: sec }))}</button>`).join('')}</div>`
         : e.delayed ? `<div class="su-lv" role="group" aria-label="${esc(T('dDelayT'))}">${P.DELAYS.map(sec => `<button type="button" data-act="delay" data-id="${esc(e.id)}" data-sec="${sec}" aria-pressed="${sec === e.delay.sec}">${esc(T('dDelay', { s: sec }))}</button>`).join('')}<button type="button" data-act="undelay" data-id="${esc(e.id)}">${esc(T('dUndelay'))}</button></div>` : ''
-      const keepBlock = e.kind === 'appx' ? '' : `<section><div class="su-sec-h"><b>${esc(T('dKeepT'))}</b></div><p class="su-p">${esc(T('dKeepS'))}</p>
-          ${JylliControls.sw({ on: e.pinned, disabled: !e.canToggle, label: T('dKeepT'), key: 'su-keep:' + e.id, attrs: { 'data-act': 'keep', 'data-id': e.id } })}${premium() ? '' : `<span class="su-lock">${JylliIcons.svg('lock')}${esc(T('dKeepLocked'))}</span>`}</section>`
+      const keepBlock = e.kind === 'appx' ? '' : `<section ${root.JylliSign.attrs('startupGuard')} data-sg-home><div class="su-sec-h"><b>${esc(T('dKeepT'))}</b> ${root.JylliSign.tag('startupGuard', { word: !premium(), press: true })}</div><p class="su-p">${esc(T('dKeepS'))}</p>
+          ${JylliControls.sw({ on: e.pinned, disabled: !e.canToggle, label: T('dKeepT'), key: 'su-keep:' + e.id, attrs: { 'data-act': 'keep', 'data-id': e.id } })}</section>`
       const appBtn = e.appId ? `<button type="button" class="nt-sec sm" data-act="goto" data-page="app-optimizer">${JylliIcons.svg('table-cells-large')}${esc(T('dShowApps'))}</button>` : ''
       const fileBtn = e.file || e.exe ? `<button type="button" class="nt-sec sm" data-act="reveal" data-id="${esc(e.id)}">${JylliIcons.svg('folder-open')}${esc(T('dOpenFile'))}</button>` : ''
       const winBtn = e.kind === 'appx' ? `<button type="button" class="nt-sec sm" data-act="winsettings">${JylliIcons.svg('gear')}${esc(T('dManageWin'))}</button>` : ''
@@ -326,7 +326,7 @@
     }
     async function keep(id) {
       const e = entryOf(id); if (!e) return
-      if (!premium()) { try { root.JylliPremium.open() } catch (er) { /* the pitch is optional */ } return }
+      if (!premium()) { root.JylliSign.show('startupGuard'); return }
       const on = !e.pinned
       let r = null; try { r = await root.api.startup2Keep({ id, on }) } catch (er) { r = null }
       if (!r || r.ok === false) { toast(T('title'), r && r.error === 'premium_required' ? T('dKeepLocked') : T('runFailed'), 'warn'); return }

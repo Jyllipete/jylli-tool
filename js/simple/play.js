@@ -8,7 +8,7 @@
   if (typeof document === 'undefined') { module.exports = { FIVEM_IDS, LOOKS }; return }
 
   const { T, plain, esc, btn, card, call, ask, askList, list, choice, working, loading, failed, screen, said, failedToast, premium, premiumTag } = root.JylliSimpleKit
-  const locked = (title, text) => card(title, text, premiumTag(), { icon: 'lock' })
+  const locked = (title, text, id) => card(title, text, premiumTag(id), { icon: 'lock' })
 
   // ── Game boost: on by itself, or for one game now ──
   root.JylliSimple.register('sm-gameboost', c => screen(c, 'sm-gameboost', {
@@ -16,7 +16,7 @@
       if (S.failed) return failed(T('v_gameboost'))
       if (!S.state) return loading(T('looking'))
       const s = S.state.settings, on = s.watcher && s.autoPulse
-      const auto = choice({ id: 'auto', title: T('autoBoost'), text: T('autoBoostB'), state: on ? 'on' : 'off', locked: !premium() })
+      const auto = choice({ id: 'auto', title: T('autoBoost'), text: T('autoBoostB'), state: on ? 'on' : 'off', locked: !premium(), sig: 'autoPulse' })
       const games = (S.games || []).map(g => `<li><div><b>${JylliArt.mini({ id: g.id, game: g.knownId, name: g.name })}${esc(g.name)}</b></div>${btn('boost', T('boostPlay'), { id: g.id, icon: 'play' })}</li>`).join('')
       const running = S.compete && S.compete.state && S.compete.state !== 'idle' ? card(T('boostOnT'), T('boostOnB'), btn('stop', T('boostStop')), { icon: 'rocket', cls: 'sm-hero sm-ok' }) : ''
       const one = games ? card(T('oneGameT'), T('oneGameB'), '', { icon: 'gamepad', extra: `<ul class="sm-rows">${games}</ul>` }) : card(T('gamesNoneT'), T('gamesNoneB'), '', { icon: 'gamepad' })
@@ -59,13 +59,13 @@
   // ── FiveM ──
   root.JylliSimple.register('sm-fivem', c => screen(c, 'sm-fivem', {
     html(S) {
-      if (!premium()) return locked(T('v_fivem'), T('fivemLocked'))
+      if (!premium()) return locked(T('v_fivem'), T('fivemLocked'), 'fivem')
       if (S.failed) return failed(T('v_fivem'))
       if (!S.rows) return loading(T('looking'))
       const todo = better(S), done = S.rows.filter(t => FIVEM_IDS.includes(t.id) && t.applied === true)
       const main = todo.length
-        ? card(T('fivemT'), T('fivemB'), btn('better', T('fivemGo'), { primary: true, big: true, icon: 'rocket' }) + (done.length ? btn('unbetter', T('undo'), { icon: 'rotate-left' }) : ''), { icon: 'gamepad', cls: 'sm-hero' })
-        : card(T('fivemDoneT'), T('fivemDoneB'), done.length ? btn('unbetter', T('undo'), { icon: 'rotate-left' }) : '', { icon: 'circle-check', cls: 'sm-hero sm-ok' })
+        ? card(T('fivemT'), T('fivemB'), btn('better', T('fivemGo'), { primary: true, big: true, icon: 'rocket' }) + (done.length ? btn('unbetter', T('undo'), { icon: 'rotate-left' }) : ''), { icon: 'gamepad', cls: 'sm-hero', sig: 'fivem' })
+        : card(T('fivemDoneT'), T('fivemDoneB'), done.length ? btn('unbetter', T('undo'), { icon: 'rotate-left' }) : '', { icon: 'circle-check', cls: 'sm-hero sm-ok', sig: 'fivem' })
       const looks = card(T('lookT'), T('lookB'), LOOKS.map(([k]) => btn('look', T('look_' + k), { id: k })).join(''), { icon: 'display' })
       const fix = card(T('fivemFixT'), T('fivemFixB'), btn('cache', T('fivemFixGo'), { icon: 'broom' }), { icon: 'screwdriver-wrench' })
       return working(S) + main + looks + fix
@@ -133,7 +133,7 @@
       const steps = S.data.apps.filter(a => a.canStep)
       // not every program can be Quiet, so the choice is read from what was picked, not from every program's level
       const now = !S.data.gametime.enabled ? 'off' : steps.some(a => a.level === 'quiet') ? 'quiet' : 'calm'
-      const row = k => choice({ id: k, title: T('lv_' + k), text: T('lv_' + k + 'B'), state: now === k ? 'on' : 'off', locked: k === 'quiet' && !premium(), onAct: 'level', onLabel: T('choose'), offAct: 'none', offLabel: T('chosen') })
+      const row = k => choice({ id: k, title: T('lv_' + k), text: T('lv_' + k + 'B'), state: now === k ? 'on' : 'off', locked: k === 'quiet' && !premium(), sig: k === 'quiet' ? 'quietApps' : null, onAct: 'level', onLabel: T('choose'), offAct: 'none', offLabel: T('chosen') })
       const names = steps.filter(a => a.running).map(a => root.JylliAppsPure ? root.JylliAppsPure.nameOf(a.id) : a.id)
       return working(S) + `<p class="sm-lead">${esc(T('programsLead'))}</p>` + ['off', 'calm', 'quiet'].map(row).join('') + (names.length ? card(T('programsNowT'), '', '', { icon: 'window-restore', extra: list(names) }) : '')
     },
@@ -178,9 +178,9 @@
         const id = causeOf(S.advice), why = id ? [T('adv_' + id.replace('-', '_'))] : []
         last = card(T(t, { name: s.game.name || s.game.id }), T(b, { fps: Math.round((s.summary && s.summary.avgFps) || 0) }), '', { icon: t === 'runSmoothT' ? 'circle-check' : 'chart-line', cls: 'sm-hero', extra: list(why) })
       }
-      const check = !premium() ? locked(T('stutterT'), T('stutterB'))
-        : S.capture ? card(T('recordingT'), T('recordingB'), btn('stop', T('recordStop')), { icon: 'chart-line' })
-          : card(T('stutterT'), T('stutterB'), btn('record', T('stutterGo'), { icon: 'chart-line' }), { icon: 'magnifying-glass', extra: list(S.found && S.found.length ? [T(S.found.some(f => f.driver != null) ? 'stutterDriver' : 'stutterOther')] : []) })
+      const check = !premium() ? locked(T('stutterT'), T('stutterB'), 'latency')
+        : S.capture ? card(T('recordingT'), T('recordingB'), btn('stop', T('recordStop')), { icon: 'chart-line', sig: 'latency' })
+          : card(T('stutterT'), T('stutterB'), btn('record', T('stutterGo'), { icon: 'chart-line' }), { icon: 'magnifying-glass', sig: 'latency', extra: list(S.found && S.found.length ? [T(S.found.some(f => f.driver != null) ? 'stutterDriver' : 'stutterOther')] : []) })
       return working(S) + last + check
     },
     async load({ S, paint }) {

@@ -145,9 +145,9 @@
   const TABS = { glass, desktop, apps, auto, themes, experimental }
   function advanced(ctx) {
     const { T, S } = ctx
-    if (!S.view.premium) return `<section class="lk-card lk-locked">${icon('lock')}<div><b>${esc(T('lockT'))}</b><span>${esc(T('lockS'))}</span></div>${btn('premium', T('unlock'), 'j-btn-primary')}</section>`
+    if (!S.view.premium) return `<section class="lk-card lk-locked" data-sg-home>${root.JylliSign.tag('themes', { press: true })}<div><b>${esc(T('lockT'))}</b><span>${esc(T('lockS'))}</span></div>${btn('premium', T('unlock'), 'j-btn-primary')}</section>`
     if (!S.advanced) return `<section class="lk-card lk-locked">${icon('sliders')}<div><b>${esc(T('advT'))}</b><span>${esc(T('advS'))}</span></div>${btn('advanced', T('advOpen'), 'j-btn-secondary')}</section>`
-    return `<section class="lk-card"><div class="lk-adv-h"><h3>${esc(T('advT'))}</h3>${btn('advanced', T('advClose'), 'j-btn-ghost')}</div>
+    return `<section class="lk-card" ${root.JylliSign.attrs('themes')} data-sg-home><div class="lk-adv-h"><h3>${root.JylliSign.tag('themes')} ${esc(T('advT'))}</h3>${btn('advanced', T('advClose'), 'j-btn-ghost')}</div>
       ${seg('tab', T('advT'), Object.keys(TABS).map(k => [k, T('tab_' + k)]), S.tab)}<div class="lk-adv">${TABS[S.tab](ctx)}</div></section>`
   }
 

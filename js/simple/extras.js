@@ -64,7 +64,7 @@
       if (S.failed) return failed(T('v_auto'))
       if (!S.rule) return loading(T('looking'))
       const mode = S.rule.mode === 'weekly' ? 'weekly' : S.rule.mode === 'off' ? 'off' : 'other'
-      const row = k => choice({ id: k, title: T('auto_' + k), text: T('auto_' + k + 'B'), state: mode === k ? 'on' : 'off', locked: k === 'weekly' && !premium(), onAct: 'set', onLabel: T('choose'), offAct: 'none', offLabel: T('chosen') })
+      const row = k => choice({ id: k, title: T('auto_' + k), text: T('auto_' + k + 'B'), state: mode === k ? 'on' : 'off', locked: k === 'weekly' && !premium(), sig: k === 'weekly' ? 'autopilot' : null, onAct: 'set', onLabel: T('choose'), offAct: 'none', offLabel: T('chosen') })
       return working(S) + (mode === 'other' ? card(T('autoOtherT'), T('autoOtherB'), '', { icon: 'clock' }) : '') + row('off') + row('weekly')
     },
     async load({ S, paint }) {

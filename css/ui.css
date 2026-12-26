@@ -44,7 +44,6 @@
 .j-badge-success { color: var(--j-ok); background: var(--j-ok-soft); border-color: transparent; }
 .j-badge-info   { color: var(--j-info);    background: var(--j-info-soft);    border-color: transparent; }
 .j-badge-accent { color: var(--c-accent-fg);  background: var(--j-accent-soft);  border-color: transparent; }
-.j-badge-pro    { color: var(--c-accent-fg); background: transparent; border: 1px solid var(--c-accent-ring); letter-spacing: .04em; text-transform: uppercase; font-size:11px; height: 16px; }
 .j-kbd {
   display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border-radius: 4px;
   font: 500 var(--fs-1)/1 var(--font-mono); color: var(--j-t3); background: var(--j-raised); border: 1px solid var(--j-line-strong);
@@ -409,7 +408,7 @@
 #page-content .btn-primary::after { display: none; }
 #page-content .btn-primary:disabled { background: var(--j-raised); color: var(--j-t3); border-color: var(--j-line); }
 
-#page-content :where(*):not(.j-badge-pro, .jk, .jk *) { text-transform: none; }
+#page-content :where(*):not(.jk, .jk *) { text-transform: none; }
 #page-content :where([class*="label"], [class*="badge"], [class*="title"], th, [class*="stat"], [class*="pill"]):not(.jk, .jk *) { letter-spacing: 0; }
 
 

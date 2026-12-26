@@ -125,6 +125,7 @@
       const b = e.target.closest('[data-act]'); if (!b || b.disabled) return
       const act = b.dataset.act, st = cur(); if (!st) return
       if (act === 'watcher') change(act, { watcher: !st.settings.watcher })
+      else if (act === 'premium') root.JylliSign.show(b.dataset.feature || 'autoPulse')
       else if (act === 'watcher-on') change(act, { watcher: true })
       else if (act === 'sw-updateGuard') change(act, { updateGuard: !st.settings.updateGuard })
       else if (act === 'sw-shield') change(act, { shield: !st.settings.shield })
@@ -137,7 +138,6 @@
       else if (act === 'retry-ug') retry('ug')
       else if (act === 'retry-gs') retry('gs')
       else if (act === 'reload') load()
-      else if (act === 'premium') { try { root.JylliPremium.open() } catch (er) { /* pitch is optional */ } }
       else if (act === 'open-pulse') { try { root.showPage('pulse') } catch (er) { /* navigation is optional */ } }
       else if (act === 'open-games') { try { root.showPage('game-opti') } catch (er) { /* navigation is optional */ } }
     })

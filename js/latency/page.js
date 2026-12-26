@@ -162,11 +162,11 @@
       const canRetry = counters && !(r.trace && r.trace.reason === 'not-admin')
       const record = S.capture
         ? `<button type="button" class="nt-sec" data-act="view-sessions">${JylliIcons.svg('clock-rotate-left')}${esc(T('seeRecordings'))}</button>`
-        : `<button type="button" class="${canRetry ? 'nt-sec' : 'nt-cta'}" data-act="record-sheet">${JylliIcons.svg('circle-dot')}${esc(T('recordCta'))}</button>`
+        : `<button type="button" class="${canRetry ? 'nt-sec' : 'nt-cta'}" data-act="record-sheet" ${root.JylliSign.attrs('latency')}>${root.JylliSign.mark('latency', 'j-ic')}${esc(T('recordCta'))}</button>`
       const actions = S.fatal || (S.live === 'off' && !document.hidden)
         ? `<button type="button" class="nt-cta" data-act="retry">${JylliIcons.svg('rotate-right')}${esc(T('retry'))}</button>`
         : (canRetry ? `<button type="button" class="nt-cta" data-act="retry">${JylliIcons.svg('rotate-right')}${esc(T('retry'))}</button>` : '') + record + (S.sessions && S.sessions.length && !S.capture ? `<button type="button" class="nt-sec" data-act="view-sessions">${JylliIcons.svg('code-compare')}${esc(T('compareCta'))}</button>` : '')
-      morph(verdictEl, `<span class="nt-eyebrow"><span class="nt-dot"></span>${esc(h.eyebrow)}</span><h2 class="nt-title">${esc(h.title)}</h2><p class="nt-lead">${esc(h.lead)}</p><div class="nt-actions">${actions}</div>`)
+      morph(verdictEl, `<span class="nt-eyebrow"><span class="nt-dot"></span>${esc(h.eyebrow)}</span><h2 class="nt-title" data-sg-home>${root.JylliSign.tag('latency', { cls: 'sg-lg' })} ${esc(h.title)}</h2><p class="nt-lead">${esc(h.lead)}</p><div class="nt-actions">${actions}</div>`)
       readoutEl.dataset.tone = h.tone
       readoutEl.hidden = !h.readout
       morph(readoutEl, h.readout ? `<span class="lt-ro-k">${esc(h.readout.label)}</span><b class="lt-ro-v mono">${h.readout.value}</b><span class="lt-ro-s">${esc(h.readout.sub)}</span>` : '')

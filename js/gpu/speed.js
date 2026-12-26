@@ -108,7 +108,7 @@
     function paintFinder() {
       if (disposed) return
       const box = q('[data-finder]'), lim = power.state()
-      const head = `<div class="gp-sh"><h3 class="gp-h">${esc(T('fiTitle'))}</h3><span class="gp-muted">${esc(T('fiSub'))}</span></div>`
+      const head = `<div class="gp-sh"><h3 class="gp-h">${root.JylliSign.tag('powerFinder', { press: true })} ${esc(T('fiTitle'))}</h3><span class="gp-muted">${esc(T('fiSub'))}</span></div>`
       const line = (t, s, btn) => `<div class="gp-line"><span class="gp-line-t"><b>${esc(t)}</b><span>${esc(s)}</span></span>${btn || ''}</div>`
       const note = (t, tone) => `<p class="gp-note" data-tone="${tone || ''}">${JylliIcons.svg('circle-info')}${esc(t)}</p>`
       if (!lim) { setHtml(box, head + '<div class="gp-sk"></div>'); return }
@@ -119,8 +119,8 @@
       if (job) body = job.points.length ? `<ul class="gp-ticks">${job.points.map(p => `<li>${JylliIcons.svg('check')}${esc(T('fiDone', { w: p.watts, v: p.speed }))}</li>`).join('')}</ul>` : note(T('fiRunning'))
       else {
         const b = blocked()
-        const go = `<button type="button" class="${result ? 'gp-sec sm' : 'gp-cta'}" data-act="finder"${b ? ' disabled' : ''}>${esc(T(result ? 'fiAgain' : 'fiStart'))}</button>`
-        if (!S.premium) body += line(T('fiLockedT'), T('fiLockedS'), `<button type="button" class="gp-sec sm" data-act="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`)
+        const go = `<button type="button" class="${result ? 'gp-sec sm' : 'gp-cta'}" data-act="finder" ${root.JylliSign.attrs('powerFinder')}${b ? ' disabled' : ''}>${esc(T(result ? 'fiAgain' : 'fiStart'))}</button>`
+        if (!S.premium) body += line(T('fiLockedT'), T('fiLockedS'), `<button type="button" class="gp-sec sm" data-sg-open="powerFinder">${esc(T('unlock'))}</button>`)
         else if (lim.needsAdmin) body += note(T('stop_needs_admin'), 'warn')
         else body += line(T('fiIntroT'), T('fiIntroS', { d: lim.default }), go)
         if (st.finderError) body += note(T('stop_' + why(st.finderError)), 'warn')
@@ -251,7 +251,6 @@
         case 'finder': startFinder(); break
         case 'cancel': aborted('stopped'); break
         case 'use': use(Number(b.dataset.w)); break
-        case 'premium': if (root.JylliPremium) root.JylliPremium.open(); break
         default: break
       }
     })

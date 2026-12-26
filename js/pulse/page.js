@@ -42,7 +42,7 @@
 
     // ── hero ──
     const hero = JylliHero.mount(q('#pulse-hero-host'), {
-      id: 'pulse-hero', title: 'Pulse', lead: T('lead'), dial: { label: T('dial'), unit: '' }, ledgerMax: 4,
+      id: 'pulse-hero', sig: 'pulse', title: 'Pulse', lead: T('lead'), dial: { label: T('dial'), unit: '' }, ledgerMax: 4,
       stats: [{ k: 'fps', label: T('statFps') }, { k: 'low', label: T('statLow') }, { k: 'rules', label: T('statRules') }],
       cta: { id: 'pulse-cta', icon: 'bolt', label: T('ctaChoose'), onClick: () => toggleBoost() },
       secondary: { id: 'pulse-live-btn', icon: 'window-restore', label: T('openCockpit'), onClick: () => A().pulse2OpenCockpit() },

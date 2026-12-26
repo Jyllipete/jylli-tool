@@ -9212,6 +9212,21 @@ function stopPremiumLive() {
   try { if (_latency) _latency.shutdown('premium-ended') } catch {}   // a recording is saved, the sampler stops
 }
 
+// What each Premium feature is doing, for the Premium page (lib/premium). Reads only what is already on disk or in memory: no scan, no PowerShell.
+const PremiumStatus = require('./lib/premium/status')
+ipcMain.handle('premium-status', () => {
+  try {
+    const files = {}, broken = []
+    for (const [key, name] of Object.entries(PremiumStatus.FILES)) {
+      files[key] = cuRead(name, null)
+      if (files[key] === null && fs.existsSync(cuFile(name))) broken.push(key)
+    }
+    const fivem = _gamesCache ? _gamesCache.games.some(g => g.id === 'fivem') : null
+    const gpu = (cachedSysInfo && cachedSysInfo.gpu) || ''
+    return { ok: true, premium: !!auth && auth.isPremium(), states: PremiumStatus.build({ settings: loadSettings(), files, broken, gpu, fivem }) }
+  } catch (e) { debugLog('[premium] status failed: ' + e.message); return { ok: false, error: 'read-failed' } }
+})
+
 let _tierRefreshInterval = null
 function startTierRefresh() {
   if (_tierRefreshInterval) return

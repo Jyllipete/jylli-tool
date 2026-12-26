@@ -1,11 +1,12 @@
 'use strict'
-// Navigation model for the UI: 5 sections + Settings, every old page is a tab. Pure data + lookups (no DOM), unit-tested.
+// Navigation model for the UI: 5 sections + Premium, Personalize and Settings, every old page is a tab. Pure data + lookups (no DOM), unit-tested.
 // `page` is the legacy page id of a tab. showPage(page) keeps driving all lifecycle logic (metrics, polling, cleanup), so deep
 // links, the command palette and internal showPage('windows-opti') calls keep working unchanged.
 ;(function (root) {
   // key = tab id (unique inside its section); page = legacy id; titleKey/subKey = LANG ids for the label
   const SECTIONS = [
     { id: 'home', icon: 'house', page: 'dashboard', tabs: [{ id: 'home', page: 'dashboard' }] },
+    { id: 'premium', icon: 'premium', page: 'premium', tabs: [{ id: 'premium', page: 'premium' }] },
     { id: 'optimize', icon: 'gauge-high', tabs: [
       { id: 'windows', page: 'windows-opti' },
       { id: 'cpumem', page: 'hardware' },

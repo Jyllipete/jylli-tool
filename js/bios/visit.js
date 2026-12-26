@@ -11,7 +11,7 @@
 
   function locked(ctx) {
     const { T, esc } = ctx
-    return `<div class="bs-block bs-pro"><div><h3 class="bs-h">${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-act="premium">${JylliIcons.svg('gem')}${esc(T('proGo'))}</button></div>`
+    return `<div class="bs-block bs-pro" data-sg-home><div><h3 class="bs-h">${root.JylliSign.tag('biosVisit', { press: true })} ${esc(T('proH'))}</h3><p>${esc(T('proL'))}</p></div><button type="button" class="nt-cta" data-sg-open="biosVisit">${root.JylliSign.mark('biosVisit', 'j-ic')}${esc(T('proGo'))}</button></div>`
   }
 
   function stepper(ctx, at) {

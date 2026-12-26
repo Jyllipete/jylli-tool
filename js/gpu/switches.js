@@ -65,8 +65,10 @@
     }
 
     const statusText = it => (it.locked ? T('st_locked') : it.status === 'unknown' ? T(it.remembered === 'applied' ? 'st_unknownApplied' : 'st_unknown') : T('st_' + it.status))
-    const chipsOf = it => [it.rec ? `<span class="gp-tag rec">${esc(T('tagRec'))}</span>` : '', it.premium ? `<span class="gp-tag">${esc(T('tagPremium'))}</span>` : '',
-      it.reboot ? `<span class="gp-tag">${esc(T('tagRestart'))}</span>` : '', it.tier >= 2 ? `<span class="gp-tag risk">${esc(T('tagCaution'))}</span>` : ''].join('')
+    const chipsOf = it => [it.rec ? `<span class="gp-tag rec">${esc(T('tagRec'))}</span>` : '', it.reboot ? `<span class="gp-tag">${esc(T('tagRestart'))}</span>` : '', it.tier >= 2 ? `<span class="gp-tag risk">${esc(T('tagCaution'))}</span>` : '',
+      // the Premium mark comes after Caution, so it never reads as a recommendation
+      it.premium || it.sig ? root.JylliSign.tag(it.sig || sigOf(it), { word: true, press: !!it.locked }) : ''].join('')
+    const sigOf = it => root.JylliPremiumCatalog.ofSwitch('gpu', it.id)
     const noteHtml = text => `<span class="gp-note">${JylliIcons.svg('circle-exclamation')}${esc(text)}</span>`
     const shell = (it, o) => `<article class="gp-row" id="tcw-${esc(it.id)}" data-tweak-id="${esc(it.id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${o.on ? '1' : '0'}"${S.flash[it.id] ? ` data-flash="${S.flash[it.id]}"` : ''}${o.first ? ' data-tour="tweak-row"' : ''}${S.open.has(it.id) ? ' data-open="1"' : ''}>
         <div class="gp-main"><button type="button" class="gp-row-h" data-act="open" data-id="${esc(it.id)}" aria-expanded="${S.open.has(it.id)}" aria-controls="gpd-${esc(it.id)}"><span class="gp-glyph" data-tone="${o.look.tone}">${JylliIcons.svg(o.look.glyph)}</span><span class="gp-txt"><span class="gp-name">${esc(o.name)}<span class="gp-tags">${chipsOf(it)}</span></span><span class="gp-desc">${esc(o.desc)}</span>${o.notes}</span></button><span class="gp-state" data-tone="${o.look.tone}">${esc(o.state)}</span><div class="gp-ctl">${o.ctl}</div></div>
@@ -76,10 +78,10 @@
       const id = it.id, on = P.isOn(it), busy = S.runIds.has(id)
       const flip = (label, cls) => `<button type="button" class="gp-sec sm${cls || ''}" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(label)}</button>`
       let ctl = ''
-      if (it.locked) ctl = `<button type="button" class="gp-sec sm" data-act="premium">${esc(T('unlock'))}</button>`
+      if (it.locked) ctl = `<button type="button" class="gp-sec sm" data-sg-open="${sigOf(it)}">${esc(T('unlock'))}</button>`
       else if (it.retired) ctl = it.remembered === 'applied' ? flip(T('restore')) : ''
       else if (it.status === 'drifted') ctl = flip(T('putBack'), ' warn')
-      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id } })
+      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id, ...(it.premium ? { 'data-sig': sigOf(it) } : {}) } })
       return shell(it, { first, on, look: P.statusLook(it.status), name: nameOf(id), desc: descOf(id), notes: it.caution ? noteHtml(ui('applic_' + it.caution)) : '', state: statusText(it), ctl })
     }
 
@@ -87,11 +89,11 @@
     function hagsHtml(it, first) {
       const h = S.facts.hags, off = item('gpu-hags-off'), busy = HAGS.some(id => S.runIds.has(id))
       const locked = !S.premium && !!off && off.remembered !== 'applied'
-      const btn = v => `<button type="button" data-act="hags" data-v="${v}" aria-pressed="${h.set === v}"${busy || h.supported === false ? ' disabled' : ''}>${v === 'off' && locked ? JylliIcons.svg('crown') : ''}${esc(T('hags_' + v))}</button>`
+      const btn = v => `<button type="button" data-act="hags" data-v="${v}" aria-pressed="${h.set === v}"${busy || h.supported === false ? ' disabled' : ''}>${v === 'off' && locked ? root.JylliSign.mark('gpuSched', 'j-ic') : ''}${esc(T('hags_' + v))}</button>`
       const state = h.supported === false ? T('hagsNo') : h.pending ? T('hagsPending') : T(h.running ? 'hagsOn' : 'hagsOff')
       const tone = h.pending ? { glyph: 'arrows-rotate', tone: 'accent' } : h.running ? { glyph: 'check', tone: 'ok' } : { glyph: 'minus', tone: '' }
-      const ctl = `<div class="gp-toggle" role="group" aria-label="${esc(T('hagsName'))}">${btn('default')}${btn('on')}${btn('off')}</div>`
-      const shown = { ...it, id: 'gpu-hwsch', rec: false, premium: false, tier: 1, reboot: true }
+      const ctl = `<div class="gp-toggle" role="group" ${root.JylliSign.attrs('gpuSched')} aria-label="${esc(T('hagsName'))}">${btn('default')}${btn('on')}${btn('off')}</div>`
+      const shown = { ...it, id: 'gpu-hwsch', rec: false, premium: false, sig: 'gpuSched', locked, tier: 1, reboot: true }
       return shell(shown, { first, on: h.running, look: tone, name: T('hagsName'), desc: T('hagsDesc'), notes: h.byDefault != null ? `<span class="gp-desc">${esc(T(h.byDefault ? 'hagsByDefaultOn' : 'hagsByDefaultOff'))}</span>` : '', state, ctl })
     }
 
@@ -143,7 +145,6 @@
         if (open) details(row, id)
       } else if (t.dataset.act === 'flip') ctx.flip(id)
       else if (t.dataset.act === 'hags') ctx.setHags(t.dataset.v)
-      else if (t.dataset.act === 'premium') { if (root.JylliPremium) root.JylliPremium.open() }
       else if (t.dataset.act === 'reload') ctx.loadGames(true)
       else if (t.dataset.act === 'lane') { const l = t.dataset.lane; lsSet('sec_col_gp_' + l, laneCollapsed(l) ? '0' : '1'); paintLanes() }
       else if (t.dataset.act === 'clear') { S.q = ''; S.chip = 'all'; qIn.value = ''; paintChips(); paintLanes(); qIn.focus() }

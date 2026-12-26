@@ -48,6 +48,7 @@
       </div>
       <div class="jh-body">
         <div class="jh-eyebrow"><span class="jh-dot"></span><span class="jh-eyebrow-t">${esc(cfg.eyebrow || '')}</span></div>
+        ${cfg.sig && root.JylliSign ? `<div class="jh-sig" data-sg-home>${root.JylliSign.tag(cfg.sig, { cls: 'sg-lg' })}</div>` : ''}
         <h2 class="jh-title">${esc(cfg.title || '')}</h2>
         <p class="jh-lead">${esc(cfg.lead || '')}</p>
         <div class="jh-ledger" hidden></div>
@@ -67,6 +68,7 @@
     statsEl.hidden = !(cfg.stats && cfg.stats.length)
     if (cfg.cta) {
       ctaBtn = el('button', 'jh-cta'); ctaBtn.type = 'button'; if (cfg.cta.id) ctaBtn.id = cfg.cta.id
+      if (cfg.sig) ctaBtn.dataset.sig = cfg.sig
       ctaBtn.addEventListener('click', () => { if (!ctaBtn.disabled && cfg.cta.onClick) cfg.cta.onClick() })
       actions.appendChild(ctaBtn)
     }
@@ -108,7 +110,7 @@
       ctaBtn.dataset.done = c.done ? '1' : '0'
       const label = c.label != null ? c.label : cfg.cta.label
       const icon = c.done ? 'circle-check' : (c.icon || cfg.cta.icon || 'bolt')
-      ctaBtn.innerHTML = `${JylliIcons.svg(esc(icon))}<span>${esc(label)}</span>${c.badge != null && !c.done ? `<b>${esc(c.badge)}</b>` : ''}`
+      ctaBtn.innerHTML = `${cfg.sig && !c.done && root.JylliSign ? root.JylliSign.mark(cfg.sig, 'j-ic') : JylliIcons.svg(esc(icon))}<span>${esc(label)}</span>${c.badge != null && !c.done ? `<b>${esc(c.badge)}</b>` : ''}`
     }
 
     const ctl = {

@@ -31,10 +31,9 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
 
-  function teaser(host, ctx, title, sub) {
-    host.innerHTML = `<section class="cu-lock"><div class="cu-lock-ico">${JylliIcons.svg('lock')}</div><h3>${ctx.esc(title)}</h3><p>${ctx.esc(sub)}</p>
-      <button type="button" class="cu-cta" data-unlock>${JylliIcons.svg('unlock')}<span>${ctx.esc(ctx.T('unlock'))}</span></button><small>${ctx.esc(ctx.T('freeStays'))}</small></section>`
-    host.querySelector('[data-unlock]').addEventListener('click', () => { try { root.premiumStoreAction().run() } catch (e) { /* ignore */ } })
+  function teaser(host, ctx, title, sub, id) {
+    host.innerHTML = `<section class="cu-lock" data-sg-home><div class="cu-lock-ico">${root.JylliSign.mark(id, 'j-ic')}</div><h3>${root.JylliSign.tag(id, { press: true })}${id === 'spaceMap' ? ' ' + root.JylliSign.tag('leftovers', { press: true, word: false }) : ''} ${ctx.esc(title)}</h3><p>${ctx.esc(sub)}</p>
+      <button type="button" class="cu-cta" data-sg-open="${id}">${JylliIcons.svg('unlock')}<span>${ctx.esc(ctx.T('unlock'))}</span></button><small>${ctx.esc(ctx.T('freeStays'))}</small></section>`
   }
 
   // ───────── History ─────────
@@ -54,24 +53,24 @@
     if (d.premium && d.regrowth) {
       const rows = Object.entries(d.regrowth).filter(([, v]) => v.perDay > 0).sort((a, b) => b[1].perDay - a[1].perDay).slice(0, 6)
       reg = rows.length ? `<ul class="cu-reg">${rows.map(([id, v]) => `<li><span>${esc(T('n_' + id))}</span><b>${esc(T('refill', { size: fmt(v.perDay * 7) }))}</b></li>`).join('')}</ul>` : `<p class="cu-empty sm">${esc(T('regNeed'))}</p>`
-    } else reg = `<div class="cu-reg-lock"><ul class="cu-reg blur" aria-hidden="true"><li><span>Discord</span><b>~140 MB / week</b></li><li><span>Edge, Chrome</span><b>~600 MB / week</b></li><li><span>Steam</span><b>~90 MB / week</b></li></ul><button type="button" class="cu-sec" data-unlock>${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button></div>`
+    } else reg = `<div class="cu-reg-lock"><ul class="cu-reg blur" aria-hidden="true"><li><span>Discord</span><b>~140 MB / week</b></li><li><span>Edge, Chrome</span><b>~600 MB / week</b></li><li><span>Steam</span><b>~90 MB / week</b></li></ul><button type="button" class="cu-sec" data-sg-open="spaceMap">${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button></div>`
     const proj = d.projection ? `<div class="cu-proj">${JylliIcons.svg('hourglass-half')}<span>${esc(T('projFull', { days: d.projection.days, date: new Date(d.projection.date).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }), rate: fmt(d.projection.perDay) }))}</span></div>` : ''
     host.innerHTML = `<div class="cu-hist">
       <div class="cu-tiles"><div><span>${esc(T('histTotal'))}</span><b>${esc(fmt(d.total || 0))}</b></div><div><span>${esc(T('histCleans'))}</span><b>${list.length}</b></div><div><span>${esc(T('histLast'))}</span><b>${last ? esc(day(last.ts)) : '–'}</b></div></div>
       <section class="cu-panel"><header><h3>${esc(T('histTitle'))}</h3></header>${bars}${proj}</section>
-      <section class="cu-panel"><header><h3>${esc(T('regTitle'))}${d.premium ? '' : `<span class="cu-prem">${esc(T('premium'))}</span>`}</h3><p>${esc(T('regSub'))}</p></header>${reg}</section></div>`
-    const u = host.querySelector('[data-unlock]'); if (u) u.addEventListener('click', () => { try { root.premiumStoreAction().run() } catch (e) { /* ignore */ } })
+      <section class="cu-panel"><header><h3>${esc(T('regTitle'))} ${root.JylliSign.tag('spaceMap', { word: !d.premium, press: true })}</h3><p>${esc(T('regSub'))}</p></header>${reg}</section></div>`
   }
 
   // ───────── Space Map ─────────
   api.map = function (host, ctx) {
     const { T, esc, fmt } = ctx
-    if (!(root.settings && root.settings.isPremium)) { teaser(host, ctx, T('mapLockTitle'), T('mapLockSub')); return }
+    if (!(root.settings && root.settings.isPremium)) { teaser(host, ctx, T('mapLockTitle'), T('mapLockSub'), 'spaceMap'); return }
+    host.dataset.sig = 'spaceMap'
     const bs = String.fromCharCode(92)
-    host.innerHTML = `<div class="cu-map"><section class="cu-panel cu-map-main"><header><h3>${esc(T('mapTitle'))}</h3><nav class="cu-crumbs" aria-label="${esc(T('mapPath'))}"></nav></header>
+    host.innerHTML = `<div class="cu-map"><section class="cu-panel cu-map-main"><header><h3>${root.JylliSign.tag('spaceMap')} ${esc(T('mapTitle'))}</h3><nav class="cu-crumbs" aria-label="${esc(T('mapPath'))}"></nav></header>
         <div class="cu-tm" aria-live="polite"></div><div class="cu-tm-note"></div><div class="cu-legend">${['games', 'media', 'apps', 'system', 'files'].map(k => `<span><i class="cu-k-${k}"></i>${esc(T('k_' + k))}</span>`).join('')}</div></section>
       <aside class="cu-map-rail"><section class="cu-panel"><header><h3>${esc(T('bigTitle'))}</h3><p>${esc(T('bigSub'))}</p></header><div class="cu-big"></div></section>
-        <section class="cu-panel"><header><h3>${esc(T('leftTitle'))}</h3><p>${esc(T('leftSub'))}</p></header><div class="cu-left"></div></section></aside></div>`
+        <section class="cu-panel" data-sig="leftovers" data-sg-home><header><h3>${root.JylliSign.tag('leftovers')} ${esc(T('leftTitle'))}</h3><p>${esc(T('leftSub'))}</p></header><div class="cu-left"></div></section></aside></div>`
     const tm = host.querySelector('.cu-tm'), note = host.querySelector('.cu-tm-note'), nav = host.querySelector('.cu-crumbs')
     let token = 0
     async function go(p) {

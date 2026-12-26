@@ -44,7 +44,7 @@
     const stage = el('section', 'nt-stage px-stage')
     const rail = el('section', 'px-rail')
     rail.dataset.tour = 'processes-hogs'
-    rail.innerHTML = `<div class="px-h"><h3>${esc(T('railT'))}</h3><p>${esc(T('railS'))}</p></div><div class="px-hogs" data-hogs></div><p class="px-sr" role="status" aria-live="polite" data-live></p>`
+    rail.innerHTML = `<div class="px-h" data-sg-home><h3>${root.JylliSign.tag('freeze', { press: true })} ${esc(T('railT'))}</h3><p>${esc(T('railS'))}</p></div><div class="px-hogs" data-hogs></div><p class="px-sr" role="status" aria-live="polite" data-live></p>`
     const tools = el('div', 'nt-tools px-tools')
     tools.innerHTML = `<label class="nt-search" data-tour="processes-filter">${JylliIcons.svg('magnifying-glass')}<input type="search" data-q autocomplete="off" placeholder="${esc(T('filter'))}" aria-label="${esc(T('filter'))}"></label>
       <span data-seg></span><span class="px-count" data-count></span><span class="px-grow"></span>
@@ -200,7 +200,7 @@
       const tone = o.tone === 'ok' ? 'ok' : o.tone === 'info' ? 'info' : o.tone === 'warn' ? 'warn' : 'err'
       try { root.toast(T(o.key, o.vars), o.sub ? T(o.sub, o.vars) : '', tone) } catch (e) { /* toast is optional */ }
       try { root.JylliSound && root.JylliSound.play(o.tone === 'ok' ? (kind === 'thaw' ? 'undo' : 'apply') : 'warning') } catch (e) { /* no sound */ }
-      if (o.premium && root.JylliPremium) root.JylliPremium.open()
+      if (o.premium) root.JylliSign.show('freeze')
     }
     async function run(kind, key, name, call) {
       if (S.busy.has(key)) return
@@ -215,7 +215,7 @@
     }
     function doAction(act, r) {
       const name = labelFor(r)
-      if (act === 'premium') { if (root.JylliPremium) root.JylliPremium.open(); return }
+      if (act === 'premium') { root.JylliSign.show('freeze'); return }
       if (act === 'freeze') return run('freeze', r.id, name, () => root.api.proc2Freeze(r.targets))
       if (act === 'thaw') return run('thaw', r.id, name, () => root.api.proc2Thaw(r.frozenTargets.map(t => t.pid)))
       if (act === 'kill') {

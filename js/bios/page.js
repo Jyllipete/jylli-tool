@@ -42,12 +42,16 @@
     bar.appendChild(seg.el)
     const bannerSlot = el('div', 'nt-banner-slot')
     const slots = Object.fromEntries(P.VIEWS.map(v => { const d = el('div', 'bs-view'); d.hidden = v !== S.view; d.dataset.view = v; return [v, d] }))
-    host.append(head, bar, bannerSlot, ...P.VIEWS.map(v => slots[v]))
+    // the three Premium views carry their feature's mark above them; pressing anything inside counts as having opened it
+    const SIGS = { visit: 'biosVisit', settings: 'biosSettings', memory: 'memCheck' }
+    for (const v of P.VIEWS) if (SIGS[v]) slots[v].dataset.sig = SIGS[v]
+    const sigHead = el('div', 'sg-head-row')
+    host.append(head, bar, bannerSlot, sigHead, ...P.VIEWS.map(v => slots[v]))
 
     const ctx = {
       T, Tn, has, esc, el, S, P, still, fmtDate, errText, host, api: root.api,
       toast: (...a) => { try { root.toast(...a) } catch (e) { /* toast is optional */ } },
-      premium: () => { if (root.JylliPremium) root.JylliPremium.open() },
+      premium: () => root.JylliSign.show('biosVisit'),
       show, refresh, repaint, loadTrial, planVisit, addToVisit, confirmWrite, writeResult,
       sheet: (html, label) => root.JylliNetworkViews.openSheet(ctx, html, label),
       closeSheet: r => root.JylliNetworkViews.closeSheet(r),
@@ -71,10 +75,10 @@
       else if (h.id === 'good') { title = T('h_good'); lead = h.lead === 'goodUnknown' ? T('l_goodUnknown', { n: h.n }) : T('l_good') }
       else { title = T('h_' + h.id); lead = T('l_' + h.id) }
       const pro = !!(m && m.premium)
-      const btn = (cls, act, icon, label) => `<button type="button" class="${cls}" data-act="${act}">${JylliIcons.svg(icon)}<span>${esc(label)}</span></button>`
+      const btn = (cls, act, icon, label, sig) => `<button type="button" class="${cls}" data-act="${act}"${sig ? ' ' + root.JylliSign.attrs(sig) : ''}>${JylliIcons.svg(icon)}<span>${esc(label)}</span>${sig ? root.JylliSign.tag(sig, { word: !pro }) : ''}</button>`
       const actions = []
       const onVisit = S.view === 'visit'   // the visit view has its own next step
-      if (h.action === 'plan' && !onVisit) actions.push(btn('nt-cta', 'plan', pro ? 'list-check' : 'lock', T('a_plan')))
+      if (h.action === 'plan' && !onVisit) actions.push(btn('nt-cta', 'plan', 'list-check', T('a_plan'), 'biosVisit'))
       else if (h.action === 'openVisit' && !onVisit) actions.push(btn('nt-cta', 'openVisit', 'list-check', T('a_openVisit')))
       else if (h.action === 'lost') actions.push(btn('nt-cta', 'lostPlan', 'rotate-left', T('a_lostPlan')), btn('nt-sec', 'lostKeep', 'check', T('a_lostKeep')))
       if (h.id !== 'scan') actions.push(btn('nt-sec' + (S.loading ? ' bs-busy' : ''), 'rescan', S.loading ? 'spinner' : 'rotate-right', T('a_rescan')))
@@ -103,6 +107,10 @@
     function paintView() {
       const v = S.view, mod = views[v]
       for (const id of P.VIEWS) slots[id].hidden = id !== v
+      const sig = S.model && S.model.premium ? SIGS[v] : null
+      sigHead.hidden = !sig
+      if (sig) sigHead.innerHTML = root.JylliSign.head(sig)
+      else sigHead.textContent = ''
       if (!mod) return
       // keep the keyboard where it was: the view is rebuilt, so the focused control is found again by what it does
       const a = document.activeElement
@@ -232,7 +240,6 @@
       const act = t.dataset.act
       if (head.contains(t) || bannerSlot.contains(t)) return onHead(act)
       const mod = views[S.view]
-      if (act === 'premium') return ctx.premium()
       if (S.view === 'overview') {
         if (act === 'row') { const id = t.dataset.id; if (S.open.has(id)) S.open.delete(id); else S.open.add(id); paintView() }
         else if (act === 'doctor') S.doctorOpen = !S.doctorOpen

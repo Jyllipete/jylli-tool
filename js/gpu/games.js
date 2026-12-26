@@ -11,7 +11,7 @@
 
   api.mount = function (slot, ctx) {
     const { T, Tn, esc, S, P } = ctx
-    slot.innerHTML = `<section class="gp-head" data-tone="idle"><h2 class="gp-title">${esc(T('gmTitle'))}</h2><p class="gp-lead">${esc(T('gmLead'))}</p><p class="gp-muted" data-note></p></section><section class="gp-block" data-list></section>`
+    slot.innerHTML = `<section class="gp-head" data-tone="idle"><h2 class="gp-title">${root.JylliSign.tag('gameGpu', { press: true })} ${esc(T('gmTitle'))}</h2><p class="gp-lead">${esc(T('gmLead'))}</p><p class="gp-muted" data-note></p></section><section class="gp-block" data-list></section>`
     const note = slot.querySelector('[data-note]'), box = slot.querySelector('[data-list]')
 
     const insight = g => {
@@ -53,7 +53,7 @@
       else if (!g.games.length) html = `<div class="gp-empty">${JylliIcons.svg('gamepad')}<b>${esc(T('gmNoneT'))}</b><span>${esc(T('gmNoneS'))}</span><button type="button" class="gp-sec sm" data-act="library">${esc(T('gmOpenGames'))}</button></div>`
       else {
         const hz = Math.max(0, ...P.displayRows((f && f.displays) || []).map(d => d.best))      // the monitor's best rate, not the one it runs now
-        const locked = nv && !S.premium ? `<div class="gp-line"><span class="gp-line-t"><b>${esc(T('gmLockedT'))}</b><span>${esc(T('gmLockedS'))}</span></span><button type="button" class="gp-sec sm" data-act="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button></div>` : ''
+        const locked = nv && !S.premium ? `<div class="gp-line"><span class="gp-line-t"><b>${esc(T('gmLockedT'))} ${root.JylliSign.tag('gameGpu', { press: true })}</b><span>${esc(T('gmLockedS'))}</span></span><button type="button" class="gp-sec sm" data-sg-open="gameGpu">${esc(T('unlock'))}</button></div>` : ''
         html = `<div class="gp-sh"><h3 class="gp-h">${esc(Tn('gmCount', g.games.length))}</h3><button type="button" class="gp-sec sm" data-act="reload"${S.gamesLoading ? ' disabled' : ''}>${JylliIcons.svg('arrows-rotate')}${esc(T('rescan'))}</button></div>${locked}<ul class="gp-games">${g.games.map(x => gameHtml(x, hz, several)).join('')}</ul>`
       }
       if (box.__html !== html) {
@@ -73,7 +73,6 @@
     slot.addEventListener('click', e => {
       const b = e.target.closest('[data-act]'); if (!b) return
       if (b.dataset.act === 'reload') ctx.loadGames(true)
-      else if (b.dataset.act === 'premium') { if (root.JylliPremium) root.JylliPremium.open() }
       else if (b.dataset.act === 'library' && root.showPage) root.showPage('game-opti')
     })
 

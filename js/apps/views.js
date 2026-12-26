@@ -12,7 +12,7 @@
     const { T, esc, S } = ctx
     const premium = !!(S.snap && S.snap.premium)
     if (a.levels.length < 2) return `<span class="ap-fixed">${JylliIcons.svg('lock')}${esc(T('gtWhy_' + a.role))}</span>`
-    return `<div class="ap-lv" role="group" aria-label="${esc(T('lvLabel'))}">${a.levels.map(l => `<button type="button" data-act="level" data-id="${esc(a.id)}" data-level="${l.id}" aria-pressed="${a.level === l.id}"${l.locked ? ' data-locked="1"' : ''} title="${esc(T('lvS_' + l.id))}">${l.locked ? '' + JylliIcons.svg('lock') + '' : ''}${esc(T('lv_' + l.id))}</button>`).join('')}</div>${premium ? '' : ''}`
+    return `<div class="ap-lv" role="group" aria-label="${esc(T('lvLabel'))}">${a.levels.map(l => `<button type="button" data-act="level" data-id="${esc(a.id)}" data-level="${l.id}" aria-pressed="${a.level === l.id}"${l.locked ? ' data-locked="1"' : ''}${l.id === 'quiet' ? ' ' + root.JylliSign.attrs('quietApps') : ''} title="${esc(T('lvS_' + l.id))}">${esc(T('lv_' + l.id))}${l.id === 'quiet' ? ' ' + root.JylliSign.tag('quietApps', { word: !!l.locked }) : ''}</button>`).join('')}</div>${premium ? '' : ''}`
   }
 
   V.gametime = function (host, ctx) {

@@ -208,8 +208,8 @@
           ${g.launchable ? `<button type="button" class="nt-sec sm" data-act="compete" data-id="${esc(g.id)}" title="${esc(T('competeS'))}">${JylliIcons.svg('bolt')}${esc(T('compete'))}</button>` : ''}
           ${g.install ? `<button type="button" class="nt-sec sm" data-act="folder" data-id="${esc(g.id)}" aria-label="${esc(T('folder'))}" title="${esc(T('folder'))}">${JylliIcons.svg('folder-open')}<span>${esc(T('folder'))}</span></button>` : ''}
           <button type="button" class="nt-sec sm" data-act="hide" data-id="${esc(g.id)}" aria-label="${esc(g.custom ? T('removeGame') : T('hideGame'))}" title="${esc(g.custom ? T('removeGame') : T('hideGame'))}">${JylliIcons.svg(g.custom ? 'trash' : 'eye-slash')}<span>${esc(g.custom ? T('removeGame') : T('hideGame'))}</span></button></div></header>
-        <div class="ga-d-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-act="tab" data-tab="${t}" aria-selected="${S.tab === t}">${esc(T('tab_' + t))}</button>`).join('')}</div>
-        <div class="ga-d-body" data-tab="${S.tab}">${S.tab === 'tune' ? tuneHtml(g, s) : S.tab === 'perf' ? perfHtml(g, s, st) : S.tab === 'cfg' ? `<div id="ga-cfg"></div>` : tipsHtml(g)}</div>`
+        <div class="ga-d-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-act="tab" data-tab="${t}" aria-selected="${S.tab === t}">${esc(T('tab_' + t))}${t === 'tune' ? ' ' + root.JylliSign.tag('gameTune', { word: false }) : t === 'cfg' ? ' ' + root.JylliSign.tag('gameSheets', { word: false }) : ''}</button>`).join('')}</div>
+        <div class="ga-d-body" data-tab="${S.tab}" ${root.JylliSign.attrs(S.tab === 'tune' ? 'gameTune' : S.tab === 'cfg' ? 'gameSheets' : '')}>${S.tab === 'tune' ? tuneHtml(g, s) : S.tab === 'perf' ? perfHtml(g, s, st) : S.tab === 'cfg' ? `<div id="ga-cfg"></div>` : tipsHtml(g)}</div>`
       if (S.tab === 'cfg') mountCfg(g)
     }
 
@@ -231,11 +231,11 @@
         return `<div class="ga-row" data-status="${r.status}" data-tone="${tone}" data-rec="${r.rec ? 1 : 0}"><span class="ga-row-ico">${JylliIcons.svg(esc(P.ROW_ICON[r.id] || 'sliders'))}</span>
           <div class="ga-row-t"><b>${esc(T('row_' + r.id))}${r.rec ? `<em class="ga-rec">${esc(T('recommended'))}</em>` : ''}</b><span>${esc(T('rowS_' + r.id))}</span>${why ? `<span class="ga-why">${esc(why)}</span>` : ''}</div>
           <span class="nt-chip-s" data-tone="${tone}">${esc(T('st_' + r.status))}</span>
-          ${lock ? `<button type="button" class="ga-lock" data-act="premium" aria-label="${esc(T('unlock'))}" title="${esc(T('lockedS'))}">${JylliIcons.svg('lock')}</button>`
+          ${lock ? `<button type="button" class="ga-lock" data-sg-open="gameTune" aria-label="${esc(T('unlock'))}" title="${esc(T('lockedS'))}">${root.JylliSign.mark('gameTune', 'j-ic')}</button>`
             : `${JylliControls.sw({ on: set, disabled: !(sw || set), label: T('row_' + r.id), attrs: { 'data-act': 'row', 'data-id': g.id, 'data-row': r.id } })}`}</div>`
       }).join('')
       const legacy = g.legacy ? `<div class="ga-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}<span>${esc(T('legacyNote'))}</span><button type="button" class="nt-sec sm" data-act="migrate">${esc(T('bnLegacyCta'))}</button></div>` : ''
-      return `${legacy}${exeHtml(g)}<div class="ga-rows-h"><b>${esc(T('rowsT'))}</b>${rec && prem ? `<button type="button" class="nt-cta sm" data-act="tunegame" data-id="${esc(g.id)}">${JylliIcons.svg('wand-magic-sparkles')}${esc(T('ctaTuneOne', { n: rec }))}</button>` : ''}</div>
+      return `${legacy}${exeHtml(g)}<div class="ga-rows-h"><b>${esc(T('rowsT'))} ${root.JylliSign.tag('gameTune', { word: !prem, press: true })}</b>${rec && prem ? `<button type="button" class="nt-cta sm" data-act="tunegame" data-id="${esc(g.id)}">${JylliIcons.svg('wand-magic-sparkles')}${esc(T('ctaTuneOne', { n: rec }))}</button>` : ''}</div>
         <div class="ga-rows">${rows}</div><p class="ga-foot">${esc(T('rowsFoot'))}</p>`
     }
     function perfHtml(g, s, st) {
@@ -257,7 +257,7 @@
     }
     function mountCfg(g) {
       const h = detail.querySelector('#ga-cfg'); if (!h) return
-      if (!premium()) { h.innerHTML = `<div class="ga-locked">${JylliIcons.svg('lock')}<span>${esc(T('lockedS'))}</span><button type="button" class="nt-sec sm" data-act="premium">${esc(T('unlock'))}</button></div>`; return }
+      if (!premium()) { h.innerHTML = `<div class="ga-locked">${root.JylliSign.tag('gameSheets', { press: true })}<span>${esc(T('lockedS'))}</span><button type="button" class="nt-sec sm" data-sg-open="gameSheets">${esc(T('unlock'))}</button></div>`; return }
       if (root.JylliGameCfg && root.JylliGameCfg.mount) root.JylliGameCfg.mount(h, g.gamecfg)
     }
 
@@ -326,7 +326,7 @@
         case 'tuneall': tuneAll(); break
         case 'migrate': { const r = await root.api.games2Migrate().catch(() => null); if (r && r.snapshot) S.snap = r.snapshot; toast(T('title'), r && r.ok ? T('migrated', { n: r.migrated || 0 }) : T('runFailed'), r && r.ok ? 'ok' : 'warn'); paintAll(); break }
         case 'undorun': undoRun(b.dataset.run); break
-        case 'premium': try { root.JylliPremium.open() } catch (er) { /* pitch is optional */ } break
+        case 'premium': root.JylliSign.show('gameTune'); break
         case 'clear': S.q = ''; S.chip = 'all'; qIn.value = ''; paintTools(); paintGrid(); break
         case 'journal': root.showPage('changelog'); break
         case 'gopulse': root.showPage('pulse'); break

@@ -12,6 +12,12 @@
   const screenName = r => (r.monitor && !/generic/i.test(r.monitor) ? r.monitor : T('yourScreen'))
   const byId = (model, id) => model.items.find(i => i.id === id)
 
+  /** The Premium feature behind a choice's switches, if one of them is Premium. */
+  const sigOf = (area, ids) => {
+    const C = root.JylliPremiumCatalog, catalog = String(area.api || '').replace(/2$/, '')
+    return C ? ids.map(id => C.ofSwitch(catalog, id)).find(Boolean) || null : null
+  }
+
   /** The choices of one page: [{ id, ids }]. Windows uses the engine's own goals. */
   function choicesOf(area, model) {
     // Windows' own goals. With nothing left to do a goal counts as on, even if a part of it could not be read on this PC.
@@ -95,7 +101,7 @@
             : card(T('recDoneT'), T('recDoneB'), '', { icon: 'circle-check', cls: 'sm-hero sm-ok' })
           const admin = S.admin ? '' : card(T('adminT'), T('adminB'), btn('admin', T('adminGo'), { icon: 'lock' }), { icon: 'lock' })
           // a switch this PC cannot be read for has nothing to press, so it is not shown
-          const choices = choicesOf(area, m).filter(ch => ch.state !== 'unknown').map(ch => choice({ id: ch.id, title: T('c_' + ch.id), text: T('c_' + ch.id + 'B'), state: ch.state, locked: ch.locked, fixed: ch.fixed || (ch.state === 'on' && !ch.ids.some(id => (byId(m, id) || {}).status === 'on')) })).join('')
+          const choices = choicesOf(area, m).filter(ch => ch.state !== 'unknown').map(ch => choice({ id: ch.id, title: T('c_' + ch.id), text: T('c_' + ch.id + 'B'), state: ch.state, locked: ch.locked, sig: sigOf(area, ch.ids), fixed: ch.fixed || (ch.state === 'on' && !ch.ids.some(id => (byId(m, id) || {}).status === 'on')) })).join('')
           return working(S) + admin + main + (area.extra ? extras[area.extra](S) : '') + choices
         },
         load,

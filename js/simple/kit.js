@@ -8,7 +8,7 @@
   const esc = s => root.escHtml(String(s == null ? '' : s))
   const ic = name => root.JylliIcons.svg(name)
   const btn = (act, label, o = {}) => `<button type="button" class="j-btn ${o.primary ? 'j-btn-primary' : ''} ${o.big ? 'sm-big' : ''}" data-act="${act}"${o.id != null ? ` data-id="${esc(o.id)}"` : ''}${o.off ? ' disabled' : ''}>${o.icon ? ic(o.icon) : ''}${esc(label)}</button>`
-  const card = (title, text, actions, o = {}) => `<section class="sm-card ${o.cls || ''}"${o.tour ? ` data-tour="${o.tour}"` : ''}>${o.icon ? `<span class="sm-ic">${ic(o.icon)}</span>` : ''}<div class="sm-t"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${o.extra || ''}</div>${actions ? `<div class="sm-a">${actions}</div>` : ''}</section>`
+  const card = (title, text, actions, o = {}) => `<section class="sm-card ${o.cls || ''}"${o.tour ? ` data-tour="${o.tour}"` : ''}${o.sig ? ` ${root.JylliSign.attrs(o.sig)} data-sg-home` : ''}>${o.icon ? `<span class="sm-ic">${ic(o.icon)}</span>` : ''}<div class="sm-t"><h3>${esc(title)}${o.sig ? ` ${root.JylliSign.tag(o.sig)}` : ''}</h3>${text ? `<p>${esc(text)}</p>` : ''}${o.extra || ''}</div>${actions ? `<div class="sm-a">${actions}</div>` : ''}</section>`
   const size = bytes => (bytes >= 1024 ** 3 ? (bytes / 1024 ** 3).toFixed(1) + ' GB' : Math.max(1, Math.round(bytes / 1024 ** 2)) + ' MB')
   /** The plain words for a key, or null when there are none and the engine's own name has to do. */
   const plain = (key, vars) => { const L = typeof LANG !== 'undefined' ? LANG : root.LANG; return L.en.simple && key in L.en.simple ? T(key, vars) : null }
@@ -20,7 +20,7 @@
 
   const premium = () => !!(root.settings && root.settings.isPremium)
   /** The one quiet label on a locked choice. Pressing it says what it means. */
-  const premiumTag = () => `<button type="button" class="sm-premium" data-act="premium">${esc(T('premium'))}</button>`
+  const premiumTag = id => (id ? root.JylliSign.tag(id, { word: true, press: true }) : `<button type="button" class="j-btn j-btn-sm j-btn-secondary" data-act="premium">${root.JylliSign.mark('premium', 'j-ic')}${esc(T('premium'))}</button>`)
 
   /**
    * One thing that can be on or off. o: { id, title, text, state: 'on'|'part'|'off'|'unknown', locked, note, on, off (button labels), tour }
@@ -29,10 +29,10 @@
   const choice = o => {
     // one-of-several rows say which is chosen on the button, so they carry no on/off label
     const state = o.state && o.offAct !== 'none' ? `<span class="sm-pill" data-s="${o.state}">${esc(T('is_' + o.state))}</span>` : ''
-    const action = o.fixed ? '' : o.locked ? premiumTag()
+    const action = o.fixed ? '' : o.locked ? premiumTag(o.sig)
       : o.state === 'on' ? btn(o.offAct || 'off', o.offLabel || T('turnOff'), { id: o.id })
         : o.state === 'unknown' ? '' : btn(o.onAct || 'on', o.onLabel || T('turnOn'), { id: o.id })
-    return `<section class="sm-card sm-choice"${o.tour ? ` data-tour="${o.tour}"` : ''}><div class="sm-t"><h3>${esc(o.title)} ${state}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.note ? `<p class="sm-note">${esc(o.note)}</p>` : ''}</div><div class="sm-a">${action}</div></section>`
+    return `<section class="sm-card sm-choice"${o.tour ? ` data-tour="${o.tour}"` : ''}${o.sig ? ` data-sg-home${o.locked ? '' : ' ' + root.JylliSign.attrs(o.sig)}` : ''}><div class="sm-t"><h3>${esc(o.title)} ${o.sig && !o.locked ? root.JylliSign.tag(o.sig) + ' ' : ''}${state}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.note ? `<p class="sm-note">${esc(o.note)}</p>` : ''}</div><div class="sm-a">${action}</div></section>`
   }
 
   /** A link to a sub-page. */
@@ -60,7 +60,7 @@
     }
     const common = {
       open: ({ id }) => root.showPage(id),
-      premium: () => root.toast(T('premiumT'), T('premiumB'), 'info', 8000),
+      premium: () => root.showPage('premium'),
       reload: ctx => { if (view.load) view.load(ctx) },
       advanced: () => {
         if (page === 'sm-boost') return root.askAdvanced('dashboard')

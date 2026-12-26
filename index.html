@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="css/restore.css">
 <link rel="stylesheet" href="css/devices.css">
 <link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/sign.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/cleanup.css">
 <link rel="stylesheet" href="css/diagnostics.css">
@@ -475,6 +476,8 @@
 <script src="js/lang/devices-fi.js"></script>
 <script src="js/lang/look-en.js"></script>
 <script src="js/lang/look-fi.js"></script>
+<script src="js/lang/premium-en.js"></script>
+<script src="js/lang/premium-fi.js"></script>
 <script src="js/lang/settings-en.js"></script>
 <script src="js/lang/settings-fi.js"></script>
 <script src="js/lang/gate-en.js"></script>
@@ -519,6 +522,9 @@
 <script src="js/boot/score.js"></script>
 <script src="js/boot/sequence.js"></script>
 <script src="js/icons.js"></script>
+<script src="lib/premium/catalog.js"></script>
+<script src="js/premium/marks.js"></script>
+<script src="js/premium/sign.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/shell-status.js"></script>
 <script src="js/update/pure.js"></script>
@@ -714,6 +720,7 @@
 <script src="js/look/stage.js"></script>
 <script src="js/look/panels.js"></script>
 <script src="js/look/page.js"></script>
+<script src="js/premium/page.js"></script>
 <script src="js/games/views.js"></script>
 <script src="js/games/page.js"></script>
 <script src="lib/gameauto/model.js"></script>
@@ -822,6 +829,7 @@ async function init(isPremium = false) {
   if (window._inited) {
     settings.isPremium = isPremium === true
     if (currentPage) showPage(currentPage)
+    JylliSign.sync()
     if (window.JylliWelcome) JylliWelcome.consider()
     return
   }
@@ -887,6 +895,8 @@ async function init(isPremium = false) {
     if (reset && window._sysInfoAssigned && !document.getElementById('app').classList.contains('hidden')) { showPage(currentPage); updateDiscordScore() }
   })()
   settings.isPremium = isPremium
+  // which Premium features are already on, for the tags (saved settings and cached state only; does nothing on a free account)
+  JylliSign.sync()
   // Simple/Advanced: the first run of a version with modes stores one. People who already used the app keep the full view and are told once.
   const hadMode = !!settings.experienceMode
   if (!hadMode && settings.onboardingDone) {
@@ -1070,6 +1080,7 @@ async function init(isPremium = false) {
     settings.isPremium = isPremium
     if (!isPremium) { settings.autoPulseEnabled = false; settings.ariaEnabled = false }
     if (currentPage) showPage(currentPage)
+    JylliSign.sync()
     if (isPremium && window.JylliWelcome) JylliWelcome.consider()
   })
 
@@ -1224,7 +1235,7 @@ function toggleSidebar() {
 // One entry per tab, from the same route table and labels as the sidebar, so the palette cannot list old names or miss a page.
 // `words` are extra search terms (both languages); they are never shown.
 const CMD_PAGES = {
-  home: ['house', 'dashboard health'], windows: ['window', 'tweaks säädöt optimize quality of life elämänlaatu explorer'], cpumem: ['microchip', 'cpu ram memory muisti'],
+  home: ['house', 'dashboard health'], premium: ['premium', 'premium upgrade unlock lisenssi avaa'], windows: ['window', 'tweaks säädöt optimize quality of life elämänlaatu explorer'], cpumem: ['microchip', 'cpu ram memory muisti'],
   gpu: ['display', 'graphics näytönohjain nvidia amd'], power: ['bolt', 'power plan virta'], network: ['globe', 'ping dns internet verkko'],
   pulse: ['bolt', 'boost fps'], replay: ['clock', 'sessions'], latency: ['wave-square', 'dpc isr driver stutter'], games: ['gamepad', 'peli competitive'],
   apps: ['layer', 'discord browser obs'], fivem: ['car', 'gta server cache'], cleanup: ['broom', 'temp disk space tila'], debloat: ['trash', 'bloatware uninstall poista'],
@@ -1295,8 +1306,8 @@ function cmdRender(q) {
     pages.forEach((p, i) => {
       cmdFilteredItems.push({ type: 'page', data: p })
       html += `<div class="cmd-item" data-idx="${cmdFilteredItems.length-1}" onclick="cmdSelectIdx(${cmdFilteredItems.length-1})">
-        <div class="cmd-item-icon">${JylliIcons.svg(p.icon)}</div>
-        <div class="cmd-item-text"><div class="cmd-item-name">${p.name}</div><div class="cmd-item-sub">${p.sub}</div></div>
+        <div class="cmd-item-icon">${JylliSign.navIcon(p.icon)}</div>
+        <div class="cmd-item-text"><div class="cmd-item-name">${p.name}${JylliPremiumCatalog.ofTab(p.tab) ? JylliSign.tag(JylliPremiumCatalog.ofTab(p.tab), { word: false }) : ''}</div><div class="cmd-item-sub">${p.sub}</div></div>
         <span class="cmd-item-shortcut">↵</span>
       </div>`
     })
@@ -1370,7 +1381,7 @@ async function askAdvanced(page, tabId) {
   if ((await settingsSetMode('advanced')).ok) showPage(page, tabId)
 }
 const _NAV_ORDER = [
-  'dashboard','personalize','preflight',
+  'dashboard','premium','personalize','preflight',
   'performance','gaming','network','privacy-cleanup',
   'startup-manager','process-manager','latency-monitor','bios-tuner',
   'pulse','fivem','scheduler','changelog','settings',
@@ -1420,11 +1431,14 @@ function showPage(page, tabId) {
       if (window._navToken !== navToken) return
     }
     c.classList.remove('page-exit')
-    // Run any registered cleanup for the page we just left
-    if (leavingPage && leavingPage !== page && _pageCleanupFns[leavingPage]) {
-      try { _pageCleanupFns[leavingPage]() } catch {}
-      delete _pageCleanupFns[leavingPage]
+    // Run the cleanup of whatever is on screen now. Also when the same page is rebuilt (the plan changed, a retry), or its timers would
+    // run twice; and _builtPage, not leavingPage, because a second click within the exit animation never built the page in between.
+    const built = window._builtPage || leavingPage
+    if (built && _pageCleanupFns[built]) {
+      try { _pageCleanupFns[built]() } catch {}
+      delete _pageCleanupFns[built]
     }
+    window._builtPage = page
 
     // Remove AOM nav badge for the page being opened
     if (route) document.querySelector(`.j-nav-item[data-section="${route.section}"] .nav-aom-badge`)?.remove()

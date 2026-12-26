@@ -7,6 +7,7 @@
   // Simple mode's own navigation: a sidebar item is one page. `key` is [LANG group, key].
   const SIMPLE = [
     { id: 'home', page: 'dashboard', icon: 'house', key: ['ui', 'navHome'] },
+    { id: 'premium', page: 'premium', icon: 'premium', key: ['ui', 'navPremium'] },
     { id: 'speed', page: 'sm-speed', icon: 'rocket', key: ['simple', 'navSpeed'] },
     { id: 'games', page: 'game-opti', icon: 'gamepad', key: ['simple', 'navGames'] },
     { id: 'clean', page: 'cleanup', icon: 'broom', key: ['simple', 'navClean'] },
@@ -38,7 +39,7 @@
     'sm-back': { parent: 'fix', icon: 'rotate-left', tabs: ['restore', 'history'] },
   }
   // The tabs the sidebar pages themselves stand for.
-  const SIDEBAR_TABS = { dashboard: ['home'], 'game-opti': ['games'], cleanup: ['cleanup', 'startup'], fixes: ['fixes', 'diagnostics'], personalize: ['personalize'], settings: ['settings'] }
+  const SIDEBAR_TABS = { dashboard: ['home'], 'game-opti': ['games'], cleanup: ['cleanup', 'startup'], fixes: ['fixes', 'diagnostics'], personalize: ['personalize'], premium: ['premium'], settings: ['settings'] }
 
   // The mode in effect. Before a choice is stored: a profile that already finished first launch keeps the full app, a new one starts Simple.
   function modeOf(settings) {

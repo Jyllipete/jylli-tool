@@ -52,13 +52,24 @@
         ${row('nvlddmkm.sys', T('pvLatSpike'), 1, 'bad')}${row('ndis.sys', 'OK', 2, 'ok')}</div>`
       case 'scheduler': return `<div class="jp-pv"><div class="jp-week">${[0, 1, 2, 3, 4, 5, 6].map(d => `<span class="${d === 6 ? 'jp-day jp-on' : 'jp-day'}" style="--i:${d}"></span>`).join('')}</div>
         ${row(T('pvSchedClean'), T('pvSchedWeekly'), 1, 'ok')}${row(T('pvSchedRestore'), T('pvSchedMonthly'), 2)}</div>`
-      case 'gpu': return `<div class="jp-pv jp-split"><svg viewBox="0 0 80 50" class="jp-gauge" aria-hidden="true"><path class="jp-ring-bg" d="M8 44A32 32 0 0 1 72 44" pathLength="100"/><path class="jp-ring-fg" d="M8 44A32 32 0 0 1 72 44" pathLength="100"/></svg>
-        <div class="jp-col">${row(T('pvGpuPower'), '100 %', 1, 'ok')}${row('VRAM', '4.1 / 12 GB', 2)}${row(T('pvGpuTemp'), '58 °C', 3)}</div></div>`
       default: return ''
     }
   }
 
   const tg = key => (root.tG ? root.tG('premium', key) : key)
+  /** Everything Premium opens, read from the one catalog, so the pitch can never leave a feature out. */
+  function includedHtml() {
+    const C = root.JylliPremiumCatalog, S = root.JylliSign
+    if (!C || !S) return ''
+    const name = (group, key) => root.tG(group, key)
+    const groups = C.GROUPS.map(g => `<div class="jp-inc"><span class="jp-inc-h">${name('premiumPage', 'group_' + g)}</span>
+      <div class="jp-bundle-chips">${C.inGroup(g).map(f => `<button type="button" class="jp-bchip" data-sg-open="${f.id}">${S.mark(f.id)}${name('premiumFeat', 'name_' + f.id)}</button>`).join('')}</div></div>`).join('')
+    return `<div class="jp-bundle">
+        <div class="jp-bundle-h"><b>${tg('bundleTitle')}</b><span>${tg('bundleSub').replace('{n}', C.FEATURES.length)}</span></div>
+        ${groups}
+      </div>`
+  }
+
   const esc = s => (root.ui && root.ui.esc ? root.ui.esc(s) : String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]))
 
   function factLabel(k) { return tg('fact_' + k) }
@@ -84,13 +95,15 @@
     root.api.authRecheck().catch(() => {})   // main sends tier-update when the plan changed
   }
   if (typeof document !== 'undefined') root.addEventListener('focus', recheck)
-
-  function go(tab) { const d = TABS[tab]; if (d && root.showPage) root.showPage(d.page, tab) }
+  /** The store was opened in the last two days and the plan has not changed yet. */
+  const waiting = () => { try { return Number(root.localStorage.getItem(RECHECK_KEY)) > Date.now() } catch { return false } }
 
   /** Fills `c` with the pitch for `tab`. Safe to call for any tab id; unknown ids fall back to a plain panel. */
   async function build(c, tab) {
     if (!TABS[tab]) tab = 'pulse'
     const def = TABS[tab]
+    const own = root.JylliPremiumCatalog && root.JylliPremiumCatalog.ofTab(tab)
+    const sign = root.JylliSign ? root.JylliSign.mark(own || 'premium', 'j-ic') : ''
     const sys = (typeof sysInfo !== 'undefined' && sysInfo) || {}   // top-level `let` in index.html: shared scope, not on window
     const facts = factsFor(tab, sys)
     const pc = facts.map(f => `<span class="jp-fact"><em>${factLabel(f.k)}</em>${factValue(f)}</span>`).join('')
@@ -102,27 +115,22 @@
     el.innerHTML = `
       <div class="jp-hero">
         <div class="jp-copy">
-          <span class="jp-badge">${JylliIcons.svg('crown')}${tg('badge')}</span>
+          <span class="jp-badge">${sign}${tg('badge')}</span>
           <h2 class="jp-title">${tg('head_' + tab)}</h2>
           <p class="jp-lead">${tg('lead_' + tab)}</p>
           <ul class="jp-points">${[1, 2, 3].map(n => `<li>${JylliIcons.svg('check')}${tg('b' + n + '_' + tab)}</li>`).join('')}</ul>
           <div class="jp-pc" ${pc || wantGames ? '' : 'hidden'}><span class="jp-pc-h">${tg('onYourPc')}</span><span class="jp-facts">${pc}<span id="jp-games-slot"></span></span></div>
           <div class="jp-cta-row">
-            <button type="button" class="jp-cta" data-tour="prolock-cta">${JylliIcons.svg('crown')}<span>${tg('cta').replace('{name}', tg('name_' + tab))}</span></button>
+            <button type="button" class="jp-cta" data-tour="prolock-cta">${sign}<span>${tg('cta').replace('{name}', tg('name_' + tab))}</span></button>
             <div class="jp-price"><b>${tg('price')}</b><span>${tg('priceNote')}</span></div>
           </div>
           <p class="jp-note">${JylliIcons.svg('lock-open')}${tg('freeStays')} ${tg('deliveryNote')}</p>
         </div>
         <div class="jp-stage" aria-hidden="true">${previewHtml(tab, tg)}<span class="jp-ex">${tg('example')}</span></div>
       </div>
-      <div class="jp-bundle">
-        <div class="jp-bundle-h"><b>${tg('bundleTitle')}</b><span>${tg('bundleSub')}</span></div>
-        <div class="jp-bundle-chips">${ORDER.filter(t => t !== tab).map(t => `<button type="button" class="jp-bchip" data-go="${t}">${JylliIcons.svg(TABS[t].icon)}${tg('name_' + t)}</button>`).join('')}</div>
-        <div class="jp-perks">${['perkMax', 'perkAria', 'perkHud', 'perkAuto'].map(k => `<span>${JylliIcons.svg('crown')}${tg(k)}</span>`).join('')}</div>
-      </div>`
+      ${includedHtml()}`
     c.appendChild(el)
     el.querySelector('.jp-cta').addEventListener('click', open)
-    el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)))
     if (wantGames && root.api && root.api.detectGames) {
       root.api.detectGames().then(r => {
         const n = root.JylliConcierge.installedGames(r).length
@@ -135,7 +143,7 @@
     return el
   }
 
-  const api = { TABS, ORDER, factsFor, previewHtml, build, open }
+  const api = { TABS, ORDER, factsFor, previewHtml, build, open, waiting }
   root.JylliPremium = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

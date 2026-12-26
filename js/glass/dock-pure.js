@@ -4,7 +4,7 @@
   const DEFAULT = ['home', 'windows', 'games', 'pulse', 'cleanup', 'diagnostics']
   // icon (js/icons.js name) per tab
   const ITEMS = {
-    home: ['house'], windows: ['window'], cpumem: ['microchip'], gpu: ['display'], power: ['bolt'], network: ['globe'],
+    home: ['house'], premium: ['premium'], windows: ['window'], cpumem: ['microchip'], gpu: ['display'], power: ['bolt'], network: ['globe'],
     pulse: ['wave-square'], replay: ['clock'], latency: ['gauge-high'], games: ['gamepad'], apps: ['layer'], fivem: ['car'],
     cleanup: ['broom'], debloat: ['trash'], startup: ['rocket'],
     diagnostics: ['stethoscope'], fixes: ['wrench'], processes: ['diagram-project'], devices: ['keyboard'], bios: ['server'],

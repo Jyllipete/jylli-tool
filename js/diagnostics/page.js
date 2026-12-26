@@ -98,7 +98,7 @@
       const r = S.report, ph = S.phase
       let eyebrow = T('eyIdle'), title = T('tIdle'), lead = T('lIdle'), tone = 'idle', stats = '', btns = ''
       const run = `<button type="button" class="dx-cta" data-act="scan" id="pf-scan-btn">${JylliIcons.svg('stethoscope')}<span>${esc(r ? T('runAgain') : T('runCheckup'))}</span></button>`
-      const modeSw = `<div class="dx-mode" role="group" aria-label="${esc(T('modeLabel'))}"><button type="button" data-mode="quick" aria-pressed="${S.mode === 'quick'}">${esc(T('modeQuick'))}</button><button type="button" data-mode="deep" aria-pressed="${S.mode === 'deep'}">${esc(T('modeDeep'))}</button></div>`
+      const modeSw = `<div class="dx-mode" role="group" aria-label="${esc(T('modeLabel'))}"><button type="button" data-mode="quick" aria-pressed="${S.mode === 'quick'}">${esc(T('modeQuick'))}</button><button type="button" data-mode="deep" ${root.JylliSign.attrs('deepCheck')} aria-pressed="${S.mode === 'deep'}">${esc(T('modeDeep'))}</button>${root.JylliSign.tag('deepCheck', { word: false, press: true })}</div>`
       if (ph === 'scan') {
         eyebrow = T('eyScan'); title = T('tScan'); lead = S.mode === 'deep' ? T('lScanDeep') : T('lScan'); tone = 'idle'
         btns = `<button type="button" class="dx-sec" data-act="stop">${JylliIcons.svg('stop')}<span>${esc(T('stop'))}</span></button>`
@@ -195,11 +195,11 @@
       const r = S.report; const out = []
       if (r) {
         if (!r.admin) out.push(['user-shield', T('noAdmin')])
-        if (r.probes.thermal && r.probes.thermal.error === 'skipped') out.push(['crown', T('proSkipped')])
+        if (r.probes.thermal && r.probes.thermal.error === 'skipped') out.push(['premium', T('proSkipped')])
         const failed = Object.entries(r.probes).filter(([, p]) => !p.ok && p.error !== 'skipped').length
         if (failed) out.push(['circle-question', T('unmeasured', { n: failed })])
       }
-      notes.innerHTML = out.map(([i, t]) => `<div class="dx-note">${JylliIcons.svg(i)}<span>${esc(t)}</span></div>`).join('')
+      notes.innerHTML = out.map(([i, t]) => `<div class="dx-note">${i === 'premium' ? root.JylliSign.tag('deepCheck', { press: true }) : JylliIcons.svg(i)}<span>${esc(t)}</span></div>`).join('')
     }
 
     function badge(r) {
@@ -275,7 +275,8 @@
           try { await root.showConfirm({ title: T('rs_title'), body: T('rs_body'), okText: T('rs_ok'), okStyle: 'warning', icon: 'power-off' }); A().diag2Fix({ id: 'restart' }); return } catch { /* later */ }
         }
         if (x.id !== 'restart') startScan('quick')
-      } else root.toast(T('fixFailed', { why: r && (r.reason === 'premium_required' ? T('proNeeded') : r.reason || r.error) || '' }), '', 'err')
+      } else if (r && r.reason === 'premium_required') root.JylliSign.show('runtimes')
+      else root.toast(T('fixFailed', { why: r && (r.reason || r.error) || '' }), '', 'err')
     }
 
     // ── boot: show the last checkup straight away ──

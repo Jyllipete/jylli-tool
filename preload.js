@@ -597,6 +597,9 @@ contextBridge.exposeInMainWorld('api', {
 
   prepareDduReinstall:      ()       => ipcRenderer.invoke('prepare-ddu-reinstall'),
 
+  // Premium page: what each feature is doing on this PC
+  premiumStatus:        ()           => ipcRenderer.invoke('premium-status'),
+
   // Tweak Diff Snapshot
   tweakDiffSnapshot:    (id)         => ipcRenderer.invoke('tweak-diff-snapshot', id),
 

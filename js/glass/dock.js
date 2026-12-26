@@ -68,7 +68,7 @@
         b.dataset.id = it.id
         b.draggable = !!it.pinnable
         b.setAttribute('aria-label', it.label)
-        const icon = document.createElement('span'); icon.className = 'lg-app-icon'; icon.innerHTML = root.JylliIcons.svg(it.icon)
+        const icon = document.createElement('span'); icon.className = 'lg-app-icon'; icon.innerHTML = root.JylliSign.navIcon(it.icon)
         const name = document.createElement('span'); name.className = 'lg-app-name'; name.textContent = it.label
         b.append(icon, name)
         b.onclick = it.open

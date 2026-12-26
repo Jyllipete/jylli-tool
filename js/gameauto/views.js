@@ -9,6 +9,11 @@
   const controls = () => (typeof window !== 'undefined' && window.JylliControls) || require('../ui/controls')
   const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const ICON = { watcher: 'eye', updateGuard: 'shield-halved', shield: 'bolt', autoPulse: 'wand-magic-sparkles' }
+  // the three automations that are Premium, and the tag each card carries (the Game Watcher itself is free)
+  const SIG = { updateGuard: 'updateGuard', shield: 'gameShield', autoPulse: 'autoPulse' }
+  const sign = () => (typeof window !== 'undefined' && window.JylliSign) || null
+  const sigTag = (name, locked) => (SIG[name] && sign() ? sign().tag(SIG[name], { word: locked, press: true }) : '')
+  const sigAttrs = name => (SIG[name] && sign() ? sign().attrs(SIG[name]) : '')
   const EV_ICON = { applied: 'circle-dot', restored: 'rotate-left', failed: 'circle-xmark', skipped: 'minus', info: 'circle-info' }
   const pct = v => Math.round((v - 50) / 45 * 100)
 
@@ -73,10 +78,10 @@
     const { T, esc, M } = x
     const v = M.view(name, st), locked = v.phase === 'locked'
     const on = !!st.settings[name]
-    return `<section class="nt-card gx-card" id="${id}" data-phase="${v.phase}" data-tone="${v.tone}">
-      <header class="nt-card-h"><div><b>${JylliIcons.svg(ICON[name])}${esc(T(name + 'T'))}</b><span>${esc(T(name + 'S'))}</span></div>
+    return `<section class="nt-card gx-card" id="${id}" data-phase="${v.phase}" data-tone="${v.tone}" ${locked ? '' : sigAttrs(name)} data-sg-home>
+      <header class="nt-card-h"><div><b>${JylliIcons.svg(ICON[name])}${esc(T(name + 'T'))} ${sigTag(name, locked)}</b><span>${esc(T(name + 'S'))}</span></div>
         <div class="gx-head-r">${chip(x, v.tone, T('ph_' + v.phase))}${locked ? '' : sw(x, 'sw-' + name, on, T(name + 'T'))}</div></header>
-      ${locked ? `<div class="gx-locked">${JylliIcons.svg('lock')}<span>${esc(T('lockedS'))}</span>${btn(x, 'premium', T('unlock'), 'nt-cta sm')}</div>` : bodyHtml}
+      ${locked ? `<div class="gx-locked">${JylliIcons.svg('lock')}<span>${esc(T('lockedS'))}</span><button type="button" class="nt-cta sm" data-act="premium" data-feature="${SIG[name] || 'autoPulse'}">${esc(T('unlock'))}</button></div>` : bodyHtml}
       ${details(x, name + '-not', T('notT'), T(name + 'Not'))}</section>`
   }
   const needsWatcher = (st, x, name) => M2(st, name, x) === 'needsWatcher' ? `<div class="gx-note" data-tone="warn"><span>${x.esc(x.T('needsWatcher'))}</span>${btn(x, 'watcher-on', x.T('turnOnWatcher'))}</div>` : ''

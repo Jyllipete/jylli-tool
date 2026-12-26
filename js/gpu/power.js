@@ -23,7 +23,7 @@
       if (bar && bar.live && liveW != null) bar.live(liveW)
     }
     function paint() {
-      const head = `<div class="gp-sh"><h3 class="gp-h">${esc(ui('plTitle'))}</h3><span class="gp-muted">${esc(st && st.supported ? ui(st.current !== st.default ? 'plCustom' : 'plStock') : T('pwrSub'))}</span></div>`
+      const head = `<div class="gp-sh"><h3 class="gp-h">${R.JylliSign.tag('powerFinder', { press: true })} ${esc(ui('plTitle'))}</h3><span class="gp-muted">${esc(st && st.supported ? ui(st.current !== st.default ? 'plCustom' : 'plStock') : T('pwrSub'))}</span></div>`
       if (!st) { card.innerHTML = head + `<div class="gp-sk"></div>`; return }
       if (st.error) { card.innerHTML = head + `<p class="gp-muted">${esc(ui('plUnavailable'))}</p>`; return }
       if (!st.supported) { card.innerHTML = head + `<p class="gp-note">${JylliIcons.svg('circle-info')}${esc(ui(WHY[st.reason] || 'plUnsupported'))}</p>`; return }
@@ -34,8 +34,8 @@
         <div class="gp-pl-row">${R.JylliControls.range({ min: 0, max: st.max, floor: st.min, value: cur, def: st.default, applied: st.current, unit: 'W', label: ui('plTitle'), disabled: free || busy, attrs: { 'data-range': true } })}</div>
         <div class="gp-pl-scale"><span>${st.min}–${st.max} W</span><span>${esc(ui('plDefault'))}: ${st.default} W</span><span>${esc(R.JylliControls.label('applied'))}: ${st.current} W</span></div>
         ${st.needsAdmin ? `<p class="gp-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}${esc(ui('plNeedsAdmin'))} <button type="button" class="gp-sec sm" data-admin>${esc(ui('dashRelaunchAdmin'))}</button></p>` : ''}
-        <div class="gp-actions">${free
-    ? `<button type="button" class="gp-sec sm" data-p="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
+        <div class="gp-actions" ${free ? '' : R.JylliSign.attrs('powerFinder')}>${free
+    ? `<button type="button" class="gp-sec sm" data-sg-open="powerFinder">${esc(T('unlock'))}</button>`
     : `<button type="button" class="gp-sec sm" data-p="apply"${busy || cur === st.current ? ' disabled' : ''}>${esc(ui('plApply'))}</button><button type="button" class="gp-sec sm" data-p="reset"${busy || cur === st.default ? ' disabled' : ''}>${esc(ui('plReset'))}</button>`}</div>
         <div class="gp-pl-pol"><span>${esc(ui('plPolicy'))}</span><div class="gp-toggle" role="group" aria-label="${esc(ui('plPolicy'))}">${['session', 'persist'].map(v => `<button type="button" data-pol="${v}" aria-pressed="${(R.settings.gpuPowerLimitPolicy || 'session') === v}">${esc(ui('plPolicy_' + v))}</button>`).join('')}</div></div>
         <p class="gp-muted" data-msg role="status">${esc(msg)}</p>`
@@ -63,7 +63,7 @@
       const r = await R.api.gpuPowerLimitSet({ watts, confirmAboveDefault: above })
       busy = false
       if (r && r.ok) { try { R.JylliSound.play('apply') } catch (e) { /* no sound */ } ctx.toast(ui('plDone').replace('{w}', r.after), '', 'ok'); msg = ''; ctx.rescan() }
-      else { try { R.JylliSound.play('warning') } catch (e) { /* no sound */ } msg = ui('plErr_' + ((r && r.reason) || 'write-failed')) || ui('plErr_write-failed'); if (r && r.reason === 'premium_required' && R.JylliPremium) R.JylliPremium.open() }
+      else { try { R.JylliSound.play('warning') } catch (e) { /* no sound */ } msg = ui('plErr_' + ((r && r.reason) || 'write-failed')) || ui('plErr_write-failed'); if (r && r.reason === 'premium_required') R.JylliSign.show('powerFinder') }
       await refresh()
     }
     async function reset() {
@@ -77,7 +77,7 @@
       const a = e.target.closest('[data-p],[data-pol],[data-admin]'); if (!a) return
       if (a.dataset.admin !== undefined) { R.api.relaunchAdmin(); return }
       if (a.dataset.pol) { R.settings.gpuPowerLimitPolicy = a.dataset.pol === 'persist' ? 'persist' : 'session'; R.api.saveSettings(R.settings); card.querySelectorAll('[data-pol]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pol === R.settings.gpuPowerLimitPolicy))); return }
-      if (a.dataset.p === 'apply') apply(); else if (a.dataset.p === 'reset') reset(); else if (a.dataset.p === 'premium' && R.JylliPremium) R.JylliPremium.open()
+      if (a.dataset.p === 'apply') apply(); else if (a.dataset.p === 'reset') reset()
     })
     paint(); refresh()
     return { refresh, paint, state: () => (st && !st.error ? st : st ? { supported: false } : null), update(frame) { liveW = frame && frame.smi && frame.smi.power != null ? frame.smi.power : frame && frame.sensor && frame.sensor.power != null ? frame.sensor.power : null; paintLive() }, destroy() { gone = true; card.innerHTML = '' } }

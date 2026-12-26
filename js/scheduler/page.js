@@ -35,7 +35,7 @@
     const listCard = el('section', 'sd-list'); listCard.id = 'sd-routines'
     const listHead = el('header', 'sd-list-h')
     const headSlot = el('div', 'sd-head-slot')
-    const compose = el('button', 'nt-cta sm', `${JylliIcons.svg('plus')}${esc(T('newBtn'))}`); compose.type = 'button'; compose.id = 'sd-compose'; compose.dataset.act = 'new'
+    const compose = el('button', 'nt-cta sm', `${root.JylliSign.mark('scheduler', 'j-ic')}${esc(T('newBtn'))}`); compose.type = 'button'; compose.id = 'sd-compose'; compose.dataset.act = 'new'; compose.dataset.sig = 'scheduler'
     listHead.append(headSlot, compose)
     const listBody = el('div', 'sd-list-body')
     listCard.append(listHead, listBody)

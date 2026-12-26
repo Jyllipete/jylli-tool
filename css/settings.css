@@ -62,7 +62,6 @@
 .st-note:empty { display: none; }
 .st-note[data-tone="warn"] { color: var(--j-warn); } .st-note[data-tone="err"] { color: var(--j-danger); }
 .st-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); }
-.st-tag { height: 18px; display: inline-flex; align-items: center; padding: 0 7px; border-radius: 999px; background: rgba(var(--c-accent-rgb), .14); color: var(--j-t1); font-size: 11px; font-weight: 500; }
 .st-side { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .st-saved { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--j-ok); visibility: hidden; opacity: 0; transform: translateY(2px); transition: opacity var(--st-t), transform var(--st-t), visibility 0s linear var(--st-t); }
 .st-saved[data-on="1"] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }

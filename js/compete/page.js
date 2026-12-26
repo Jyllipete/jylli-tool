@@ -28,14 +28,13 @@
       else if (r.id === 'priority') ctl = `<select class="cp-sel" id="cp-o-priority" data-opt="priority" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_priority'))}">${['normal', 'above', 'high'].map(v => `<option value="${v}" ${o.priority === v ? 'selected' : ''}>${esc(T('p_' + v))}</option>`).join('')}</select>`
       else if (r.id === 'cores') ctl = `<select class="cp-sel" id="cp-o-cores" data-opt="cores" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_cores'))}">${U.coreChoices(st.cores).map(v => `<option value="${v}" ${o.cores === v ? 'selected' : ''}>${esc(T('c_' + v))}</option>`).join('')}</select>`
       let tag = ''
-      if (locked) tag = `<span class="cp-tag cp-tag-lock">${JylliIcons.svg('lock')} ${esc(T('premium'))}</span>`
       if (b) tag = b.kind === 'ok' ? `<span class="cp-tag cp-tag-ok">${JylliIcons.svg('check')} ${esc(T('s_ok'))}</span>`
         : b.kind === 'skip' ? `<span class="cp-tag cp-tag-skip" title="${esc(T('r_' + b.reason))}">${esc(T('r_' + b.reason))}</span>`
-        : `<span class="cp-tag cp-tag-lock">${JylliIcons.svg('lock')} ${esc(T('s_lock'))}</span>`
+        : ''
       const grid = r.id === 'cores' && o.cores === 'custom' && !locked ? customGrid(dis) : ''
-      return `<div class="cp-row${locked ? ' cp-locked' : ''}" data-row="${r.id}"${locked ? ` title="${esc(T('locked'))}" tabindex="0" role="button"` : ''}>
-        <label class="cp-lab" for="cp-o-${r.id}"><span class="cp-name">${esc(T('o_' + r.id))}</span><span class="cp-help">${esc(T('h_' + r.id))}</span></label>
-        <span class="cp-ctl">${tag}${ctl}</span>${grid}</div>`
+      return `<div class="cp-row${locked ? ' cp-locked' : ''}" data-row="${r.id}"${locked ? ` title="${esc(T('locked'))}" tabindex="0" role="button" data-sg-open="compete"` : ''}${r.premium ? ' data-sg-home' : ''}>
+        <label class="cp-lab" for="cp-o-${r.id}"><span class="cp-name">${esc(T('o_' + r.id))}${r.premium ? ' ' + root.JylliSign.tag('compete', { word: locked }) : ''}</span><span class="cp-help">${esc(T('h_' + r.id))}</span></label>
+        <span class="cp-ctl"${r.premium && !locked ? ' ' + root.JylliSign.attrs('compete') : ''}>${tag}${ctl}</span>${grid}</div>`
     }
 
     function customGrid(dis) {
@@ -73,7 +72,7 @@
             <span class="cp-status${st.error ? ' cp-err' : ''}" role="status">${st.error ? esc(T(st.error)) : (!busy() && !st.ended && !st.games.length ? '' : `${JylliIcons.svg('check-circle', { cls: 'cp-ok' })} `) + esc(T(status.key, status.vars))}</span>
             ${st.ended && st.ended.applied ? `<a href="#" class="cp-link" id="cp-hist">${esc(T('history'))}</a>` : ''}
             <span class="cp-actions">
-              <button type="button" class="cp-ghost" id="cp-shortcut" ${!sel || busy() ? 'disabled' : ''} ${!st.premium ? `title="${esc(T('locked'))}"` : ''}>${JylliIcons.svg('up-right-from-square')} ${esc(T('shortcut'))}${!st.premium ? ' ' + JylliIcons.svg('lock') + '' : ''}</button>
+              <button type="button" class="cp-ghost" id="cp-shortcut" ${!sel || busy() ? 'disabled' : ''} ${!st.premium ? `title="${esc(T('locked'))}" data-sg-open="compete"` : root.JylliSign.attrs('compete')}>${JylliIcons.svg('up-right-from-square')} ${esc(T('shortcut'))} ${root.JylliSign.tag('compete', { word: !st.premium })}</button>
               <button type="button" class="cp-ghost" id="cp-rescan" ${busy() ? 'disabled' : ''}>${JylliIcons.svg('rotate')} ${esc(T('rescan'))}</button>
               <button type="button" class="cp-ghost" id="cp-toggle" aria-expanded="${st.showOpts}">${JylliIcons.svg('gear')} ${esc(T(st.showOpts ? 'hideOpts' : 'showOpts'))}</button>
             </span>
@@ -119,12 +118,12 @@
       const rs = $('#cp-rescan'); if (rs) rs.onclick = () => load(true)
       const tg = $('#cp-toggle'); if (tg) tg.onclick = () => { st.showOpts = !st.showOpts; render() }
       const sc = $('#cp-shortcut'); if (sc) sc.onclick = async () => {
-        if (!st.premium) { JylliPremium.open(); return }
+        if (!st.premium) { root.JylliSign.show('compete'); return }
         const r = await api.competeShortcut(st.selected).catch(() => null)
         toast(T('title'), r && r.ok ? T('shortcutDone') : T('shortcutFail'), r && r.ok ? 'ok' : 'warn')
       }
       const hi = $('#cp-hist'); if (hi) hi.onclick = e => { e.preventDefault(); showPage('changelog') }
-      sec.querySelectorAll('[data-row].cp-locked').forEach(r => { r.onclick = () => JylliPremium.open(); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); JylliPremium.open() } } })
+      sec.querySelectorAll('[data-row].cp-locked').forEach(r => { r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); root.JylliSign.show('compete') } } })
       sec.querySelectorAll('input[data-opt]').forEach(i => { i.onchange = () => { st.opts[i.dataset.opt] = i.checked; remember() } })
       sec.querySelectorAll('select[data-opt]').forEach(s => { s.onchange = () => { st.opts[s.dataset.opt] = s.value; remember(); if (s.dataset.opt === 'cores') render() } })
       sec.querySelectorAll('input[data-cpu]').forEach(i => { i.onchange = () => {

@@ -27,10 +27,10 @@ test('component text and attributes are escaped', () => {
 })
 
 test('tabs substitute a sanitised id into the handler', () => {
-  const t = String(ui.tabs([{ id: 'a"b', label: 'A' }, { id: 'c', label: 'C', pro: true }], 'c', "tab('{id}')"))
+  const t = String(ui.tabs([{ id: 'a"b', label: 'A' }, { id: 'c', label: 'C', tag: '<i class="sg-tag"></i>' }], 'c', "tab('{id}')"))
   assert.ok(t.includes("tab(&#39;ab&#39;)"))
   assert.ok(t.includes('j-tab-active'))
-  assert.ok(t.includes('j-badge-pro'))
+  assert.ok(t.includes('<i class="sg-tag"></i>'))
 })
 
 test('meter and ring clamp their input', () => {

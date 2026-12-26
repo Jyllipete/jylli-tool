@@ -66,7 +66,7 @@
       return `<div class="sd-eyebrow"><span class="sd-dot"></span>${esc(T('loading'))}</div><div class="nt-sk sd-sk-big"></div><div class="nt-sk sd-sk-line"></div><div class="sd-stats">${'<div class="nt-sk sd-sk-stat"></div>'.repeat(4)}</div>`
     }
     const v = s.verdict
-    const eyebrow = `<div class="sd-eyebrow"><span class="sd-dot"></span>${esc(T('v_' + v.kind, { n: v.n }))}</div>`
+    const eyebrow = `<div class="sd-eyebrow" data-sg-home>${root.JylliSign.tag('scheduler', { cls: 'sg-lg' })}<span class="sd-dot"></span>${esc(T('v_' + v.kind, { n: v.n }))}</div>`
     if (v.kind === 'none') return `${eyebrow}<h2 class="sd-title">${esc(T('noneT'))}</h2><p class="sd-lead">${esc(T('noneS'))}</p>${V.starterCards(ctx)}`
     const m = s.summary
     const running = s.routines.filter(r => r.running || S.running.has(r.id))
