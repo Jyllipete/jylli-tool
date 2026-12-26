@@ -41,7 +41,7 @@
 /* ── toolbar ── */
 .ap-tools { align-items: center; }
 .ap-lib { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
-@media (min-width: 1100px) { .ap-lib { grid-template-columns: minmax(0, 1fr) 400px; } .ap-detail { position: sticky; top: 8px; max-height: calc(100vh - 24px); overflow: auto; } .ap-d-close { display: none; } }
+@media (min-width: 1100px) { .ap-lib { grid-template-columns: minmax(0, 1fr) 400px; } .ap-detail { position: sticky; top: 8px; max-height: calc(var(--view-h, 100vh) - 16px); overflow: auto; } .ap-d-close { display: none; } }
 .ap-list-wrap { min-width: 0; container-type: inline-size; }
 
 /* ── program list ── */
@@ -76,19 +76,18 @@
 .ap-d-body { display: flex; flex-direction: column; gap: 18px; padding: 16px 18px 20px; }
 .ap-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; } .ap-sec-h b { font-size: var(--font-size-base, 13px); font-weight: 600; }
 .ap-p, .ap-foot { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--j-t2); } .ap-foot { font-size: 12px; color: var(--j-t3); margin: 8px 0 0; }
-.ap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.ap-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .ap-stats div { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: var(--r-md); background: var(--j-raised); min-width: 0; } .ap-stats b { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; font-size: 13.5px; white-space: nowrap; } .ap-stats span { font-size: 11px; color: var(--j-t3); }
-@media (max-width: 520px) { .ap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ap-procs { display: flex; flex-direction: column; } .ap-proc { display: grid; grid-template-columns: minmax(0, 1fr) 64px 72px 96px; gap: 8px; padding: 6px 2px; border-top: 1px solid var(--j-line); font-size: 12px; align-items: center; } .ap-proc:first-child { border-top: 0; }
 .ap-proc code { font-family: var(--font-mono); color: var(--j-t1); white-space: normal; overflow-wrap: break-word; } .ap-proc span { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--j-t2); } .ap-proc span:last-child { font-family: inherit; color: var(--j-t3); }
 .ap-rws { display: flex; flex-direction: column; border: 1px solid var(--j-line); border-radius: var(--r-lg); overflow: hidden; }
-.ap-rw { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--j-line); } .ap-rw:first-child { border-top: 0; }
+.ap-rw { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--j-line); } .ap-rw:first-child { border-top: 0; }
 .ap-rw-i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--j-hover); color: var(--j-t2); font-size: 14px; }
 .ap-rw[data-tone="ok"] .ap-rw-i { background: var(--j-ok-soft); color: var(--j-ok); } .ap-rw[data-tone="warn"] .ap-rw-i { background: var(--j-warn-soft); color: var(--j-warn); }
 .ap-rw-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .ap-rw-t b { font-size: var(--font-size-base, 13px); font-weight: 600; } .ap-rw-t span { font-size: 12px; line-height: 1.4; color: var(--j-t2); } .ap-rw-t .ap-why { color: var(--j-warn); }
 .ap-rec { margin-left: 8px; font-style: normal; font-weight: 500; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(var(--c-accent-rgb), .14); color: var(--c-accent-fg, var(--c-accent)); }
 .ap-rw .nt-chip-s[data-tone="ok"] { background: var(--j-ok-soft); color: var(--j-ok); } .ap-rw .nt-chip-s[data-tone="warn"] { background: var(--j-warn-soft); color: var(--j-warn); } .ap-rw .nt-chip-s[data-tone="info"] { background: var(--j-info-soft); color: var(--j-info); }
-@media (max-width: 520px) { .ap-rw { grid-template-columns: 34px minmax(0, 1fr) auto; } .ap-rw .nt-chip-s { display: none; } }
+.ap-rw .nt-chip-s { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 8px; }
 
 /* ── switch + level picker ── */
 

@@ -169,5 +169,10 @@
   }
 
   root.Shell = Shell
+
+  // --view-h = visible height of the scrolling page area. Sticky side panels size from it: 100vh is taller than
+  // that area (title bar, header, status bar), which cut their bottom off.
+  const view = root.document && root.document.getElementById('page-content')
+  if (view && root.ResizeObserver) new root.ResizeObserver(([e]) => view.style.setProperty('--view-h', Math.floor(e.contentRect.height) + 'px')).observe(view)
   if (typeof module !== 'undefined' && module.exports) module.exports = Shell
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -74,7 +74,7 @@
 .rs-nm, .rs-when { display: flex; flex-direction: column; gap: 1px; min-width: 0; } .rs-nm b, .rs-when b { font-size: 13px; font-weight: 600; white-space: normal; overflow-wrap: break-word; } .rs-when b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .rs-nm i, .rs-when i, .rs-nm svg.j-ic, .rs-when svg.j-ic { font-style: normal; font-size: 11.5px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
 .rs-nm svg.j-ic, .rs-when svg.j-ic { width: 1.2em; height: 1.2em; }
-.rs-after em { font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--j-hover); color: var(--j-t2); white-space: nowrap; }
+.rs-after em { font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--j-hover); color: var(--j-t2); text-align: center; }
 .rs-go { color: var(--j-t3); font-size: 11px; }
 .rs-rowsk { height: 54px; margin: 8px 16px; border-radius: var(--r-md); background: var(--j-raised); animation: rs-pulse calc(900ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
 .rs-empty { margin: 8px; }

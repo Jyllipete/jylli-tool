@@ -32,7 +32,7 @@
 
 /* ── library: grid + detail ── */
 .ga-lib { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
-@media (min-width: 1100px) { .ga-lib { grid-template-columns: minmax(0, 1fr) 400px; } .ga-detail { position: sticky; top: 8px; max-height: calc(100vh - 24px); overflow: auto; } .ga-d-close { display: none; } }
+@media (min-width: 1100px) { .ga-lib { grid-template-columns: minmax(0, 1fr) 400px; } .ga-detail { position: sticky; top: 8px; max-height: calc(var(--view-h, 100vh) - 16px); overflow: auto; } .ga-d-close { display: none; } }
 .ga-grid-wrap { min-width: 0; }
 .ga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
 .ga-cardw { position: relative; min-width: 0; }
@@ -98,7 +98,7 @@
 .ga-exe p { margin: 0; font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
 .ga-rows-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ga-rows-h b { font-size: var(--font-size-base, 13px); font-weight: 600; }
 .ga-rows { display: flex; flex-direction: column; border: 1px solid var(--j-line); border-radius: var(--r-lg); overflow: hidden; }
-.ga-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--j-line); transition: background var(--ga-t); }
+.ga-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--j-line); transition: background var(--ga-t); }
 .ga-row:first-child { border-top: 0; } .ga-row:hover { background: var(--j-raised); }
 .ga-row-ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--j-hover); color: var(--j-t2); font-size: 14px; }
 .ga-row[data-tone="ok"] .ga-row-ico { background: var(--j-ok-soft); color: var(--j-ok); } .ga-row[data-tone="warn"] .ga-row-ico { background: var(--j-warn-soft); color: var(--j-warn); }
@@ -106,7 +106,7 @@
 .ga-row-t span { font-size: 12px; line-height: 1.4; color: var(--j-t2); } .ga-row-t .ga-why { color: var(--j-warn); }
 .ga-rec { margin-left: 8px; font-style: normal; font-weight: 500; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(var(--c-accent-rgb), .14); color: var(--c-accent-fg, var(--c-accent)); }
 .ga-row .nt-chip-s[data-tone="ok"] { background: var(--j-ok-soft); color: var(--j-ok); } .ga-row .nt-chip-s[data-tone="warn"] { background: var(--j-warn-soft); color: var(--j-warn); } .ga-row .nt-chip-s[data-tone="info"] { background: var(--j-info-soft); color: var(--j-info); }
-@media (max-width: 520px) { .ga-row { grid-template-columns: 34px minmax(0, 1fr) auto; } .ga-row .nt-chip-s { display: none; } }
+.ga-row .nt-chip-s { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 8px; }
 
 .ga-lock { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--j-line-strong); background: transparent; color: var(--j-t3); cursor: pointer; }
 .ga-lock:hover { background: var(--j-hover); color: var(--j-t1); }
