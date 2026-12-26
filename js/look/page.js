@@ -238,6 +238,8 @@
     presetRow.addEventListener('pointerleave', unhover)
     presetRow.addEventListener('focusout', unhover)
 
+    stageHost.dataset.tour = 'lk-stage'
+    acts.dataset.tour = 'lk-acts'
     host.append(notes, stageHost, presetRow, acts, basics, adv, bar)
     stage = root.JylliLookStage.mount(stageHost, T)
 
