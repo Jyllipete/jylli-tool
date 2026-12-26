@@ -66,9 +66,11 @@
     const built = currentLang + (simple ? '|simple' : '|advanced')
     if (nav.dataset.lang !== built) {
       const keep = ['badge-preflight', 'badge-boost', 'badge-restore'].map(id => { const el = document.getElementById(id); return el && [id, el.style.display, el.textContent, el.className] })
-      const main = R.SECTIONS.filter(s => s.id !== 'settings')
-      const items = simple ? root.JylliMode.SIMPLE.filter(x => x.id !== 'settings') : null
-      nav.innerHTML = String(html`${items ? items.map(simpleNavItem) : main.map(navItem)}<div class="j-nav-spacer"></div>${simple ? simpleNavItem(root.JylliMode.simpleItem('settings')) : navItem(R.section('settings'))}${modeSwitch(simple)}<button class="j-nav-item" type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="${tUI('sidebarCollapse')}"><span class="j-ic-wrap" id="sidebar-toggle-icon" aria-hidden="true">${raw(root.JylliIcons.svg('angles-left'))}</span><span id="sidebar-toggle-label">${tUI('sidebarCollapse')}</span></button>`)
+      // Premium is a reference page, so it sits at the bottom above Settings, not among the sections used every day
+      const foot = ['premium', 'settings']
+      const main = R.SECTIONS.filter(s => !foot.includes(s.id))
+      const items = simple ? root.JylliMode.SIMPLE.filter(x => !foot.includes(x.id)) : null
+      nav.innerHTML = String(html`${items ? items.map(simpleNavItem) : main.map(navItem)}<div class="j-nav-spacer"></div>${foot.map(id => simple ? simpleNavItem(root.JylliMode.simpleItem(id)) : navItem(R.section(id)))}${modeSwitch(simple)}<button class="j-nav-item" type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="${tUI('sidebarCollapse')}"><span class="j-ic-wrap" id="sidebar-toggle-icon" aria-hidden="true">${raw(root.JylliIcons.svg('angles-left'))}</span><span id="sidebar-toggle-label">${tUI('sidebarCollapse')}</span></button>`)
       keep.forEach(k => { const el = k && document.getElementById(k[0]); if (el) { el.style.display = k[1]; el.textContent = k[2]; if (k[3]) el.className = k[3] } })
       nav.dataset.lang = built
     }

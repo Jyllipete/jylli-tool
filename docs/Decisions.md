@@ -53,3 +53,4 @@ The one theme that is more than colour: rail + dock, one glass window over a sta
 ## 2026-12-26 Premium shows what it opened
 - Every Premium feature has its own one-line mark in the theme accent on graphite (no gold, crown or gem), and it stays after first use in a quiet form. One Premium page lists all of them with their real state. Why: after buying, the PREMIUM labels disappeared and most of the roughly 35 features were never named. See [[PREMIUM_EVIDENCE]].
 - Gates did not change; the mark and the page only describe them.
+- The Premium sidebar item sits at the bottom above Settings, lit until first opened and plain after. Why: it is a reference page and should not take a slot among the sections used every day; fading or moving it after use would look disabled or broken.

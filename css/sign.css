@@ -59,6 +59,8 @@ h2 > .sg-tag, h3 > .sg-tag { margin-right: 6px; }
 .j-nav-item[data-sg-dot], .lg-app[data-sg-dot] { position: relative; }
 .j-nav-item[data-sg-dot]::after, .lg-app[data-sg-dot]::after { content: ''; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--j-accent); }
 
+.j-nav-item[data-sg-dot] > .sg-mark { color: var(--j-accent); }
+
 /* where "open" landed */
 .sg-here { outline: 2px solid var(--j-accent); outline-offset: 4px; border-radius: 8px; animation: sg-here 2.6s ease-out 1 both; }
 @keyframes sg-here { 0%, 70% { outline-color: var(--j-accent); } 100% { outline-color: transparent; } }
