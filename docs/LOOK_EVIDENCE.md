@@ -38,10 +38,39 @@ Dark mode was already on, a 30 minute wallpaper slideshow was running. Only a Ch
 | `--restore` | exit 0, no helper left, no recorded value differs from the start, window clean |
 | Slideshow afterwards | still a slideshow, same interval and shuffle, same folder |
 
+## Second round on the real desktop (2026-12-26, own test windows)
+
+| Step | Result |
+|---|---|
+| Light mode on, reset apps only, reset all | pass |
+| Each preset, by screenshot | found the glass painted as a flat colour (see below); fixed, then the colour behind shows through |
+| Active and inactive opacity, title and border colours, minimize, maximize | pass |
+| Excluded program | stays solid |
+| Switching at a time of day | pass |
+| Switching with light/dark, pausing for a game, taskbar see-through and reset | pass |
+| Idle with glass on | 0 % of one core over 30 s, 46 MB |
+| Three unclean exits | everything put back, effects off |
+| Sign-in entry written on keep, run by hand, removed by `--restore` | pass |
+
+**Glass fix.** Windows draws the acrylic backdrop of a window it considers inactive as a flat colour. The phase 0 probe used a topmost
+window and hid this. `Sheet.cs` now tells its own sheet it is active and shows it once more. The dark attribute is also set on dark sheets now.
+
+## The real app (dev build, not elevated, 2026-12-26)
+
+Passed: page and preview load, preset try, automatic put-back after 15 s, keep, accent trial and put back, undo from History, advanced
+sliders, program list and a program's own rule, own theme save and delete, schedule saved, taskbar see-through, put everything back, and the
+app restarting the helper with the kept theme after both were killed. Fixed on the way: "put everything back" was disabled when only window
+styles were on, controls that do nothing on a solid material stayed enabled, and failed effects were never reported.
+
+## Elevated start and restore (test VM, build 26300)
+
+From an elevated script: the helper started through Explorer runs **not** elevated, the elevated side reads it over the pipe, a theme is kept,
+and `--restore` (what the uninstaller runs) exits 0, stops the helper and leaves the values as they were.
+
 ## Not proven yet (treat as untested)
 
-- Switching light/dark (the PC was already dark, so only dark -> dark was written).
-- How the glass looks and follows when applied by the helper (checked by window state, not by eye); minimize, maximize and virtual desktop flashes; title and border colours (cannot be read back).
-- Taskbar see-through, per program rules, automatic switching.
-- Starting the helper from the elevated app, sign-in start, three-crash safe mode, uninstall restore, update.
-- Spotlight and picture wallpapers, mixed display scaling, high contrast, battery, Windows 11 builds older than 26300, Windows 10.
+- The installed app: the uninstaller window itself running the restore, an update, the packaged helper path.
+- A real reboot and sign-in (the entry was only run by hand).
+- Glass while dragging by eye, virtual desktop and Alt+Tab flashes.
+- Picture and Spotlight wallpapers, mixed display scaling,
+  high contrast, battery, Windows 11 builds older than 26300, Windows 10.
