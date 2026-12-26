@@ -326,6 +326,7 @@ contextBridge.exposeInMainWorld('api', {
   lookKeep: () => ipcRenderer.invoke('look-keep'),
   lookRevert: () => ipcRenderer.invoke('look-revert'),
   lookReset: (what, force) => ipcRenderer.invoke('look-reset', what, force),
+  lookEngine: (action) => ipcRenderer.invoke('look-engine', action),
   lookPrograms: () => ipcRenderer.invoke('look-programs'),
   lookTheme: (action, q) => ipcRenderer.invoke('look-theme', action, q),
   lookExport: (id) => ipcRenderer.invoke('look-export', id),

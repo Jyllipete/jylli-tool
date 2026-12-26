@@ -109,14 +109,58 @@
       if (!v.premium) return `<section class="lk-card lk-locked" data-sg-home>${root.JylliSign.tag('themes', { press: true })}<div><b>${esc(T('lockT'))}</b><span>${esc(T('lockS'))}</span></div>${btn('premium', T('unlock'), 'j-btn-primary')}</section>`
       return `<section class="lk-card" ${root.JylliSign.attrs('themes')} data-sg-home><h3>${root.JylliSign.tag('themes')} ${esc(T('area_' + k))}</h3><div class="lk-adv">${TABS[k](ctx)}</div></section>`
     }
-    const body = k === 'colours' ? colours(ctx) : v.settings.filter(e => e.area === k).map(e => setting(ctx, e)).join('')
+    const body = k === 'colours' ? colours(ctx) : v.settings.filter(e => e.area === k).map(e => setting(ctx, e)).join('') + effects(ctx, k)
     return `<section class="lk-card"><h3>${esc(T('area_' + k))}</h3>${body}</section>`
+  }
+
+  // ── taskbar and Start effects (Windhawk) ─────────────────────────────
+  const themeName = v => v.replace(/_variant_/g, ' · ').replace(/_/g, ' ')
+
+  function fxControl(ctx, e, c, on) {
+    const { T } = ctx, key = 'k_' + e.id + '_' + c.key, name = T(key), attrs = { 'data-id': e.id, 'data-k': c.key }
+    const v = on[c.key] !== undefined ? on[c.key] : c.def
+    let ui
+    if (c.options) {
+      const label = o => (c.key === 'theme' ? themeName(o) : T('kv_' + e.id + '_' + c.key + '_' + o))
+      const locked = o => !ctx.S.view.premium && c.freeOptions && !c.freeOptions.includes(o)
+      ui = c.options.length > 4 || c.key === 'theme'
+        ? `<select class="j-select jk lk-select" data-ch="fx" data-id="${e.id}" data-k="${c.key}" aria-label="${esc(name)}">${c.options.map(o => `<option value="${esc(o)}"${o === v ? ' selected' : ''}${locked(o) ? ' disabled' : ''}>${esc(label(o))}</option>`).join('')}</select>`
+        : `<div class="j-seg jk lk-seg" role="group" aria-label="${esc(name)}">${c.options.map(o => `<button type="button" class="j-seg-item${o === v ? ' j-seg-active' : ''}" data-act="fx-choice" data-id="${e.id}" data-k="${c.key}" data-v="${esc(o)}" aria-pressed="${o === v}">${esc(label(o))}</button>`).join('')}</div>`
+    } else if (c.on !== undefined) ui = Ctl().sw({ on: v === true, label: name, key: 'lk-fx-' + e.id + c.key, attrs: { ...attrs, 'data-act': 'fx-flag' } })
+    else ui = Ctl().range({ min: c.min, max: c.max, value: v, def: c.def, label: name, attrs: { ...attrs, 'data-ch': 'fx' } })
+    return `<div class="lk-row lk-fx-sub"><div class="lk-row-t"><b>${esc(name)}</b></div><div class="lk-row-c">${ui}</div></div>`
+  }
+
+  function fxRow(ctx, e) {
+    const { T, S } = ctx, on = (S.doc.effects || {})[e.id], locked = !e.free && !S.view.premium
+    const ui = locked ? `<button type="button" class="lk-area" data-act="premium">${icon('lock')}${esc(T('fxPremium'))}</button>`
+      : Ctl().sw({ on: !!on, label: T('e_' + e.id), key: 'lk-fx-' + e.id, attrs: { 'data-act': 'fx-toggle', 'data-id': e.id } })
+    const note = T('eh_' + e.id) + ' ' + T('fxRam', { mb: e.ram })
+    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('e_' + e.id))}</b><small>${esc(note)}</small></div><div class="lk-row-c">${ui}</div></div>${on && !locked ? e.controls.map(c => fxControl(ctx, e, c, on)).join('') : ''}`
+  }
+
+  /** The effects of one area: what they need first, or their switches. */
+  function effects(ctx, area) {
+    const { T, S } = ctx, v = S.view, g = v.engine || {}, list = (v.effects || []).filter(e => e.area === area)
+    if (!list.length) return ''
+    const head = `<h4>${esc(T('fxT'))}</h4>`
+    if (g.state === 'unsupported' || g.state === 'foreign') return head + `<p class="lk-hint">${esc(T(g.state === 'foreign' ? 'fxForeign' : 'fxUnsupported'))}</p>`
+    if (g.state === 'installing') return head + `<div class="lk-fx-progress" role="status"><b>${esc(T('fxStep_' + (g.phase || 'download')))}</b><progress max="100" value="${Number(g.percent) || 0}"></progress></div>`
+    if (g.state !== 'ready') {
+      const facts = [T('fxWhat1', { mb: Math.round(g.bytes / 1048576), disk: g.diskMb }), T('fxWhat2'), T('fxWhat3'), T('fxRam', { mb: g.ram })]
+      return head + `<div class="lk-fx-consent"><p>${esc(T('fxIntro', { n: (v.effects || []).length }))}</p><ul class="lk-cant">${facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+        ${g.error ? `<p class="lk-hint" role="alert">${esc(T('err_engine_' + g.error) === 'err_engine_' + g.error ? T('err_engine_failed') : T('err_engine_' + g.error))}</p>` : ''}
+        ${btn('engine-setup', T('fxSetup'), 'j-btn-primary', 'download')}<p class="lk-hint">${esc(T('fxCredits'))}</p></div>`
+    }
+    return head + (g.crashedOut ? `<p class="lk-hint" role="alert">${esc(T('fxCrashed'))}</p>` : '') + (g.tested ? '' : `<p class="lk-hint">${esc(T('fxUntested'))}</p>`)
+      + list.map(e => fxRow(ctx, e)).join('')
+      + `<div class="lk-foot">${btn('engine-remove', T(S.confirmRemove ? 'fxRemoveSure' : 'fxRemove'), 'j-btn-ghost', 'trash')}</div><p class="lk-hint">${esc(T('fxCredits'))}</p>`
   }
 
   /** What Personalize costs while the app is closed. Windows' own settings add nothing. */
   function memory(ctx) {
     const { T, S } = ctx, mb = S.view.ramMb || 0
-    return `<div class="lk-ram" data-on="${mb > 0}">${icon('memory')}<b>${esc(mb ? T('ramOn', { mb, max: 40 }) : T('ramNone'))}</b><span>${esc(T(mb ? 'ramOnS' : 'ramNoneS'))}</span></div>`
+    return `<div class="lk-ram" data-on="${mb > 0}">${icon('memory')}<b>${esc(mb ? T('ramOn', { mb, max: S.view.limitMb || 40 }) : T('ramNone'))}</b><span>${esc(T(mb ? 'ramOnS' : 'ramNoneS'))}</span></div>`
   }
 
   // ── advanced ─────────────────────────────────────────────────────────

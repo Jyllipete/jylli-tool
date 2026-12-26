@@ -118,3 +118,20 @@ all 49 ended as they started, helper 22 MB private with no window glass. Seen by
   now a choice of off, 3, 6 and 10; that change has not been re-run.
 - Only read back, not seen on screen: the other settings. Not tested: a second monitor, a real reboot, Windows 10.
 - Window styles now reach only programs under the Windows folder unless `programs` is on. Unit and compile checked, not yet on screen.
+
+## Effects through the helper (2026-12-26, test VM build 26300, snapshot app-fast, `lib/look/effects.json`)
+
+| Step | Result |
+|---|---|
+| Setup from nothing (download, hash, install, 10 pinned mods, source and DLL hashes) | ready in 9 s |
+| All ten effects on in one apply | no failures |
+| Seen by screenshot | floating dock-style taskbar, new clock layout without web text, names on buttons |
+| Helper with only effects kept | left after the two minute watch; `windhawk.exe` kept running |
+| Memory, settled | engine and shell growth 5 MB, helper 24 MB while it ran |
+| Trial of a smaller set, not confirmed | the kept ten effects came back |
+| Put everything back | engine stopped, stock taskbar |
+| Remove | folder gone, Explorer running, state back to none |
+
+Not proven: each effect's own controls by eye, scroll for volume and middle-click, the Explorer crash guard, engine after a reboot,
+`--restore` with the engine installed, the app's own window driving setup, a second monitor, a real PC. With the dock-like style and
+button names on together, names are cut to a letter.

@@ -22,7 +22,7 @@
     const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { /* storage may be unavailable */ } }
     const S = { view: null, doc: {}, picked: null, pickedWarnings: [], area: lsGet('lk_area') || 'taskbar', query: '', onlyChanged: false, inactive: false, programs: null, busy: false, error: null, conflicts: null, resetWhat: null, confirmDelete: null, left: 0, disposed: false }
     const ctx = { T, S, simple: () => !!(root.JylliMode && root.JylliMode.isSimple(root.settings)) }
-    let timer = null, debounce = null, stage = null, sending = false, queued = null
+    let timer = null, poll = null, debounce = null, stage = null, sending = false, queued = null
 
     const notes = el('div', 'lk-notes'), stageHost = el('div', 'lk-stage'), presetRow = el('div', 'lk-presets'), acts = el('div', 'lk-acts'), ram = el('div'), find = el('div', 'lk-find'), navRow = el('div'), body = el('div')
     const bar = el('div', 'lk-keep'); bar.hidden = true; bar.setAttribute('role', 'alertdialog'); bar.setAttribute('aria-live', 'assertive')
@@ -50,6 +50,9 @@
       setHtml(navRow, P().nav(ctx))
       setHtml(body, P().panel(ctx))
       renderBar()
+      // While the engine is being prepared, ask how far it is.
+      clearTimeout(poll)
+      if (S.view.engine && S.view.engine.state === 'installing') poll = setTimeout(() => load(true), 1200)
     }
 
     function renderBar() {
@@ -82,10 +85,12 @@
         S.view = r; S.doc = clone(r.shown)
         if (r.status.pending && !hadFocusBar) S.left = r.status.pending.secondsLeft
       }
-      S.error = r.ok || r.error === 'conflicts' ? null : r.error === 'premium' ? null : (r.error || 'unknown')
+      S.error = r.ok || ['conflicts', 'premium', 'ram', 'engine'].includes(r.error) ? null : (r.error || 'unknown')
+      if (r.error === 'ram') toast(T('errT'), T('err_ram'), 'warn', 8000)
+      if (r.error === 'engine') toast(T('errT'), T('err_engine_needed'), 'warn')
       S.conflicts = r.error === 'conflicts' ? r.conflicts : null
       const failed = r.result && r.result.failed
-      if (failed && failed.length && !quiet) toast(T('partT'), T('partS', { list: failed.map(k => { const key = k.startsWith('set:') ? 's_' + k.slice(4) : 'c_' + k; return T(key) === key ? k : T(key) }).join(', ') }), 'warn', 8000)
+      if (failed && failed.length && !quiet) toast(T('partT'), T('partS', { list: failed.map(k => { const key = k.startsWith('set:') ? 's_' + k.slice(4) : k.startsWith('fx:') ? 'e_' + k.slice(3) : 'c_' + k; return T(key) === key ? k : T(key) }).join(', ') }), 'warn', 8000)
       if (r.error === 'premium') root.JylliSign.show('themes')
       render(); countdown()
       return !!r.ok
@@ -114,7 +119,9 @@
       S.picked = null; S.pickedWarnings = []
       preview(S.doc)
       clearTimeout(debounce)
-      const go = () => send(S.view.premium ? { doc: clone(S.doc) } : { system: clone(S.doc.system) })
+      // A free account sends what it may change; a switched-off effect is named so it is removed.
+      const free = () => ({ system: clone(S.doc.system), effects: Object.fromEntries((S.view.effects || []).filter(e => e.free).map(e => [e.id, (S.doc.effects || {})[e.id] || { on: false }])) })
+      const go = () => send(S.view.premium ? { doc: clone(S.doc) } : free())
       if (wait) debounce = setTimeout(go, wait); else { render(); go() }
     }
     const setWindow = (k, v, wait) => change(d => {
@@ -128,6 +135,11 @@
       const next = fn(old)
       if (next) rules.push(next)
       d.rules = rules
+    }, wait)
+    const fxSet = (id, patch, wait) => change(d => {
+      const all = { ...d.effects }
+      if (patch === null) delete all[id]; else all[id] = { ...all[id], on: true, ...patch }
+      d.effects = all
     }, wait)
     const variantOf = id => { const p = docOf(id); if (!p) return {}; const d = p.doc; return { theme: id, windows: clone(d.windows), system: clone(d.system) } }
 
@@ -164,6 +176,11 @@
       'set-toggle': b => setListed(b.dataset.id, b.getAttribute('aria-checked') !== 'true'),
       'set-choice': b => setListed(b.dataset.id, b.dataset.v),
       'only-changed': b => { S.onlyChanged = !S.onlyChanged; b.setAttribute('aria-pressed', String(S.onlyChanged)); render() },
+      'fx-toggle': b => fxSet(b.dataset.id, b.getAttribute('aria-checked') === 'true' ? null : {}),
+      'fx-flag': b => fxSet(b.dataset.id, { [b.dataset.k]: b.getAttribute('aria-checked') !== 'true' }),
+      'fx-choice': b => fxSet(b.dataset.id, { [b.dataset.k]: b.dataset.v }),
+      'engine-setup': () => call(() => root.api.lookEngine('setup')),
+      'engine-remove': () => { if (!S.confirmRemove) { S.confirmRemove = true; return render() } S.confirmRemove = false; call(() => root.api.lookEngine('remove')) },
       'all-programs': b => change(d => { if (b.getAttribute('aria-checked') === 'true') delete d.programs; else d.programs = true }),
       state: b => { S.inactive = b.dataset.v === 'inactive'; render() },
       'mode-appsLight': b => change(d => { (d.system || (d.system = {})).appsLight = b.dataset.v === 'light' }),
@@ -229,6 +246,7 @@
       if (!ch) return
       const live = n.type === 'range' || n.type === 'color'
       if (e.type === 'input' && !live) return
+      if (ch === 'fx') return fxSet(n.dataset.id, { [n.dataset.k]: n.type === 'range' ? Number(n.value) : n.value }, n.type === 'range' ? 350 : 0)
       if (ch.startsWith('set-')) return setListed(ch.slice(4), Number(n.value), 350)
       if (ch.startsWith('win-')) {
         const k = ch.slice(4)
@@ -257,7 +275,7 @@
     host.append(notes, stageHost, ram, presetRow, acts, find, navRow, body, bar)
     stage = root.JylliLookStage.mount(stageHost, T)
 
-    current = { destroy() { S.disposed = true; clearInterval(timer); clearTimeout(debounce); host.remove(); current = null } }
+    current = { destroy() { S.disposed = true; clearInterval(timer); clearTimeout(poll); clearTimeout(debounce); host.remove(); current = null } }
     render()
     load(true).then(() => { if (S.area === 'programs' && S.view && S.view.premium) loadPrograms() })
   }

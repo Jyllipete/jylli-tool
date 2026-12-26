@@ -21,6 +21,10 @@ namespace JylliLook
         DateTime lastCall = DateTime.UtcNow;
         readonly uint taskbarCreated;
         bool safeMode, leaving;
+        readonly Timer watch = new Timer();
+        DateTime watchUntil;
+        int shellPid;
+        bool crashedOut;
 
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
         static extern uint RegisterWindowMessage(string name);
@@ -56,7 +60,7 @@ namespace JylliLook
             Recover();
             trial.Interval = 250; trial.Tick += delegate { if (TrialLeft() <= 0 && Pending != null) Safely("trial", RevertTrial); };
             schedule.Tick += delegate { Safely("schedule", Scheduled); };
-            idle.Interval = 30000; idle.Tick += delegate { if (!Needed() && Pending == null && (DateTime.UtcNow - lastCall).TotalSeconds > 90) Quit(true); };
+            idle.Interval = 30000; idle.Tick += delegate { if (!Needed() && Pending == null && !Engine.Busy && DateTime.UtcNow > watchUntil && (DateTime.UtcNow - lastCall).TotalSeconds > 90) Quit(true); };
             idle.Start();
             SystemEvents.PowerModeChanged += OnPower;
             SystemEvents.UserPreferenceChanged += OnPreference;
@@ -67,6 +71,61 @@ namespace JylliLook
             LoadWindows(Effective(Kept));
             Safely("schedule", Scheduled);
             Autostart();
+            watch.Interval = 5000; watch.Tick += delegate { Safely("watch", Watch); };
+            Safely("engine", delegate { ApplyEffects(Effective(Kept)); });
+        }
+
+        // ── effects ──────────────────────────────────────────────────────────
+        List<object> ApplyEffects(Dictionary<string, object> doc)
+        {
+            Dictionary<string, object> fx = safeMode ? null : J.Map(doc, "effects");
+            bool any = Engine.AnyOn(fx);
+            if (any) Engine.Baseline();
+            List<object> failed = Engine.Apply(fx);
+            if (any && Engine.Installed)
+            {
+                // Explorer is watched for two minutes after effects change; after that the helper may go.
+                crashedOut = false;
+                shellPid = Engine.ShellPid();
+                watchUntil = DateTime.UtcNow.AddMinutes(2);
+                watch.Start();
+            }
+            else watch.Stop();
+            return failed;
+        }
+
+        /// Explorer coming back three times within five minutes switches every effect off.
+        void Watch()
+        {
+            if (DateTime.UtcNow > watchUntil && !Needed()) { watch.Stop(); return; }
+            int now = Engine.ShellPid();
+            if (now == 0 || now == shellPid) return;
+            bool first = shellPid == 0;
+            shellPid = now;
+            if (first) return;
+            List<object> recent = new List<object>();
+            foreach (object o in J.List(state, "shellCrashes"))
+            {
+                DateTime t;
+                if (DateTime.TryParse(o as string, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out t) && (DateTime.UtcNow - t).TotalMinutes < 5) recent.Add(o);
+            }
+            recent.Add(DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
+            state["shellCrashes"] = recent;
+            watchUntil = DateTime.UtcNow.AddMinutes(2);
+            if (recent.Count >= 3)
+            {
+                Log.Write("Explorer restarted three times in five minutes: effects are off");
+                watch.Stop();
+                trial.Stop(); state.Remove("pending");
+                Dictionary<string, object> kept = new Dictionary<string, object>(Kept);
+                kept.Remove("effects");
+                state["kept"] = kept;
+                state.Remove("shellCrashes");
+                crashedOut = true;
+                Engine.Apply(null);
+                Autostart();
+            }
+            Save();
         }
 
         void Recover()
@@ -205,6 +264,13 @@ namespace JylliLook
             else { state["kept"] = doc; state.Remove("pending"); trial.Stop(); Save(); }
             Dictionary<string, object> result = SystemLook.Apply(wanted, keys);
             LoadWindows(after);
+            List<object> failedEffects = ApplyEffects(after);
+            if (failedEffects.Count > 0)
+            {
+                List<object> all = J.List(result, "failed");
+                all.AddRange(failedEffects);
+                result["failed"] = all;
+            }
             if (!asTrial) { Autostart(); Arm(); }
             return result;
         }
@@ -239,6 +305,7 @@ namespace JylliLook
             state.Remove("pending");
             Save();
             if (windows != null && IsHandleCreated) LoadWindows(Effective(Kept));
+            Safely("engine", delegate { ApplyEffects(Effective(Kept)); });
             Autostart();
         }
 
@@ -272,11 +339,13 @@ namespace JylliLook
             doc["system"] = system;
             if (what.Contains("windows")) { doc.Remove("windows"); doc.Remove("rules"); }
             if (what.Contains("taskbar")) doc.Remove("taskbar");
+            if (what.Contains("effects")) doc.Remove("effects");
             if (what.Contains("schedule")) { doc.Remove("schedule"); state.Remove("variant"); }
             state["kept"] = doc;
             Save();
             Dictionary<string, object> result = SystemLook.Apply(system, keys);
             LoadWindows(Effective(doc));
+            ApplyEffects(doc);
             Autostart();
             Arm();
             return result;
@@ -289,6 +358,7 @@ namespace JylliLook
             Save();
             Guard.Reset();
             LoadWindows(J.Obj());
+            Safely("engine", delegate { ApplyEffects(null); });
             Dictionary<string, object> result = SystemLook.RestoreAll();
             Autostart();
             return result;
@@ -367,7 +437,7 @@ namespace JylliLook
                 if (Environment.GetEnvironmentVariable("JYLLI_LOOK_DIR") != null) return;   // a test run never registers itself
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (Needed() || Pending != null) k.SetValue(RunName, "\"" + Application.ExecutablePath + "\" --signin");
+                    if (Needed() || Pending != null || Engine.AnyOn(J.Map(Kept, "effects"))) k.SetValue(RunName, "\"" + Application.ExecutablePath + "\" --signin");
                     else k.DeleteValue(RunName, false);
                 }
             });
@@ -406,7 +476,7 @@ namespace JylliLook
                 "current", SystemLook.Current(), "changedByJylli", SystemLook.ChangedByJylli(), "off", off,
                 "paused", windows.Paused, "windows", windows.Count, "sheets", windows.Sheets,
                 "onBattery", windows.OnBattery, "highContrast", SystemInformation.HighContrast, "safeMode", safeMode,
-                "needed", Needed(), "ramMb", PrivateMb());
+                "needed", Needed(), "ramMb", PrivateMb(), "engine", Engine.Status(build, PrivateMb()), "crashedOut", crashedOut);
         }
 
         static int PrivateMb()
@@ -431,6 +501,21 @@ namespace JylliLook
                 case "keep": Keep(); break;
                 case "revert": RevertTrial(); break;
                 case "reset": reply["result"] = Reset(J.List(q, "what"), J.Bool(q, "force") == true); break;
+                case "engine":
+                    string action = J.Str(q, "action");
+                    if (action == "setup") { if (!Engine.BeginSetup(build)) return J.Obj("ok", false, "error", "engine-unavailable"); }
+                    else if (action == "remove")
+                    {
+                        if (Pending != null) RevertTrial();
+                        watch.Stop();
+                        Dictionary<string, object> without = new Dictionary<string, object>(Kept);
+                        without.Remove("effects");
+                        state["kept"] = without;
+                        Save();
+                        if (!Engine.Remove()) return J.Obj("ok", false, "error", "engine-locked");
+                        Autostart();
+                    }
+                    break;
                 case "windows": reply["list"] = windows.List(); return reply;
                 case "context":
                     windows.AppSaysGame = J.Bool(q, "gameRunning") == true;

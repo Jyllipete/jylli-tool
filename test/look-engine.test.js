@@ -136,3 +136,30 @@ test('listed Windows settings are whitelisted by the one settings file', () => {
   }
   assert.strictEqual(new Set(Cat.SETTINGS.map(e => e.id)).size, Cat.SETTINGS.length)
 })
+
+test('effects: only listed effects and values survive, and a free account gets the free ones', () => {
+  const d = Theme.clean({ effects: { dock: { on: true, MaxScale: 9999, evil: 'x' }, nope: { on: true }, labels: { on: false } } })
+  assert.deepStrictEqual(d.effects, { dock: { on: true, MaxScale: 180 } })
+  const free = Theme.freeDoc({ effects: { dock: { on: true }, taskbarStyle: { on: true, theme: 'DockLike' } } }, {}, {})
+  assert.deepStrictEqual(free.effects, { taskbarStyle: { on: true, theme: 'TranslucentTaskbar' } })
+  const kept = Theme.freeDoc({ effects: { volumeScroll: { on: false } } }, { effects: { dock: { on: true }, volumeScroll: { on: true } } }, {})
+  assert.deepStrictEqual(Object.keys(kept.effects), ['dock'])
+})
+
+test('effects need the engine and stay under the memory limit; every listed effect is pinned and worded', async () => {
+  const look = require('path'), fs = require('fs')
+  const run = async status => { // 31 + engine 6 + two effects of 2 is over 40
+    const calls = []
+    const svc = Look.create({ client: { call: async (cmd, a) => { calls.push(cmd); return { ok: true, status: { caps: {}, current: {}, ramMb: 31, ...status } } } }, isPremium: () => true, state: { read: () => null, write: () => {} }, pixels: () => null })
+    return svc.apply({ doc: { windows: { enabled: true }, effects: { dock: { on: true }, clock: { on: true } } } })
+  }
+  assert.strictEqual((await run({ engine: { state: 'none' } })).error, 'engine')
+  assert.strictEqual((await run({ engine: { state: 'ready' } })).error, 'ram')
+  assert.strictEqual((await run({ ramMb: 20, engine: { state: 'ready' } })).ok, true)
+  const words = ['en', 'fi'].map(l => fs.readFileSync(look.join(__dirname, `../js/lang/look-${l}.js`), 'utf8'))
+  for (const e of Cat.EFFECTS) {
+    assert.match(e.source + e.dll, /^[0-9a-f]{128}$/)
+    for (const w of words) for (const k of [`e_${e.id}:`, `eh_${e.id}:`, ...e.controls.map(c => `k_${e.id}_${c.key}:`)]) assert.ok(w.includes(k), k)
+  }
+  assert.match(Cat.ENGINE.sha256, /^[0-9a-f]{64}$/)
+})

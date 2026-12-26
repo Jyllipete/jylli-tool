@@ -12359,6 +12359,7 @@ ipcMain.handle('look-apply', lookCall(async req => lookThumbs(await lookSvc().ap
 ipcMain.handle('look-keep', lookCall(async () => lookThumbs(await lookSvc().keep())))
 ipcMain.handle('look-revert', lookCall(async () => lookThumbs(await lookSvc().revert())))
 ipcMain.handle('look-reset', lookCall(async (what, force) => lookThumbs(await lookSvc().reset(what, force))))
+ipcMain.handle('look-engine', lookCall(async action => lookThumbs(await lookSvc().engine(String(action)))))
 ipcMain.handle('look-programs', lookCall(async () => lookSvc().programs()))
 ipcMain.handle('look-theme', lookCall(async (action, q) => (action === 'export' ? { ok: false, error: 'unknown' } : lookSvc().themes(String(action), q || {}))))
 const LOOK_FILES = [{ name: 'JSON', extensions: ['json'] }]

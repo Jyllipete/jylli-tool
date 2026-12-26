@@ -1,0 +1,402 @@
+{
+ "engine": {
+  "version": "2.0.0-beta.1",
+  "url": "https://github.com/ramensoftware/windhawk/releases/download/2.0.0-beta.1/windhawk_setup.exe",
+  "sha256": "c1b437e0a4684966aafa19a61f74994d069f72d602df273d7ebf7b6bc0fce4f4",
+  "bytes": 18638520,
+  "ram": 6,
+  "diskMb": 300,
+  "testedBuilds": [
+   26300
+  ],
+  "files": {
+   "windhawk.exe": "18cb23551ed9960e2c948eafcd28f336bba2f788736c8b9c8a40c785a44fec7b",
+   "windhawk-cli.exe": "a9b2450f77d1a26c7583893d17bbab5da30bff8f02e8c9c4825911816a19b7f5",
+   "windhawk-core.dll": "5cd19c4ba1c91fb0d566fd27e600b2a2857926637ed00594aa6eb543f0141c63",
+   "windhawk-mod.exe": "aeed80368f2c93a0ad7a6be459dce8c195288a0e1741d359035e8a9affac7cfb"
+  },
+  "settings": {
+   "disableUpdateCheck": "true",
+   "hideTrayIcon": "true",
+   "disableToolkitHotkey": "true",
+   "dontAutoShowToolkit": "true"
+  },
+  "exclude": "*",
+  "include": [
+   "%SystemRoot%\\explorer.exe",
+   "%SystemRoot%\\SystemApps\\*\\StartMenuExperienceHost.exe",
+   "%SystemRoot%\\SystemApps\\*\\ShellExperienceHost.exe",
+   "%SystemRoot%\\SystemApps\\*\\ShellHost.exe",
+   "%SystemRoot%\\SystemApps\\*\\SearchHost.exe",
+   "%SystemRoot%\\System32\\ShellHost.exe"
+  ]
+ },
+ "limitMb": 40,
+ "effects": [
+  {
+   "id": "dock",
+   "mod": "taskbar-dock-animation",
+   "version": "1.9.3",
+   "source": "3fcb507cf106278af51aa1b260874a577ed3ff1fbfa6e06481a32b5b05cbfb4a",
+   "dll": "f98085aeca850771f54ca3b6734cbbba06ae224c8e2733c08df65a241a110c7b",
+   "area": "taskbar",
+   "ram": 2,
+   "free": false,
+   "controls": [
+    {
+     "key": "MaxScale",
+     "min": 110,
+     "max": 180,
+     "def": 130
+    },
+    {
+     "key": "EffectRadius",
+     "min": 50,
+     "max": 200,
+     "def": 100
+    },
+    {
+     "key": "DisableBounce",
+     "on": "1",
+     "off": "0",
+     "def": false
+    }
+   ]
+  },
+  {
+   "id": "taskbarStyle",
+   "mod": "windows-11-taskbar-styler",
+   "version": "1.11.2",
+   "source": "e14ad0b91556c327dfafdd893ae1c869274aa97d8d6f7d7d7e8c4dba076d1240",
+   "dll": "f4463e1176d063b1c659a58cd63620b3955deed269eb84dba4c00ff5f0e93495",
+   "area": "taskbar",
+   "ram": 3,
+   "free": true,
+   "controls": [
+    {
+     "key": "theme",
+     "options": [
+      "TranslucentTaskbar",
+      "DockLike",
+      "SimplyTransparent",
+      "Squircle",
+      "Matter",
+      "WinXP",
+      "WinXP_variant_Zune",
+      "Bubbles",
+      "RosePine",
+      "WinVista",
+      "CleanSlate",
+      "Lucent",
+      "Lucent_variant_Light",
+      "SunValley",
+      "21996Taskbar",
+      "BottomDensy",
+      "BottomDensy_variant_NoInd",
+      "TaskbarXII",
+      "xdark",
+      "Windows7",
+      "Aeris",
+      "Plasma",
+      "WindowGlass",
+      "WindowGlass_variant_Split",
+      "WindowGlass_variant_FullLength",
+      "Surface",
+      "Oversimplified&Accentuated",
+      "Luminosity_variant_Dock",
+      "Luminosity_variant_Classic",
+      "Luminosity_variant_Compact",
+      "LayerMicaUI",
+      "Fluid",
+      "TintedGlass",
+      "TaskbarToStatusbar",
+      "UltraWideFriendly",
+      "LiquidGlass2",
+      "LiquidGlass",
+      "LiquidGlass_variant_Alternate",
+      "Borderless",
+      "Command_Center",
+      "FluentGlass",
+      "OS26_Liquid_Glass_variant_ClearMacDock",
+      "OS26_Liquid_Glass_variant_ClearMacDockCompact",
+      "OS26_Liquid_Glass_variant_ClearTaskbar",
+      "OS26_Liquid_Glass_variant_DarkMacDock",
+      "OS26_Liquid_Glass_variant_DarkMacDockCompact",
+      "OS26_Liquid_Glass_variant_DarkTaskbar",
+      "FrostyGlass",
+      "FrostedAcrylic",
+      "Pills",
+      "Blob",
+      "Minecraft_Hotbar",
+      "One_UI_8_5_variant_Dock",
+      "One_UI_8_5_variant_Taskbar"
+     ],
+     "def": "TranslucentTaskbar",
+     "freeOptions": [
+      "TranslucentTaskbar"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "volumeScroll",
+   "mod": "taskbar-volume-control",
+   "version": "1.3.1",
+   "source": "9ec83c3bcd6cb08a76da2cad6fc5bc2c6c789306824ef823f5c70e918a8f4203",
+   "dll": "4dbfd932d93f8626183c30d94b81448ea7a6252b97a7460bddd51d8df6e85ddf",
+   "area": "taskbar",
+   "ram": 1,
+   "free": true,
+   "controls": [
+    {
+     "key": "volumeChangeStep",
+     "options": [
+      "2",
+      "4",
+      "10"
+     ],
+     "def": "2"
+    },
+    {
+     "key": "scrollArea",
+     "options": [
+      "taskbar",
+      "notification_area"
+     ],
+     "def": "taskbar"
+    },
+    {
+     "key": "middleClickToMute",
+     "on": "1",
+     "off": "0",
+     "def": true
+    }
+   ]
+  },
+  {
+   "id": "middleClose",
+   "mod": "taskbar-button-click",
+   "version": "1.0.9",
+   "source": "14e8e7e97afaa447c11b152c0921841fd216bcfbe6785ddda0fc969ab40132b9",
+   "dll": "b82a9e0f4bfc99a771668c6c418aee0a68ede0d32ab6879f439cf2a7e1cf2276",
+   "area": "taskbar",
+   "ram": 1,
+   "free": true,
+   "controls": []
+  },
+  {
+   "id": "iconSize",
+   "mod": "taskbar-icon-size",
+   "version": "1.3.11",
+   "source": "351ec82497b446ef29e3aab5482a4f80db31d37d214eb08e1783ac0e16a2fc0d",
+   "dll": "08465fdba44f98d4ddaaa6fc02ccbb61a4d6ac29540df051cfbb86b4081dd51a",
+   "area": "taskbar",
+   "ram": 1,
+   "free": false,
+   "controls": [
+    {
+     "key": "TaskbarHeight",
+     "min": 36,
+     "max": 72,
+     "def": 52
+    },
+    {
+     "key": "IconSize",
+     "min": 16,
+     "max": 40,
+     "def": 32
+    },
+    {
+     "key": "TaskbarButtonWidth",
+     "min": 28,
+     "max": 60,
+     "def": 44
+    }
+   ]
+  },
+  {
+   "id": "labels",
+   "mod": "taskbar-labels",
+   "version": "1.6.1",
+   "source": "54ded112ae89568c61ced0c4869849fa5c788649f71bd5abf6895f3c044e3a99",
+   "dll": "142ee70ff1e839df8c982b81b8260246cb5063091bff5c29b346283b577dd7b4",
+   "area": "taskbar",
+   "ram": 1,
+   "free": false,
+   "controls": [
+    {
+     "key": "mode",
+     "options": [
+      "labelsWithoutCombining",
+      "labelsWithCombining",
+      "noLabelsWithCombining"
+     ],
+     "def": "labelsWithoutCombining"
+    },
+    {
+     "key": "taskbarItemWidth",
+     "min": 100,
+     "max": 240,
+     "def": 160
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "mod": "taskbar-clock-customization",
+   "version": "1.8.1",
+   "source": "ae0ae396ab779ba81281fa06d01be89c6a3b81993a31b8726710620f8bb09045",
+   "dll": "1acdc366e9e2041d6427dc45b5aa6fc3b97d9c9756ae796121cf4a53e65309a8",
+   "area": "taskbar",
+   "ram": 2,
+   "free": false,
+   "controls": [
+    {
+     "key": "ShowSeconds",
+     "on": "1",
+     "off": "0",
+     "def": true
+    },
+    {
+     "key": "TimeFormat",
+     "options": [
+      "HH':'mm':'ss",
+      "h':'mm':'ss tt"
+     ],
+     "def": "HH':'mm':'ss"
+    }
+   ],
+   "fixed": {
+    "TopLine": "%time%",
+    "MiddleLine": "%weekday%",
+    "BottomLine": "%date%",
+    "TooltipLine": "",
+    "WebContentsItems[0].Url": ""
+   }
+  },
+  {
+   "id": "hideSpeed",
+   "mod": "taskbar-auto-hide-speed",
+   "version": "1.2",
+   "source": "f75dc24d9ab2a43bcf1094c17c27f8df402ec6c2e966c7debb5f4f43107a9cfb",
+   "dll": "f629607aa623c0ec32f5700d52db8c49ccc79553b8c7edb404c2394fa22a43e8",
+   "area": "taskbar",
+   "ram": 1,
+   "free": false,
+   "controls": [
+    {
+     "key": "showSpeedup",
+     "min": 100,
+     "max": 500,
+     "def": 250
+    },
+    {
+     "key": "hideSpeedup",
+     "min": 100,
+     "max": 500,
+     "def": 250
+    },
+    {
+     "key": "showEasing",
+     "options": [
+      "linear",
+      "easeOutCubic",
+      "easeOutQuint",
+      "easeInOutCubic"
+     ],
+     "def": "easeOutCubic"
+    }
+   ]
+  },
+  {
+   "id": "startStyle",
+   "mod": "windows-11-start-menu-styler",
+   "version": "1.8",
+   "source": "45445a38b0a1edbc7438937b476d3859c589008f03e83118d103238f5ba758c2",
+   "dll": "3c4bde0f0f13c1ac4d151aac0e793016e0b7ff4a1b68c8c5d73aa33d1caaf47a",
+   "area": "start",
+   "ram": 3,
+   "free": false,
+   "controls": [
+    {
+     "key": "theme",
+     "options": [
+      "TranslucentStartMenu",
+      "NoRecommendedSection",
+      "SideBySide",
+      "SideBySide2",
+      "SideBySideMinimal",
+      "Down Aero",
+      "Windows10",
+      "Windows10_variant_Minimal",
+      "Windows11_Metro10",
+      "Fluent2Inspired",
+      "RosePine",
+      "Windows11_Metro10Minimal",
+      "Everblush",
+      "SunValley",
+      "21996",
+      "UniMenu",
+      "LegacyFluent",
+      "OnlySearch",
+      "OnlySearch_variant_Minimal",
+      "WindowGlass",
+      "Fluid",
+      "Oversimplified&Accentuated",
+      "LiquidGlass2",
+      "LiquidGlass",
+      "Windows10X",
+      "TintedGlass",
+      "LayerMicaUI",
+      "Borderless",
+      "Command Center",
+      "FullScreen",
+      "FrostyGlass",
+      "FlyoutStartMenu",
+      "OS26 Tahoe App Launcher_variant_DarkCenter",
+      "OS26 Tahoe App Launcher_variant_DarkBottom",
+      "OS26 Tahoe App Launcher_variant_ClearCenter",
+      "OS26 Tahoe App Launcher_variant_ClearBottom",
+      "Raycast"
+     ],
+     "def": "TranslucentStartMenu"
+    }
+   ]
+  },
+  {
+   "id": "panelStyle",
+   "mod": "windows-11-notification-center-styler",
+   "version": "1.8",
+   "source": "16e43b8891c2680854476485300807e66bcebaefd20494e62e146e476d0628d6",
+   "dll": "8928276296f1ab2cf55c8afffccfc9c663519f21814ea80f32c4f0e6cde4239b",
+   "area": "start",
+   "ram": 2,
+   "free": false,
+   "controls": [
+    {
+     "key": "theme",
+     "options": [
+      "TranslucentShell",
+      "Matter",
+      "Unified",
+      "10JumpLists",
+      "WindowGlass",
+      "WindowGlass_variant_alternative",
+      "Oversimplified&Accentuated",
+      "TintedGlass",
+      "Fluid",
+      "LiquidGlass",
+      "BetterControl11",
+      "LayerMicaUI",
+      "Borderless",
+      "Densy",
+      "FrostyGlass",
+      "OS26 Tahoe Glass",
+      "Command Center"
+     ],
+     "def": "TranslucentShell"
+    }
+   ]
+  }
+ ]
+}

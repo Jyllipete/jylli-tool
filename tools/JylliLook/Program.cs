@@ -116,6 +116,7 @@ namespace JylliLook
             bool restore = args.Length > 0 && args[0] == "--restore";
             if (restore && Tell("{\"cmd\":\"reset\",\"what\":[\"all\"],\"force\":true}"))
             {
+                Tell("{\"cmd\":\"engine\",\"action\":\"remove\"}");
                 Tell("{\"cmd\":\"quit\"}");
                 return 0;
             }
@@ -132,7 +133,7 @@ namespace JylliLook
                     {
                         agent.Handle_(J.Obj("cmd", "reset", "what", new object[] { "all" }, "force", true));
                         agent.Quit(true);
-                        return Guard.Off.Count == 0 ? 0 : 1;
+                        return Guard.Off.Count == 0 && Engine.Remove() ? 0 : 1;
                     }
                     Thread listener = new Thread(delegate() { Listen(agent); });
                     listener.IsBackground = true;
