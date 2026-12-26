@@ -25,11 +25,23 @@ accent, a wallpaper slideshow and four open programs were read correctly; exit c
 `npm test` and `npm run check` pass. The page was checked in the browser preview on a pretend PC (`/app?lk=…`): premium English advanced mode,
 free Finnish Simple mode on "Windows 10", preset try and the countdown bar. The installer compiles with the restore step.
 
+## Helper on the real desktop (2026-12-26, started through Explorer with its own data folder and pipe)
+
+Dark mode was already on, a 30 minute wallpaper slideshow was running. Only a Character Map window was styled; other programs were excluded.
+
+| Step | Result |
+|---|---|
+| Apply accent, accent on taskbar and titles, wallpaper | the registry values changed, no failures |
+| Glass, 85 % opacity, square corners, dark title on the test window | layered, alpha 217, corner and dark mode set, one sheet |
+| Trial not confirmed (8 s) | every recorded value and the window back to the start |
+| Keep, then the helper stopped by force and started again | theme still kept and re-applied to the window, not in safe mode |
+| `--restore` | exit 0, no helper left, no recorded value differs from the start, window clean |
+| Slideshow afterwards | still a slideshow, same interval and shuffle, same folder |
+
 ## Not proven yet (treat as untested)
 
-- Apply, keep, revert, reset and the 15 second timeout against real Windows settings (accent, light/dark, wallpaper, slideshow restore).
-- Window materials, colours, corners, opacity and the glass sheet applied by the helper itself; minimize, maximize and virtual desktop flashes.
-- Taskbar see-through.
-- Crash recovery, sign-in start, uninstall restore, update.
-- Starting the helper through Explorer from the elevated app.
-- Mixed display scaling, high contrast, battery, Windows 11 builds older than 26300, Windows 10.
+- Switching light/dark (the PC was already dark, so only dark -> dark was written).
+- How the glass looks and follows when applied by the helper (checked by window state, not by eye); minimize, maximize and virtual desktop flashes; title and border colours (cannot be read back).
+- Taskbar see-through, per program rules, automatic switching.
+- Starting the helper from the elevated app, sign-in start, three-crash safe mode, uninstall restore, update.
+- Spotlight and picture wallpapers, mixed display scaling, high contrast, battery, Windows 11 builds older than 26300, Windows 10.
