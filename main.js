@@ -1324,6 +1324,7 @@ app.whenReady().then(async () => {
   auth = createAuth({ BOT_URL, userDataDir: userData, safeStorage, userAgent: 'jylli-tool/' + APP_VERSION,
     log: msg => { startupTrace('auth: ' + msg); try { fs.appendFileSync(LOG_PATH, `[${new Date().toISOString()}] AUTH ${msg}\n`) } catch {} } })
   await auth.ready   // stored session is decrypted (async safeStorage) before any window asks about premium
+  usageSync()        // from the start of the run for a PC that already has its id; a new one starts when webhookLaunch has made it
   snapshots = createSnapshotStore(path.join(userData, 'snapshots'))
   // What a crash, a forced shutdown or a power cut left behind is put back first, one owner after the other (before: four independent timers at 4, 5, 6 and
   // 8 s that could overlap, e.g. the Pulse restore still running while the watcher opened a session for a game that was already running):
