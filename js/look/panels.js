@@ -157,6 +157,19 @@
       + `<div class="lk-foot">${btn('engine-remove', T(S.confirmRemove ? 'fxRemoveSure' : 'fxRemove'), 'j-btn-ghost', 'trash')}</div><p class="lk-hint">${esc(T('fxCredits'))}</p>`
   }
 
+  /** Ready-made desktops: each says what it changes and what it costs before anything happens. */
+  function desktops(ctx) {
+    const { T, S } = ctx, v = S.view
+    const value = (id, x) => (typeof x === 'boolean' ? T(x ? 'valOn' : 'valOff') : T('sv_' + id + '_' + x))
+    const card = d => {
+      const lines = [...Object.entries(d.settings).map(([id, x]) => T('s_' + id) + ': ' + value(id, x)), ...Object.keys(d.effects).map(id => T('e_' + id) + ': ' + T('valOn'))]
+      return `<div class="lk-desktop"><b>${esc(T('dt_' + d.id))}${v.premium ? '' : icon('lock')}</b><span>${esc(T('ds_' + d.id))}</span><small>${esc(d.ramMb ? T('fxRam', { mb: d.ramMb }) : T('dtNoRam'))}</small>
+        <details><summary>${esc(T('dtChanges', { n: lines.length }))}</summary><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>
+        ${btn(v.premium ? 'desktop' : 'premium', T(v.premium ? 'dtTry' : 'fxPremium'), 'j-btn-secondary j-btn-sm', null, ` data-id="${d.id}"`)}</div>`
+    }
+    return (v.desktops || []).length ? `<h3>${esc(T('dtT'))}</h3><div class="lk-desktop-row">${v.desktops.map(card).join('')}</div>` : ''
+  }
+
   /** What Personalize costs while the app is closed. Windows' own settings add nothing. */
   function memory(ctx) {
     const { T, S } = ctx, mb = S.view.ramMb || 0
@@ -240,7 +253,7 @@
 
   const TABS = { glass, programs, auto, themes, experimental }
 
-  const api = { banners, presets, actions, nav, panel, memory, btn, PRESET_KEY, AREAS, PRO }
+  const api = { desktops, banners, presets, actions, nav, panel, memory, btn, PRESET_KEY, AREAS, PRO }
   root.JylliLookPanels = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

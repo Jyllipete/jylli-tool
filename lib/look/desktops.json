@@ -1,0 +1,116 @@
+{
+ "desktops": [
+  {
+   "id": "clean",
+   "settings": {
+    "searchStyle": "hidden",
+    "taskView": false,
+    "desktopIcons": false,
+    "recentItems": false,
+    "accountNotes": false
+   },
+   "effects": {}
+  },
+  {
+   "id": "classic",
+   "settings": {
+    "taskbarAlign": "left",
+    "searchStyle": "box",
+    "combine": "never",
+    "showDesktopCorner": true,
+    "desktopIcons": true,
+    "iconThisPc": true,
+    "iconRecycleBin": true
+   },
+   "effects": {}
+  },
+  {
+   "id": "focus",
+   "settings": {
+    "taskbarAutoHide": true,
+    "badges": false,
+    "flashing": false,
+    "desktopIcons": false,
+    "recentItems": false
+   },
+   "effects": {}
+  },
+  {
+   "id": "snappy",
+   "settings": {
+    "controlAnimations": false,
+    "menuAnimation": false,
+    "menuFade": false,
+    "comboAnimation": false,
+    "selectionFade": false,
+    "tooltipAnimation": false
+   },
+   "effects": {}
+  },
+  {
+   "id": "stage",
+   "settings": {
+    "desktopIcons": false,
+    "taskbarAutoHide": true,
+    "pointerLocate": true,
+    "accountNotes": false,
+    "recentItems": false
+   },
+   "effects": {}
+  },
+  {
+   "id": "compact",
+   "settings": {
+    "searchStyle": "icon",
+    "taskView": false,
+    "compactView": true
+   },
+   "effects": {
+    "iconSize": {
+     "on": true,
+     "TaskbarHeight": 40,
+     "IconSize": 20,
+     "TaskbarButtonWidth": 32
+    }
+   }
+  },
+  {
+   "id": "dock",
+   "settings": {
+    "taskbarAlign": "center",
+    "searchStyle": "hidden",
+    "taskView": false
+   },
+   "effects": {
+    "dock": {
+     "on": true
+    },
+    "taskbarStyle": {
+     "on": true,
+     "theme": "DockLike"
+    },
+    "middleClose": {
+     "on": true
+    }
+   }
+  },
+  {
+   "id": "seethrough",
+   "settings": {},
+   "effects": {
+    "taskbarStyle": {
+     "on": true,
+     "theme": "TranslucentTaskbar"
+    },
+    "startStyle": {
+     "on": true,
+     "theme": "TranslucentStartMenu"
+    },
+    "panelStyle": {
+     "on": true,
+     "theme": "TranslucentShell"
+    }
+   }
+  }
+ ]
+}

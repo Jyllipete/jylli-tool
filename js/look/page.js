@@ -24,7 +24,7 @@
     const ctx = { T, S, simple: () => !!(root.JylliMode && root.JylliMode.isSimple(root.settings)) }
     let timer = null, poll = null, debounce = null, stage = null, sending = false, queued = null
 
-    const notes = el('div', 'lk-notes'), stageHost = el('div', 'lk-stage'), presetRow = el('div', 'lk-presets'), acts = el('div', 'lk-acts'), ram = el('div'), find = el('div', 'lk-find'), navRow = el('div'), body = el('div')
+    const notes = el('div', 'lk-notes'), stageHost = el('div', 'lk-stage'), presetRow = el('div', 'lk-presets'), acts = el('div', 'lk-acts'), ram = el('div'), find = el('div', 'lk-find'), deskRow = el('div', 'lk-desktops'), navRow = el('div'), body = el('div')
     const bar = el('div', 'lk-keep'); bar.hidden = true; bar.setAttribute('role', 'alertdialog'); bar.setAttribute('aria-live', 'assertive')
     const setHtml = (n, h) => { if (n.__h === h) return; const a = document.activeElement, key = a && n.contains(a) && [a.dataset.act, a.dataset.ch, a.dataset.v, a.dataset.id, a.dataset.i, a.dataset.exe]; n.__h = h; n.innerHTML = h
       if (key) { const next = [...n.querySelectorAll('[data-act],[data-ch]')].find(x => [x.dataset.act, x.dataset.ch, x.dataset.v, x.dataset.id, x.dataset.i, x.dataset.exe].every((v, i) => v === key[i])); if (next) next.focus({ preventScroll: true }) } }
@@ -45,6 +45,7 @@
       find.hidden = false
       preview((S.picked && docOf(S.picked) && !S.view.status.pending) ? docOf(S.picked).doc : S.doc)
       setHtml(ram, P().memory(ctx))
+      setHtml(deskRow, P().desktops(ctx))
       setHtml(presetRow, P().presets(ctx))
       setHtml(acts, P().actions(ctx))
       setHtml(navRow, P().nav(ctx))
@@ -181,6 +182,12 @@
       'fx-choice': b => fxSet(b.dataset.id, { [b.dataset.k]: b.dataset.v }),
       'engine-setup': () => call(() => root.api.lookEngine('setup')),
       'engine-remove': () => { if (!S.confirmRemove) { S.confirmRemove = true; return render() } S.confirmRemove = false; call(() => root.api.lookEngine('remove')) },
+      desktop: b => {
+        const d = S.view.desktops.find(x => x.id === b.dataset.id)
+        // Effects need the engine first: take the user to the card that asks.
+        if (Object.keys(d.effects).length && (S.view.engine || {}).state !== 'ready') { toast(T('errT'), T('err_engine_needed'), 'warn'); return goArea('taskbar') }
+        change(doc => { const s = sysOf(doc); s.settings = { ...s.settings, ...d.settings }; doc.effects = clone(d.effects) })
+      },
       'all-programs': b => change(d => { if (b.getAttribute('aria-checked') === 'true') delete d.programs; else d.programs = true }),
       state: b => { S.inactive = b.dataset.v === 'inactive'; render() },
       'mode-appsLight': b => change(d => { (d.system || (d.system = {})).appsLight = b.dataset.v === 'light' }),
@@ -272,7 +279,7 @@
     find.innerHTML = `<input type="search" class="lk-name lk-search" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('searchPh'))}"><button type="button" class="lk-area" data-act="only-changed" aria-pressed="false">${esc(T('onlyChanged'))}</button>`
     const findInput = find.querySelector('input'), findChanged = find.querySelector('button')
     findInput.addEventListener('input', () => { S.query = findInput.value; render() })
-    host.append(notes, stageHost, ram, presetRow, acts, find, navRow, body, bar)
+    host.append(notes, stageHost, ram, deskRow, presetRow, acts, find, navRow, body, bar)
     stage = root.JylliLookStage.mount(stageHost, T)
 
     current = { destroy() { S.disposed = true; clearInterval(timer); clearTimeout(poll); clearTimeout(debounce); host.remove(); current = null } }

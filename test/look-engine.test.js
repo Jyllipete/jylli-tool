@@ -163,3 +163,15 @@ test('effects need the engine and stay under the memory limit; every listed effe
   }
   assert.match(Cat.ENGINE.sha256, /^[0-9a-f]{64}$/)
 })
+
+test('ready-made desktops use only listed settings and effects, with words for each', () => {
+  const fs = require('fs'), look = require('path')
+  const words = ['en', 'fi'].map(l => fs.readFileSync(look.join(__dirname, `../js/lang/look-${l}.js`), 'utf8'))
+  for (const d of Cat.DESKTOPS) {
+    const c = Theme.clean({ system: { settings: d.settings }, effects: d.effects })
+    assert.deepStrictEqual((c.system || {}).settings || {}, d.settings, d.id)
+    assert.deepStrictEqual(c.effects || {}, d.effects, d.id)
+    for (const w of words) for (const k of [`dt_${d.id}:`, `ds_${d.id}:`]) assert.ok(w.includes(k), k)
+    assert.ok(Cat.ENGINE.ram + Object.keys(d.effects).reduce((n, id) => n + Cat.EFFECTS.find(e => e.id === id).ram, 0) <= Cat.LIMIT_MB)
+  }
+})

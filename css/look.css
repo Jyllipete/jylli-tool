@@ -133,3 +133,10 @@
 .lk-fx-progress { display: grid; gap: 8px; padding: 12px 0; }
 .lk-fx-progress progress { width: 100%; height: 8px; accent-color: var(--j-accent); }
 .lk-fx-consent { display: grid; gap: 10px; justify-items: start; }
+.lk-desktop-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr); align-items: start; gap: 10px; margin-top: 8px; padding-bottom: 8px; overflow-x: auto; scroll-snap-type: x proximity; }
+.lk-desktop { scroll-snap-align: start; min-height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--j-raised); border: 1px solid var(--j-line); }
+.lk-desktop b { display: flex; align-items: center; gap: 6px; }
+.lk-desktop span, .lk-desktop small, .lk-desktop details { color: var(--j-t3); font-size: 12px; }
+.lk-desktop ul { margin: 6px 0 0; padding-inline-start: 16px; }
+.lk-desktop summary { cursor: pointer; }
+.lk-desktop .j-btn { margin-top: auto; align-self: start; }
