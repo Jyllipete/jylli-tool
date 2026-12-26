@@ -7,9 +7,9 @@ const L = require('../lib/compete/launch')
 const desktop = { form: 'desktop', dualCcdX3d: false, activePlan: { guid: P.BALANCED, name: 'Balanced' }, highPerfAvailable: true, coreKinds: ['skip0'], logical: 16, gameCls: 'Normal' }
 const ids = r => r.steps.map(s => s.id + ':' + s.state)
 
-test('default plan on a free desktop: priority, eco and power apply; nothing locked', () => {
+test('default plan on a free desktop: priority, eco and power apply; the stutter guard is Premium', () => {
   const r = P.plan({ opts: {}, facts: desktop, premium: false })
-  assert.deepStrictEqual(ids(r), ['priority:apply', 'eco:apply', 'power:apply'])
+  assert.deepStrictEqual(ids(r), ['priority:apply', 'eco:apply', 'power:apply', 'guard:locked'])
   assert.strictEqual(r.steps[0].level, 'AboveNormal')
   assert.strictEqual(r.applied, 3)
 })
@@ -30,12 +30,12 @@ test('power plan is skipped on laptops, dual-CCD X3D and when already high', () 
 })
 
 test('priority is skipped when the game already has a raised class', () => {
-  const r = P.plan({ opts: { eco: false, power: false }, facts: Object.assign({}, desktop, { gameCls: 'High' }) })
+  const r = P.plan({ opts: { eco: false, power: false, guard: false }, facts: Object.assign({}, desktop, { gameCls: 'High' }) })
   assert.deepStrictEqual(r.steps, [{ id: 'priority', state: 'skipped', reason: 'already-set' }])
 })
 
 test('premium steps are locked on a free account and run on premium', () => {
-  const opts = { priority: 'normal', eco: false, power: false, cores: 'skip0', shield: true, services: true }
+  const opts = { priority: 'normal', eco: false, power: false, cores: 'skip0', shield: true, services: true, guard: false }
   assert.deepStrictEqual(ids(P.plan({ opts, facts: desktop, premium: false })), ['cores:locked', 'shield:locked', 'services:locked'])
   assert.deepStrictEqual(ids(P.plan({ opts, facts: desktop, premium: true })), ['cores:apply', 'shield:apply', 'services:apply'])
 })
@@ -51,7 +51,7 @@ test('core plans only apply where the PC offers them; custom needs a sane list',
 })
 
 test('tray does not count as a change', () => {
-  const r = P.plan({ opts: { priority: 'normal', eco: false, power: false, tray: true }, facts: desktop })
+  const r = P.plan({ opts: { priority: 'normal', eco: false, power: false, guard: false, tray: true }, facts: desktop })
   assert.deepStrictEqual(ids(r), ['tray:apply'])
   assert.strictEqual(r.applied, 0)
 })

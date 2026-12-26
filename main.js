@@ -407,10 +407,13 @@ const presenceShutdown = () => (presence ? presence.shutdown() : Promise.resolve
 // The game shown in Discord: the game watcher's game, else the Pulse preset, else the context detector's. Names come only from the
 // built-in lists (PULSE_PRESETS / GAME_DATABASE), never from exe names, paths or user-added games.
 let _presenceGame = { name: null, since: 0 }
+let _competeTrack = null   // { id, name, exe }: the game Competitive Mode is recording right now
 function presenceRefresh() {
   try {
     let name = null
-    if (activeGameProfile && PULSE_PRESETS[activeGameProfile]) name = PULSE_PRESETS[activeGameProfile].name
+    const tracked = activeGameProfile || (_competeTrack && _competeTrack.id)
+    if (tracked && PULSE_PRESETS[tracked]) name = PULSE_PRESETS[tracked].name
+    else if (_competeTrack && GamesKnown.BY_ID[_competeTrack.id]) name = GamesKnown.BY_ID[_competeTrack.id].name   // built-in names only
     else if (pulseActivePreset && PULSE_PRESETS[pulseActivePreset]) name = PULSE_PRESETS[pulseActivePreset].name
     else if (_systemContext.gameRunning && _systemContext.gameName) name = _systemContext.gameName
     if (name !== _presenceGame.name) _presenceGame = { name, since: Date.now() }
@@ -3077,7 +3080,7 @@ function journalSvc() {
       onResult: usageTweak, onBatch: b => usageTrack('tweak_batch', b),
       afterUndo: async ids => { if (ids.some(id => winLive().NEEDS_SYNC.has(id))) await runPS(winLive().sync(), 20000) },
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
-      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, 'nvidia-drs': gpNv().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers(), ...lookHandlers() },
+      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, 'nvidia-drs': gpNv().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers(), ...lookHandlers(), ...competeGfxHandlers() },
       manifest: (() => { try { return require('./lib/tweak-manifest.json') } catch { return {} } })(),
     })
     try { _journalSvc.journal.rotate() } catch {}
@@ -3317,13 +3320,17 @@ ipcMain.handle('get-game-cover', async (_, id, wide) => {
 // Session replay: frame bins + 1 Hz telemetry recorded while PresentMon runs for a game; see lib/session-recorder.js
 const SESSIONS_DIR = () => path.join(app.getPath('userData'), 'sessions')
 let _sessionRec = null, _sessionTimer = null
-function sessionRecStart(gameId) {
+// label: { name, exe } from a caller that is not the Game Watcher (Competitive Mode)
+function sessionRecStart(gameId, label) {
   try {
+    const preset = PULSE_PRESETS[gameId]
+    const name = (preset && preset.name) || (label && label.name) || (gameId === activeGameProfile && activeGameName) || null
+    const exe = (preset && preset.exe) || (label && label.exe) || (gameId === activeGameProfile && activeGameExe) || ''
     _sessionRec = SessionRec.createRecorder()
-    _sessionRec.start({ gameId, gameName: (PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].name) || (gameId === activeGameProfile && activeGameName) || gameId })
+    _sessionRec.start({ gameId, gameName: name || gameId })
     // FiveM: every FiveM_* process is the game (the build is in the file name, and its menus and HUD run beside it), so none is "background"
-    _puGameExe = gameId === 'fivem' ? 'FiveM' : String((PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].exe) || (gameId === activeGameProfile && activeGameExe) || '').replace(/\*$/, '').replace(/\.exe$/i, '') || null
-    pulseSvc().gameStarted(gameId, (PULSE_PRESETS[gameId] && PULSE_PRESETS[gameId].name) || (gameId === activeGameProfile && activeGameName) || undefined)
+    _puGameExe = gameId === 'fivem' ? 'FiveM' : String(exe).replace(/\*$/, '').replace(/\.exe$/i, '') || null
+    pulseSvc().gameStarted(gameId, name || undefined)
     puBgEnsure()
     clearInterval(_sessionTimer)
     _sessionTimer = setInterval(() => {
@@ -3343,6 +3350,34 @@ function sessionRecFinish() {
   _puGameExe = null
   return s
 }
+/** Frame recording for one running game: PresentMon on its process, the session file and the PC's state around it. One owner at a
+ *  time ('session' = Game Watcher, 'compete' = Competitive Mode), so neither ends the other's recording. tag: extra env fields. */
+let _captureOwner = null
+async function captureStart({ owner, id, name, exe, gamePid, tag }) {
+  if (!presentMonAvailable()) return false
+  stopPresentMon(_pmSessionProc); _pmSessionProc = null
+  const proc = spawnPresentMon(null, gamePid)
+  if (!proc) return false
+  _pmSessionProc = proc; _captureOwner = owner; _pmSessionFile = null
+  proc._pulseTap = true
+  sessionRecStart(id, { name, exe }); bgNeedsUpdate()
+  const rec = _sessionRec
+  if (rec) {
+    if (tag) rec.setEnv(tag)
+    gameEnvRead(gamePid).then(env => rec.setEnv(env)).catch(e => debugLog(`[session] env: ${e.message}`))
+  }
+  proc.once('exit', code => { if (code !== 0 && code !== null) gwLog(`⚠ PresentMon exited early (code ${code}) — FPS data unavailable`, 'warn') })
+  return true
+}
+/** -> the saved session, or null when this owner was not recording (or nothing was recorded) */
+async function captureStop(owner) {
+  if (_captureOwner !== owner) return null
+  stopPresentMon(_pmSessionProc); _pmSessionProc = null; _captureOwner = null    // quitting may have killed it already: what was recorded is still saved
+  await new Promise(r => setTimeout(r, 400))
+  const recorded = sessionRecFinish(); _bgWakeUntil = 0; bgNeedsUpdate()
+  return recorded
+}
+
 // "Did an update make this game slower?" (lib/games/regress.js). The index outlives the recordings, which are pruned after 50.
 const REGRESS_FILE = 'jt_session_index.json'
 function regressUpdate(change) { try { cuWrite(REGRESS_FILE, change(cuRead(REGRESS_FILE, []))) } catch (e) { debugLog('[regress] index failed: ' + e.message) } }
@@ -11479,7 +11514,11 @@ const Compete = require('./lib/compete')
 const CompeteAct = require('./lib/compete/actions')
 const CompeteSvc = require('./lib/compete/services')
 const CompeteLaunch = require('./lib/compete/launch')
-let _compete = null
+const CompeteGfx = require('./lib/compete/graphics')
+const GameAutoTargets = require('./lib/gameauto/targets')
+const CompeteLevels = require('./lib/compete/levels')
+const CompetePlanner = require('./lib/compete/plan')
+let _compete = null, _competeGfx = null, _competeLiveTimer = null, _competeRetry = null
 const competeSend = (ch, payload) => { try { mainWindow?.webContents.send(ch, payload) } catch {} }
 const competeLog = (msg, level = 'info') => competeSend('log', { msg, level, ts: new Date().toLocaleTimeString() })
 const competeMeta = ctx => ({ via: 'manual', batchId: ctx.batchId })
@@ -11489,7 +11528,8 @@ function competeActive() { return _competeStarting || (!!_compete && _compete.st
 /** Puts back what the journal recorded for Competitive Mode: priorities always (self-guarded), the power plan only if the user did not change it since. */
 async function competeRestoreJournal() {
   const svc = journalSvc()
-  const entries = svc.journal.list({ limit: 2000 }).filter(e => e.control && e.control.startsWith('compete:') && e.action === 'apply' && !e.undoneBy)
+  // The graphics level is not undone from here: its own give-back (lib/compete/graphics.js) keeps what the player changed in the game
+  const entries = svc.journal.list({ limit: 2000 }).filter(e => e.control && e.control.startsWith('compete:') && e.control !== 'compete:gfx' && e.action === 'apply' && !e.undoneBy)
   for (const e of entries) {   // journal.list() is newest first already: undo newest first, like Pulse (this used to reverse it, oldest first)
     const isPower = e.control === 'compete:power'
     let r
@@ -11507,6 +11547,117 @@ function competeResolveGame(id) {
   return g ? { id: g.id, name: g.name, install: g.install || null, aumid: g.aumid || null, source: g.source, only: g.id === 'fivem' ? FvLoc.isGameExe : null } : null
 }
 
+/** The curated title (lib/games/known.js) whose settings file a graphics level can write, or null. */
+function competeKind(gameId) {
+  if (gameId === 'fivem') return 'fivem'
+  const g = competeResolveGame(gameId)
+  if (!g) return null
+  const file = g.customExe ? path.win32.basename(g.customExe).toLowerCase() : null
+  const known = GamesKnown.matchName(g.name) || (file && GamesKnown.KNOWN.find(k => (k.exes || []).some(e => e.toLowerCase() === file)))
+  if (!known || /enhanced/i.test(g.name) || file === 'gta5_enhanced.exe') return null   // GTA V Enhanced keeps its settings elsewhere
+  return CompeteLevels.supports(known.id) ? known.id : null
+}
+/** The id and name a session of this game is recorded under: the same the Game Watcher would use, so sessions stay comparable. */
+function competeTrack(gameId, name, exe) {
+  if (exe) {
+    const m = GameAutoTargets.match(new Set([GameAutoTargets.clean(exe)]), GameAutoTargets.build({ presets: PULSE_PRESETS, known: GamesKnown.KNOWN }), null)
+    if (m) return { id: m.id, name: m.name, exe }
+  }
+  const kind = competeKind(gameId), k = kind && GamesKnown.BY_ID[kind]
+  return k ? { id: k.pulse || k.id, name: k.name, exe: exe || null } : { id: gameId, name, exe: exe || null }
+}
+/** Which part of the PC holds this game back, from its recorded sessions; null when unknown. */
+function competeSide(gameId) {
+  try {
+    const t = competeTrack(gameId, gameId)
+    return CompeteLevels.limitingSide(SessionRec.list(SESSIONS_DIR(), fs, path).filter(s => s.game && s.game.id === t.id))
+  } catch { return null }
+}
+const competeGameRunning = async kind => {
+  if (kind === 'fivem' || kind === 'gtav') {
+    const lines = String((await runPS(CompeteAct.listScript(), 15000)).out || '').split(/\r?\n/)
+    return lines.some(l => { const exe = l.slice(2, l.indexOf('|')).toLowerCase(); return l.startsWith('@@') && (kind === 'fivem' ? /^fivem(_.*)?\.exe$/.test(exe) : exe === 'gta5.exe') })
+  }
+  const g = require('./lib/gameconfig/catalog').get(kind)
+  const names = ((g && g.procs) || []).filter(n => /^[\w.\- ]{1,60}$/.test(n)).map(n => "'" + n.replace(/\.exe$/i, '') + "'").join(',')
+  return !!names && /running/.test((await runPS(`if (Get-Process -Name ${names} -EA SilentlyContinue) { 'running' }`, 8000)).out || '')
+}
+function competeGraphics() {
+  if (_competeGfx) return _competeGfx
+  _competeGfx = CompeteGfx.create({
+    fs, path, backupDir: path.join(app.getPath('userData'), 'compete-gfx-backups'),
+    store: { load: k => snapshots.load(k), save: (k, v) => snapshots.save(k, v), remove: k => snapshots.remove(k) },
+    locate: async kind => {
+      let file = null
+      if (kind === 'fivem') file = path.join(app.getPath('appData'), 'CitizenFX', 'gta5_settings.xml')
+      else if (kind === 'gtav') file = path.join(app.getPath('documents'), 'Rockstar Games', 'GTA V', 'settings.xml')
+      else return gamecfgSvc().locate(kind)
+      return fs.existsSync(file) ? file : null
+    },
+    isRunning: competeGameRunning,
+    journal: {
+      record: change => { journalSvc().runRecorded('compete:gfx', 'apply', { via: 'manual' }, async (ps, cmd, note) => { note({ kind: 'compete-gfx', ...change }) }).catch(e => debugLog('[compete] journal: ' + e.message)) },
+      done: () => {
+        const j = journalSvc().journal
+        for (const e of j.list({ limit: 2000 }).filter(e => e.control === 'compete:gfx' && e.action === 'apply' && !e.undoneBy)) j.markUndone(e.id, 'compete-restored')
+      },
+    },
+  })
+  return _competeGfx
+}
+/** History's undo for a graphics level: the same give-back as the session's own, so values changed in the game are kept. */
+function competeGfxHandlers() {
+  const sha = file => require('crypto').createHash('sha1').update(require('./lib/textfile').read(fs, file).text).digest('hex')
+  return {
+    'compete-gfx': {
+      read: async c => { try { return { exists: true, value: sha(c.file) } } catch { return { exists: false } } },
+      restore: async () => (await competeGraphics().restore()).state !== 'failed',
+    },
+  }
+}
+/** The game was still running when the session ended (Stop, or the app closing): give the graphics settings back once it closes. */
+function competeRetryGraphics() {
+  clearInterval(_competeRetry)
+  _competeRetry = setInterval(async () => {
+    if (competeActive()) return
+    const r = await competeGraphics().restore().catch(() => null)
+    if (r && r.state !== 'pending') { clearInterval(_competeRetry); _competeRetry = null; competeSend('compete-gfx-restored', r); if (r.state === 'restored') competeLog('  Competitive Mode: graphics settings put back', 'ok') }
+  }, 15000)
+  if (_competeRetry.unref) _competeRetry.unref()
+}
+/** A session's frames: recorded like a Game Watcher session, and shown live on the Competitive Mode page about once a second. */
+const competeCapture = {
+  async start(ctx) {
+    _competeTrack = competeTrack(ctx.gameId, ctx.name, ctx.game.exe)
+    liveGameReason('compete', true, ctx.game.exe)
+    _bgWakeUntil = Date.now() + 20000; bgNeedsUpdate()
+    presenceRefresh(); silentModeSync(); gamesLearnRunning()
+    const gfx = (_compete.view().steps || []).find(s => s.id === 'graphics' && s.ok)
+    const ok = await captureStart({ owner: 'compete', id: _competeTrack.id, name: _competeTrack.name, exe: ctx.game.exe, gamePid: ctx.game.pid, tag: { compete: '1', ...(gfx ? { gfx: gfx.level } : {}) } })
+    clearInterval(_competeLiveTimer)
+    if (ok) _competeLiveTimer = setInterval(() => { try { if (windowShown()) competeSend('compete-live', pulseSvc().live()) } catch {} }, 1000)
+    return ok
+  },
+  /** The game restarted itself (FiveM's build switch): the frames of the new process go into the same session. */
+  async retarget(ctx) {
+    if (_captureOwner !== 'compete') return
+    stopPresentMon(_pmSessionProc)
+    _pmSessionProc = spawnPresentMon(null, ctx.game.pid)
+    if (_pmSessionProc) _pmSessionProc._pulseTap = true
+  },
+  async stop() {
+    clearInterval(_competeLiveTimer); _competeLiveTimer = null
+    const saved = await captureStop('compete')
+    _competeTrack = null
+    liveGameReason('compete', false); presenceRefresh(); silentModeSync()
+    if (!saved) return null
+    let compare = null
+    try { compare = Regress.against(cuRead(REGRESS_FILE, []), saved.id) } catch {}
+    const m = saved.summary || {}
+    return { sessionId: saved.id, frames: m.frames || 0, avgFps: m.avgFps ?? null, low1Fps: m.low1Fps ?? null, low01Fps: m.low01Fps ?? null, displayMs: m.displayMs ?? null, inputMs: m.inputMs ?? null, seconds: saved.durationSec || 0, compare }
+  },
+}
+
 function competeSvc() {
   if (_compete) return _compete
   const mk = (id, fn) => async ctx => { try { return await fn(ctx) } catch (e) { return { ok: false, reason: 'error' } } }
@@ -11521,7 +11672,7 @@ function competeSvc() {
       if (spec.kind === 'shell') { spawn('explorer.exe', [spec.target], { detached: true, stdio: 'ignore' }).unref(); return }
       spawn(spec.exe, [], { cwd: spec.cwd, detached: true, stdio: 'ignore' }).unref()
     },
-    facts: async game => {
+    facts: async (game, gameId) => {
       const profile = capsProfileFresh()
       const caps = profile ? Caps.deriveCaps(profile) : null
       const form = (caps && caps.form) || (cachedSysInfo && typeof cachedSysInfo.isLaptop === 'boolean' ? (cachedSysInfo.isLaptop ? 'laptop' : 'desktop') : null)
@@ -11534,6 +11685,9 @@ function competeSvc() {
         activePlan: m ? { guid: m[1], name: m[2] || m[1] } : null,
         highPerfAvailable: j ? new RegExp(Pu2Plan.HIGH_PERF, 'i').test(String(j.list || '')) : null,
         coreKinds: cp.kinds, logical: cp.logical,
+        ramPct: Math.round((1 - os.freemem() / os.totalmem()) * 100),
+        coreRule: !!competeCoreRule(game.exe),
+        frames: presentMonAvailable(),
       }
     },
     apply: {
@@ -11582,13 +11736,33 @@ function competeSvc() {
         if (s && Array.isArray(s.names)) { const sc = CompeteSvc.resumeScript(s.names); if (sc) await runPS(sc, 20000); snapshots.remove('compete-services') }
       },
       shield: async () => { await gameShieldDeactivate() },
-      cores: async ctx => { const exe = ctx.game && ctx.game.exe; if (exe && require('./lib/cpumem/affinity').validExe(exe)) await cpumemSvc().unpin({ exe }).catch(() => {}) },
+      cores: async ctx => {
+        const exe = ctx.game && ctx.game.exe
+        if (!exe || !require('./lib/cpumem/affinity').validExe(exe)) return
+        const rule = competeCoreRule(exe)                 // a rule the player set meanwhile wins over "all processors"
+        if (rule) await cpumemSvc().pin({ exe, kind: rule }).catch(() => {})
+        else await cpumemSvc().unpin({ exe }).catch(() => {})
+      },
     },
     store: { load: k => snapshots.load(k), save: (k, v) => snapshots.save(k, v), remove: k => snapshots.remove(k) },
     emit: (ch, p) => { competeSend(ch, p); try { presenceRefresh() } catch {} },
     prefs: { read: () => cuRead('jt_compete.json', {}), write: v => cuWrite('jt_compete.json', v) },
+    graphics: {
+      preview: async (gameId, level) => { const k = competeKind(gameId); return k ? competeGraphics().preview(k, level, competeSide(gameId)) : { ok: false, reason: 'unsupported' } },
+      apply: async (gameId, level) => { const k = competeKind(gameId); return k ? competeGraphics().apply(k, level, competeSide(gameId)) : { ok: false, reason: 'unsupported' } },
+      restore: async () => { const r = await competeGraphics().restore(); if (r.state === 'pending') competeRetryGraphics(); return r },
+    },
+    capture: competeCapture,
   })
   return _compete
+}
+/** The core plan the player saved for this game's program in CPU & Memory, or null. */
+function competeCoreRule(exe) {
+  try {
+    const rules = (((cpumemSvc().cached() || {}).rules) || {}).rules || {}, name = String(exe || '').toLowerCase()
+    if (rules[name]) return rules[name]
+    return FvLoc.isGameExe(name) ? rules[Object.keys(rules).find(k => FvLoc.isGameExe(k))] || null : null
+  } catch { return null }
 }
 
 ipcMain.handle('compete-state', async () => {
@@ -11603,7 +11777,8 @@ ipcMain.handle('compete-games', async (_, req) => {
 /** Competitive Mode takes the game over: an open automatic session (Game Watcher) ends the normal way first, so two systems never hold the same
  *  protections (Game Shield, Windows Update, a Pulse boost) and the session ledger closes cleanly. Only when the start can really go ahead. */
 async function competeStartOwned(req) {
-  const eligible = !!auth && auth.isPremium() && !!competeResolveGame(String((req && req.gameId) || ''))
+  // Every account: the session records frames, and two recordings of one game cannot run at once
+  const eligible = !!competeResolveGame(String((req && req.gameId) || ''))
   if (eligible) _competeStarting = true
   try {
     if (eligible && _gameAuto) { try { await _gameAuto.handOver('competitive-mode') } catch {} }
@@ -11635,8 +11810,7 @@ async function competeFromArgv(argv) {
   const id = CompeteLaunch.idFromArgv(argv)
   if (!id || competeActive()) return
   await getGamesRegistry(false)
-  const prefs = cuRead('jt_compete.json', {})
-  const r = await competeStartOwned({ gameId: id, opts: (prefs.opts || {})[id] })
+  const r = await competeStartOwned({ gameId: id })
   if (r.ok) competeLog('◆ Competitive Mode: starting ' + id + ' from a shortcut', 'head')
 }
 ipcMain.handle('compete-browse', async () => {
@@ -11809,7 +11983,6 @@ async function gameSessionStart(game) {
 
   // PresentMon: start session-level frame time capture (resolve the real game PID for accurate per-process capture)
   if (presentMonAvailable()) {
-    stopPresentMon(_pmSessionProc); _pmSessionProc = null
     let gamePid = null
     try {
       const rawExe = (game.pulse && PULSE_PRESETS[game.pulse] ? PULSE_PRESETS[game.pulse].exe : game.exe) || ''
@@ -11822,18 +11995,7 @@ async function gameSessionStart(game) {
         const n = parseInt(r.out, 10); if (!isNaN(n) && n > 0) gamePid = n
       }
     } catch {}
-    _pmSessionProc = spawnPresentMon(null, gamePid)
-    if (_pmSessionProc) _pmSessionProc._pulseTap = true
-    if (_pmSessionProc) {
-      sessionRecStart(game.id); bgNeedsUpdate()
-      const rec = _sessionRec
-      if (rec) gameEnvRead(gamePid).then(env => rec.setEnv(env)).catch(e => debugLog(`[session] env: ${e.message}`))
-    }
-    if (_pmSessionProc) {
-      _pmSessionFile = null
-      _pmSessionProc.once('exit', (code) => {
-        if (code !== 0 && code !== null) gwLog(`⚠ PresentMon exited early (code ${code}) — FPS data unavailable`, 'warn')
-      })
+    if (await captureStart({ owner: 'session', id: game.id, gamePid })) {
       if (_ariaEnabled) ariaFpsStart()
       gwLog(`◆ PresentMon session started${gamePid ? ` (PID ${gamePid})` : ' (all processes)'}`, 'info')
     } else gwLog('⚠ PresentMon failed to spawn — FPS tracking disabled', 'warn')
@@ -11880,10 +12042,8 @@ async function gameSessionEnd(game, reason) {
 
   // PresentMon: stop session capture, parse, send histogram to renderer
   let _sessionFps = null, _usagePeaks = {}
-  if (_pmSessionProc) {
-    stopPresentMon(_pmSessionProc); _pmSessionProc = null
-    await new Promise(r => setTimeout(r, 400))
-    const recorded = sessionRecFinish(); _bgWakeUntil = 0; bgNeedsUpdate()
+  if (_captureOwner === 'session') {
+    const recorded = await captureStop('session')
     const sessionStats = SessionRec.frameStats(recorded) || _pmFrames.stats()
     const peak = k => { const v = (recorded?.series?.[k] || []).filter(n => typeof n === 'number'); return v.length ? Math.max(...v) : undefined }
     _usagePeaks = { cpuPeak: peak('cpu.temp.package'), gpuPeak: peak('gpu0.temp.core') }
@@ -14638,7 +14798,7 @@ ipcMain.handle('delete-phantom-folder', async (_, folderPath) => {
 let _silentOn = false, _silentQueue = Promise.resolve()
 function silentModeSync(force) {
   _silentQueue = _silentQueue.then(async () => {
-    const want = force === false ? false : !!activeGameProfile && loadSettings().silentModeEnabled === true
+    const want = force === false ? false : !!(activeGameProfile || _competeTrack) && loadSettings().silentModeEnabled === true
     if (want === _silentOn) return
     _silentOn = want
     presenceSet({ silent: want })

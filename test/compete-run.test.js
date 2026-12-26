@@ -16,7 +16,7 @@ function rig(over = {}) {
     lookup: async exe => ({ pid: 4242, name: exe.replace('.exe', ''), st: '1', cls: 'Normal' }),
     alive: async () => alive,
     launch: async spec => { log.push('launch:' + spec.url); procs = ['@@cs2.exe|D:\\Lib\\cs2\\bin\\cs2.exe'] },
-    facts: async () => ({ form: 'desktop', activePlan: { guid: P.BALANCED, name: 'Balanced' }, highPerfAvailable: true, coreKinds: ['skip0'], logical: 16 }),
+    facts: async () => ({ form: 'desktop', activePlan: { guid: P.BALANCED, name: 'Balanced' }, highPerfAvailable: true, coreKinds: ['skip0'], logical: 16, ramPct: 90 }),
     apply: { priority: mk('priority'), eco: mk('eco'), power: mk('power'), standby: mk('standby'), cores: mk('cores'), shield: mk('shield'), services: mk('services'), tray: mk('tray') },
     undo: { priority: un('priority'), eco: un('eco'), power: un('power'), standby: un('standby'), cores: un('cores'), shield: un('shield'), services: un('services'), tray: un('tray') },
     store: { load: k => saved[k] || null, save: (k, v) => { saved[k] = v }, remove: k => { delete saved[k] } },
@@ -49,7 +49,7 @@ test('free account: premium steps are locked and never applied', async () => {
   await r.svc.start({ gameId: 'steam:730', opts: { shield: true, services: true, cores: 'skip0' } })
   await until(() => r.svc.status().state === 'running')
   assert.ok(!r.log.some(l => /shield|services|cores/.test(l)))
-  assert.deepStrictEqual(r.svc.status().steps.filter(s => s.state === 'locked').map(s => s.id), ['cores', 'shield', 'services'])
+  assert.deepStrictEqual(r.svc.status().steps.filter(s => s.state === 'locked').map(s => s.id), ['cores', 'shield', 'services', 'guard'])
   await r.svc.stop()
 })
 
