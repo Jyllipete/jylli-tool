@@ -56,6 +56,8 @@ Checked on this PC 2026-12-26 (Ryzen 7 9700X, RTX 5070, Windows 11 26300), no ga
 Not checked: any FPS or stutter gain; a real game session (frames, the measured test, graphics swap on a real launch); elevated-only paths (frame
 recording, power plan switch, Search pause); Steam / Epic / Xbox launch; anti-cheat behaviour; the shortcut's UAC prompt.
 
+Page in the preview (2026-12-27): all 9 themes, dark and light (accent links at least 4.5:1, no sideways scroll), 1060x660 up to 1920x1080.
+
 Checked earlier with FiveM (2026-12-23, previous engine): started through Explorer without administrator rights, game file found after 15 s, priority and
 EcoQoS applied and put back.
 

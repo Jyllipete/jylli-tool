@@ -83,7 +83,7 @@
 .cp-res[data-tone="warn"] { border-left-color: var(--j-warn); }
 .cp-res-v { font-size: 28px; line-height: 1.2; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--j-t1); }
 .cp-res-c { font-size: 11px; color: var(--j-t3); }
-.cp-link { align-self: flex-start; font-size: var(--font-size-md, 12px); color: var(--c-accent); }
+.cp-link { align-self: flex-start; font-size: var(--font-size-md, 12px); color: color-mix(in srgb, var(--c-accent) 60%, var(--j-t1)); }
 
 /* ── the plan ── */
 .cp-plan-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -120,7 +120,7 @@
 .cp-seg button[aria-checked="true"] { color: var(--on-accent); background: var(--c-accent); }
 .cp-seg button:disabled { cursor: not-allowed; opacity: .55; }
 .cp-changes { margin-top: 2px; font-size: 11px; color: var(--j-t2); }
-.cp-changes summary { cursor: pointer; color: var(--c-accent); }
+.cp-changes summary { cursor: pointer; color: color-mix(in srgb, var(--c-accent) 60%, var(--j-t1)); }
 .cp-changes ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .cp-changes li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cp-changes li span { min-width: 130px; overflow-wrap: anywhere; }
