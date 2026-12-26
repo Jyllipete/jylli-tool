@@ -248,7 +248,7 @@
     return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('expT'))}</b><small>${esc(T('expS'))}</small></div><div class="lk-row-c">${Ctl().sw({ on, label: T('expT'), key: 'lk-exp', attrs: { 'data-act': 'exp' } })}</div></div>
       ${on ? `<div class="lk-row"${ok ? '' : ' data-off="1"'}><div class="lk-row-t"><b>${esc(T('c_seethrough'))}</b><small>${esc(ok ? T('h_seethrough') : T('why_needs22621'))}</small></div>
         <div class="lk-row-c">${Ctl().sw({ on: !!S.doc.taskbar, disabled: !ok, label: T('c_seethrough'), key: 'lk-see', attrs: { 'data-act': 'seethrough' } })}${S.doc.taskbar ? Ctl().range({ min: c.min, max: c.max, value: S.doc.taskbar.seethrough, def: c.def, unit: '%', label: T('c_seethrough'), attrs: { 'data-ch': 'seethrough' } }) : ''}</div></div>` : ''}
-      <h4>${esc(T('cantT'))}</h4><ul class="lk-cant">${['cantBlur', 'cantTaskbar', 'cantInside', 'cantColors'].map(k => `<li>${esc(T(k))}</li>`).join('')}</ul>`
+      <h4>${esc(T('cantT'))}</h4><ul class="lk-cant">${['cantPrograms', 'cantApps', 'cantBlur', 'cantInside', 'cantColors'].map(k => `<li>${esc(T(k))}</li>`).join('')}</ul>`
   }
 
   const TABS = { glass, programs, auto, themes, experimental }

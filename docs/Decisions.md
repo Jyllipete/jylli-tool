@@ -50,7 +50,9 @@ The one theme that is more than colour: rail + dock, one glass window over a sta
 - It starts at sign-in through the HKCU Run value `JylliLook` (not a scheduled task), only while a kept theme needs it.
 - Window styles touch only Windows' own windows unless the user switches programs on (Pete, 2026-12-26). Presets, schedules and imported themes follow the same default.
 - Background memory stays at most 40 MB in total, and anything that raises it says so beside it. If Windows can do something itself, that is how Jylli does it.
-- Approved, not built yet (Pete, 2026-12-26): Windhawk as an opt-in part, downloaded on first use, only mods Jylli has tested. It replaces the "no injected code" line for that part only.
+- Windhawk is an opt-in part (Pete, 2026-12-26): downloaded on first use, only mods Jylli has pinned in `lib/look/effects.json`, kept to the shell processes. It replaces the "no injected code" line for that part only. It is not released until Windhawk 2.0 is stable or Pete says to ship the beta.
+- Effects are never anti-cheat claims: the page says only that nothing is loaded into games.
+- Nilesoft Shell is not bundled: it replaces the right-click menu, the Windows tab already offers the classic menu, and it was not tested.
 
 
 ## 2026-12-26 Premium shows what it opened

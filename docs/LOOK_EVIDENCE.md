@@ -135,3 +135,13 @@ all 49 ended as they started, helper 22 MB private with no window glass. Seen by
 Not proven: each effect's own controls by eye, scroll for volume and middle-click, the Explorer crash guard, engine after a reboot,
 `--restore` with the engine installed, the app's own window driving setup, a second monitor, a real PC. With the dock-like style and
 button names on together, names are cut to a letter.
+
+## Four more effects on a real PC (2026-12-26, DESKTOP-2QHVPTT, build 26300, two monitors, main one photographed)
+
+Setup took 6 s. `startLeft`, `trayIcons` (volume and network hidden), `hideMaximized` and `explorerStyle` (Matter) were applied together:
+Start moved to the left, both icons left the tray, a maximised window reached the bottom of the screen and the Matter style showed in a
+new Explorer window (it also hides New, cut, copy, paste and the back buttons). Reset and remove brought the taskbar back, left no
+`windhawk` process and no engine folder. Memory: engine and shell growth 2 MB, helper 33 MB. How long the first symbol download took was
+not measured.
+
+Not proven there: the other controls of these four, the other Explorer styles, what `hideMaximized` does on the second monitor.

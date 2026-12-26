@@ -397,6 +397,123 @@
      "def": "TranslucentShell"
     }
    ]
+  },
+  {
+   "id": "startLeft",
+   "mod": "taskbar-start-button-position",
+   "version": "1.3.5",
+   "source": "e99a868d8e39adfa05b2b2f4951489c3e35a722cafa6e60ef22d629e58f7e5c8",
+   "dll": "e38043bfb8d6d191374a1038e5aaad6feabdea445b7bf89f421a3d3e893567ec",
+   "area": "taskbar",
+   "ram": 1,
+   "free": false,
+   "controls": [
+    {
+     "key": "startMenuOnTheLeft",
+     "on": "1",
+     "off": "0",
+     "def": true
+    }
+   ]
+  },
+  {
+   "id": "hideMaximized",
+   "mod": "taskbar-auto-hide-when-maximized",
+   "version": "1.2.6",
+   "source": "6b5dd131d655c80c490593a60f18a2711e93c275fe0a437a0bb096fe15adf923",
+   "dll": "c23f0259820ec89409d6a4e730c7b59692d0ce3f1747ad29d275212b591256b0",
+   "area": "taskbar",
+   "ram": 1,
+   "free": false,
+   "controls": [
+    {
+     "key": "mode",
+     "options": [
+      "intersected",
+      "maximized"
+     ],
+     "def": "maximized"
+    }
+   ]
+  },
+  {
+   "id": "trayIcons",
+   "mod": "taskbar-tray-system-icon-tweaks",
+   "version": "1.3.2",
+   "source": "7f9c1f8a887df1ac1ff4c266c2478292ddfcedb97ae0d53292e9b758ca8e7637",
+   "dll": "1a3d1605b5d77e9e9a1c7cfb78e2aa1beaba70fe10e9d1518a4de943f4de1bf1",
+   "area": "taskbar",
+   "ram": 1,
+   "free": false,
+   "controls": [
+    {
+     "key": "hideVolumeIcon",
+     "on": "1",
+     "off": "0",
+     "def": false
+    },
+    {
+     "key": "hideNetworkIcon",
+     "on": "1",
+     "off": "0",
+     "def": false
+    },
+    {
+     "key": "hideBatteryIcon",
+     "on": "1",
+     "off": "0",
+     "def": false
+    },
+    {
+     "key": "hideMicrophoneIcon",
+     "on": "1",
+     "off": "0",
+     "def": false
+    },
+    {
+     "key": "hideBellIcon",
+     "options": [
+      "never",
+      "whenInactive",
+      "always"
+     ],
+     "def": "never"
+    }
+   ]
+  },
+  {
+   "id": "explorerStyle",
+   "mod": "windows-11-file-explorer-styler",
+   "version": "1.7.2",
+   "source": "2f7cac57aed8b45403a9b5cad8352bb4c59af01719e0f72b3707f59f64584c8d",
+   "dll": "fd46bfb0bc486d82be4f65a760d0c5a148382ad0953db6b6488f6339dfff4f46",
+   "area": "explorer",
+   "ram": 3,
+   "free": false,
+   "controls": [
+    {
+     "key": "theme",
+     "options": [
+      "Translucent Explorer11",
+      "MicaBar",
+      "NoCommandBar",
+      "Minimal Explorer11",
+      "Tabless",
+      "Matter",
+      "WindowGlass",
+      "AddressSearchOnly",
+      "TintedGlass",
+      "LiquidGlass",
+      "MicaTabless",
+      "OS26 Liquid Glass",
+      "OS26 Liquid Glass_variant_Compact",
+      "ZEUSosX_044",
+      "Compact Explorer11",
+      "Float"
+     ],
+     "def": "Translucent Explorer11"
+    }
+   ]
   }
  ]
 }
