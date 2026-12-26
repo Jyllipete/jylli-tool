@@ -11641,6 +11641,38 @@ function competeGuard() {
   })
   return _competeGuard
 }
+/** The measured test (lib/compete/proof.js): the power plan and Windows Search pause are switched while you play, with the guard. */
+let _competeProof = null, _competeEnv = { driver: null }
+function competeProof() {
+  if (_competeProof) return _competeProof
+  const activePlan = async () => { const m = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.exec(String((await runPS('(powercfg /getactivescheme) -join " "', 8000)).out || '')); return m ? m[0].toLowerCase() : null }
+  _competeProof = require('./lib/compete/proof').create({
+    now: () => Date.now(), rng: () => Math.random(),
+    store: { load: () => cuRead('jt_compete_proof.json', null), save: v => cuWrite('jt_compete_proof.json', v) },
+    levers: {
+      power: {
+        capture: async () => (await activePlan()) === CompetePlanner.BALANCED ? { from: CompetePlanner.BALANCED } : null,
+        apply: async () => { await runCmd('powercfg /setactive ' + CompetePlanner.HIGH_PERF); return (await activePlan()) === CompetePlanner.HIGH_PERF },
+        restore: async t => {                                    // only when the plan is still the one set here: the player's own choice stays
+          if (!t || t.from !== CompetePlanner.BALANCED) return true
+          if ((await activePlan()) !== CompetePlanner.HIGH_PERF) return true
+          await runCmd('powercfg /setactive ' + t.from)
+          return (await activePlan()) === t.from
+        },
+      },
+      services: {
+        capture: async () => /Running/.test(String((await runPS("(Get-Service -Name 'WSearch' -EA SilentlyContinue).Status", 8000)).out || '')) ? { names: ['WSearch'] } : null,
+        apply: async () => CompeteSvc.parsePaused((await runPS(CompeteSvc.pauseScript(), 20000)).out).length > 0,
+        restore: async t => { const sc = CompeteSvc.resumeScript((t && t.names) || []); if (sc) await runPS(sc, 20000); return true },
+      },
+    },
+    guard: { setActing: on => competeGuard().setActing(on), acted: () => competeGuard().acted(), busy: () => competeGuard().busy() },
+    env: () => ({ driver: _competeEnv.driver, build: os.release(), hz: require('electron').screen.getPrimaryDisplay().displayFrequency || null }),
+    hot: () => _sensorValues.gpu_core_temp >= AoBench.HOT_CORE_C || _sensorValues.cpu_package_temp >= 95,
+    emit: () => { if (_compete) _compete.refresh() },
+  })
+  return _competeProof
+}
 /** A session's frames: recorded like a Game Watcher session, and shown live on the Competitive Mode page about once a second. */
 const competeCapture = {
   async start(ctx) {
@@ -11651,7 +11683,10 @@ const competeCapture = {
     const gfx = (_compete.view().steps || []).find(s => s.id === 'graphics' && s.ok)
     const ok = await captureStart({ owner: 'compete', id: _competeTrack.id, name: _competeTrack.name, exe: ctx.game.exe, gamePid: ctx.game.pid, tag: { compete: '1', ...(gfx ? { gfx: gfx.level } : {}) } })
     clearInterval(_competeLiveTimer)
-    if (ok) _competeLiveTimer = setInterval(() => { try { if (windowShown()) competeSend('compete-live', { ...pulseSvc().live(), guard: competeGuard().tick() }) } catch {} }, 1000)
+    if (ok) _competeLiveTimer = setInterval(() => {
+      try { if (_competeProof) _competeProof.tick() } catch {}
+      try { if (windowShown()) competeSend('compete-live', { ...pulseSvc().live(), guard: competeGuard().tick(), proof: _competeProof ? _competeProof.view() : null }) } catch {}
+    }, 1000)
     return ok
   },
   /** The game restarted itself (FiveM's build switch): the frames of the new process go into the same session. */
@@ -11696,6 +11731,7 @@ function competeSvc() {
       let j = null; try { j = JSON.parse(String(r.out || '').trim()) } catch {}
       const m = j && /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*(?:\((.*?)\))?/i.exec(String(j.plan || ''))
       const cp = cpumemSvc().corePlans()
+      try { const e = await gameEnvRead(null); _competeEnv = { driver: e.driver } } catch { /* a changed driver is then noticed at the next start */ }
       return {
         form, dualCcdX3d: caps && caps.cpu ? caps.cpu.dualCcdX3d === true : null,
         activePlan: m ? { guid: m[1], name: m[2] || m[1] } : null,
@@ -11705,6 +11741,7 @@ function competeSvc() {
         coreRule: !!competeCoreRule(game.exe),
         frames: presentMonAvailable(),
         guard: competeGuard().available(),
+        proof: competeProof().saved(gameId),
       }
     },
     apply: {
@@ -11770,6 +11807,12 @@ function competeSvc() {
       restore: async () => { const r = await competeGraphics().restore(); if (r.state === 'pending') competeRetryGraphics(); return r },
     },
     capture: competeCapture,
+    proof: {
+      start: (game, levers) => competeProof().start(game, levers),
+      stop: () => competeProof().stop(),
+      view: () => competeProof().view(),
+      recover: () => competeProof().recover(),
+    },
     guard: {
       start: (game, o) => { const g = competeResolveGame(_compete.view().gameId); return competeGuard().start(game, { act: o.act, gameDir: (g && g.install) || (g && g.customExe ? path.win32.dirname(g.customExe) : null) }) },
       stop: () => competeGuard().stop(),
@@ -14293,11 +14336,13 @@ function spawnPresentMon(outputFile, gamePid) {
           if (_sessionRec && _sessionRec.active) _sessionRec.onSample(x)
           if (proc._pulseTap && _pulse2) _pulse2.onSample(x)
           if (proc._pulseTap && _tuner) _tuner.sample(x)
+          if (proc._pulseTap && _competeProof) _competeProof.sample(x)
         }
         if (v > 0 && (proc._pulseTap || (_sessionRec && _sessionRec.active))) {
           if (_sessionRec && _sessionRec.active) { _sessionRec.onFrame(v); if (_pmFrames.modeIdx >= 0) _sessionRec.onPresentMode(_pmFrames.lastMode) }
           if (proc._pulseTap && _pulse2) _pulse2.onFrame(v)
           if (proc._pulseTap && _tuner) _tuner.frame(v)
+          if (proc._pulseTap && _competeProof) _competeProof.frame(v)
         }
       }
     })
