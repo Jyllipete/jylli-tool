@@ -18,7 +18,9 @@ LANG.en.settings2 = {
   sub_about: 'Version, updates and facts for support.',
 
   theme: 'Theme', themeColour: 'Theme colour', themeHint: 'The accent colour used across the app. Point at a theme to try it.',
-  themeDesc_jylli: 'The signature violet', themeDesc_fern: 'Deep, calm green', themeDesc_mauve: 'Soft plum', themeDesc_ultramarine: 'Clear, strong blue', themeDesc_fog: 'Light, cool grey', themeDesc_apricot: 'Warm orange', themeDesc_moss: 'Muted olive green', themeDesc_dusk: 'Deep blue-grey',
+  glassBackdrop: 'Backdrop', glassBackdropHint: 'What is behind the glass. Your wallpaper is only read on this PC, blurred, and never sent anywhere.',
+  backdrop_grove: 'Grove', backdrop_dawn: 'Dawn', backdrop_tide: 'Tide', backdrop_wallpaper: 'My wallpaper',
+  themeDesc_jylli: 'The signature violet', themeDesc_fern: 'Deep, calm green', themeDesc_mauve: 'Soft plum', themeDesc_ultramarine: 'Clear, strong blue', themeDesc_fog: 'Light, cool grey', themeDesc_apricot: 'Warm orange', themeDesc_moss: 'Muted olive green', themeDesc_dusk: 'Deep blue-grey', themeDesc_glass: 'A new layout: floating glass, a dock and fluid motion',
   d_language: 'The language of the app and of your Discord status.',
   d_silentMode: 'While a game session runs, Windows notifications are off, your Discord status is hidden and Jylli Tool gets a higher priority. Needs game watching to be on.',
 

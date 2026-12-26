@@ -135,7 +135,7 @@ Viisi osiota ja Asetukset, 24 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseks
 | Järjestelmä | Ajastin | Premium | Huoltorutiinit, jotka väistävät peliaikaa |
 | Järjestelmä | Palautuspisteet | Ilmainen | Mitä kukin palautuspiste kattaa |
 | Järjestelmä | Historia | Ilmainen | Jokainen muutos ja sen kumoaminen |
-| Asetukset | Asetukset | Ilmainen | Haku, varmuuskopio, 8 teemaa tummana ja vaaleana |
+| Asetukset | Asetukset | Ilmainen | Haku, varmuuskopio, 9 teemaa tummana ja vaaleana |
 
 </details>
 

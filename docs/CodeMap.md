@@ -63,6 +63,9 @@ Keep it updated when files, IPC names, state files or preview flags change.
 
 ## Auto-Optimize and tweaks
 
+### Liquid Glass theme
+`js/glass/`: `range.js` (contrast range), `spring.js`, `dock-pure.js`, `backdrop.js` (scenes + wallpaper), `core.js` (turns it on/off, calm state), `motion.js`, `dock.js`, `rail.js`. Look: `css/lg-{shell,surfaces,home,motion}.css`, all under `:root[data-glass]` (`on` or `calm`). Tokens come from `theme-lab.js` (`material:'glass'`). Settings: `glassBackdrop`, `glassDock`. Wallpaper IPC `glass-wallpaper` in `main.js` (`// ─── Glass backdrop`). Texts `js/lang/glass-{en,fi}.js`. Test `test/glass.test.js`. Evidence `docs/GLASS_EVIDENCE.md`.
+
 ### Auto-Optimize
 
 - Auto-Optimize: `js/auto-opti.js` + `js/auto-opti/{reactor,bench,bench-worker}.js` + `css/auto-opti.css` (scan, verdict, Boost, proof, result, welcome back); engine `lib/auto-opti/` (`catalog.js` = the only list of tweaks it may run; `bench.js` proof-test rules; `tuner.js` experiment rules + `PROCESS_SAFE`, `tuner-service.js`, `tuner-actions.js`); game fitting `lib/gameconfig/fit.js`; IPC `auto-opti-*` in main.js (tuner state `jt_tuner.json`, setting `aom_tuner`, Premium); LANG group `autoOpti`; `docs/AUTO_OPTI_AUDIT.md`, `docs/AUTO_OPTI_EVIDENCE.md`, `docs/TUNER_EVIDENCE.md` (delay, capped games; frame delay columns come from `lib/pm-frames.js`); `npm run preview -- --auto-opti` shoots every scene

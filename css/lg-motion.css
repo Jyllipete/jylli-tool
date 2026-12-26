@@ -1,0 +1,48 @@
+/* Liquid Glass motion (theme "glass" only). Springs come from js/glass/spring.js as --lg-ease-* / --lg-ms-*; only transform,
+   opacity and clip-path move. Entry animations fill backwards, so nothing keeps a transform that would trap fixed sheets. */
+
+/* page change: the window stays, the content leaves quickly and the new blocks rise in one after another */
+:root[data-glass] #page-content.page-exit { animation: lg-out 110ms ease-in forwards; }
+:root[data-glass] #page-content.page-enter, :root[data-glass] #page-content.page-enter.dir-up, :root[data-glass] #page-content > * { animation: none; }
+:root[data-glass="on"] #page-content > * > * { animation: lg-rise var(--lg-ms-soft, 560ms) var(--lg-ease-soft, cubic-bezier(.22,1,.36,1)) backwards; }
+:root[data-glass="on"] #page-content > * > :nth-child(2) { animation-delay: 40ms; }
+:root[data-glass="on"] #page-content > * > :nth-child(3) { animation-delay: 80ms; }
+:root[data-glass="on"] #page-content > * > :nth-child(4) { animation-delay: 115ms; }
+:root[data-glass="on"] #page-content > * > :nth-child(5) { animation-delay: 145ms; }
+:root[data-glass="on"] #page-content > * > :nth-child(n+6) { animation-delay: 170ms; }
+:root[data-glass="on"] #j-head .j-section-title { animation: lg-rise var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)) backwards; }
+@keyframes lg-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes lg-rise { from { opacity: 0; transform: translateY(18px) scale(.975); } }
+
+/* dialogs and menus grow from where you clicked */
+:root[data-glass="on"] :is(.modal, .modal-sheet, .j-modal, #cmd-palette, .wn-sheet, .nt-sheet) { animation: lg-grow var(--lg-ms-soft, 560ms) var(--lg-ease-soft, cubic-bezier(.22,1,.36,1)) backwards; }
+@keyframes lg-grow { from { opacity: 0; transform: translate(calc(var(--lg-ox, 0px) * .22), calc(var(--lg-oy, 0px) * .22)) scale(.86); } }
+:root[data-glass="on"] .j-menu { transform-origin: top right; transition: opacity 120ms, transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)); }
+:root[data-glass="on"] .j-menu:not(.j-open) { transform: translateY(-6px) scale(.9); }
+
+/* controls: the thumb overshoots a little and settles */
+:root[data-glass="on"] body .jy-sw::after { transition: left var(--lg-ms-bouncy, 520ms) var(--lg-ease-bouncy, cubic-bezier(.34,1.4,.5,1)), width var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)), background-color 200ms, border-color 200ms; }
+:root[data-glass="on"] .j-btn { transition: transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)), background-color 140ms, border-color 140ms, opacity 140ms; }
+
+/* entrance, once per start: window, content, rail, dock */
+:root[data-lg-enter] #main::before { animation: lg-window var(--lg-ms-soft, 560ms) var(--lg-ease-soft, cubic-bezier(.22,1,.36,1)) backwards; }
+:root[data-lg-enter] #j-sidebar { animation: lg-from-left var(--lg-ms-soft, 560ms) var(--lg-ease-soft, cubic-bezier(.22,1,.36,1)) 260ms backwards; }
+:root[data-lg-enter] .lg-app { animation: lg-pop var(--lg-ms-bouncy, 520ms) var(--lg-ease-bouncy, cubic-bezier(.34,1.4,.5,1)) backwards; animation-delay: 420ms; }
+:root[data-lg-enter] .lg-app:nth-child(2) { animation-delay: 465ms; }
+:root[data-lg-enter] .lg-app:nth-child(3) { animation-delay: 510ms; }
+:root[data-lg-enter] .lg-app:nth-child(4) { animation-delay: 555ms; }
+:root[data-lg-enter] .lg-app:nth-child(5) { animation-delay: 600ms; }
+:root[data-lg-enter] .lg-app:nth-child(n+6) { animation-delay: 645ms; }
+:root[data-lg-enter] .lg-live { animation: lg-rise var(--lg-ms-soft, 560ms) var(--lg-ease-soft, cubic-bezier(.22,1,.36,1)) 600ms backwards; }
+@keyframes lg-window { from { opacity: 0; transform: scale(.95); } }
+@keyframes lg-from-left { from { opacity: 0; transform: translateX(-30px); } }
+@keyframes lg-pop { from { opacity: 0; transform: translateY(26px) scale(.5); } }
+
+/* theme and light/dark: the new look spreads in a circle from the click */
+:root[data-lg-reveal]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+:root[data-lg-reveal]::view-transition-new(root) { mix-blend-mode: normal; animation: lg-reveal 560ms cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes lg-reveal { from { clip-path: circle(0 at var(--lg-rx, 50%) var(--lg-ry, 50%)); } to { clip-path: circle(150% at var(--lg-rx, 50%) var(--lg-ry, 50%)); } }
+
+/* the Animation speed setting and Windows reduced motion */
+:root[data-glass].motion-reduced :is(#page-content, #page-content *, #lg-fly, .lg-app-name, .j-btn, .j-menu, .modal, .modal-sheet) { animation: none !important; transition-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) { :root[data-glass] :is(#page-content, #page-content *, #lg-fly, .lg-app-name, .j-btn, .j-menu, .modal, .modal-sheet) { animation: none !important; transition-duration: 1ms !important; } }

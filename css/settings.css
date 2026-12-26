@@ -110,8 +110,6 @@
 .st-m-row { display: flex; align-items: center; gap: 6px; margin-top: auto; }
 .st-m-chip { width: 30px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--swatch) 22%, transparent); }
 .st-m-btn { width: 24px; height: 12px; margin-left: auto; border-radius: 4px; background: var(--swatch); }
-.st-theme[data-theme="liquid"] .st-mock { background: linear-gradient(140deg, color-mix(in srgb, var(--swatch) 30%, transparent), transparent 60%), var(--j-sunken, var(--j-layer)); }
-.st-theme[data-theme="liquid"] .st-m-rail { background: color-mix(in srgb, var(--swatch) 12%, transparent); }
 .st-theme-n { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 600; color: var(--j-t1); }
 .st-theme-n i, .st-theme-n svg.j-ic { color: var(--swatch); }
 .st-theme-n svg.j-ic { width: 1.2em; height: 1.2em; }

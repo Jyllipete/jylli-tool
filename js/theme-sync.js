@@ -1,5 +1,5 @@
 // Single source for the colour theme and the scheme, shared by the main window and every secondary window.
-// A theme changes colour only: css/theme.css (generated) holds every token for 8 themes x dark/light; this file sets
+// A theme changes colour only, except Liquid Glass, which also changes the shell's layout (js/glass/, css/lg-*.css): css/theme.css (generated) holds every token for 9 themes x dark/light; this file sets
 // <html data-theme> and <html data-scheme>. Old preset ids (forest, amber, ...) resolve through js/theme-data.js aliases.
 // Secondary windows apply the saved theme on load; the main window sets <html data-theme-sync="manual"> and calls JylliTheme.applyTheme itself.
 (function () {

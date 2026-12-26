@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('api', {
   close:              ()           => ipcRenderer.invoke('window-close'),
   loadSettings:       ()           => ipcRenderer.invoke('load-settings'),
   saveSettings:       (data)       => ipcRenderer.invoke('save-settings', data),
+  glassWallpaper:     ()           => ipcRenderer.invoke('glass-wallpaper'),
   listProfiles:       ()           => ipcRenderer.invoke('list-profiles'),
   runTweak:           (id, action) => ipcRenderer.invoke('run-tweak', { id, action }),
   getTweakMeta:       (ids)        => ipcRenderer.invoke('get-tweak-meta', ids),

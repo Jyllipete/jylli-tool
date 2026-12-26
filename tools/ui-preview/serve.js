@@ -9,6 +9,17 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const apiKeys = () => [...new Set([...fs.readFileSync(path.join(root, 'preload.js'), 'utf8').matchAll(/^\s{2}([A-Za-z0-9_]+):\s/gm)].map(m => m[1]))]
 
 const SHIM = keys => `(() => {
+  // previews are for looking: the page is silent in every browser (Web Audio goes through a zero gain, media is muted)
+  const out = window.BaseAudioContext && Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'destination')
+  if (out && window.AudioContext) {
+    const silent = new WeakMap()
+    Object.defineProperty(AudioContext.prototype, 'destination', { configurable: true, get() {
+      if (!silent.has(this)) { const g = this.createGain(); g.gain.value = 0; g.connect(out.get.call(this)); silent.set(this, g) }
+      return silent.get(this)
+    } })
+  }
+  const play = HTMLMediaElement.prototype.play
+  HTMLMediaElement.prototype.play = function () { this.muted = true; return play.call(this) }
   const subs = new Map(), api = {}
   for (const k of ${JSON.stringify(keys)}) {
     if (/^on[A-Z]/.test(k)) api[k] = cb => { if (!subs.has(k)) subs.set(k, new Set()); subs.get(k).add(cb); return () => subs.get(k)?.delete(cb) }

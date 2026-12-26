@@ -299,6 +299,8 @@
     }
   },
   "dataColours": [
-    "fps-hud-settings.html"
+    "fps-hud-settings.html",
+    "js/glass/range.js",
+    "js/glass/backdrop.js"
   ]
 }

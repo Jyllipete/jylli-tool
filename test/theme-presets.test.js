@@ -1,6 +1,6 @@
 'use strict'
 // Themes: one generated token layer (css/theme.css + js/theme-data.js) from tools/redesign/theme-lab.js,
-// the same 8 ids as the settings schema, and old ids migrate to their successors.
+// the same ids as the settings schema, and old ids migrate to their successors.
 const test = require('node:test')
 const assert = require('node:assert')
 const fs = require('fs')
@@ -16,7 +16,7 @@ test('theme-data ids and aliases are the schema ids and aliases', () => {
   assert.deepStrictEqual(TD.ids, SC.THEME_IDS)
   assert.deepStrictEqual(TD.themes.map(t => t.id), SC.THEME_IDS)
   assert.deepStrictEqual(TD.aliases, SC.THEME_ALIASES)
-  assert.strictEqual(SC.THEME_IDS.length, 8)
+  assert.strictEqual(SC.THEME_IDS.length, 9)
   for (const t of TD.themes) {
     assert.ok(t.name.en && t.name.fi, t.id)
     for (const m of ['dark', 'light']) { assert.match(t.swatch[m], /^#[0-9A-F]{6}$/i); assert.match(t.legacy[m], /^#[0-9A-F]{6}$/i) }
@@ -48,7 +48,7 @@ test('every window loads theme.css after tokens.css, and theme-data before theme
   }
 })
 
-test('old layers are gone: Liquid Glass, the custom accent and the per-window accent table', () => {
+test('old layers are gone: the old Liquid Glass layer, the custom accent and the per-window accent table', () => {
   assert.ok(!fs.existsSync(path.join(root, 'css/liquid-glass.css')))
   assert.doesNotMatch(read('index.html'), /liquid-glass\.css|function applyAccentColor|data-material/)
   assert.doesNotMatch(read('js/theme-sync.js'), /ACCENTS|applyAccent\b/)
@@ -58,7 +58,7 @@ test('old layers are gone: Liquid Glass, the custom accent and the per-window ac
 
 test('every old theme id reads as its successor; unknown values are refused', () => {
   const e = SC.get('theme')
-  const old = { violet: 'jylli', neon: 'jylli', liquid: 'jylli', forest: 'fern', rose: 'mauve', midnight: 'ultramarine', slate: 'dusk', amber: 'apricot' }
+  const old = { violet: 'jylli', neon: 'jylli', liquid: 'glass', forest: 'fern', rose: 'mauve', midnight: 'ultramarine', slate: 'dusk', amber: 'apricot' }
   for (const [from, to] of Object.entries(old)) assert.deepStrictEqual(M.coerce(e, from), { ok: true, value: to }, from)
   for (const id of SC.THEME_IDS) assert.deepStrictEqual(M.coerce(e, id), { ok: true, value: id }, id)
   for (const bad of ['sepia', '', null, undefined, 3, {}, 'constructor', '__proto__', 'toString']) assert.strictEqual(M.coerce(e, bad).ok, false, String(bad))

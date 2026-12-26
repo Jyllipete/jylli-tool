@@ -3185,6 +3185,20 @@ function steamArtFiles(dir) {
   } catch {}
   return out.filter(f => /\.jpe?g$/i.test(f))
 }
+// ─── Glass backdrop ──────────────────────────────────────────────────
+// Liquid Glass "My wallpaper": Windows' own copy of the current wallpaper, shrunk here (the page blurs it). Read only;
+// the picture and its path are never logged, sent or added to a support bundle.
+ipcMain.handle('glass-wallpaper', async () => {
+  try {
+    const file = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Themes', 'TranscodedWallpaper')
+    const stat = await fs.promises.stat(file)
+    if (!stat.isFile() || stat.size > 40 * 1024 * 1024) return { ok: false }
+    const image = nativeImage.createFromBuffer(await fs.promises.readFile(file))
+    if (image.isEmpty()) return { ok: false }
+    return { ok: true, url: 'data:image/jpeg;base64,' + image.resize({ width: 480, quality: 'good' }).toJPEG(85).toString('base64') }
+  } catch { return { ok: false } }
+})
+
 const _coverCache = new Map()
 // A cover, or null: a game with no cover art gets its icon on a tile instead (art-icons), never a stretched one.
 ipcMain.handle('get-game-cover', async (_, id, wide) => {

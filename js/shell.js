@@ -119,7 +119,10 @@
     renderNav(route.section)
     renderHead(route)
     if (root.JylliRestoreUI) root.JylliRestoreUI.paint()
+    announce('jylli-route')
   }
+  // the Liquid Glass shell follows the route and the game state (js/glass/)
+  const announce = type => { if (root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new root.CustomEvent(type)) }
 
   const Shell = {
     TAB_BUILDERS,
@@ -142,7 +145,7 @@
     // Re-draw header/tabs only (Advanced mode toggled, tier changed).
     refresh() {
       const r = R.resolve(currentPage, (root._activeTab || {})[(R.resolve(currentPage) || {}).section])
-      if (r) { renderNav(r.section); renderHead(r); if (root.JylliRestoreUI) root.JylliRestoreUI.paint() }
+      if (r) { renderNav(r.section); renderHead(r); if (root.JylliRestoreUI) root.JylliRestoreUI.paint(); announce('jylli-route') }
     },
     // Simple/Advanced changed: the sidebar is rebuilt on the next render.
     modeChanged() { const nav = document.getElementById('j-nav'); if (nav) nav.dataset.lang = '' },
@@ -161,6 +164,7 @@
       pill.innerHTML = String(html`<span class="${'j-dot ' + (s === 'pulse' ? 'j-dot-accent' : s === 'game' ? 'j-dot-ok' : '')}"></span>${tUI(key)}`)
       pill.dataset.state = s
       if (root.JylliShellStatus) root.JylliShellStatus.game(s !== 'idle')
+      announce('jylli-state')
     },
   }
 

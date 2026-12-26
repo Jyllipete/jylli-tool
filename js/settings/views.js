@@ -23,6 +23,7 @@
       case 'theme': { const t = c.themes[v]; return t ? (t.labelKey ? U(t.labelKey) : t.label) : v }
       case 'applyMode': return U('applyMode_' + v)
       case 'colorScheme': return U('scheme' + cap(v))
+      case 'glassBackdrop': return c.T('backdrop_' + v)
       case 'motionMode': return U('motion' + cap(v))
       case 'discordPresence.detail': return U(v === 'full' ? 'dpFull' : 'dpMinimal')
       case 'discordPresence.whenHidden': return U(v === 'clear' ? 'dpTrayClear' : 'dpTrayKeep')

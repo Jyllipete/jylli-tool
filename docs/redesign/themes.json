@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-26",
  "hueMin": 28,
  "hueShiftMax": 35,
  "neutral": {
@@ -1302,6 +1302,163 @@
        "onFill": "#FDFDFF",
        "shiftDeg": -13,
        "hue": 250
+      }
+     }
+    }
+   }
+  },
+  "glass": {
+   "id": "glass",
+   "name": {
+    "en": "Liquid Glass",
+    "fi": "Liquid Glass"
+   },
+   "kind": "brand",
+   "note": null,
+   "ramp": [
+    "#003259",
+    "#004D83",
+    "#006AB1",
+    "#0088E0",
+    "#41A8FF",
+    "#8DC7FF",
+    "#CEE7FF"
+   ],
+   "given": {
+    "5": "#41A8FF"
+   },
+   "modes": {
+    "dark": {
+     "tokens": {
+      "bg": "#333131",
+      "layer": "#3E3C3C",
+      "card": "#4C4A4A",
+      "raised": "#535151",
+      "hover": "#595757",
+      "sunken": "#302F2F",
+      "line": "#535151",
+      "lineStrong": "#999B9E",
+      "t1": "#FEFEFF",
+      "t2": "#E1E3E5",
+      "t3": "#CFD1D3",
+      "accent": "#41A8FF",
+      "onAccent": "#07090B",
+      "accentHover": "#5FB3FF",
+      "accentPress": "#369EF5",
+      "accentSoft": "#4A5967",
+      "accentText": "#B8DCFF",
+      "focus": "#B8DCFF",
+      "select": "#57B0FF",
+      "chart1": "#B8DCFF",
+      "chart2": "#9D9CC7",
+      "chart3": "#FAFCFE",
+      "gradFrom": "#003259",
+      "gradTo": "#006AB1",
+      "gradTextFrom": "#003259",
+      "gradTextTo": "#006AB1",
+      "onGradient": "#FCFEFF",
+      "ink": "#07090B",
+      "white": "#FCFEFF"
+     },
+     "status": {
+      "ok": {
+       "text": "#5FF1A5",
+       "soft": "#4F6157",
+       "fill": "#02BC74",
+       "onFill": "#07090B",
+       "shiftDeg": 0,
+       "hue": 157
+      },
+      "warn": {
+       "text": "#FFD49E",
+       "soft": "#655D56",
+       "fill": "#D68D00",
+       "onFill": "#07090B",
+       "shiftDeg": 0,
+       "hue": 73
+      },
+      "danger": {
+       "text": "#FFCFCC",
+       "soft": "#655D5C",
+       "fill": "#FF6266",
+       "onFill": "#07090B",
+       "shiftDeg": 0,
+       "hue": 22
+      },
+      "info": {
+       "text": "#D0D7FF",
+       "soft": "#5E5E63",
+       "fill": "#8892FF",
+       "onFill": "#07090B",
+       "shiftDeg": 23,
+       "hue": 277
+      }
+     }
+    },
+    "light": {
+     "tokens": {
+      "bg": "#D7D6D5",
+      "layer": "#DEDDDC",
+      "card": "#F2F2F2",
+      "raised": "#EAE9E9",
+      "hover": "#D3D2D1",
+      "sunken": "#D4D3D2",
+      "line": "#CAC9C8",
+      "lineStrong": "#767779",
+      "t1": "#151617",
+      "t2": "#414244",
+      "t3": "#57585A",
+      "accent": "#006AB1",
+      "onAccent": "#FDFDFE",
+      "accentHover": "#0060A1",
+      "accentPress": "#005691",
+      "accentSoft": "#D5E2EA",
+      "accentText": "#005D9D",
+      "focus": "#005D9D",
+      "select": "#006AB1",
+      "chart1": "#005D9D",
+      "chart2": "#867ED4",
+      "chart3": "#2D2E2F",
+      "gradFrom": "#8DC7FF",
+      "gradTo": "#CEE7FF",
+      "gradTextFrom": "#8DC7FF",
+      "gradTextTo": "#CEE7FF",
+      "onGradient": "#151617",
+      "ink": "#08090B",
+      "white": "#FDFDFE"
+     },
+     "status": {
+      "ok": {
+       "text": "#006729",
+       "soft": "#DAE4DE",
+       "fill": "#006729",
+       "onFill": "#FDFDFE",
+       "shiftDeg": 0,
+       "hue": 149
+      },
+      "warn": {
+       "text": "#944000",
+       "soft": "#E9E0DA",
+       "fill": "#944000",
+       "onFill": "#FDFDFE",
+       "shiftDeg": 0,
+       "hue": 48
+      },
+      "danger": {
+       "text": "#B80813",
+       "soft": "#ECDBDC",
+       "fill": "#B80813",
+       "onFill": "#FDFDFE",
+       "shiftDeg": 0,
+       "hue": 27
+      },
+      "info": {
+       "text": "#4841D3",
+       "soft": "#E1E0EF",
+       "fill": "#4841D3",
+       "onFill": "#FDFDFE",
+       "shiftDeg": 14,
+       "hue": 277
       }
      }
     }

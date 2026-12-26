@@ -1,0 +1,32 @@
+/* Liquid Glass page surfaces (theme "glass" only). Pages are painted from the --j-* tokens, which css/theme.css already makes
+   translucent; this file only rounds controls and keeps everything that floats over content opaque enough to read. */
+:root[data-glass] .j-btn { border-radius: 99px; }
+:root[data-glass] .j-btn:not(:disabled):active { transform: scale(.96); }
+:root[data-glass] .j-input, :root[data-glass] .j-select, :root[data-glass] .tk-search { border-radius: 14px; }
+
+/* cards get the glass rim; no blur of their own, the scene behind is already soft */
+:root[data-glass] :is(.jy-card, .j-card, .section-card, .jh, .cu-stage, .db-stage, .dx-stage, .fv-stage, .nt-stage, .pu-stage, .wn-stage, .pu-live, .st-card) { border-color: transparent; box-shadow: var(--lg-rim); }
+:root[data-glass] #page-content .section-card { background: var(--j-card); border-color: transparent; box-shadow: var(--lg-rim); }
+
+/* floating: menus, palette, dialogs, drawers, sheets, toasts */
+:root[data-glass] :is(.j-menu, #cmd-palette, .modal, .modal-sheet, .j-modal, #toast-container .toast, #gen-tip-pop),
+:root[data-glass] :is(.ap-detail, .ga-detail, .su-detail, .wn-sheet, .nt-sheet, .j-drawer, #log-pane.j-drawer) {
+  background: var(--lg-float); border-color: transparent; box-shadow: var(--lg-rim), var(--lg-lift); backdrop-filter: var(--lg-blur);
+}
+:root[data-glass] #toast-container .toast { border-radius: 22px; }
+:root[data-glass] :is(.modal, .modal-sheet, .j-modal, #cmd-palette) { border-radius: 26px; }
+/* wide drawers stand beside the list on big screens: there they are ordinary cards */
+@media (min-width: 1100px) { :root[data-glass] :is(.ap-detail, .ga-detail, .su-detail) { background: var(--j-card); box-shadow: var(--lg-rim); backdrop-filter: none; } }
+
+/* things that stick to the edge of a scrolling page must hide what passes under them */
+:root[data-glass] :is(.tk-actions, .bs-dock, .fv-bar2, .jy-sticky, .j-table th, .px-sheet-t thead th, .j-group-label) { background: var(--lg-solid); }
+:root[data-glass] :is(.tk-actions, .bs-dock, .fv-bar2, .jy-sticky) { border-radius: 18px; }
+:root[data-glass] .j-stage-dock { margin: 0 14px 0 80px; border: 0; border-radius: 18px; background: var(--lg-solid); box-shadow: var(--lg-rim); }
+:root[data-glass] #auto-opti { background: var(--lg-solid); }
+
+/* Settings: the theme card for this theme shows its own layout */
+.st-theme[data-theme="glass"] .st-mock { position: relative; overflow: hidden; border-radius: 10px; background: radial-gradient(70% 90% at 0 90%, rgb(79 138 34), transparent 70%), radial-gradient(60% 80% at 100% 20%, rgb(140 133 122), transparent 70%), rgb(44 43 41); }
+.st-theme[data-theme="glass"] .st-m-rail { width: 8px; margin: 4px 0 10px 4px; border-radius: 8px; background: rgb(255 255 255 / .18); }
+.st-theme[data-theme="glass"] .st-m-body { margin: 4px 4px 10px; border-radius: 8px; background: rgb(255 255 255 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2); }
+.st-theme[data-theme="glass"] .st-mock::after { content: ""; position: absolute; left: 32%; right: 32%; bottom: 3px; height: 5px; border-radius: 5px; background: linear-gradient(90deg, rgb(88 160 255) 0 25%, rgb(255 156 56) 25% 50%, rgb(244 92 162) 50% 75%, rgb(68 196 116) 75%); transition: transform 220ms cubic-bezier(.2, .9, .25, 1.3); }
+.st-theme[data-theme="glass"]:hover .st-mock::after { transform: scale(1.15, 1.6); }

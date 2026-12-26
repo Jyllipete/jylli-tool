@@ -1,5 +1,5 @@
 'use strict'
-// Theme lab: derives the whole token set of all 8 colour themes (dark + light) from the owner's palette decisions and MEASURES it.
+// Theme lab: derives the whole token set of all 9 themes (dark + light) from the owner's palette decisions and MEASURES it.
 //   node tools/redesign/theme-lab.js            writes docs/redesign/themes.json + docs/redesign/theme-report.md, exits 1 if any check fails
 //   node tools/redesign/theme-lab.js --quiet    same, no table output
 // One rule set for every theme. A theme changes colour and nothing else. No dependencies (OKLCH, WCAG and gamut mapping are done here).
@@ -7,6 +7,7 @@
 const fs = require('fs')
 const path = require('path')
 const ROOT = path.join(__dirname, '..', '..')
+const { RANGE } = require(path.join(ROOT, 'js', 'glass', 'range.js'))
 
 // ───────────────────────────── colour maths ─────────────────────────────
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -54,6 +55,9 @@ const THEMES = [
   { id: 'apricot', name: { en: 'Apricot', fi: 'Aprikoosi' }, kind: 'gradient', given: { 7: '#FFE3CC', 5: '#EE7D52' }, fill: 'ink-on-brand', gradient: ['#FFE3CC', '#EE7D52'] },
   { id: 'moss', name: { en: 'Moss', fi: 'Sammal' }, kind: 'gradient', given: { 7: '#E3E9D6', 3: '#5F7A52' }, fill: 'ramp', gradient: ['#E3E9D6', '#5F7A52'] },
   { id: 'dusk', name: { en: 'Dusk', fi: 'Hämärä' }, kind: 'gradient', given: { 5: '#8D99AE', 1: '#23253A' }, fill: 'ink', gradient: ['#8D99AE', '#23253A'], neutral: { dark: { c: 0.026, dL: 0.04 }, light: { c: 0.02, dL: -0.035 } }, note: 'deep indigo slate; kept apart from Fog (owner, 2026-12-08)' },
+  // Liquid Glass: the one theme that also changes the layout (css/lg-*.css, js/glass/). Its surfaces are translucent; the
+  // tokens below are what they look like over the worst backdrop pixel js/glass/range.js allows, so every check holds.
+  { id: 'glass', name: { en: 'Liquid Glass', fi: 'Liquid Glass' }, kind: 'brand', material: 'glass', given: { 5: '#41A8FF' }, fill: 'ramp', neutral: { dark: { c: 0.004, dL: 0 }, light: { c: 0.003, dL: 0 } } },
 ]
 
 // status colours today (css/tokens.css): dark text-on-dark shades and the darker light-scheme shades
@@ -116,6 +120,25 @@ function rampAt(ramp, L) {
   }
 }
 
+// ───────────────────────────── Liquid Glass ─────────────────────────────
+// What each translucent layer looks like over the worst allowed backdrop pixel (brightest in dark, darkest in light).
+function glassSurfaces(mode) {
+  const R = RANGE[mode], tint = rgbToHex(R.tint), back = rgbToHex([R.bound, R.bound, R.bound])
+  const win = mix(back, tint, R.win), on = ([hex, a]) => mix(win, hex, a)
+  return { bg: mix(win, '#000000', mode === 'dark' ? 0.18 : 0.03), layer: win, card: on(R.card), raised: on(R.raised), hover: on(R.hover), sunken: on(R.sunken), line: on(R.line) }
+}
+// The translucent values the main window uses while the theme is on (<html data-glass>); each is one of the composites above.
+function glassCss(results, mode) {
+  const R = RANGE[mode], m = results.glass.modes[mode]
+  const rgba = (hex, a) => `rgba(${hexToRgb(hex).join(',')},${a})`
+  const tint = rgbToHex(R.tint)
+  const v = ['card', 'raised', 'hover', 'sunken', 'line'].map(n => `--j-${n}: ${rgba(...R[n])};`)
+  v.push(`--j-accent-soft: ${rgba(m.tokens.accent, R.soft)};`)
+  for (const [st, o] of Object.entries(m.status)) v.push(`--j-${st}-soft: ${rgba(o.text, mode === 'dark' ? 0.14 : 0.10)};`)
+  v.push(`--lg-win: ${rgba(tint, R.win)};`, `--lg-float: ${rgba(tint, R.float)};`, `--lg-solid: ${m.tokens.layer};`)
+  return v.map(x => '  ' + x).join('\n')
+}
+
 // ───────────────────────────── one theme, one mode ─────────────────────────────
 const INK_L = { dark: 0.14, light: 0.14 }   // text on a light accent fill
 function derive(t, ramp, mode) {
@@ -129,7 +152,9 @@ function derive(t, ramp, mode) {
   for (const n of ['bg', 'layer', 'card', 'raised', 'hover']) k[n] = neutral(N[n])
   k.sunken = neutral(dark ? 0.125 : 0.930)
   k.line = neutral(N.line); k.lineStrong = neutral(N.lineStrong)
+  if (t.material === 'glass') Object.assign(k, glassSurfaces(mode))
   const surfaces = [k.bg, k.layer, k.card, k.raised, k.sunken]
+  if (t.material === 'glass') surfaces.push(k.hover)   // the brightest thing text can sit on
   // text: start from the shared scale and move until every surface passes (so one rule holds for every theme)
   const fitText = (L0, min) => { let L = L0; for (let i = 0; i < 60; i++) { const c = neutral(L); if (surfaces.every(s => ratio(c, s) >= min)) return c; L += dark ? 0.01 : -0.01 } return neutral(L) }
   k.t1 = fitText(N.t1, 9); k.t2 = fitText(N.t2, 5.5); k.t3 = fitText(N.t3, 4.6)
@@ -170,7 +195,7 @@ function derive(t, ramp, mode) {
   const need3 = [...surfaces, k.accentSoft]
   const find3 = (L0) => { for (let L = L0, n = 0; n < 220; L += dir, n++) { const c = rampAt(ramp, L); if (need3.every(s => ratio(c, s) >= 3.05)) return c } return null }
   k.focus = accentText
-  k.select = t.fill === 'ink' ? (dark ? ramp[4] : ramp[0]) : (ratio(fill, k.card) >= 3.05 && ratio(fill, k.layer) >= 3.05 ? fill : find3(fillL))
+  k.select = t.fill === 'ink' ? (dark ? ramp[4] : ramp[0]) : ((t.material === 'glass' ? surfaces : [k.card, k.layer]).every(x => ratio(fill, x) >= 3.05) ? fill : find3(fillL))
   if (t.fill === 'ink' && need3.some(s => ratio(k.select, s) < 3.05)) k.select = find3(hexToLch(k.select)[0])
   // charts: accent, the accent shifted along its lightness, a neutral
   const c1 = accentText, l1 = hexToLch(c1)
@@ -247,6 +272,14 @@ function build() {
         check(T, M, `${name} text on its tint`, v.text, v.soft, 4.5); check(T, M, `on-${name} on ${name} fill`, v.onFill, v.fill, 4.5)
       }
       for (const [n, s] of [['from', k.gradTextFrom], ['to', k.gradTextTo], ['mid', mix(k.gradTextFrom, k.gradTextTo, 0.5)]]) check(T, M, `gradient text on ${n}`, k.onGradient, s, 4.5)
+      if (t.material === 'glass') {
+        // floating glass (dock, open rail, menus, dialogs) sits over anything, black or white
+        const R = RANGE[M], tint = rgbToHex(R.tint)
+        for (const [bn, b] of [['black', '#000000'], ['white', '#FFFFFF']]) {
+          const s = mix(b, tint, R.float)
+          check(T, M, `text1 on float over ${bn}`, k.t1, s, 7); check(T, M, `text2 on float over ${bn}`, k.t2, s, 4.5)
+        }
+      }
       // hue distance accent <-> status, only for chromatic accents
       const acc = [hexToLch(k.select), hexToLch(k.accent)].filter(x => x[1] >= CHROMATIC)
       for (const [name, v] of Object.entries(st)) {
@@ -317,13 +350,15 @@ function emitCss(results) {
     return v.map(x => '  ' + x).join('\n')
   }
   const out = ['/* GENERATED by tools/redesign/theme-lab.js from the owner\'s palettes. Do not edit: change the lab and run `node tools/redesign/theme-lab.js`.',
-    ' * 8 themes x dark/light. <html data-theme> picks the theme, <html data-scheme> the scheme (js/theme-sync.js sets both). A theme changes colour only.',
+    ' * 9 themes x dark/light. <html data-theme> picks the theme, <html data-scheme> the scheme (js/theme-sync.js sets both). A theme changes colour; Liquid Glass also changes layout (css/lg-*.css).',
     ' * The --c-accent* lines are a bridge for pages not migrated yet; they go with the old layer in Phase 6. */']
   out.push(':root {\n' + block('jylli', 'dark') + '\n}', ':root[data-scheme="light"] {\n' + block('jylli', 'light') + '\n}')
   for (const id of Object.keys(results)) {
     if (id === 'jylli') continue
     out.push(`:root[data-theme="${id}"] {\n` + block(id, 'dark') + '\n}', `:root[data-theme="${id}"][data-scheme="light"] {\n` + block(id, 'light') + '\n}')
   }
+  // the main window only (js/glass/core.js sets data-glass): the same surfaces, translucent
+  out.push(':root[data-theme="glass"][data-glass] {\n' + glassCss(results, 'dark') + '\n}', ':root[data-theme="glass"][data-glass][data-scheme="light"] {\n' + glassCss(results, 'light') + '\n}')
   return out.join('\n') + '\n'
 }
 function emitJs(results) {

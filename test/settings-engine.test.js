@@ -50,7 +50,7 @@ test('sanitize drops invalid listed values and keeps everything else', () => {
   assert.deepEqual(M.sanitize({ theme: 'url(x)' }), {})
   // settings migration: an old theme id is stored as its successor
   assert.deepEqual(M.sanitize({ theme: 'amber' }), { theme: 'apricot' })
-  assert.deepEqual(M.sanitize({ theme: 'liquid' }), { theme: 'jylli' })
+  assert.deepEqual(M.sanitize({ theme: 'liquid' }), { theme: 'glass' })
 })
 
 test('changed and changedBySection count tracked differences only', () => {

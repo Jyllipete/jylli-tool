@@ -135,7 +135,7 @@ Five sections and Settings, 24 pages. **Free** pages work in full. **Free+** pag
 | System | Scheduler | Premium | Maintenance routines that skip game time |
 | System | Restore points | Free | What each restore point covers |
 | System | History | Free | Every change, with undo |
-| Settings | Settings | Free | Search, backup, 8 themes in dark and light |
+| Settings | Settings | Free | Search, backup, 9 themes in dark and light |
 
 </details>
 

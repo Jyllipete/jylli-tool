@@ -33,6 +33,7 @@
     applyMode: v => { settings.applyMode = v; if (v === 'immediate' && root.JylliStage && JylliStage.count) JylliStage.discard(); return save() },
     theme: v => { settings.theme = v; root.applyTheme(v); return save() },
     colorScheme: v => root.settingsSetScheme(v),
+    glassBackdrop: v => { settings.glassBackdrop = v; if (root.JylliGlass) root.JylliGlass.refresh(); return save() },
     motionMode: v => root.settingsSetMotionMode(v),
     uiSounds: v => root.settingsToggleUiSounds(v),
     bootSound: v => { settings.bootSound = !!v; return save() },
@@ -191,7 +192,7 @@
       appearance: h => {
         const parts = []
         if (!h || h.has('theme')) parts.push(`<div class="st-block"><div class="st-block-h"><span class="st-name">${esc(T('theme'))}</span><span class="st-desc">${esc(T('themeHint'))}</span></div>${V.themes(ctx, settings.theme || 'jylli')}</div>`)
-        parts.push(V.group(rows(['colorScheme', 'motionMode'], h)))
+        parts.push(V.group(rows(['colorScheme', 'motionMode'].concat(settings.theme === 'glass' ? ['glassBackdrop'] : []), h)))
         return parts.join('')
       },
       sound: h => {
@@ -519,7 +520,8 @@
 
     // Themes preview while pointed at or focused; the saved theme comes back on leave.
     const restoreTheme = () => { if (!previewing) return; previewing = false; root.applyTheme(settings.theme || 'jylli') }
-    const preview = e => { const b = e.target.closest('.st-theme'); if (!b) return; previewing = true; root.applyTheme(b.dataset.theme) }
+    // Liquid Glass moves the layout, so it is never previewed on hover: the app would jump under the pointer
+    const preview = e => { const b = e.target.closest('.st-theme'); if (!b || b.dataset.theme === 'glass' || settings.theme === 'glass') return; previewing = true; root.applyTheme(b.dataset.theme) }
     const leave = e => { const b = e.target.closest('.st-theme'); if (b && !b.contains(e.relatedTarget) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.st-theme'))) restoreTheme() }
     host.addEventListener('pointerover', preview); host.addEventListener('focusin', preview)
     host.addEventListener('pointerout', leave); host.addEventListener('focusout', leave)

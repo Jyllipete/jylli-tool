@@ -16,7 +16,9 @@ LANG.fi.settings2 = {
   sub_about: 'Versio, päivitykset ja tiedot tukea varten.',
 
   theme: 'Teema', themeColour: 'Teeman väri', themeHint: 'Koko sovelluksen korostusväri. Vie osoitin teeman päälle kokeillaksesi sitä.',
-  themeDesc_jylli: 'Tunnusomainen violetti', themeDesc_fern: 'Syvä, rauhallinen vihreä', themeDesc_mauve: 'Pehmeä luumu', themeDesc_ultramarine: 'Kirkas, vahva sininen', themeDesc_fog: 'Vaalea, viileä harmaa', themeDesc_apricot: 'Lämmin oranssi', themeDesc_moss: 'Hillitty oliivinvihreä', themeDesc_dusk: 'Syvä siniharmaa',
+  glassBackdrop: 'Tausta', glassBackdropHint: 'Mitä lasin takana näkyy. Taustakuvasi luetaan vain tällä tietokoneella, sumennetaan, eikä sitä lähetetä mihinkään.',
+  backdrop_grove: 'Lehto', backdrop_dawn: 'Aamu', backdrop_tide: 'Vuorovesi', backdrop_wallpaper: 'Oma taustakuva',
+  themeDesc_jylli: 'Tunnusomainen violetti', themeDesc_fern: 'Syvä, rauhallinen vihreä', themeDesc_mauve: 'Pehmeä luumu', themeDesc_ultramarine: 'Kirkas, vahva sininen', themeDesc_fog: 'Vaalea, viileä harmaa', themeDesc_apricot: 'Lämmin oranssi', themeDesc_moss: 'Hillitty oliivinvihreä', themeDesc_dusk: 'Syvä siniharmaa', themeDesc_glass: 'Uusi asettelu: kelluva lasi, telakka ja sulava liike',
   d_language: 'Sovelluksen ja Discord-tilasi kieli.',
   d_silentMode: 'Pelisession ajan Windowsin ilmoitukset ovat pois, Discord-tilasi piilossa ja Jylli Tool saa korkeamman prioriteetin. Vaatii, että pelien seuranta on päällä.',
 

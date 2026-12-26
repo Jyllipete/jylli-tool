@@ -1,0 +1,102 @@
+/* Liquid Glass shell (theme "glass" only: js/glass/core.js sets <html data-glass>). Window, rail, flyout, dock, live capsule, tabs.
+   The large surfaces are plain translucent tints over a static scene; live blur only on what floats over content.
+   #main is never transformed or filtered: that would trap the fixed drawers and sheets inside it. */
+:root[data-glass] {
+  --jy-r1: 8px; --jy-r2: 18px; --r-sm: 9px; --r-md: 14px; --r-lg: 20px; --r-xl: 26px;
+  --shell-statusbar-h: 68px;
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .09);
+  --lg-lift: 0 18px 48px rgb(0 0 0 / .32);
+  --lg-blur: blur(28px) saturate(180%);
+}
+:root[data-glass][data-scheme="light"] {
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 0 0 1px rgb(0 0 0 / .07);
+  --lg-lift: 0 18px 48px rgb(40 30 20 / .16);
+}
+
+/* ── backdrop ── */
+:root[data-glass] body { background: var(--j-bg); }
+#lg-back { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+:root[data-glass] #lg-back::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(rgb(0 0 0 / .42), transparent); }
+:root[data-glass][data-scheme="light"] #lg-back::after { background: linear-gradient(rgb(255 255 255 / .5), transparent); }
+:root[data-glass] #app { position: relative; z-index: 1; background: transparent; }
+
+/* ── window ── */
+:root[data-glass] #body { position: relative; padding: 2px 14px 0 80px; min-height: 0; }
+:root[data-glass] #main { position: relative; flex: 1; border: 0; border-radius: 28px; background: transparent; overflow: hidden; }
+:root[data-glass] #main::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 28px; background: var(--lg-win); box-shadow: var(--lg-rim), var(--lg-lift); }
+:root[data-glass] #j-head .j-section-head { background: transparent; }
+
+/* ── rail ── */
+:root[data-glass] #j-sidebar, :root[data-glass] #j-sidebar.j-collapsed {
+  position: absolute; left: 12px; top: 2px; bottom: 0; width: 56px; padding: 10px 6px; border: 0; border-radius: 28px;
+  background: var(--lg-win); box-shadow: var(--lg-rim), var(--lg-lift); overflow: hidden auto; scrollbar-width: none; z-index: 20;
+}
+:root[data-glass] .j-nav { gap: 4px; }
+:root[data-glass] #j-nav .j-nav-item { justify-content: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 22px; transition: background-color var(--dur-fast), transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)); }
+:root[data-glass] #j-nav .j-nav-item > span:not(.j-ic-wrap):not(.j-nav-dot):not(.j-nav-count) { display: none; }
+:root[data-glass] #j-nav .j-nav-item:active { transform: scale(.92); }
+:root[data-glass] #j-nav .j-nav-active::before { display: none; }
+:root[data-glass] #j-nav .j-nav-active { background: var(--j-hover); box-shadow: var(--lg-rim); }
+:root[data-glass] #j-nav .j-nav-dot { position: absolute; top: 7px; right: 7px; }
+:root[data-glass] #j-nav .j-nav-count, :root[data-glass] #j-nav .nav-aom-badge { display: block; position: absolute; right: 0; bottom: 1px; min-width: 14px; padding: 1px 4px; border-radius: 8px; background: var(--j-raised); font: 600 9px/1.4 var(--font); text-align: center; }
+:root[data-glass] #j-nav .md-switch, :root[data-glass] #j-nav #sidebar-toggle-btn, :root[data-glass] #sidebar-ver { display: none; }
+
+/* ── the rail's page list ── */
+#lg-fly { display: none; }
+:root[data-glass] #lg-fly {
+  display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: var(--z-toast); width: 232px; max-height: calc(100vh - 64px); overflow-y: auto; padding: 8px;
+  border-radius: 22px; background: var(--lg-float); box-shadow: var(--lg-rim), var(--lg-lift); backdrop-filter: var(--lg-blur); color: var(--j-t1);
+  opacity: 0; visibility: hidden; transform: translateX(-10px) scale(.94); transform-origin: 0 var(--lg-from, 0px);
+  transition: opacity 140ms, transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)), visibility 0s 140ms, top var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1));
+}
+:root[data-glass] #lg-fly.lg-open { opacity: 1; visibility: visible; transform: none; transition: opacity 120ms, transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)), top var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)); }
+.lg-fly-t { padding: 4px 10px 6px; font: 600 12px/1.3 var(--font); color: var(--j-t2); }
+.lg-fly-item { display: flex; align-items: center; gap: 10px; flex: none; width: 100%; min-height: 36px; padding: 4px 10px; border: 0; border-radius: 14px; background: none; color: var(--j-t1); font: 500 13.5px/1.25 var(--font); text-align: left; cursor: pointer; }
+.lg-fly-item:hover, .lg-fly-item:focus-visible { background: var(--j-hover); outline: 0; }
+.lg-fly-item:focus-visible { box-shadow: inset 0 0 0 2px var(--j-focus); }
+.lg-fly-item[aria-current="page"] { background: var(--j-accent-soft); }
+.lg-fly-ic { display: grid; place-items: center; width: 20px; color: var(--j-t2); }
+.lg-fly-ic .j-ic { width: 18px; height: 18px; }
+.lg-fly-name { flex: 1; min-width: 0; }
+.lg-fly-pro { font: 600 10px/1.4 var(--font); color: var(--j-accent-text); }
+.lg-fly-hint { padding: 8px 10px 2px; font: 400 11px/1.35 var(--font); color: var(--j-t3); }
+.lg-fly-modes { display: flex; gap: 4px; margin-top: 6px; padding: 3px; border-radius: 16px; background: var(--j-sunken); }
+.lg-fly-mode { flex: 1; height: 30px; border: 0; border-radius: 13px; background: none; color: var(--j-t2); font: 500 12.5px var(--font); cursor: pointer; }
+.lg-fly-mode[aria-pressed="true"] { background: var(--j-hover); color: var(--j-t1); }
+
+/* ── bottom bar: dock + live capsule ── */
+:root[data-glass] #j-statusbar { display: flex; align-items: center; justify-content: center; gap: 10px; height: var(--shell-statusbar-h); padding: 0 14px; border: 0; background: transparent; overflow: visible; }
+:root[data-glass] #lg-dock { display: flex; align-items: center; gap: 8px; flex: none; height: 58px; padding: 0 9px; border-radius: 30px; background: var(--lg-win); box-shadow: var(--lg-rim), var(--lg-lift); }
+.lg-app { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--j-t1); cursor: pointer; }
+.lg-app-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 21px; color: var(--j-t1); background: var(--j-raised); box-shadow: inset 0 0 0 1px var(--j-line); transform-origin: 50% 100%; }
+.lg-app-icon .j-ic { width: 20px; height: 20px; }
+.lg-app[aria-current="page"] .lg-app-icon { color: var(--j-accent-text); background: var(--j-accent-soft); }
+.lg-app:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+.lg-app:active .lg-app-icon { filter: brightness(.86); }
+.lg-app[aria-current="page"]::after { content: ""; position: absolute; bottom: -5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--j-t1); }
+.lg-app-name { position: absolute; bottom: calc(100% + 14px); left: 50%; z-index: var(--z-tooltip); padding: 4px 10px; border-radius: 10px; background: var(--lg-float); box-shadow: var(--lg-rim), var(--lg-lift); font: 500 12px/1.3 var(--font); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 4px); transition: opacity 120ms, transform var(--lg-ms-snappy, 360ms) var(--lg-ease-snappy, cubic-bezier(.2,.9,.3,1)); }
+.lg-app:hover .lg-app-name, .lg-app:focus-visible .lg-app-name { opacity: 1; transform: translate(-50%, 0); }
+/* Simple mode: names stay visible, nobody has to guess an icon */
+.lg-app-named { width: auto; min-width: 62px; height: 52px; }
+.lg-app-named .lg-app-icon { width: 32px; height: 32px; border-radius: 16px; }
+.lg-app-named .lg-app-icon .j-ic { width: 17px; height: 17px; }
+.lg-app-named .lg-app-name { position: static; padding: 0 2px; background: none; box-shadow: none; font-size: 11px; line-height: 1.3; opacity: 1; transform: none; }
+.lg-app-named[aria-current="page"]::after { bottom: -3px; }
+
+:root[data-glass] .lg-live { display: flex; align-items: center; gap: 14px; min-width: 0; height: 46px; padding: 0 18px; border-radius: 23px; background: var(--lg-win); box-shadow: var(--lg-rim), var(--lg-lift); color: var(--j-t2); white-space: nowrap; overflow: hidden; }
+:root[data-glass] .lg-live > .j-grow { display: none; }
+@media (max-width: 1360px) { :root[data-glass] .lg-live #sb-ram, :root[data-glass] .lg-live #sb-gpu { display: none; } }
+@media (max-width: 1220px) { :root[data-glass] .lg-live #sb-rp, :root[data-glass] .lg-live button [data-i18n="shellActivity"] { display: none; } }
+@media (max-width: 1100px) { :root[data-glass] .lg-live #sb-cpu, :root[data-glass] .lg-live #sb-last > span { display: none; } :root[data-glass] #lg-dock { gap: 5px; } }
+:root[data-glass] #toast-container { bottom: 84px; }
+:root[data-glass] body.game-live #toast-container { bottom: 84px; }
+
+/* ── header tabs: a capsule with one lens that travels ── */
+:root[data-glass] #j-head .j-tabs { position: relative; display: inline-flex; max-width: 100%; gap: 2px; padding: 4px; border: 0; border-radius: 99px; background: var(--j-sunken); box-shadow: var(--lg-rim); }
+:root[data-glass] #j-head .j-tab { position: relative; z-index: 1; border-radius: 99px; }
+:root[data-glass] #j-head .j-tab-active::after { display: none; }
+.lg-lens { display: none; }
+:root[data-glass] .lg-lens { display: block; position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 99px; background: var(--j-hover); box-shadow: var(--lg-rim), 0 3px 10px rgb(0 0 0 / .22); pointer-events: none; }
+
+/* ── calm: a game is running, low-resource mode, or Windows transparency is off ── */
+:root[data-glass="calm"] { --lg-blur: none; --lg-float: var(--lg-solid); }
