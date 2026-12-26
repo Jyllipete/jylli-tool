@@ -77,9 +77,44 @@ and `--restore` (what the uninstaller runs) exits 0, stops the helper and leaves
 | Reboot | helper started at sign-in, theme still on |
 | Uninstall through the uninstaller's window | colours, light/dark and the sign-in entry back to the start; no helper, no files left |
 
+## Windhawk proof (2026-12-26, test VM build 26300.9457, Windhawk 2.0.0-beta.1)
+
+`windhawk_setup.exe`, 18,638,520 bytes, SHA-256 `c1b437e0a4684966aafa19a61f74994d069f72d602df273d7ebf7b6bc0fce4f4`.
+
+| Question | Result |
+|---|---|
+| Portable install (`/S /PORTABLE /D=`) | 3 s, 48 MB, no service, no HKLM or HKCU key |
+| Runs not elevated, driven by `windhawk-cli.exe` | yes; mods download ready-built, no compiler |
+| Default injection | into almost every process (cmd, svchost, sihost ...) |
+| `engine.exclude=*` + `engine.include=<shell, '\|' separated>` | only explorer, Start, Search, ShellHost. Both settings need `--confirm-app-restart` |
+| RAM, engine alone | `windhawk.exe` 2 MB, explorer unchanged |
+| RAM, engine + 10 effects | `windhawk.exe` 2 MB, explorer +7 to +12 MB (baseline 34 MB; readings vary by about 7 MB) |
+| Explorer crashes with 10 effects | none |
+| First start with symbol downloads | about 10 minutes in the VM; the taskbar was **missing** for part of it |
+| Start with symbols cached | taskbar back within 12 s |
+| Disk after 10 effects | 298 MB, of which 240 MB debug symbols |
+| Exit, restart Explorer, delete the folder | nothing left loaded, no files |
+
+Consequences: show download progress and say the taskbar can vanish for a while; state the disk use; turn off the clock mod's web feed
+(it shows a news headline by default); set update check, tray icon and toolkit hotkey off.
+
+Effects measured: taskbar-dock-animation 1.9.3, windows-11-taskbar-styler 1.11.2, taskbar-volume-control 1.3.1, taskbar-button-click 1.0.9,
+windows-11-start-menu-styler 1.8, taskbar-icon-size 1.3.11, taskbar-labels 1.6.1, taskbar-clock-customization 1.8.1,
+windows-11-notification-center-styler 1.8, taskbar-auto-hide-speed 1.2. Loading without a crash is not yet proof that each one does its job.
+
 ## Not proven yet (treat as untested)
 
 - The installed app's own window starting the helper (it needs a Discord sign-in in the VM; the same Explorer call was made by script).
 - An update from the released 1.6.7 by the in-app updater.
 - Glass while dragging by eye, virtual desktop and Alt+Tab flashes.
 - Picture and Spotlight wallpapers, mixed display scaling, high contrast, battery, Windows 11 builds older than 26300, Windows 10.
+
+## Windows settings (2026-12-26, test VM, `lib/look/settings.json`)
+
+Every listed setting flipped through the helper pipe in the signed-in session, read back, then "put everything back": 46 of 49 applied,
+all 49 ended as they started, helper 22 MB private with no window glass. Seen by screenshot: desktop icons hidden, taskbar auto-hidden.
+
+- Not offered: show hidden files and Explorer's status bar (Explorer writes its own value back). Pointer trail took 1 as "off", so it is
+  now a choice of off, 3, 6 and 10; that change has not been re-run.
+- Only read back, not seen on screen: the other settings. Not tested: a second monitor, a real reboot, Windows 10.
+- Window styles now reach only programs under the Windows folder unless `programs` is on. Unit and compile checked, not yet on screen.

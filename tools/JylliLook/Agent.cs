@@ -160,6 +160,14 @@ namespace JylliLook
                 if (y != null) y.TryGetValue(k, out q);
                 if (J.Text(p) != J.Text(q)) keys.Add(k);
             }
+            Dictionary<string, object> m = J.Map(x, "settings"), n = J.Map(y, "settings");
+            foreach (string id in Settings.Ids)
+            {
+                object p = null, q = null;
+                if (m != null) m.TryGetValue(id, out p);
+                if (n != null) n.TryGetValue(id, out q);
+                if (J.Text(p) != J.Text(q)) keys.Add(Settings.Prefix + id);
+            }
             return keys;
         }
 
@@ -169,6 +177,7 @@ namespace JylliLook
             windows.Rules = J.List(doc, "rules");
             windows.Excluded = J.List(doc, "excluded");
             windows.Battery = J.Str(doc, "battery") ?? "reduce";
+            windows.StylePrograms = J.Bool(doc, "programs") == true;
             windows.Refresh();
             Guard.Run("taskbar", delegate { Taskbar.Apply(safeMode || SystemInformation.HighContrast ? 0 : J.Int(J.Map(doc, "taskbar"), "seethrough", 0, 0, 100)); });
         }
@@ -179,7 +188,7 @@ namespace JylliLook
             Dictionary<string, object> before = Effective(Active), after = Effective(doc);
             List<string> keys = Differing(before, after);
             Dictionary<string, object> wanted = J.Map(after, "system") ?? J.Obj();
-            foreach (object k in SystemLook.ChangedSince(wanted.Keys)) if (!keys.Contains((string)k)) keys.Add((string)k);
+            foreach (object k in SystemLook.ChangedSince(SystemLook.KeysOf(wanted))) if (!keys.Contains((string)k)) keys.Add((string)k);
             safeMode = false;
             if (asTrial)
             {
@@ -246,7 +255,7 @@ namespace JylliLook
                 return ResetEverything();
             }
             List<string> keys = new List<string>();
-            foreach (object o in what) if (Array.IndexOf(SystemLook.Keys, o as string) >= 0) keys.Add((string)o);
+            foreach (object o in what) if (Array.IndexOf(SystemLook.Keys, o as string) >= 0 || Settings.Has(o as string)) keys.Add((string)o);
             if (!force)
             {
                 List<object> changed = SystemLook.ChangedSince(keys);
@@ -254,7 +263,12 @@ namespace JylliLook
             }
             Dictionary<string, object> doc = new Dictionary<string, object>(Kept);
             Dictionary<string, object> system = new Dictionary<string, object>(J.Map(doc, "system") ?? J.Obj());
-            foreach (string k in keys) system.Remove(k);
+            Dictionary<string, object> listed = new Dictionary<string, object>(J.Map(system, "settings") ?? J.Obj());
+            foreach (string k in keys)
+            {
+                if (Settings.Has(k)) listed.Remove(k.Substring(Settings.Prefix.Length)); else system.Remove(k);
+            }
+            system["settings"] = listed;
             doc["system"] = system;
             if (what.Contains("windows")) { doc.Remove("windows"); doc.Remove("rules"); }
             if (what.Contains("taskbar")) doc.Remove("taskbar");
@@ -289,7 +303,7 @@ namespace JylliLook
             if (id != (J.Str(state, "variant") ?? "") && id.Length > 0)
             {
                 Dictionary<string, object> wanted = J.Map(now, "system") ?? J.Obj();
-                SystemLook.Apply(wanted, new List<string>(wanted.Keys));
+                SystemLook.Apply(wanted, SystemLook.KeysOf(wanted));
                 state["variant"] = id;
                 Save();
                 LoadWindows(now);

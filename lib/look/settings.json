@@ -1,0 +1,62 @@
+{
+  "keys": {
+    "ADV": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "SEARCH": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+    "ICONS": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel"
+  },
+  "settings": [
+    { "id": "taskbarAlign", "area": "taskbar", "reg": ["ADV", "TaskbarAl"], "values": { "left": 0, "center": 1 }, "def": "center" },
+    { "id": "taskbarAutoHide", "area": "taskbar", "special": "autohide", "def": false },
+    { "id": "searchStyle", "area": "taskbar", "reg": ["SEARCH", "SearchboxTaskbarMode"], "values": { "hidden": 0, "icon": 1, "box": 2, "label": 3 }, "def": "box" },
+    { "id": "taskView", "area": "taskbar", "reg": ["ADV", "ShowTaskViewButton"], "def": true },
+    { "id": "badges", "area": "taskbar", "reg": ["ADV", "TaskbarBadges"], "def": true },
+    { "id": "flashing", "area": "taskbar", "reg": ["ADV", "TaskbarFlashing"], "def": true },
+    { "id": "clockSeconds", "area": "taskbar", "reg": ["ADV", "ShowSecondsInSystemClock"], "def": false },
+    { "id": "combine", "area": "taskbar", "reg": ["ADV", "TaskbarGlomLevel"], "values": { "always": 0, "full": 1, "never": 2 }, "def": "always" },
+    { "id": "showDesktopCorner", "area": "taskbar", "reg": ["ADV", "TaskbarSd"], "def": true },
+    { "id": "allScreens", "area": "taskbar", "reg": ["ADV", "MMTaskbarEnabled"], "def": true },
+    { "id": "otherScreensShow", "area": "taskbar", "reg": ["ADV", "MMTaskbarMode"], "values": { "all": 0, "mainAndOpen": 1, "open": 2 }, "def": "all" },
+    { "id": "combineOther", "area": "taskbar", "reg": ["ADV", "MMTaskbarGlomLevel"], "values": { "always": 0, "full": 1, "never": 2 }, "def": "always" },
+
+    { "id": "startLayout", "area": "start", "reg": ["ADV", "Start_Layout"], "values": { "default": 0, "pins": 1, "recommendations": 2 }, "def": "default" },
+    { "id": "recentItems", "area": "start", "reg": ["ADV", "Start_TrackDocs"], "def": true },
+    { "id": "recentApps", "area": "start", "reg": ["ADV", "Start_TrackProgs"], "def": true },
+    { "id": "accountNotes", "area": "start", "reg": ["ADV", "Start_AccountNotifications"], "def": true },
+
+    { "id": "controlAnimations", "area": "motion", "spi": ["0x1042", "0x1043", "pv"], "def": true },
+    { "id": "menuAnimation", "area": "motion", "spi": ["0x1002", "0x1003", "pv"], "def": true },
+    { "id": "menuFade", "area": "motion", "spi": ["0x1012", "0x1013", "pv"], "def": true },
+    { "id": "comboAnimation", "area": "motion", "spi": ["0x1004", "0x1005", "pv"], "def": true },
+    { "id": "smoothLists", "area": "motion", "spi": ["0x1006", "0x1007", "pv"], "def": true },
+    { "id": "selectionFade", "area": "motion", "spi": ["0x1014", "0x1015", "pv"], "def": true },
+    { "id": "tooltipAnimation", "area": "motion", "spi": ["0x1016", "0x1017", "pv"], "def": true },
+    { "id": "dragContents", "area": "motion", "spi": ["0x26", "0x25", "ui"], "def": true },
+
+    { "id": "snapLayouts", "area": "windows", "reg": ["ADV", "EnableSnapAssistFlyout"], "def": true },
+    { "id": "snapBar", "area": "windows", "reg": ["ADV", "EnableSnapBar"], "def": true },
+    { "id": "snapSuggest", "area": "windows", "reg": ["ADV", "SnapAssist"], "def": true },
+    { "id": "altTabTabs", "area": "windows", "reg": ["ADV", "MultiTaskingAltTabFilter"], "values": { "all": 0, "five": 1, "three": 2, "none": 3 }, "def": "three" },
+    { "id": "shakeMinimise", "area": "windows", "reg": ["ADV", "DisallowShaking"], "values": { "true": 0, "false": 1 }, "def": false },
+    { "id": "windowShadows", "area": "windows", "spi": ["0x1024", "0x1025", "pv"], "def": true },
+
+    { "id": "pointerShadow", "area": "pointer", "spi": ["0x101A", "0x101B", "pv"], "def": true },
+    { "id": "pointerHideTyping", "area": "pointer", "spi": ["0x1020", "0x1021", "pv"], "def": true },
+    { "id": "pointerLocate", "area": "pointer", "spi": ["0x101C", "0x101D", "pv"], "def": false },
+    { "id": "pointerTrail", "area": "pointer", "spi": ["0x5E", "0x5D", "ui"], "values": { "off": 0, "short": 3, "medium": 6, "long": 10 }, "def": "off" },
+    { "id": "caretWidth", "area": "pointer", "spi": ["0x2006", "0x2007", "pv"], "range": [1, 10], "def": 1 },
+    { "id": "wheelLines", "area": "pointer", "spi": ["0x68", "0x69", "ui"], "range": [1, 20], "def": 3 },
+
+    { "id": "desktopIcons", "area": "desktop", "special": "desktopicons", "def": true },
+    { "id": "iconThisPc", "area": "desktop", "reg": ["ICONS", "{20D04FE0-3AEA-1069-A2D8-08002B30309D}"], "values": { "true": 0, "false": 1 }, "def": false },
+    { "id": "iconRecycleBin", "area": "desktop", "reg": ["ICONS", "{645FF040-5081-101B-9F08-00AA002F954E}"], "values": { "true": 0, "false": 1 }, "def": true },
+    { "id": "iconUserFolder", "area": "desktop", "reg": ["ICONS", "{59031a47-3f72-44a7-89c5-5595fe6b30ee}"], "values": { "true": 0, "false": 1 }, "def": false },
+    { "id": "iconNetwork", "area": "desktop", "reg": ["ICONS", "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}"], "values": { "true": 0, "false": 1 }, "def": false },
+
+    { "id": "compactView", "area": "explorer", "reg": ["ADV", "UseCompactMode"], "def": false },
+    { "id": "checkBoxes", "area": "explorer", "reg": ["ADV", "AutoCheckSelect"], "def": false },
+    { "id": "navExpand", "area": "explorer", "reg": ["ADV", "NavPaneExpandToCurrentFolder"], "def": false },
+    { "id": "navAllFolders", "area": "explorer", "reg": ["ADV", "NavPaneShowAllFolders"], "def": false },
+    { "id": "iconLabelShadow", "area": "explorer", "reg": ["ADV", "ListviewShadow"], "def": true },
+    { "id": "selectionBox", "area": "explorer", "reg": ["ADV", "ListviewAlphaSelect"], "def": true }
+  ]
+}

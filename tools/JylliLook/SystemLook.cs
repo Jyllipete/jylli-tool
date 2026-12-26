@@ -19,6 +19,16 @@ namespace JylliLook
 
         public static readonly string[] Keys = { "appsLight", "systemLight", "accent", "accentOnTaskbar", "accentOnTitles", "wallpaper" };
 
+        /// The setting names a "system" section asks for, the listed Windows settings as "set:id".
+        public static List<string> KeysOf(Dictionary<string, object> system)
+        {
+            List<string> keys = new List<string>();
+            foreach (string k in Keys) if (system != null && system.ContainsKey(k)) keys.Add(k);
+            Dictionary<string, object> s = J.Map(system, "settings");
+            if (s != null) foreach (string id in s.Keys) if (Settings.Has(Settings.Prefix + id)) keys.Add(Settings.Prefix + id);
+            return keys;
+        }
+
         class Write
         {
             public string Key, Name; public object Value; public RegistryValueKind Kind;
@@ -59,6 +69,15 @@ namespace JylliLook
         {
             List<Write> w = new List<Write>();
             bool? on = J.Bool(desired, key);
+            if (Settings.Has(key))
+            {
+                string id = key.Substring(Settings.Prefix.Length), at, name;
+                Dictionary<string, object> all = J.Map(desired, "settings");
+                object value;
+                int? number = all != null && all.TryGetValue(id, out value) ? Settings.Number(id, value) : null;
+                if (number != null && Settings.Target(id, out at, out name)) w.Add(new Write(at, name, number.Value, RegistryValueKind.DWord));
+                return w;
+            }
             if (key == "appsLight" && on != null) w.Add(new Write(Personalize, "AppsUseLightTheme", on.Value ? 1 : 0, RegistryValueKind.DWord));
             if (key == "systemLight" && on != null) w.Add(new Write(Personalize, "SystemUsesLightTheme", on.Value ? 1 : 0, RegistryValueKind.DWord));
             if (key == "accentOnTaskbar" && on != null) w.Add(new Write(Personalize, "ColorPrevalence", on.Value ? 1 : 0, RegistryValueKind.DWord));
@@ -81,6 +100,7 @@ namespace JylliLook
         // ── registry values as JSON ──────────────────────────────────────────
         static Dictionary<string, object> ReadValue(string key, string name)
         {
+            if (key == "spi" || key == "special") return J.Obj("exists", true, "kind", "DWord", "data", Settings.Read(key, name));
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(key))
             {
                 object v = k == null ? null : k.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
@@ -101,6 +121,7 @@ namespace JylliLook
 
         static void PutValue(string key, string name, object value, RegistryValueKind kind)
         {
+            if (key == "spi" || key == "special") { Settings.Put(key, name, Convert.ToInt32(value, CultureInfo.InvariantCulture)); return; }
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(key)) k.SetValue(name, value, kind);
         }
 
@@ -172,7 +193,10 @@ namespace JylliLook
             Dictionary<string, object> originals = J.Map(backup, "originals"), written = J.Map(backup, "written");
             List<object> failed = new List<object>(), notes = new List<object>();
             bool touched = false;
-            foreach (string key in Keys)
+            List<string> todo = new List<string>(Keys);
+            foreach (string k in KeysOf(desired)) if (!todo.Contains(k)) todo.Add(k);
+            foreach (string k in originals.Keys) if (!todo.Contains(k)) todo.Add(k);
+            foreach (string key in todo)
             {
                 if (only != null && !only.Contains(key)) continue;
                 bool wanted = key == "wallpaper" ? J.Map(desired, key) != null : Writes(key, desired).Count > 0;
@@ -272,6 +296,9 @@ namespace JylliLook
                 IntPtr r;
                 Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, IntPtr.Zero, "ImmersiveColorSet", 2, 500, out r);
                 Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, IntPtr.Zero, "WindowsThemeElement", 2, 500, out r);
+                Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, IntPtr.Zero, "TraySettings", 2, 500, out r);        // taskbar and Start
+                Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, IntPtr.Zero, "ShellState", 2, 500, out r);          // Explorer's view
+                Settings.SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);                                     // desktop icons
             });
             t.IsBackground = true;
             t.Start();
@@ -295,7 +322,8 @@ namespace JylliLook
             string accent = "#" + (abgr & 255).ToString("x2") + ((abgr >> 8) & 255).ToString("x2") + ((abgr >> 16) & 255).ToString("x2");
             return J.Obj("appsLight", AppsLight(), "systemLight", Dword(Personalize, "SystemUsesLightTheme", 1) != 0, "accent", accent,
                 "accentOnTaskbar", Dword(Personalize, "ColorPrevalence", 0) != 0, "accentOnTitles", Dword(Dwm, "ColorPrevalence", 0) != 0,
-                "transparency", Transparency(), "backgroundType", Wallpapers.BackgroundType(), "position", Wallpapers.Position(), "monitors", Wallpapers.Monitors());
+                "transparency", Transparency(), "backgroundType", Wallpapers.BackgroundType(), "position", Wallpapers.Position(), "monitors", Wallpapers.Monitors(),
+                "settings", Settings.Current());
         }
     }
 }

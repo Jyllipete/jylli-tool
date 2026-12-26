@@ -122,3 +122,17 @@ test('the helper source and the catalog agree on what can be set', () => {
   const keys = cs.match(/Keys = \{([^}]*)\}/)[1].match(/"(\w+)"/g).map(k => k.slice(1, -1))
   assert.deepStrictEqual(keys, Cat.SYSTEM_KEYS)
 })
+
+test('listed Windows settings are whitelisted by the one settings file', () => {
+  const d = Theme.clean({ system: { settings: { taskbarAlign: 'left', taskView: 'yes', pointerTrail: 'long', wheelLines: 99, evil: 1, searchStyle: 'huge', badges: false } }, programs: 'yes' })
+  assert.deepStrictEqual(d.system.settings, { taskbarAlign: 'left', badges: false, pointerTrail: 'long', wheelLines: 20 })
+  assert.strictEqual(d.programs, undefined, 'real programs stay untouched unless switched on')
+  const free = Theme.freeDoc({ system: { settings: { badges: false } } }, { system: { settings: { taskView: false } } }, {})
+  assert.deepStrictEqual(free.system.settings, { taskView: false, badges: false }, 'Windows settings are free')
+  assert.strictEqual(Theme.importFile(Theme.exportFile('a', { programs: true })).doc.programs, undefined)
+  for (const e of Cat.SETTINGS) {
+    assert.ok(e.reg || e.spi || e.special, e.id)
+    if (e.values) assert.ok(Object.keys(e.values).includes(String(e.def)), e.id + ' default is an option')
+  }
+  assert.strictEqual(new Set(Cat.SETTINGS.map(e => e.id)).size, Cat.SETTINGS.length)
+})

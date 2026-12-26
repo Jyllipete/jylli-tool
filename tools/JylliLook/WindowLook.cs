@@ -63,6 +63,7 @@ namespace JylliLook
         public List<object> Excluded = new List<object>();
         public string Battery = "reduce";
         public bool OnBattery, AppSaysGame;
+        public bool StylePrograms;                              // false = only Windows' own windows are styled
         public string Paused;                               // null, "game", "contrast"
 
         readonly Dictionary<IntPtr, Tracked> tracked = new Dictionary<IntPtr, Tracked>();
@@ -215,13 +216,22 @@ namespace JylliLook
             return null;
         }
 
-        /// "ok", "excluded", "elevated", "game"
+        /// Parts of Windows itself (File Explorer, Settings, its dialogs and tools) live under the Windows folder.
+        static readonly string WindowsDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows).ToLowerInvariant() + "\\";
+        static bool IsWindowsPart(Proc p)
+        {
+            string path = p.Path.ToLowerInvariant();
+            return path.StartsWith(WindowsDir) && !path.StartsWith(WindowsDir + "temp\\");
+        }
+
+        /// "ok", "excluded", "elevated", "game", "program" (a real program, left alone until the user switches it on)
         string Verdict(Proc p, Dictionary<string, object> rule)
         {
             if (!p.Reachable) return "elevated";
             if (Programs.IsNever(p)) return "game";
             if (J.Str(rule, "mode") == "exclude") return "excluded";
             if (Has(Excluded, p.Exe) && J.Str(rule, "mode") != "custom") return "excluded";
+            if (!StylePrograms && J.Str(rule, "mode") != "custom" && !IsWindowsPart(p)) return "program";
             return "ok";
         }
 
