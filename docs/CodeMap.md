@@ -216,6 +216,13 @@ Keep it updated when files, IPC names, state files or preview flags change.
 
 ## Settings, account and support
 
+### Premium signatures (marks, tags, Premium page)
+
+- `lib/premium/catalog.js` is the only list of Premium features (35: id, group, where it opens, the gates it covers). A new gate without an entry fails `test/premium-catalog.test.js`; so does an entry without a mark, EN/FI text, destination or a visible tag
+- `js/premium/marks.js` one-line marks, `js/premium/sign.js` (`JylliSign.tag/mark/attrs/head/show/go`, first use saved in `settings.premiumUsed`, `settings.premiumPageSeen`), `css/sign.css` (`sg-`)
+- Premium page: `js/premium/page.js` (`pm-`), state from `lib/premium/status.js` + IPC `premium-status` (reads saved settings only, starts no scan), LANG groups `premiumFeat` / `premiumPage` in `js/lang/premium-{en,fi}.js`; preview `/app?tier=free|premium&pm=fresh|used`, `npm run preview -- --pages premium`
+- Evidence: `docs/PREMIUM_EVIDENCE.md`
+
 ### Premium pitch on locked tabs
 
 - Premium pitch on locked tabs: `js/premium.js` (`JylliPremium.build(c, tabId)`, tab ids = `js/routes.js` tab ids, `premium: true` there drives the tab badge) + `css/premium.css`, LANG group `premium` (price is the `price` key); `npm run preview -- --tier free --pages bios-tuner,pulse,hardware`

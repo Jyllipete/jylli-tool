@@ -105,14 +105,15 @@ Toisto säilyttää pelikerrat ja varoittaa, jos peli hidastuu selvästi, ja ker
 
 ## Koko sovellus
 
-Viisi osiota ja Asetukset, 24 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseksi. **Ilmainen+** toimii ilmaiseksi ja sisältää lisäksi Premium-työkaluja. **Premium** vaatii Premiumin.
+Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 26 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseksi. **Ilmainen+** toimii ilmaiseksi ja sisältää lisäksi Premium-työkaluja. **Premium** vaatii Premiumin.
 
 <details>
-<summary><b>Näytä kaikki 24 sivua</b></summary>
+<summary><b>Näytä kaikki 26 sivua</b></summary>
 
 | Osio | Sivu | Taso | Mitä tekee |
 |---|---|---|---|
 | Etusivu | Etusivu | Ilmainen | Kunto-, säätö- ja suojapisteet sekä seuraava kannattava teko |
+| Premium | Premium | Ilmainen | Jokainen Premium-ominaisuus, sen tila ja painike oikeaan paikkaan |
 | Optimoi | Windows | Ilmainen | Windows-kytkimet tavoitteen mukaan, sovelluksen ulkopuoliset muutokset |
 | Optimoi | CPU & Muisti | Ilmainen+ | Mikä jarruttaa, nopeustesti. Premium: pelikohtaiset, ydinvirta |
 | Optimoi | GPU | Ilmainen+ | Kortin rajat, NVIDIA-ajurin asetukset. Premium: tehorajan haku, pelikohtaiset |
@@ -127,6 +128,7 @@ Viisi osiota ja Asetukset, 24 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseks
 | Siivous | Siivous | Ilmainen+ | Turvallinen siivous. Premium: automaatti ja tilan selaimet |
 | Siivous | Bloatware | Ilmainen+ | Turhien poisto. Premium: vahtii paluuta |
 | Siivous | Käynnistys | Ilmainen+ | Mitä käynnistyy Windowsin kanssa ja mitä se maksaa |
+| Ulkoasu | Ulkoasu | Ilmainen+ | Windowsin lasipinnat, värit ja taustakuva. Premium: omat teemat |
 | Järjestelmä | Diagnostiikka | Ilmainen | Terveystarkistus, tapahtumien aikajana, todennäköinen syy |
 | Järjestelmä | Korjaukset | Ilmainen | Kertakorjaukset ja tarkistus, tarvitsetko niitä |
 | Järjestelmä | Prosessit | Ilmainen+ | Sulje ja jatka ohjelmia. Premium: jäädytys |
@@ -178,6 +180,8 @@ flowchart LR
 | Siivous, Bloatware, Käynnistys, CPU & Muisti, GPU, Virta, BIOS-yleiskuva | ✓ | ✓ |
 | Pulse ja 13 pelipresettiä, Viive, FiveM, Ajastin | | ✓ |
 | Maksimitila, live-säätö, pelikohtaiset asetukset, ohjattu BIOS-käynti | | ✓ |
+
+Jokaisella Premium-ominaisuudella on sovelluksessa oma merkkinsä, ja Premium-sivu listaa ne kaikki tiloineen.
 
 Kertamaksu ja elinikäiset päivitykset, PayPalilla tai Paysafecardilla. Lisenssi toimitetaan Discordissa 24 tunnin sisällä. **[Hanki Premium](https://jyllitool.netlify.app/buy.html)**
 

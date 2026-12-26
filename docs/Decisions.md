@@ -49,3 +49,7 @@ The one theme that is more than colour: rail + dock, one glass window over a sta
 - Every change is a 15 second trial counted down by the helper. Originals are saved before the first change and restored on reset and uninstall.
 - It starts at sign-in through the HKCU Run value `JylliLook` (not a scheduled task), only while a kept theme needs it.
 
+
+## 2026-12-26 Premium shows what it opened
+- Every Premium feature has its own one-line mark in the theme accent on graphite (no gold, crown or gem), and it stays after first use in a quiet form. One Premium page lists all of them with their real state. Why: after buying, the PREMIUM labels disappeared and most of the roughly 35 features were never named. See [[PREMIUM_EVIDENCE]].
+- Gates did not change; the mark and the page only describe them.

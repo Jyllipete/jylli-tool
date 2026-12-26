@@ -3,6 +3,7 @@
 Obsidian vault = this `docs/` folder. Rule across all evidence docs: **unverified = not shipped**.
 
 ## Evidence (why each feature does what it does)
+- [[PREMIUM_EVIDENCE]]: Premium marks and the Premium page
 - [[TWEAK_EVIDENCE]]: why each tweak is in or out
 - [[BIOS_EVIDENCE]]: BIOS workstation / Easy mode
 - [[DEBLOAT_EVIDENCE]]: Debloat "Lean"

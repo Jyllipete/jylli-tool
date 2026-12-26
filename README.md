@@ -105,14 +105,15 @@ Replay keeps your game sessions and warns when a game gets noticeably slower, sa
 
 ## The whole app
 
-Five sections and Settings, 24 pages. **Free** pages work in full. **Free+** pages work for free and have extra Premium tools. **Premium** pages need Premium.
+Five sections plus Premium, Personalize and Settings, 26 pages. **Free** pages work in full. **Free+** pages work for free and have extra Premium tools. **Premium** pages need Premium.
 
 <details>
-<summary><b>See all 24 pages</b></summary>
+<summary><b>See all 26 pages</b></summary>
 
 | Section | Page | Plan | What it does |
 |---|---|---|---|
 | Home | Home | Free | Health, tuned and protected score, and the next thing worth doing |
+| Premium | Premium | Free | Every Premium feature, its state and a button to the place it lives |
 | Optimize | Windows | Free | Windows switches by goal, with what changed outside the app |
 | Optimize | CPU & Memory | Free+ | What can hold the PC back, speed check. Premium: per game, core power |
 | Optimize | GPU | Free+ | Card limits, NVIDIA driver settings. Premium: power finder, per game |
@@ -127,6 +128,7 @@ Five sections and Settings, 24 pages. **Free** pages work in full. **Free+** pag
 | Clean | Cleanup | Free+ | Safe-first cleanup. Premium: autopilot and space explorers |
 | Clean | Debloater | Free+ | Remove unused extras. Premium: watches for their return |
 | Clean | Startup | Free+ | What starts with Windows and what it costs at boot |
+| Personalize | Personalize | Free+ | Windows glass, colours and wallpaper. Premium: your own themes |
 | System | Diagnostics | Free | Checkup, incident timeline, likely cause |
 | System | Fixes | Free | One-off repairs with a check of whether you need them |
 | System | Processes | Free+ | End and resume programs. Premium: freeze |
@@ -178,6 +180,8 @@ flowchart LR
 | Cleanup, Debloater, Startup, CPU & Memory, GPU, Power, BIOS overview | ✓ | ✓ |
 | Pulse with 13 game presets, Latency, FiveM, Scheduler | | ✓ |
 | Maximum mode, live tuning, per-game settings, guided BIOS visit | | ✓ |
+
+Every Premium feature has its own mark in the app, and the Premium page lists them all with their state.
 
 A one-time payment with lifetime updates, by PayPal or Paysafecard. The licence is sent to you on Discord within 24 hours. **[Get Premium](https://jyllitool.netlify.app/buy.html)**
 

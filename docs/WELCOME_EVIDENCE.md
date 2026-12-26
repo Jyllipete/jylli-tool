@@ -8,6 +8,7 @@ Real app (main.js, preload, real hardware detection, Electron 45, RTX 5070) with
 - Waits while a game runs or the window is hidden; pauses (picture and sound) when hidden or minimised.
 - Lost graphics context falls back to the flat version. App killed mid-film: next start shows the still frame, the one after shows nothing and loads no film scripts.
 - First launch follows the film (Finnish, Simple). Tab stays on the two buttons, Ctrl+K does nothing. Window buttons visible on the film, restored to the scheme's colour after.
+- 2026-12-26: the main end button now opens the Premium page ("See what you got") and the caption counts the features; FiveM is the second button.
 - The end suggestion opens FiveM in both modes. Twelve replays left at different moments: no overlay or audio context left, memory flat.
 - All 8 themes (end frame), 1060x660, 1280x820, 1920x1080. Light scheme.
 - Sound: -19 LUFS, peak -2.9 dBFS, no clicks or clipping. Reworked after the owner heard it "bugging": no compressor, much quieter sub drone, fade-in on start.
