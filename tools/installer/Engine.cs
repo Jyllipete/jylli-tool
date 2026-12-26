@@ -434,6 +434,22 @@ namespace JylliSetup
             return found;
         }
 
+        // Personalize: the helper puts the user's own look back before its files are removed. Never blocks the uninstall.
+        public static void RestoreLook(string dir)
+        {
+            try
+            {
+                string helper = Path.Combine(dir, @"resources\app.asar.unpacked\assets\look\JylliLook.exe");
+                if (!File.Exists(helper)) return;
+                using (Process p = Start(helper, "--restore"))
+                {
+                    if (!p.WaitForExit(30000)) Log.Write("look restore: still running after 30 s");
+                    else Log.Write("look restore: exit code " + p.ExitCode);
+                }
+            }
+            catch (Exception e) { Log.Write("look restore: " + e.Message); }
+        }
+
         public static void RemoveScheduledTasks()
         {
             try

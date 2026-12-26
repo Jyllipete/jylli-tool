@@ -74,6 +74,7 @@ namespace JylliSetup
             string dir = ui >= 0 ? raw.Substring(ui + 3).Trim().Trim('"') : installDir;
             string nsis = Path.Combine(dir, Engine.NsisUninstaller);
             if (!File.Exists(nsis)) { Log.Write("silent uninstall: missing " + nsis); return 2; }
+            if (raw.IndexOf("--updated", StringComparison.OrdinalIgnoreCase) < 0) Engine.RestoreLook(dir);
             // Run a temp copy (like electron-builder does) so the NSIS uninstaller is not running from the folder it removes.
             string tmpDir = Path.Combine(Path.GetTempPath(), Engine.TempPrefix + Guid.NewGuid().ToString("N"));
             try

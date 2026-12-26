@@ -173,6 +173,7 @@ namespace JylliSetup
             say(Step.Close, 0.02, 0, 0);
             string nsis = Path.Combine(spec.Dir, Engine.NsisUninstaller);
             if (!File.Exists(nsis)) { Log.Write("missing " + nsis); r.Code = -2; return; }
+            Engine.RestoreLook(spec.Dir);
             Engine.CloseAppIn(spec.Dir);
 
             long initial = Math.Max(1, Engine.DirSize(spec.Dir));

@@ -42,3 +42,10 @@ The one theme that is more than colour: rail + dock, one glass window over a sta
 - A locked choice in Simple shows one quiet "Premium" label. No banners, no price. This replaces "no Premium pitch in Simple".
 - Discord sign-in stays required. Tours are offered once on Home and otherwise run from "Show me around".
 - Background: [[UX_AUDIT]], [[UX_PLAN]].
+
+## 2026-12-26 Personalize (Windows customization)
+- A small helper (`JylliLook.exe`), not the elevated app, changes the look: it must react to window events and outlive the app, and needs no admin rights.
+- No code is injected into other programs, so there is no clear or blurred taskbar with solid icons, no blur strength, and no glass under fully solid text. The page says so.
+- Every change is a 15 second trial counted down by the helper. Originals are saved before the first change and restored on reset and uninstall.
+- It starts at sign-in through the HKCU Run value `JylliLook` (not a scheduled task), only while a kept theme needs it.
+

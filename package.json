@@ -11,6 +11,7 @@
     "test": "node --require ./test/setup-globals.js --test \"test/**/*.test.js\"",
     "preview": "electron tools/ui-preview/preview-main.js",
     "build:uninstaller": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/installer/build.ps1 -Uninstaller",
+    "build:look": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/JylliLook/build.ps1",
     "build:installer": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/installer/build.ps1",
     "dist": "npm run build:uninstaller && npm run build && npm run build:installer && node tools/release/embed-notes.js",
     "promo:analyze": "node tools/promo/analyze.js",

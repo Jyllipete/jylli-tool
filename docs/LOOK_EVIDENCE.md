@@ -1,0 +1,35 @@
+# Personalize: evidence
+
+What has been proven, where, and what has not. Code: `tools/JylliLook/`, `lib/look/`, `js/look/`.
+Written 2026-12-26 on build 26300 (26H2), RTX 5070, 2560x1440 + 1920x1080, both at 100 %.
+
+## Proven on a real desktop (throw-away probe, own test windows only, no settings changed)
+
+| Question | Result |
+|---|---|
+| Acrylic sheet behind another window blurs what is behind it | yes (edge contrast 4.09 -> 0.53), also without faking the active state |
+| Mica on a sheet | flat, so Mica is offered only as Windows' own title bar material |
+| Tint over the sheet | works |
+| Layered opacity on another process' window, then restore | blends over the sheet, restores |
+| Sheet follow lag while moving | median 0.50 ms, p95 0.67 ms, max 1.09 ms |
+| Idle CPU (probe loop) | 0.2-0.78 % of one core |
+| GPU | 3D 7.5 -> 7.6 %, dwm 1.5 -> 1.8 % |
+
+## Helper, read only
+
+Built with the framework `csc.exe`, started with its own data folder and pipe: `status`, `windows` and `quit` answered; both monitors, light/dark,
+accent, a wallpaper slideshow and four open programs were read correctly; exit code 0, empty log.
+
+## App side
+
+`npm test` and `npm run check` pass. The page was checked in the browser preview on a pretend PC (`/app?lk=…`): premium English advanced mode,
+free Finnish Simple mode on "Windows 10", preset try and the countdown bar. The installer compiles with the restore step.
+
+## Not proven yet (treat as untested)
+
+- Apply, keep, revert, reset and the 15 second timeout against real Windows settings (accent, light/dark, wallpaper, slideshow restore).
+- Window materials, colours, corners, opacity and the glass sheet applied by the helper itself; minimize, maximize and virtual desktop flashes.
+- Taskbar see-through.
+- Crash recovery, sign-in start, uninstall restore, update.
+- Starting the helper through Explorer from the elevated app.
+- Mixed display scaling, high contrast, battery, Windows 11 builds older than 26300, Windows 10.
