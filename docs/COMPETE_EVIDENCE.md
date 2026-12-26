@@ -1,51 +1,63 @@
 # Competitive Mode: what it changes and why
 
-Competitive Mode (top of Gaming > Games) is a front door to engines Jylli already has: pick one game, press Start, the game launches, a short list of
-session changes is applied once its process exists, and every one is put back when the game closes (or on Stop, or after a crash). Rule from
-[[TWEAK_EVIDENCE]]: nothing ships without a documented mechanism and a read-back.
+Competitive Mode is its own page (Gaming > Compete; `sm-compete` in Simple mode): pick one game, see exactly what will change, press Compete, watch it,
+read the result. The game starts (or is joined when it already runs), the changes are applied and read back, and every one is put back when the game
+closes, on Stop, or at the next start after a crash. Rule from [[TWEAK_EVIDENCE]]: nothing ships without a documented mechanism and a read-back.
 
-Engine: `lib/compete/` (`plan.js` is the only list of steps; `services.js` the only services it may pause; `launch.js` launch targets and process match;
-`actions.js` PowerShell; `index.js` the session). Wiring: `// ─── Competitive Mode` in `main.js`. Related: [[PULSE_EVIDENCE]], [[CPUMEM_EVIDENCE]], [[GAMEAUTO_EVIDENCE]] (the watcher pauses while Competitive Mode owns a game).
+Engine: `lib/compete/` (`plan.js` = the only list of steps; `levels.js` = the only list of game settings; `guard.js` + `tools/JylliGuard/`;
+`proof.js` = the measured test; `index.js` = the session). Wiring: `// ─── Competitive Mode` in `main.js`. Related: [[PULSE_EVIDENCE]],
+[[CPUMEM_EVIDENCE]], [[TUNER_EVIDENCE]], [[GAMEAUTO_EVIDENCE]] (the Game Watcher hands the game over).
+
+**No FPS gain is claimed anywhere.** The mechanisms below are documented; how much each one gains on a given PC and game is unmeasured until the
+measured test or a benchmark says so, and the page shows numbers only from the player's own recorded sessions.
 
 ## In
 
 | Step | Mechanism | Proof / limit | Tier |
 |---|---|---|---|
-| Game priority | `Process.PriorityClass` Normal > AboveNormal (default) or High. Never Realtime. Journaled (`compete:priority`, same undo as Pulse). | Read back after setting. Anti-cheat may refuse it (shown as "Windows or an anti-cheat refused it"). | Free |
-| Keep out of efficiency mode | `SetProcessInformation(ProcessPowerThrottling)` with execution-speed control on, throttle state off (documented Win32 API). | Read back with `GetProcessInformation`; ends with the process. | Free |
-| High performance plan | `powercfg /setactive` from Balanced. Journaled (`compete:power`); undone only if the user did not change the plan since. | Skipped on laptops and dual-CCD X3D (same rule as Pulse), when already High or when no High plan exists. | Free |
-| Clear standby memory | `NtSetSystemInformation(MemoryPurgeStandbyList)` once, via `lib/cpumem/actions.js`. Off by default. | Reports MB before and after. | Free |
-| Minimise Jylli | `BrowserWindow.minimize()`. Jylli keeps running because it must undo the session. | n/a | Free |
-| CPU cores | Process affinity via `lib/cpumem/affinity.js` plans valid for this CPU (hybrid P-cores, V-Cache die, skip core 0) or a custom set of at least 4 CPUs. | Plans offered only where `topology.js` says they apply; released on undo; ends with the process. | Premium |
-| Game Shield | `gameShieldActivate({ force: true })`: closes the listed background apps and starts them again afterwards, honouring the user's exclusions. | Existing, tested engine. | Premium |
-| Pause Windows Search | `Stop-Service WSearch` if it was Running, `Start-Service` at the end. Start type is never touched. Names kept in a snapshot so a crash is repaired by `recover()`. | The only service on the list. | Premium |
-| Desktop shortcut | `shell.writeShortcutLink` to `Jylli Tool.exe --compete <id>`. The id is validated again at start-up (`idFromArgv`). | The app needs admin, so Windows shows a UAC prompt on each use. | Premium |
+| Graphics level (Keep my look, Balanced, Max FPS) | Writes the game's own settings file before the game starts, with a backup; only values listed in `levels.js`, only cheaper ones, never resolution, render scale or textures. FiveM, GTA V Legacy, CS2, Apex, Fortnite, Minecraft. | Read back after writing. Only values still ours go back, so what the player changed in the game stays. A running game gets it from the next start. Journaled (`compete:gfx`). | Premium |
+| Stutter guard | `JylliGuard.exe` samples every process once a second (`NtQuerySystemInformation`). A program using >= 4 % of the processor or >= 8 MB/s of disk for 2 s gets BelowNormal priority, EcoQoS and low I/O priority; released after 10 calm s. | State file written before each change; restores on stop, when the app or game ends, and `--restore` at next start. Never touches the game or anything in its folder, the window in front, anti-cheat, voice, recording, audio or system programs (`lib/processes/protect.js`). | Premium |
+| Measured test | `proof.js` switches the High performance plan and the Search pause on and off in random-order 20 s blocks (after 90 s), judged by the live tuner's statistics. Verdict per game: keep, drop, unclear or nothing competed. | At most 12 pairs (about 8 min). Repeated after a new graphics driver or Windows build. Needs recorded frames; without them nothing is tested. | Premium |
+| Game priority | `Process.PriorityClass` Normal > AboveNormal (default) or High. Never Realtime. Journaled (`compete:priority`). | Read back. An anti-cheat may refuse (shown). | Free |
+| Keep out of efficiency mode | `SetProcessInformation(ProcessPowerThrottling)`, execution-speed control on, state off. | Read back; ends with the process. | Free |
+| High performance plan | `powercfg /setactive` from Balanced only. Journaled (`compete:power`), undone only if still ours. | Skipped on laptops, dual-CCD X3D, custom plans. | Free |
+| Free cached memory | Standby list purge, only when memory is at least 85 % full. Off by default. | Reports MB freed. | Free |
+| Minimise Jylli | `BrowserWindow.minimize()`. | n/a | Free |
+| CPU cores | Affinity plans valid for this CPU, or a custom set of 4+. No measured gain; a CPU & Memory rule of the player's always wins. | Released on undo; ends with the process. | Premium |
+| Game Shield | Closes background apps and starts them again afterwards, honouring exclusions. | Existing engine. | Premium |
+| Pause Windows Search | `Stop-Service WSearch`, `Start-Service` at the end; start type untouched. | The only service on the list. | Premium |
+| Desktop shortcut | `Jylli Tool.exe --compete <id>`, id validated again at start. | UAC prompt on each use. | Premium |
 
 ## Out (and why)
 
-- **GPU priority.** No documented per-process GPU priority switch helps a game; the MMCSS "GPU Priority" value is only a hint to the multimedia scheduler.
-- **I/O priority.** Unproven gain, and "High" needs privileges Windows keeps back.
-- **Reduce Steam resource usage / closing steamwebhelper.** Breaks the Steam overlay, friends and in-game purchases.
-- **"Load latency reduction (FSGM)".** No documented effect we can read back.
-- **Other services (SysMain, DiagTrack, ...).** No evidence they help a game on current Windows; add one only with an entry here.
-- **Disabling Windows Search.** Pausing is enough and fully reversible.
+- **GPU priority, I/O priority on the game, timer tricks, registry "FPS tweaks".** No documented gain that can be read back.
+- **Overclocking, injection.** Risk of damage or a ban.
+- **Closing steamwebhelper.** Breaks the Steam overlay.
+- **Other services (SysMain, DiagTrack, ...).** No evidence they help a game; add one only with an entry here.
 
 ## Safety rules
 
-- One session at a time; the Auto-Pulse / Game Shield / per-game profile watcher stands aside while Competitive Mode owns the game.
-- The game is found by its process under the game's install folder (`match` in `launch.js`), never by name alone; custom games by their own exe.
-- FiveM: started through Explorer (it refuses to run elevated); only its game file counts, never the launcher. A server on another game build restarts that file under a new name, so the session waits up to 60 s, takes the new process and applies the per-process steps again. It ends at once when nothing of FiveM is running any more.
-- If no game process appears within three minutes the session ends and nothing was changed.
-- Premium steps are decided in the main process (`isPremium()` inside `plan()`), not in the page.
-- A session that was running when the app or PC went down is undone at next start (`recover()`, marker `compete-active`).
+- One session at a time; the Game Watcher stands aside while Competitive Mode owns the game.
+- A game is found by its process under its install folder (`launch.js`), never by name alone; joining a running one needs a process of 150 MB or more.
+- FiveM: started through Explorer; only its game file counts. A server on another game build restarts it: the session waits up to 60 s and takes the new process.
+- No game process within three minutes ends the session with nothing changed (a written graphics level is given back).
+- Premium steps are decided in the main process (`plan()`), not in the page.
+- After a crash: `recover()` undoes the marked session (`compete-active`), gives back graphics (`compete-graphics`), the guard's state file and the test's switches.
 
-## Not verified on real hardware
+## Checked, and not
 
-Launching from Steam / Epic / Xbox, the UAC prompt from the shortcut, a real game exit, anti-cheat behaviour and the Xbox package scan
-(`Get-AppxPackage` plus `MicrosoftGame.config`) have only been exercised against fixtures and fakes. Test the built app before relying on them.
+Checked on this PC 2026-12-26 (Ryzen 7 9700X, RTX 5070, Windows 11 26300), no game started:
 
-Checked on a real PC with FiveM (2026-12-23, elevated app, b3889): started through Explorer without administrator rights, the game file found after 15 s, priority
-and EcoQoS applied and put back after FiveM closed. Not checked: a server that switches the game build.
+- Real app from source, not elevated, own data folder, a stand-in program as the game: joined, priority and EcoQoS applied and read back, the guard held
+  back a separate load program and the page named it, Stop put everything back; after the app was killed mid-session the next start restored the priority.
+- Guard alone: applied and restored values read from Windows, including after a forced kill of the helper and of the app.
+- Graphics levels on a copy of a real `gta5_settings.xml`: every level and side restored byte for byte.
 
-Preview: `node tools/ui-preview/serve.js`, open `/app` (add `?tier=free` for a free account), go to Gaming > Games. The fixture is
-`tools/ui-preview/compete-fixture.js`; push a state from the console with `window.__pushEvent('onCompeteState', { state: 'running', ... })`.
+Not checked: any FPS or stutter gain; a real game session (frames, the measured test, graphics swap on a real launch); elevated-only paths (frame
+recording, power plan switch, Search pause); Steam / Epic / Xbox launch; anti-cheat behaviour; the shortcut's UAC prompt.
+
+Checked earlier with FiveM (2026-12-23, previous engine): started through Explorer without administrator rights, game file found after 15 s, priority and
+EcoQoS applied and put back.
+
+Preview: `node tools/ui-preview/serve.js`, open `/app`, Gaming > Compete. `?cp=arming|live|result|nohistory`, `?tier=free`, `?lang=fi`
+(`tools/ui-preview/compete-fixture.js`).
