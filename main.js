@@ -11518,7 +11518,8 @@ const CompeteGfx = require('./lib/compete/graphics')
 const GameAutoTargets = require('./lib/gameauto/targets')
 const CompeteLevels = require('./lib/compete/levels')
 const CompetePlanner = require('./lib/compete/plan')
-let _compete = null, _competeGfx = null, _competeLiveTimer = null, _competeRetry = null
+const CompeteGuard = require('./lib/compete/guard')
+let _compete = null, _competeGfx = null, _competeGuard = null, _competeLiveTimer = null, _competeRetry = null
 const competeSend = (ch, payload) => { try { mainWindow?.webContents.send(ch, payload) } catch {} }
 const competeLog = (msg, level = 'info') => competeSend('log', { msg, level, ts: new Date().toLocaleTimeString() })
 const competeMeta = ctx => ({ via: 'manual', batchId: ctx.batchId })
@@ -11625,6 +11626,21 @@ function competeRetryGraphics() {
   }, 15000)
   if (_competeRetry.unref) _competeRetry.unref()
 }
+/** The stutter guard (tools/JylliGuard): a small native program that watches background load while the game runs. */
+function competeGuard() {
+  if (_competeGuard) return _competeGuard
+  _competeGuard = CompeteGuard.create({
+    spawn, fs, path, exe: assetPath('assets', 'guard', 'JylliGuard.exe'), dir: path.join(app.getPath('userData'), 'compete-guard'), parentPid: process.pid,
+    // It already knows the busiest program, so no PowerShell sample is taken on top of the game while it runs
+    onTick: t => {
+      const top = t.top && t.top[0]
+      _puBg = { name: top ? top.n : null, cpu: top ? top.cpu : 0 }; _puBgPollerAt = Date.now(); puBgFlag(false)
+      _hub.ingest('pulse', { 'bg.cpu': _puBg.cpu }, { rateHz: 1 })
+    },
+    log: m => debugLog('[compete] ' + m),
+  })
+  return _competeGuard
+}
 /** A session's frames: recorded like a Game Watcher session, and shown live on the Competitive Mode page about once a second. */
 const competeCapture = {
   async start(ctx) {
@@ -11635,7 +11651,7 @@ const competeCapture = {
     const gfx = (_compete.view().steps || []).find(s => s.id === 'graphics' && s.ok)
     const ok = await captureStart({ owner: 'compete', id: _competeTrack.id, name: _competeTrack.name, exe: ctx.game.exe, gamePid: ctx.game.pid, tag: { compete: '1', ...(gfx ? { gfx: gfx.level } : {}) } })
     clearInterval(_competeLiveTimer)
-    if (ok) _competeLiveTimer = setInterval(() => { try { if (windowShown()) competeSend('compete-live', pulseSvc().live()) } catch {} }, 1000)
+    if (ok) _competeLiveTimer = setInterval(() => { try { if (windowShown()) competeSend('compete-live', { ...pulseSvc().live(), guard: competeGuard().tick() }) } catch {} }, 1000)
     return ok
   },
   /** The game restarted itself (FiveM's build switch): the frames of the new process go into the same session. */
@@ -11688,6 +11704,7 @@ function competeSvc() {
         ramPct: Math.round((1 - os.freemem() / os.totalmem()) * 100),
         coreRule: !!competeCoreRule(game.exe),
         frames: presentMonAvailable(),
+        guard: competeGuard().available(),
       }
     },
     apply: {
@@ -11753,6 +11770,12 @@ function competeSvc() {
       restore: async () => { const r = await competeGraphics().restore(); if (r.state === 'pending') competeRetryGraphics(); return r },
     },
     capture: competeCapture,
+    guard: {
+      start: (game, o) => { const g = competeResolveGame(_compete.view().gameId); return competeGuard().start(game, { act: o.act, gameDir: (g && g.install) || (g && g.customExe ? path.win32.dirname(g.customExe) : null) }) },
+      stop: () => competeGuard().stop(),
+      retarget: async game => competeGuard().retarget(game),
+      recover: () => competeGuard().recover(),
+    },
   })
   return _compete
 }
