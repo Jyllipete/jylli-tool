@@ -49,6 +49,7 @@ Keep it updated when files, IPC names, state files or preview flags change.
 ### Controls
 
 - Every switch, checkbox and slider comes from `js/ui/controls.js` (`JylliControls.sw` / `check` / `range` / `saver` / `sync`) + `css/jy-inputs.css`; never write a raw checkbox, `type="range"` or `role="switch"` elsewhere (`test/switch-knobs.test.js` fails). Callers keep their own `data-*` and handlers. `sw({busy, locked})` shows the pending and already-set states. `range` takes `origin` (fill start), `def` (notch, double-click/Delete), `applied` (in use now; enable Apply only when the value differs), `floor`/`ceil` (limits inside a shared scale), `scale`/`text` (spoken and shown value). After changing a slider's value or limits from code, call `JylliControls.sync(input)`. `saver` sends one save at a time and returns to the last saved value on failure. `test/controls.test.js`
+- Drop-downs: plain `<select>`, styled app-wide by `css/select.css` (Chromium `base-select`); do not restyle the list per tab
 
 ### Boot scan
 
