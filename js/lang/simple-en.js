@@ -5,7 +5,7 @@ LANG.en.simple = {
   modeSimple: 'Simple', modeAdvanced: 'Advanced', modeSwitch: 'Simple or Advanced view',
   gateT: 'This is in Advanced mode', gateB: 'Advanced mode shows every tool and setting. Nothing on your PC changes when you switch, and you can switch back at the bottom left.', gateOk: 'Switch to Advanced',
   upgradeT: 'New: a Simple mode', upgradeB: 'You are in Advanced mode, so everything is where it was. The switch is at the bottom left.',
-  sub_look: 'Glass, colours and wallpaper', sub_premium: 'Everything Premium opens', sub_home: 'How your PC is doing', sub_games: 'Your games, ready to play', sub_clean: 'Get space back and start faster', sub_fix: 'Pick what is wrong', sub_settings: 'Language, look and startup',
+  sub_look: 'Taskbar, Start, motion and looks', sub_premium: 'Everything Premium opens', sub_home: 'How your PC is doing', sub_games: 'Your games, ready to play', sub_clean: 'Get space back and start faster', sub_fix: 'Pick what is wrong', sub_settings: 'Language, look and startup',
   looking: 'Looking at your PC…',
   retry: 'Try again',
   close: 'Close',

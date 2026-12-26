@@ -48,6 +48,9 @@ The one theme that is more than colour: rail + dock, one glass window over a sta
 - No code is injected into other programs, so there is no clear or blurred taskbar with solid icons, no blur strength, and no glass under fully solid text. The page says so.
 - Every change is a 15 second trial counted down by the helper. Originals are saved before the first change and restored on reset and uninstall.
 - It starts at sign-in through the HKCU Run value `JylliLook` (not a scheduled task), only while a kept theme needs it.
+- Window styles touch only Windows' own windows unless the user switches programs on (Pete, 2026-12-26). Presets, schedules and imported themes follow the same default.
+- Background memory stays at most 40 MB in total, and anything that raises it says so beside it. If Windows can do something itself, that is how Jylli does it.
+- Approved, not built yet (Pete, 2026-12-26): Windhawk as an opt-in part, downloaded on first use, only mods Jylli has tested. It replaces the "no injected code" line for that part only.
 
 
 ## 2026-12-26 Premium shows what it opened

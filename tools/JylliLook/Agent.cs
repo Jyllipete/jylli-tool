@@ -405,7 +405,14 @@ namespace JylliLook
             return J.Obj("version", Version, "caps", Capabilities(), "kept", J.Map(state, "kept"), "pending", pending,
                 "current", SystemLook.Current(), "changedByJylli", SystemLook.ChangedByJylli(), "off", off,
                 "paused", windows.Paused, "windows", windows.Count, "sheets", windows.Sheets,
-                "onBattery", windows.OnBattery, "highContrast", SystemInformation.HighContrast, "safeMode", safeMode);
+                "onBattery", windows.OnBattery, "highContrast", SystemInformation.HighContrast, "safeMode", safeMode,
+                "needed", Needed(), "ramMb", PrivateMb());
+        }
+
+        static int PrivateMb()
+        {
+            using (System.Diagnostics.Process p = System.Diagnostics.Process.GetCurrentProcess())
+                return (int)Math.Round(p.PrivateMemorySize64 / 1048576.0);
         }
 
         public Dictionary<string, object> Handle_(Dictionary<string, object> q)

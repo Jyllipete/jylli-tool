@@ -19,7 +19,8 @@ function pretend(mode) {
     const sys = ((S.pending && S.pending.doc) || S.kept).system || {}
     return {
       version: 1, caps, kept: S.kept, pending: S.pending, changedByJylli: S.changed, off: {}, paused: null, windows: 4, sheets: 0, onBattery: false, highContrast: false, safeMode: false,
-      current: { appsLight: sys.appsLight !== false, systemLight: sys.systemLight === true, accent: sys.accent || '#4c7ddb', accentOnTaskbar: false, accentOnTitles: false, transparency: true, backgroundType: 0, position: 'fill',
+      needed: !!(S.kept.windows && S.kept.windows.enabled), ramMb: 31,
+      current: { settings: { ...Object.fromEntries(require('../../lib/look/catalog').SETTINGS.map(e => [e.id, e.def])), ...sys.settings }, appsLight: sys.appsLight !== false, systemLight: sys.systemLight === true, accent: sys.accent || '#4c7ddb', accentOnTaskbar: false, accentOnTitles: false, transparency: true, backgroundType: 0, position: 'fill',
         monitors: [{ id: 'one', x: 0, y: 0, w: 2560, h: 1440, scale: 100, path: '' }, { id: 'two', x: -1920, y: 180, w: 1920, h: 1080, scale: 100, path: '' }] },
     }
   }
@@ -27,9 +28,9 @@ function pretend(mode) {
     call: async (cmd, args = {}) => {
       if (mode === 'fail') throw new Error('helper-not-answering')
       if (cmd === 'apply') { S.pending = { doc: args.doc, secondsLeft: 15 } }
-      if (cmd === 'keep' && S.pending) { S.kept = S.pending.doc; S.pending = null; S.changed = ['appsLight', 'accent', 'windows'] }
+      if (cmd === 'keep' && S.pending) { S.kept = S.pending.doc; S.pending = null; S.changed = ['appsLight', 'accent', 'windows', ...Object.keys((S.kept.system || {}).settings || {}).map(k => 'set:' + k)] }
       if (cmd === 'revert') S.pending = null
-      if (cmd === 'reset') { S.pending = null; if (args.what.includes('all')) { S.kept = {}; S.changed = [] } else { for (const k of args.what) { if (S.kept.system) delete S.kept.system[k]; if (k === 'windows') delete S.kept.windows; S.changed = S.changed.filter(x => x !== k) } } return { ok: true, status: status(), result: { failed: [], notes: [] } } }
+      if (cmd === 'reset') { S.pending = null; if (args.what.includes('all')) { S.kept = {}; S.changed = [] } else { for (const k of args.what) { if (S.kept.system) { delete S.kept.system[k]; if (k.startsWith('set:') && S.kept.system.settings) delete S.kept.system.settings[k.slice(4)] } if (k === 'windows') delete S.kept.windows; S.changed = S.changed.filter(x => x !== k) } } return { ok: true, status: status(), result: { failed: [], notes: [] } } }
       if (cmd === 'windows') return { ok: true, list: [{ exe: 'chrome.exe', status: 'ok', ownTitleBar: true }, { exe: 'spotify.exe', status: 'ok', ownTitleBar: true }, { exe: 'notepad.exe', status: 'ok' }, { exe: 'discord.exe', status: 'ok', ownTransparency: true }, { exe: 'regedit.exe', status: 'elevated' }] }
       return { ok: true, status: status() }
     },

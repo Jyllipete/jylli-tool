@@ -41,22 +41,82 @@
       <div class="lk-warns">${warns.map(w => `<span>${icon('triangle-exclamation')}${esc(T('w_' + w.k, { ratio: w.ratio }))}</span>`).join('')}</div>`
   }
 
-  function basics(ctx) {
+  // ── areas ────────────────────────────────────────────────────────────
+  const AREAS = ['colours', 'taskbar', 'start', 'motion', 'windows', 'pointer', 'desktop', 'explorer']
+  const PRO = ['glass', 'programs', 'auto', 'themes', 'experimental']
+
+  const row = (T, k, title, control, note, changed) => `<div class="lk-row"><div class="lk-row-t"><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>${changed ? `<button type="button" class="lk-reset" data-act="reset" data-what="${k}" title="${esc(T('resetOne'))}" aria-label="${esc(T('resetOne') + ': ' + title)}">${icon('rotate-left')}</button>` : ''}<div class="lk-row-c">${control}</div></div>`
+
+  const valueOf = (ctx, e) => {
+    const kept = (ctx.S.doc.system || {}).settings || {}, now = (ctx.S.view.status.current || {}).settings || {}
+    return kept[e.id] !== undefined ? kept[e.id] : now[e.id] !== undefined ? now[e.id] : e.def
+  }
+  const isChanged = (ctx, e) => (ctx.S.view.status.changedByJylli || []).includes('set:' + e.id)
+
+  function setting(ctx, e) {
+    const { T } = ctx, name = T('s_' + e.id), v = valueOf(ctx, e)
+    let ui
+    if (e.range) ui = Ctl().range({ min: e.range[0], max: e.range[1], value: v, def: e.def, unit: '', label: name, attrs: { 'data-ch': 'set-' + e.id } })
+    else if (e.options) ui = `<div class="j-seg jk lk-seg" role="group" aria-label="${esc(name)}">${e.options.map(o => `<button type="button" class="j-seg-item${o === v ? ' j-seg-active' : ''}" data-act="set-choice" data-id="${e.id}" data-v="${esc(o)}" aria-pressed="${o === v}">${esc(T('sv_' + e.id + '_' + o))}</button>`).join('')}</div>`
+    else ui = Ctl().sw({ on: v === true, label: name, key: 'lk-s-' + e.id, attrs: { 'data-act': 'set-toggle', 'data-id': e.id } })
+    const hint = T('sh_' + e.id)
+    return row(T, 'set:' + e.id, name, ui, hint === 'sh_' + e.id ? '' : hint, isChanged(ctx, e))
+  }
+
+  function colours(ctx) {
     const { T, S } = ctx, v = S.view, st = v.status, cur = st.current || {}, sys = S.doc.system || {}
     const changed = st.changedByJylli || []
     const light = k => (typeof sys[k] === 'boolean' ? sys[k] : cur[k] !== false)
     const accent = (sys.accent || cur.accent || root.JylliLookColor.WIN.accent).toLowerCase()
     const swatches = [...new Set([...((v.palette && v.palette.swatches) || []).slice(0, 4), ...root.JylliLookColor.SWATCHES])].slice(0, 10)
-    const reset = k => (changed.includes(k) ? `<button type="button" class="lk-reset" data-act="reset" data-what="${k}" title="${esc(T('resetOne'))}" aria-label="${esc(T('resetOne') + ': ' + T('c_' + k))}">${icon('rotate-left')}</button>` : '')
-    const row = (k, control, note) => `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('c_' + k))}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>${reset(k)}<div class="lk-row-c">${control}</div></div>`
+    const line = (k, control, note) => row(T, k, T('c_' + k), control, note, changed.includes(k))
     const modes = k => seg('mode-' + k, T('c_' + k), [['light', T('light')], ['dark', T('dark')]], light(k) ? 'light' : 'dark')
+    const flag = k => Ctl().sw({ on: typeof sys[k] === 'boolean' ? sys[k] : cur[k] === true, label: T('c_' + k), key: 'lk-' + k, attrs: { 'data-act': 'sys-toggle', 'data-id': k } })
     const mons = cur.monitors || []
-    return `<section class="lk-card"><h3>${esc(T('basicsT'))}</h3>
-      ${row('appsLight', modes('appsLight'), T('m_win'))}
-      ${row('systemLight', modes('systemLight'), T('m_win'))}
-      ${row('accent', `<div class="lk-swatches">${swatches.map(c => `<button type="button" class="lk-swatch" data-act="accent" data-v="${c}" style="background:${c}" aria-label="${esc(T('c_accent') + ' ' + c)}" aria-pressed="${c.toLowerCase() === accent}"></button>`).join('')}<input type="color" class="lk-color" data-ch="accent" value="${accent}" aria-label="${esc(T('customColor'))}"></div>`, T('m_win'))}
-      ${row('wallpaper', `<div class="lk-walls">${mons.length > 1 ? mons.map((m, i) => btn('wall', T('wallMon', { n: i + 1 }), 'j-btn-secondary', 'image', ` data-mon="${esc(m.id)}"`)).join('') : ''}${btn('wall', T(mons.length > 1 ? 'wallAll' : 'wallPick'), 'j-btn-secondary', 'image', ' data-mon="*"')}</div>`, cur.backgroundType === 2 ? T('slideshowNote') : cur.backgroundType === 3 ? T('spotlightNote') : '')}
-    </section>`
+    const pos = (sys.wallpaper && sys.wallpaper.position) || cur.position || 'fill'
+    return `${line('appsLight', modes('appsLight'), T('followsNote'))}
+      ${line('systemLight', modes('systemLight'))}
+      ${line('accent', `<div class="lk-swatches">${swatches.map(c => `<button type="button" class="lk-swatch" data-act="accent" data-v="${c}" style="background:${c}" aria-label="${esc(T('c_accent') + ' ' + c)}" aria-pressed="${c.toLowerCase() === accent}"></button>`).join('')}<input type="color" class="lk-color" data-ch="accent" value="${accent}" aria-label="${esc(T('customColor'))}"></div>`, T('followsNote'))}
+      ${v.premium ? line('accentOnTitles', flag('accentOnTitles')) + line('accentOnTaskbar', flag('accentOnTaskbar'), T('h_accentOnTaskbar')) : ''}
+      ${line('wallpaper', `<div class="lk-walls">${mons.length > 1 ? mons.map((m, i) => btn('wall', T('wallMon', { n: i + 1 }), 'j-btn-secondary', 'image', ` data-mon="${esc(m.id)}"`)).join('') : ''}${btn('wall', T(mons.length > 1 ? 'wallAll' : 'wallPick'), 'j-btn-secondary', 'image', ' data-mon="*"')}</div>`, cur.backgroundType === 2 ? T('slideshowNote') : cur.backgroundType === 3 ? T('spotlightNote') : '')}
+      ${v.premium ? row(T, '', T('position'), select('position', T('position'), ['fill', 'fit', 'stretch', 'center', 'tile', 'span'].map(p => [p, T('pos_' + p)]), pos, sys.wallpaper ? '' : ' disabled'), sys.wallpaper ? '' : T('positionHint')) : ''}`
+  }
+
+  // Simple mode keeps the basics: the areas most people look for.
+  const SIMPLE_AREAS = ['colours', 'taskbar', 'start', 'pointer', 'desktop']
+  const areaOf = ctx => (ctx.simple() && !SIMPLE_AREAS.includes(ctx.S.area) ? 'taskbar' : ctx.S.area)
+
+  /** The area list. Premium areas stay visible with their mark, so it is clear what there is. */
+  function nav(ctx) {
+    const { T, S } = ctx
+    const item = k => `<button type="button" class="lk-area" data-act="area" data-v="${k}" aria-pressed="${areaOf(ctx) === k && !S.query && !S.onlyChanged}">${esc(T('area_' + k))}${!S.view.premium && PRO.includes(k) ? icon('lock') : ''}</button>`
+    if (ctx.simple()) return `<div class="lk-areas" role="group" aria-label="${esc(T('areasT'))}">${SIMPLE_AREAS.map(item).join('')}</div><p class="lk-hint">${esc(T('moreAdv'))}</p>`
+    return `<div class="lk-areas" role="group" aria-label="${esc(T('areasT'))}">${AREAS.map(item).join('')}<span class="lk-area-gap" aria-hidden="true"></span>${PRO.map(item).join('')}</div>`
+  }
+
+  function found(ctx) {
+    const { T, S } = ctx, q = S.query.trim().toLowerCase()
+    const hits = S.view.settings.filter(e => (!q || (T('s_' + e.id) + ' ' + T('area_' + e.area)).toLowerCase().includes(q)) && (!S.onlyChanged || isChanged(ctx, e)))
+    if (!hits.length) return `<p class="lk-hint">${esc(T(S.onlyChanged && !q ? 'noChanged' : 'noHits'))}</p>`
+    return AREAS.map(a => { const list = hits.filter(e => e.area === a); return list.length ? `<h4>${esc(T('area_' + a))}</h4>${list.map(e => setting(ctx, e)).join('')}` : '' }).join('')
+  }
+
+  function panel(ctx) {
+    const { T, S } = ctx, v = S.view
+    if (S.query.trim() || S.onlyChanged) return `<section class="lk-card"><h3>${esc(T(S.onlyChanged ? 'changedT' : 'foundT'))}</h3>${found(ctx)}</section>`
+    const k = areaOf(ctx)
+    if (PRO.includes(k)) {
+      if (!v.premium) return `<section class="lk-card lk-locked" data-sg-home>${root.JylliSign.tag('themes', { press: true })}<div><b>${esc(T('lockT'))}</b><span>${esc(T('lockS'))}</span></div>${btn('premium', T('unlock'), 'j-btn-primary')}</section>`
+      return `<section class="lk-card" ${root.JylliSign.attrs('themes')} data-sg-home><h3>${root.JylliSign.tag('themes')} ${esc(T('area_' + k))}</h3><div class="lk-adv">${TABS[k](ctx)}</div></section>`
+    }
+    const body = k === 'colours' ? colours(ctx) : v.settings.filter(e => e.area === k).map(e => setting(ctx, e)).join('')
+    return `<section class="lk-card"><h3>${esc(T('area_' + k))}</h3>${body}</section>`
+  }
+
+  /** What Personalize costs while the app is closed. Windows' own settings add nothing. */
+  function memory(ctx) {
+    const { T, S } = ctx, mb = S.view.ramMb || 0
+    return `<div class="lk-ram" data-on="${mb > 0}">${icon('memory')}<b>${esc(mb ? T('ramOn', { mb, max: 40 }) : T('ramNone'))}</b><span>${esc(T(mb ? 'ramOnS' : 'ramNoneS'))}</span></div>`
   }
 
   // ── advanced ─────────────────────────────────────────────────────────
@@ -81,7 +141,7 @@
     const { T, S } = ctx, w = S.doc.windows || {}
     const part = S.inactive ? { ...w, ...(w.inactive || {}) } : w
     const list = S.view.controls.filter(c => (c.section === 'glass' || c.section === 'frame'))
-    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('glassOn'))}</b><small>${esc(T('glassOnS'))}</small></div><div class="lk-row-c">${Ctl().sw({ on: !!w.enabled, label: T('glassOn'), key: 'lk-on', attrs: { 'data-act': 'win-enabled' } })}</div></div>
+    return `<p class="lk-hint">${esc(S.view.ramMb ? T('glassCostNow', { mb: S.view.ramMb }) : T('glassCost'))}</p><div class="lk-row"><div class="lk-row-t"><b>${esc(T('glassOn'))}</b><small>${esc(T('glassOnS'))}</small></div><div class="lk-row-c">${Ctl().sw({ on: !!w.enabled, label: T('glassOn'), key: 'lk-on', attrs: { 'data-act': 'win-enabled' } })}</div></div>
       ${w.enabled ? `${seg('state', T('stateLabel'), [['active', T('stateActive')], ['inactive', T('stateInactive')]], S.inactive ? 'inactive' : 'active')}
       ${S.inactive ? `<p class="lk-hint">${esc(T('inactiveHint'))}</p>` : ''}
       ${list.map(c => control(ctx, c, part)).join('')}
@@ -89,15 +149,7 @@
       <div class="lk-foot">${btn('reset', T('resetSection'), 'j-btn-ghost', 'rotate-left', ' data-what="windows"')}</div>` : ''}`
   }
 
-  function desktop(ctx) {
-    const { T, S } = ctx, sys = S.doc.system || {}, cur = S.view.status.current || {}
-    const rows = ['accentOnTitles', 'accentOnTaskbar'].map(k => `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('c_' + k))}</b><small>${esc(T('m_win') + (k === 'accentOnTaskbar' ? '. ' + T('h_accentOnTaskbar') : ''))}</small></div><div class="lk-row-c">${Ctl().sw({ on: typeof sys[k] === 'boolean' ? sys[k] : cur[k] === true, label: T('c_' + k), key: 'lk-' + k, attrs: { 'data-act': 'sys-toggle', 'data-id': k } })}</div></div>`)
-    const pos = (sys.wallpaper && sys.wallpaper.position) || cur.position || 'fill'
-    return rows.join('') + `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('position'))}</b><small>${esc(T('m_doc'))}</small></div><div class="lk-row-c">${select('position', T('position'), ['fill', 'fit', 'stretch', 'center', 'tile', 'span'].map(p => [p, T('pos_' + p)]), pos, sys.wallpaper ? '' : ' disabled')}</div></div>
-      ${sys.wallpaper ? '' : `<p class="lk-hint">${esc(T('positionHint'))}</p>`}`
-  }
-
-  function apps(ctx) {
+  function programs(ctx) {
     const { T, S } = ctx
     if (!S.programs) return `<div class="j-skeleton lk-sk" role="status" aria-label="${esc(T('loading'))}"></div>`
     const rules = new Map((S.doc.rules || []).map(r => [r.exe, r]))
@@ -110,12 +162,12 @@
       const fixed = p && (p.status === 'elevated' || p.status === 'game')
       const notes = [p ? '' : T('notOpen'), p && p.status !== 'ok' && p.status !== 'excluded' ? T('s_' + p.status) : '', p && p.ownTitleBar ? T('ownTitle') : '', p && p.ownTransparency ? T('ownTrans') : ''].filter(Boolean)
       return `<div class="lk-row lk-app"><div class="lk-row-t"><b>${esc(exe)}</b><small>${esc(notes.join('. ') || T('allWorks'))}</small></div><div class="lk-row-c">
-        ${fixed ? `<span class="lk-tag">${esc(T('alwaysSkipped'))}</span>` : select('rule', exe, [['default', T('ruleDefault')], ['exclude', T('ruleExclude')], ['custom', T('ruleCustom')]], mode, ` data-exe="${esc(exe)}"`)}
+        ${fixed ? `<span class="lk-tag">${esc(T('alwaysSkipped'))}</span>` : select('rule', exe, [['default', T(S.doc.programs ? 'ruleDefault' : 'ruleOff')], ['exclude', T('ruleExclude')], ['custom', T('ruleCustom')]], mode, ` data-exe="${esc(exe)}"`)}
         ${mode === 'custom' ? select('rule-material', T('c_material'), ['none', 'clear', 'glass', 'mica', 'micaalt', 'acrylic'].map(o => [o, T('o_material_' + o)]), (r.windows && r.windows.material) || 'none', ` data-exe="${esc(exe)}"`) +
           (r.windows && (r.windows.material === 'clear' || r.windows.material === 'glass') ? Ctl().range({ min: 60, max: 100, value: r.windows.opacity || 100, unit: '%', label: T('c_opacity') + ' ' + exe, attrs: { 'data-ch': 'rule-opacity', 'data-exe': exe } }) : '') : ''}
       </div></div>`
     })
-    return `<p class="lk-hint">${esc(T('appsHint'))}</p>${rows.join('') || `<p class="lk-hint">${esc(T('noApps'))}</p>`}<div class="lk-foot">${btn('programs', T('refresh'), 'j-btn-ghost', 'rotate-left')}</div>`
+    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('progT'))}</b><small>${esc(T('progS'))}</small></div><div class="lk-row-c">${Ctl().sw({ on: S.doc.programs === true, label: T('progT'), key: 'lk-prog', attrs: { 'data-act': 'all-programs' } })}</div></div><p class="lk-hint">${esc(T('appsHint'))}</p>${rows.join('') || `<p class="lk-hint">${esc(T('noApps'))}</p>`}<div class="lk-foot">${btn('programs', T('refresh'), 'j-btn-ghost', 'rotate-left')}</div>`
   }
 
   function auto(ctx) {
@@ -142,16 +194,9 @@
       <h4>${esc(T('cantT'))}</h4><ul class="lk-cant">${['cantBlur', 'cantTaskbar', 'cantInside', 'cantColors'].map(k => `<li>${esc(T(k))}</li>`).join('')}</ul>`
   }
 
-  const TABS = { glass, desktop, apps, auto, themes, experimental }
-  function advanced(ctx) {
-    const { T, S } = ctx
-    if (!S.view.premium) return `<section class="lk-card lk-locked" data-sg-home>${root.JylliSign.tag('themes', { press: true })}<div><b>${esc(T('lockT'))}</b><span>${esc(T('lockS'))}</span></div>${btn('premium', T('unlock'), 'j-btn-primary')}</section>`
-    if (!S.advanced) return `<section class="lk-card lk-locked">${icon('sliders')}<div><b>${esc(T('advT'))}</b><span>${esc(T('advS'))}</span></div>${btn('advanced', T('advOpen'), 'j-btn-secondary')}</section>`
-    return `<section class="lk-card" ${root.JylliSign.attrs('themes')} data-sg-home><div class="lk-adv-h"><h3>${root.JylliSign.tag('themes')} ${esc(T('advT'))}</h3>${btn('advanced', T('advClose'), 'j-btn-ghost')}</div>
-      ${seg('tab', T('advT'), Object.keys(TABS).map(k => [k, T('tab_' + k)]), S.tab)}<div class="lk-adv">${TABS[S.tab](ctx)}</div></section>`
-  }
+  const TABS = { glass, programs, auto, themes, experimental }
 
-  const api = { banners, presets, actions, basics, advanced, btn, PRESET_KEY }
+  const api = { banners, presets, actions, nav, panel, memory, btn, PRESET_KEY, AREAS, PRO }
   root.JylliLookPanels = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

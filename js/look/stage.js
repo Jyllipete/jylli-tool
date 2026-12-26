@@ -37,6 +37,7 @@
       radius: corners === 'square' ? '0px' : corners === 'small' ? '4px' : '9px',
       taskbar: sys.accentOnTaskbar && !systemLight ? accent : WIN.taskbar[mode(systemLight)],
       taskbarAlpha: doc && doc.taskbar ? doc.taskbar.seethrough / 100 : 1,
+      set: { ...cur.settings, ...sys.settings },
     }
   }
 
@@ -50,6 +51,10 @@
     return `<div class="lk-win lk-win-${kind}" data-win="${kind}"><div class="lk-tb"><span>${esc(T(kind === 'a' ? 'sampleFront' : 'sampleBack'))}</span><b></b><b></b><b></b></div><div class="lk-body">${lines}<span class="lk-pill"></span></div></div>`
   }
 
+  const hot = area => `data-act="area" data-v="${area}"`
+  const taskbar = main => `<div class="lk-bar" ${hot('taskbar')}><span class="lk-apps"><b class="lk-startb" ${hot('start')}></b><em class="lk-search-m"></em><b class="lk-taskview"></b><b></b><b></b><b></b></span>${main ? '<span class="lk-clock">20:45<i>:07</i></span>' : ''}</div>`
+  const desktop = () => `<div class="lk-icons" ${hot('desktop')}><b data-icon="iconThisPc"></b><b data-icon="iconRecycleBin"></b><b data-icon="iconUserFolder"></b><b data-icon="iconNetwork"></b></div><div class="lk-startm" ${hot('start')}><em></em><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lk-pointer" ${hot('pointer')}></div>`
+
   /** Builds the model into `host` once per monitor layout; update() restyles it. */
   function mount(host, T) {
     let sig = ''
@@ -59,11 +64,11 @@
       const x1 = Math.max(...mons.map(m => m.x + m.w)), y1 = Math.max(...mons.map(m => m.y + m.h))
       const W = x1 - x0, H = y1 - y0
       const main = mons.reduce((a, m) => (m.x === 0 && m.y === 0 ? m : a), mons[0])
-      host.innerHTML = `<div class="lk-desk" style="aspect-ratio:${W}/${H};max-width:calc(280px*${(W / H).toFixed(4)})">${mons.map(m => `<div class="lk-mon" data-mon="${esc(m.id)}" style="left:${(m.x - x0) / W * 100}%;top:${(m.y - y0) / H * 100}%;width:${m.w / W * 100}%;height:${m.h / H * 100}%"><div class="lk-paper"></div>${m === main ? sample('b', T) + sample('a', T) : ''}<div class="lk-bar"><b></b><b></b><b></b><b></b></div></div>`).join('')}</div>`
+      host.innerHTML = `<div class="lk-desk" style="aspect-ratio:${W}/${H};max-width:calc(280px*${(W / H).toFixed(4)})">${mons.map(m => `<div class="lk-mon" data-mon="${esc(m.id)}" style="left:${(m.x - x0) / W * 100}%;top:${(m.y - y0) / H * 100}%;width:${m.w / W * 100}%;height:${m.h / H * 100}%"><div class="lk-paper" ${hot('colours')}></div>${m === main ? desktop() + sample('b', T) + sample('a', T) : ''}${taskbar(m === main)}</div>`).join('')}</div>`
       host.querySelectorAll('.lk-mon').forEach((el, i) => { const t = thumbs[mons[i].id] || mons[i].thumb; if (t) el.querySelector('.lk-paper').style.backgroundImage = `url("${t}")` })
     }
     return {
-      update(doc, status) {
+      update(doc, status, area) {
         const thumbs = {}
         for (const i of (doc && doc.system && doc.system.wallpaper && doc.system.wallpaper.items) || []) if (i.thumb) thumbs[i.monitor] = i.thumb
         const mons = monitorsOf(status)
@@ -73,6 +78,7 @@
         for (const el of host.querySelectorAll('[data-win]')) {
           const l = look(doc, status, el.dataset.win === 'a')
           el.dataset.material = l.material
+          el.dataset.act = 'area'; el.dataset.v = 'windows'
           el.style.setProperty('--lk-body', l.body)
           el.style.setProperty('--lk-blur', l.blur)
           el.style.setProperty('--lk-title', l.title)
@@ -84,6 +90,15 @@
         }
         const l = look(doc, status, true)
         for (const el of host.querySelectorAll('.lk-bar')) { el.style.setProperty('--lk-taskbar', l.taskbar); el.style.setProperty('--lk-taskbar-alpha', String(l.taskbarAlpha)); el.style.setProperty('--lk-accent', l.accent); el.dataset.light = l.systemLight ? '1' : '0' }
+        const s = l.set, desk = host.querySelector('.lk-desk')
+        desk.dataset.area = area || ''
+        desk.dataset.align = s.taskbarAlign || 'center'
+        desk.dataset.autohide = s.taskbarAutoHide ? '1' : '0'
+        desk.dataset.search = s.searchStyle || 'box'
+        desk.dataset.taskview = s.taskView === false ? '0' : '1'
+        desk.dataset.seconds = s.clockSeconds ? '1' : '0'
+        desk.dataset.screens = s.allScreens === false ? 'main' : 'all'
+        for (const i of host.querySelectorAll('[data-icon]')) i.hidden = s.desktopIcons === false || !(s[i.dataset.icon] === undefined ? i.dataset.icon === 'iconRecycleBin' : s[i.dataset.icon])
       },
     }
   }

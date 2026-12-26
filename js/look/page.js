@@ -20,17 +20,20 @@
     c.appendChild(host)
     const lsGet = k => { try { return localStorage.getItem(k) } catch (e) { return null } }
     const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { /* storage may be unavailable */ } }
-    const S = { view: null, doc: {}, picked: null, pickedWarnings: [], advanced: lsGet('lk_adv') === '1', tab: lsGet('lk_tab') || 'glass', inactive: false, programs: null, busy: false, error: null, conflicts: null, resetWhat: null, confirmDelete: null, left: 0, disposed: false }
-    const ctx = { T, S }
+    const S = { view: null, doc: {}, picked: null, pickedWarnings: [], area: lsGet('lk_area') || 'taskbar', query: '', onlyChanged: false, inactive: false, programs: null, busy: false, error: null, conflicts: null, resetWhat: null, confirmDelete: null, left: 0, disposed: false }
+    const ctx = { T, S, simple: () => !!(root.JylliMode && root.JylliMode.isSimple(root.settings)) }
     let timer = null, debounce = null, stage = null, sending = false, queued = null
 
-    const notes = el('div', 'lk-notes'), stageHost = el('div', 'lk-stage'), presetRow = el('div', 'lk-presets'), acts = el('div', 'lk-acts'), basics = el('div'), adv = el('div')
+    const notes = el('div', 'lk-notes'), stageHost = el('div', 'lk-stage'), presetRow = el('div', 'lk-presets'), acts = el('div', 'lk-acts'), ram = el('div'), find = el('div', 'lk-find'), navRow = el('div'), body = el('div')
     const bar = el('div', 'lk-keep'); bar.hidden = true; bar.setAttribute('role', 'alertdialog'); bar.setAttribute('aria-live', 'assertive')
     const setHtml = (n, h) => { if (n.__h === h) return; const a = document.activeElement, key = a && n.contains(a) && [a.dataset.act, a.dataset.ch, a.dataset.v, a.dataset.id, a.dataset.i, a.dataset.exe]; n.__h = h; n.innerHTML = h
       if (key) { const next = [...n.querySelectorAll('[data-act],[data-ch]')].find(x => [x.dataset.act, x.dataset.ch, x.dataset.v, x.dataset.id, x.dataset.i, x.dataset.exe].every((v, i) => v === key[i])); if (next) next.focus({ preventScroll: true }) } }
 
     const docOf = id => { const p = S.view.presets.find(x => x.id === id); if (p) return p; const t = S.view.themes.find(x => x.id === id); return t ? { id: t.id, doc: t.doc, warnings: [] } : null }
-    const preview = doc => { if (stage) stage.update(doc, S.view.status) }
+    const preview = doc => { if (stage) stage.update(doc, S.view.status, ctx.simple() && !['colours', 'taskbar', 'start', 'pointer', 'desktop'].includes(S.area) ? 'taskbar' : S.area) }
+    const sysOf = d => d.system || (d.system = {})
+    const setListed = (id, v, wait) => change(d => { const s = sysOf(d); s.settings = { ...s.settings, [id]: v } }, wait)
+    const goArea = k => { S.area = k; S.query = ''; S.onlyChanged = false; findInput.value = ''; findChanged.setAttribute('aria-pressed', 'false'); lsSet('lk_area', k); render(); if (k === 'programs' && S.view.premium && !S.programs) loadPrograms() }
 
     function render() {
       if (S.disposed) return
@@ -39,11 +42,13 @@
         return
       }
       setHtml(notes, P().banners(ctx))
+      find.hidden = false
       preview((S.picked && docOf(S.picked) && !S.view.status.pending) ? docOf(S.picked).doc : S.doc)
+      setHtml(ram, P().memory(ctx))
       setHtml(presetRow, P().presets(ctx))
       setHtml(acts, P().actions(ctx))
-      setHtml(basics, P().basics(ctx))
-      setHtml(adv, P().advanced(ctx))
+      setHtml(navRow, P().nav(ctx))
+      setHtml(body, P().panel(ctx))
       renderBar()
     }
 
@@ -80,7 +85,7 @@
       S.error = r.ok || r.error === 'conflicts' ? null : r.error === 'premium' ? null : (r.error || 'unknown')
       S.conflicts = r.error === 'conflicts' ? r.conflicts : null
       const failed = r.result && r.result.failed
-      if (failed && failed.length && !quiet) toast(T('partT'), T('partS', { list: failed.map(k => T('c_' + k) === 'c_' + k ? k : T('c_' + k)).join(', ') }), 'warn', 8000)
+      if (failed && failed.length && !quiet) toast(T('partT'), T('partS', { list: failed.map(k => { const key = k.startsWith('set:') ? 's_' + k.slice(4) : 'c_' + k; return T(key) === key ? k : T(key) }).join(', ') }), 'warn', 8000)
       if (r.error === 'premium') root.JylliSign.show('themes')
       render(); countdown()
       return !!r.ok
@@ -155,8 +160,11 @@
       'reset-force': () => reset(S.resetWhat || ['all'], true),
       reset: b => reset([b.dataset.what]),
       premium: () => root.JylliSign.show('themes'),
-      advanced: () => { S.advanced = !S.advanced; lsSet('lk_adv', S.advanced ? '1' : ''); if (S.advanced && S.tab === 'apps' && !S.programs) loadPrograms(); render() },
-      tab: b => { S.tab = b.dataset.v; lsSet('lk_tab', S.tab); render(); if (S.tab === 'apps' && !S.programs) loadPrograms() },
+      area: b => goArea(b.dataset.v),
+      'set-toggle': b => setListed(b.dataset.id, b.getAttribute('aria-checked') !== 'true'),
+      'set-choice': b => setListed(b.dataset.id, b.dataset.v),
+      'only-changed': b => { S.onlyChanged = !S.onlyChanged; b.setAttribute('aria-pressed', String(S.onlyChanged)); render() },
+      'all-programs': b => change(d => { if (b.getAttribute('aria-checked') === 'true') delete d.programs; else d.programs = true }),
       state: b => { S.inactive = b.dataset.v === 'inactive'; render() },
       'mode-appsLight': b => change(d => { (d.system || (d.system = {})).appsLight = b.dataset.v === 'light' }),
       'mode-systemLight': b => change(d => { (d.system || (d.system = {})).systemLight = b.dataset.v === 'light' }),
@@ -190,7 +198,7 @@
       }),
       'sched-add': () => change(d => { d.schedule.entries.push({ from: '12:00', ...variantOf(S.view.presets[0].id) }) }),
       'sched-del': b => change(d => { d.schedule.entries.splice(Number(b.dataset.i), 1); if (!d.schedule.entries.length) delete d.schedule }),
-      'theme-save': () => themeCall(() => root.api.lookTheme('save', { name: adv.querySelector('.lk-name').value || T('newTheme'), doc: clone(S.doc) })),
+      'theme-save': () => themeCall(() => root.api.lookTheme('save', { name: body.querySelector('.lk-name').value || T('newTheme'), doc: clone(S.doc) })),
       'theme-import': () => themeCall(() => root.api.lookImport()),
       'theme-export': b => themeCall(() => root.api.lookExport(b.dataset.id)),
       'theme-duplicate': b => themeCall(() => root.api.lookTheme('duplicate', { id: b.dataset.id, name: T('copyOf', { name: S.view.themes.find(t => t.id === b.dataset.id).name }) })),
@@ -221,6 +229,7 @@
       if (!ch) return
       const live = n.type === 'range' || n.type === 'color'
       if (e.type === 'input' && !live) return
+      if (ch.startsWith('set-')) return setListed(ch.slice(4), Number(n.value), 350)
       if (ch.startsWith('win-')) {
         const k = ch.slice(4)
         return setWindow(k, n.type === 'range' ? Number(n.value) : n.value, live ? 350 : 0)
@@ -240,12 +249,17 @@
 
     stageHost.dataset.tour = 'lk-stage'
     acts.dataset.tour = 'lk-acts'
-    host.append(notes, stageHost, presetRow, acts, basics, adv, bar)
+    // The search box lives outside the re-rendered parts, so typing never loses focus.
+    find.hidden = true
+    find.innerHTML = `<input type="search" class="lk-name lk-search" placeholder="${esc(T('searchPh'))}" aria-label="${esc(T('searchPh'))}"><button type="button" class="lk-area" data-act="only-changed" aria-pressed="false">${esc(T('onlyChanged'))}</button>`
+    const findInput = find.querySelector('input'), findChanged = find.querySelector('button')
+    findInput.addEventListener('input', () => { S.query = findInput.value; render() })
+    host.append(notes, stageHost, ram, presetRow, acts, find, navRow, body, bar)
     stage = root.JylliLookStage.mount(stageHost, T)
 
     current = { destroy() { S.disposed = true; clearInterval(timer); clearTimeout(debounce); host.remove(); current = null } }
     render()
-    load(true).then(() => { if (S.advanced && S.tab === 'apps' && S.view && S.view.premium) loadPrograms() })
+    load(true).then(() => { if (S.area === 'programs' && S.view && S.view.premium) loadPrograms() })
   }
 
   api.mount = mount
