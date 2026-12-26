@@ -67,7 +67,7 @@
 .su-row { border-top: 1px solid var(--j-line); cursor: pointer; transition: background var(--su-t); outline: none; }
 .su-lane + .su-row { border-top: 0; }
 .su-row:hover { background: var(--j-raised); } .su-row[aria-selected="true"] { background: rgba(var(--c-accent-rgb), .09); box-shadow: inset 3px 0 0 var(--c-accent); }
-.su-row:focus-visible, .su-sw:focus-visible, .su-lv button:focus-visible, .su-d-close:focus-visible, .su-link:focus-visible, .su-rel-b:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.su-row:focus-visible, .su-lv button:focus-visible, .su-d-close:focus-visible, .su-link:focus-visible, .su-rel-b:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 .su-row[data-lane="off"] .su-nm b { color: var(--j-t2); } .su-row[data-lane="off"] .su-ico { filter: grayscale(.7); opacity: .7; }
 .su-ico { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; overflow: hidden; flex: none; background-color: hsl(var(--h) 36% 24%); background-image: linear-gradient(160deg, hsl(var(--h) 36% 30%), hsl(calc(var(--h) + 40) 38% 17%)); }
 .su-ico img { width: 72%; height: 72%; object-fit: contain; } .su-ico b { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .85); } .su-ico.big { width: 56px; height: 56px; border-radius: 14px; } .su-ico.big b { font-size: 22px; }
@@ -92,9 +92,6 @@
 @media (max-width: 560px) { .su-th, .su-row { grid-template-columns: 40px minmax(0, 1fr) 54px; } .su-th span:nth-child(4), .su-row .su-imp { display: none; } }
 
 /* ── switch ── */
-.su-sw { position: relative; width: 46px; height: 26px; flex: none; border-radius: 999px; border: 1px solid var(--j-line-strong); background: var(--j-hover); cursor: pointer; padding: 0; transition: background var(--su-t), border-color var(--su-t); }
-.su-sw i, .su-sw svg.j-ic { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--j-t2); transition: transform var(--su-t) var(--ease-out-expo, ease-out), background var(--su-t); }
-.su-sw[aria-checked="true"] { background: var(--c-accent); border-color: transparent; } .su-sw[aria-checked="true"] i, .su-sw[aria-checked="true"] svg.j-ic { transform: translateX(20px); background: var(--on-accent, white); } .su-sw:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ── detail ── */
 .su-detail { border-radius: var(--r-xl); border: 1px solid var(--j-line-strong); background: var(--j-card); min-width: 0; overflow: hidden; }

@@ -6,12 +6,13 @@
   if (typeof module === 'object' && module.exports) module.exports = factory()
   else root.JylliGameAutoViews = factory()
 })(typeof window !== 'undefined' ? window : globalThis, function () {
+  const controls = () => (typeof window !== 'undefined' && window.JylliControls) || require('../ui/controls')
   const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const ICON = { watcher: 'eye', updateGuard: 'shield-halved', shield: 'bolt', autoPulse: 'wand-magic-sparkles' }
   const EV_ICON = { applied: 'circle-dot', restored: 'rotate-left', failed: 'circle-xmark', skipped: 'minus', info: 'circle-info' }
   const pct = v => Math.round((v - 50) / 45 * 100)
 
-  const sw = (x, act, on, label, extra) => `<button type="button" class="gx-sw" role="switch" aria-checked="${on ? 'true' : 'false'}" data-act="${act}" aria-label="${x.esc(label)}"${x.busy[act] || (extra && extra.disabled) ? ' disabled' : ''}><i></i></button>`
+  const sw = (x, act, on, label, extra) => JylliControls.sw({ on: !!on, busy: !!x.busy[act], disabled: !!(extra && extra.disabled), label, attrs: { 'data-act': act } })
   const chip = (x, tone, text) => `<span class="gx-chip" data-tone="${tone}">${x.esc(text)}</span>`
   const btn = (x, act, label, cls, attrs) => `<button type="button" class="${cls || 'nt-sec sm'}" data-act="${act}"${attrs || ''}${x.busy[act] ? ' disabled' : ''}>${x.esc(label)}</button>`
   const details = (x, key, title, body) => `<details class="gx-more" data-key="${key}"${x.open && x.open.has(key) ? ' open' : ''}><summary>${x.esc(title)}</summary><p>${x.esc(body)}</p></details>`
@@ -122,14 +123,15 @@
     else if (x.M.phaseOf('shield', st) === 'restored') body += lineFor(x, 'gsL_restored', { n: (f.summary && f.summary.killed) || 0, mb: (f.summary && f.summary.freedMB) || 0 })
     else if (x.M.phaseOf('shield', st) === 'armed') body += lineFor(x, 'gsL_armed')
     else if (x.M.phaseOf('shield', st) === 'off') body += lineFor(x, 'gsL_off')
-    const slider = (k, label, hint, min, max, v) => `<div class="gx-slider"><div class="gx-slider-h"><span>${esc(label)}</span><output data-out="${k}">${v}%</output></div>
-      <input type="range" class="gx-range" min="${min}" max="${max}" step="5" value="${v}" data-slider="${k}" aria-label="${esc(label)}" style="--p:${pct(v)}%"><p class="gx-fine">${esc(hint)}</p></div>`
+    const C = controls()
+    const slider = (k, label, hint, v, def) => `<div class="gx-slider"><div class="gx-slider-h"><span>${esc(label)}</span></div>
+      ${C.range({ min: 50, max: 95, step: 5, floor: x.M.LIMITS[k].min, ceil: x.M.LIMITS[k].max, value: v, def, unit: '%', label, attrs: { 'data-slider': k } })}<p class="gx-fine">${esc(hint)}</p></div>`
     body += `<div class="gx-gs">
       <div class="gx-cols gx-cols2"><div class="gx-col"><h4>${esc(T('gsAtLaunch'))}</h4>
           <p><b>${esc(T('gsAlways'))}</b> ${esc(list(L.tier1))}</p><p><b>${esc(T('gsIfRam', { n: s.tier3 }))}</b> ${esc(list(L.tier3))}</p></div>
         <div class="gx-col"><h4>${esc(T('gsDuring'))}</h4><p><b>${esc(T('gsIfRam', { n: s.mid }))}</b> ${esc(list([...(L.tier3 || []), ...(L.browsers || [])]))}</p><p class="gx-fine">${esc(T('gsDuringNote'))}</p></div></div>
-      <div class="gx-scale" aria-hidden="true"><div class="gx-bar"><span class="gx-mk" data-k="tier3" style="left:${pct(s.tier3)}%"><b>${esc(T('mkLaunch'))}</b></span><span class="gx-mk" data-k="mid" style="left:${pct(s.mid)}%"><b>${esc(T('mkDuring'))}</b></span></div><div class="gx-ticks"><span>50%</span><span>70%</span><span>95%</span></div></div>
-      <div class="gx-sliders">${slider('tier3', T('gsSliderLaunch'), T('gsSliderLaunchHint'), 50, 90, s.tier3)}${slider('mid', T('gsSliderMid'), T('gsSliderMidHint'), 55, 95, s.mid)}</div>
+      <div class="gx-scale" aria-hidden="true"><div class="gx-bar"><span class="gx-mk" data-k="tier3" style="left:${pct(s.tier3)}%"><b>${esc(T('mkLaunch'))}</b></span><span class="gx-mk" data-k="mid" style="left:${pct(s.mid)}%"><b>${esc(T('mkDuring'))}</b></span></div><div class="gx-ticks"><span>50%</span><span>95%</span></div></div>
+      <div class="gx-sliders">${slider('tier3', T('gsSliderLaunch'), T('gsSliderLaunchHint'), s.tier3, 70)}${slider('mid', T('gsSliderMid'), T('gsSliderMidHint'), s.mid, 80)}</div>
       ${exEditor(st, x)}
       <p class="gx-fine">${esc(T('gsTasks'))}</p></div>`
     return cardFrame('shield', 'lr-card-gs', st, x, body)
@@ -149,7 +151,7 @@
     const rows = (st.detected || []).filter(d => d.pulse)
     const off = st.settings.pulseOff || []
     body += `<div class="gx-sub-b"><h4>${esc(T('apPerGame'))}</h4><p class="gx-fine">${esc(T('apPerGameS'))}</p>
-      <div class="gx-games">${rows.map(d => `<label class="gx-game"><span>${art().mini({ id: d.id, name: d.name })}${esc(d.name)}</span><button type="button" class="gx-sw" role="switch" aria-checked="${off.includes(d.id) ? 'false' : 'true'}" data-act="pulse-game" data-id="${esc(d.id)}" aria-label="${esc(T('apGameAria', { name: d.name }))}"${x.busy['pulse-game:' + d.id] ? ' disabled' : ''}><i></i></button></label>`).join('')}</div>
+      <div class="gx-games">${rows.map(d => `<label class="gx-game"><span>${art().mini({ id: d.id, name: d.name })}${esc(d.name)}</span>${JylliControls.sw({ on: !off.includes(d.id), busy: !!x.busy['pulse-game:' + d.id], label: T('apGameAria', { name: d.name }), attrs: { 'data-act': 'pulse-game', 'data-id': d.id } })}</label>`).join('')}</div>
       <div class="gx-row-act">${off.length ? btn(x, 'pulse-reset', T('apReset')) : ''}</div>
       <p class="gx-fine">${esc(T('apNoPreset'))}</p></div>`
     if (st.legacyOverrides) body += `<div class="gx-note" data-tone="info"><span>${esc(T('apLegacy', { n: st.legacyOverrides }))}</span>${btn(x, 'dismiss-legacy', T('dismiss'))}</div>`

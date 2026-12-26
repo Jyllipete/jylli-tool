@@ -26,7 +26,6 @@
 .rp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--j-t2); }
 .rp-legend li, .rp-legend label { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; white-space: nowrap; }
 .rp-check { cursor: pointer; }
-.rp-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--c-accent); }
 /* each key repeats its line's dash pattern, so lines can be told apart without colour */
 .rp-key { display: inline-block; width: 28px; height: 3px; --k: var(--c-accent); background: var(--k); }
 .rp-key[data-line="gpu0-load"] { --k: var(--j-info); background: repeating-linear-gradient(90deg, var(--k) 0 7px, transparent 7px 11px); }
@@ -35,3 +34,6 @@
 .rp-key[data-line="gpu0-power"] { --k: var(--j-warn); background: repeating-linear-gradient(90deg, var(--k) 0 14px, transparent 14px 19px); }
 .rp-canvas { display: block; width: 100%; height: 240px; margin: 6px 0 4px; cursor: crosshair; touch-action: none; }
 #rep-slower:not(:empty) { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+
+/* The handle travels over the same width as the chart plot above it (JylliReplayChart PAD 42 / 40, handle 10px) */
+html body jy-range.rp-scrub { padding-left: 37px; padding-right: 35px; box-sizing: border-box; }

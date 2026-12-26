@@ -169,11 +169,7 @@
 .gp-state { font-size: 12px; color: var(--j-t3); white-space: nowrap; }
 .gp-state[data-tone="ok"] { color: var(--j-ok); } .gp-state[data-tone="warn"] { color: var(--j-warn); } .gp-state[data-tone="info"] { color: var(--j-info); }
 .gp-ctl { display: flex; justify-content: flex-end; min-width: 76px; }
-.gp-sw { position: relative; width: 40px; height: 20px; flex: none; padding: 0; border: 1px solid var(--j-t3); border-radius: 999px; background: transparent; cursor: pointer; }
-.gp-knob { position: absolute; top: 3px; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--j-t2); transition: transform calc(160ms * var(--motion-scale, 1)); }
-.gp-sw[aria-checked="true"] { border-color: var(--c-accent); background: var(--c-accent); } .gp-sw[aria-checked="true"] .gp-knob { transform: translateX(18px); background: var(--on-accent); }
-.gp-sw:disabled { opacity: .5; cursor: default; }
-.gp-sw.busy .gp-knob { animation: gp-breathe calc(600ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
+
 .gp-details { padding: 0 4px 14px 36px; }
 
 .gp-first { padding-top: 0; border-top: 0; }
@@ -205,17 +201,11 @@
 .gp-table :is(th, td) { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--j-line); text-align: right; font-weight: 400; color: var(--j-t1); white-space: nowrap; }
 .gp-table thead th { color: var(--j-t3); } .gp-table :is(th:first-child) { text-align: left; }
 
-
 /* ───────── power limit ───────── */
 .gp-pwr { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
 .gp-pwr-now { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--j-t3); }
 .gp-pwr-now b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--j-t1); }
-.gp-pwr-track { position: relative; height: 6px; border-radius: 3px; background: var(--j-hover); }
-.gp-pwr-track i { display: block; height: 100%; width: calc(var(--p, 0) * 1%); border-radius: 3px; background: var(--c-accent); transition: width calc(300ms * var(--motion-scale, 1)); }
-.gp-pwr-track u { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--j-t3); text-decoration: none; }
 .gp-pl-row { display: flex; align-items: center; gap: 14px; max-width: 640px; }
-.gp-pl-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--c-accent); }
-.gp-pl-row output { min-width: 56px; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--j-t1); }
 .gp-pl-scale { display: flex; justify-content: space-between; gap: 8px; max-width: 640px; font-size: 12px; color: var(--j-t3); }
 .gp-pl-pol { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 640px; font-size: 12px; color: var(--j-t2); }
 
@@ -263,7 +253,6 @@
  .gp-mon-note > svg.j-ic { width: 1.2em; height: 1.2em; } .gp-mon-note > span { flex: 1 1 200px; min-width: 0; }
 .gp-cf { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; padding: 0 24px; } .gp-cf p { margin: 0; font-size: 12px; color: var(--j-t3); }
 .gp-cf-bar { height: 4px; border-radius: 4px; background: var(--j-line); overflow: hidden; } .gp-cf-bar i { display: block; height: 100%; width: calc(var(--p, 100) * 1%); background: var(--j-warn); transition: width calc(260ms * var(--motion-scale, 1)) linear; }
-
 
 /* ───────── narrow ───────── */
 @container (max-width: 860px) {

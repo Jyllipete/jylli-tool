@@ -9,6 +9,13 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
   /** A fact value as text. Units that are names (Hz, GB) stay as they are. */
+  /** One keyboard-repeat slider: it reads in ms or keys per second, with Windows' default and the value in use marked. */
+  function kbdSlider(id, label, value, max, def, scale, unit, now) {
+    const P = root.JylliDevicesPure || require('./pure'), C = root.JylliControls
+    C.scale('kbd-ms', P.repeatDelayMs); C.scale('kbd-cps', P.repeatCps)
+    return `<div class="dv-kbd-row"><span>${String(label).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>${C.range({ min: 0, max, value, def, applied: now ? now[id] : null, scale, unit, label, attrs: { ['data-kbd-' + id]: true } })}</div>`
+  }
+
   function factText(ctx, key, f) {
     const { T } = ctx
     const v = f.value
@@ -135,10 +142,10 @@
       const dr = S.kbdDraft || c.change[0].value || { delay: 1, speed: 31 }
       out += `<div class="dv-ctl"><h4>${esc(T('ctl_change'))}</h4><p>${esc(T('ctl_kbdS'))}</p>
         <div class="dv-kbd" data-kbd>
-          <label>${esc(T('kbdDelay'))}<input type="range" min="0" max="3" step="1" value="${esc(dr.delay)}" data-kbd-delay aria-label="${esc(T('kbdDelay'))}"><b data-kbd-delay-t>${esc(T('kbdMs', { n: P.repeatDelayMs(dr.delay) }))}</b></label>
-          <label>${esc(T('kbdSpeed'))}<input type="range" min="0" max="31" step="1" value="${esc(dr.speed)}" data-kbd-speed aria-label="${esc(T('kbdSpeed'))}"><b data-kbd-speed-t>${esc(T('kbdCps', { n: P.repeatCps(dr.speed) }))}</b></label>
+          ${kbdSlider('delay', T('kbdDelay'), dr.delay, 3, 1, 'kbd-ms', 'ms', c.change[0].value)}
+          ${kbdSlider('speed', T('kbdSpeed'), dr.speed, 31, 31, 'kbd-cps', '/s', c.change[0].value)}
         </div>
-        <div class="dv-ctl-row"><button type="button" class="nt-cta sm" data-act="kbd-apply" ${S.busy ? 'disabled' : ''}>${esc(T('kbdApply'))}</button><button type="button" class="nt-sec sm" data-act="kbd-undo" ${S.busy ? 'disabled' : ''}>${esc(T('kbdUndo'))}</button>
+        <div class="dv-ctl-row"><button type="button" class="nt-cta sm" data-act="kbd-apply" ${S.busy || (c.change[0].value && c.change[0].value.delay === dr.delay && c.change[0].value.speed === dr.speed) ? 'disabled' : ''}>${esc(T('kbdApply'))}</button><button type="button" class="nt-sec sm" data-act="kbd-undo" ${S.busy ? 'disabled' : ''}>${esc(T('kbdUndo'))}</button>
         <span class="dv-res">${c.change[0].value ? esc(T('kbdNow', { d: P.repeatDelayMs(c.change[0].value.delay), s: P.repeatCps(c.change[0].value.speed) })) : esc(T('kbdUnread'))}</span></div>
         <p class="dv-foot">${esc(T('kbdWhy'))}</p></div>`
     }

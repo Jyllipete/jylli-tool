@@ -98,9 +98,8 @@
 .bs-steps li[data-state="now"] { border-color: var(--c-accent); color: var(--j-t1); font-weight: 600; }
 .bs-steps li[data-state="now"] b { border-color: var(--c-accent); background: var(--c-accent); color: var(--on-accent); }
 .bs-steps span { overflow-wrap: anywhere; }
-.bs-picks label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--j-line); cursor: pointer; }
+.bs-picks label { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--j-line); cursor: pointer; }
 .bs-picks label:hover { background: var(--j-hover); }
-.bs-picks input { width: 16px; height: 16px; accent-color: var(--c-accent); }
 .bs-picks span { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .bs-picks b { color: var(--j-t1); font-weight: 600; } .bs-picks small { font-size: 12px; color: var(--j-t3); }
 .bs-picks em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
 .bs-list { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: bs; }

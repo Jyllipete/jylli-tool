@@ -24,9 +24,9 @@
       const o = st.opts, locked = r.premium && !st.premium, dis = busy() || locked
       const b = busy() ? U.badgeFor(r.id, st.session.steps) : null
       let ctl = ''
-      if (r.kind === 'check') ctl = `<input type="checkbox" class="cp-check" data-opt="${r.id}" ${o[r.id] ? 'checked' : ''} ${dis ? 'disabled' : ''} aria-label="${esc(T('o_' + r.id))}">`
-      else if (r.id === 'priority') ctl = `<select class="cp-sel" data-opt="priority" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_priority'))}">${['normal', 'above', 'high'].map(v => `<option value="${v}" ${o.priority === v ? 'selected' : ''}>${esc(T('p_' + v))}</option>`).join('')}</select>`
-      else if (r.id === 'cores') ctl = `<select class="cp-sel" data-opt="cores" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_cores'))}">${U.coreChoices(st.cores).map(v => `<option value="${v}" ${o.cores === v ? 'selected' : ''}>${esc(T('c_' + v))}</option>`).join('')}</select>`
+      if (r.kind === 'check') ctl = JylliControls.sw({ as: 'input', id: 'cp-o-' + r.id, on: !!o[r.id], disabled: !!dis, label: T('o_' + r.id), attrs: { 'data-opt': r.id } })
+      else if (r.id === 'priority') ctl = `<select class="cp-sel" id="cp-o-priority" data-opt="priority" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_priority'))}">${['normal', 'above', 'high'].map(v => `<option value="${v}" ${o.priority === v ? 'selected' : ''}>${esc(T('p_' + v))}</option>`).join('')}</select>`
+      else if (r.id === 'cores') ctl = `<select class="cp-sel" id="cp-o-cores" data-opt="cores" ${dis ? 'disabled' : ''} aria-label="${esc(T('o_cores'))}">${U.coreChoices(st.cores).map(v => `<option value="${v}" ${o.cores === v ? 'selected' : ''}>${esc(T('c_' + v))}</option>`).join('')}</select>`
       let tag = ''
       if (locked) tag = `<span class="cp-tag cp-tag-lock">${JylliIcons.svg('lock')} ${esc(T('premium'))}</span>`
       if (b) tag = b.kind === 'ok' ? `<span class="cp-tag cp-tag-ok">${JylliIcons.svg('check')} ${esc(T('s_ok'))}</span>`
@@ -34,14 +34,14 @@
         : `<span class="cp-tag cp-tag-lock">${JylliIcons.svg('lock')} ${esc(T('s_lock'))}</span>`
       const grid = r.id === 'cores' && o.cores === 'custom' && !locked ? customGrid(dis) : ''
       return `<div class="cp-row${locked ? ' cp-locked' : ''}" data-row="${r.id}"${locked ? ` title="${esc(T('locked'))}" tabindex="0" role="button"` : ''}>
-        <label class="cp-lab"><span class="cp-name">${esc(T('o_' + r.id))}</span><span class="cp-help">${esc(T('h_' + r.id))}</span></label>
+        <label class="cp-lab" for="cp-o-${r.id}"><span class="cp-name">${esc(T('o_' + r.id))}</span><span class="cp-help">${esc(T('h_' + r.id))}</span></label>
         <span class="cp-ctl">${tag}${ctl}</span>${grid}</div>`
     }
 
     function customGrid(dis) {
       const sel = new Set(st.opts.customCpus)
       const btn = (k) => `<button type="button" class="cp-mini" data-preset="${k}" ${dis ? 'disabled' : ''}>${esc(T('cu_' + k))}</button>`
-      const cells = st.cores.cpus.map(c => `<label class="cp-cell"><input type="checkbox" data-cpu="${c.n}" ${sel.has(c.n) ? 'checked' : ''} ${dis ? 'disabled' : ''}> ${esc(T('cu_cpu', { n: c.n }))}${c.smt ? ` <span class="cp-t" title="${esc(T('cu_thread'))}">(T)</span>` : ''}</label>`).join('')
+      const cells = st.cores.cpus.map(c => `<label class="cp-cell"><input type="checkbox" class="jy-check" data-cpu="${c.n}" ${sel.has(c.n) ? 'checked' : ''} ${dis ? 'disabled' : ''}> ${esc(T('cu_cpu', { n: c.n }))}${c.smt ? ` <span class="cp-t" title="${esc(T('cu_thread'))}">(T)</span>` : ''}</label>`).join('')
       return `<div class="cp-grid"><div class="cp-presets">${['all', 'none', 'smtOn', 'smtOff'].map(btn).join('')}</div><div class="cp-cells">${cells}</div>${sel.size < 4 ? `<p class="cp-hint">${esc(T('cu_hint'))}</p>` : ''}</div>`
     }
 

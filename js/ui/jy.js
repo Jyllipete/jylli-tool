@@ -5,6 +5,7 @@
 // word, the hold time and the lock are passed in by the caller, never defaulted to something weaker.
 ;(function (root) {
   'use strict'
+  const C = root.JylliControls || (typeof require === 'function' ? require('./controls.js') : null)
   const I = root.JylliIcons || (typeof require === 'function' ? require('../icons.js') : null)
 
   // component-owned strings, Finnish first
@@ -40,7 +41,7 @@
     const st = o.state || (o.on ? 'on' : 'off')
     const checked = st === 'mixed' ? 'mixed' : st === 'on' || (st === 'busy' && o.on) || (st === 'locked' && o.on) ? 'true' : 'false'
     const dis = st === 'locked' || st === 'unavailable'
-    const sw = `<button${attrs({ type: 'button', role: 'switch', 'aria-checked': checked, 'aria-label': o.label, 'data-act': o.act, 'data-state': st, disabled: dis || st === 'busy', 'aria-busy': st === 'busy' ? 'true' : null })} class="jy-sw${o.force ? ' is-' + o.force : ''}"></button>`
+    const sw = C.sw({ on: checked === 'true', mixed: checked === 'mixed', locked: st === 'locked', disabled: dis, busy: st === 'busy', label: o.label, cls: o.force ? 'is-' + o.force : '', attrs: { 'data-act': o.act, 'data-state': st } })
     const note = st === 'drifted' ? `<span class="jy-switch-note" data-tone="warn">${icon('warning', { cls: 'sm' })}${esc(o.reason || S('drifted'))}</span>`
       : st === 'unavailable' ? `<span class="jy-switch-note">${esc(o.reason || S('unavailable'))}</span>`
       : st === 'locked' ? `<span class="jy-switch-note">${icon('lock_closed', { cls: 'sm' })}${esc(S('locked'))}</span>` : ''
@@ -49,7 +50,7 @@
 
   function checkbox(o) {
     o = o || {}
-    return `<label class="jy-cb"><input${attrs({ type: 'checkbox', name: o.name, 'data-act': o.act, 'data-mixed': o.mixed ? '1' : null, disabled: !!o.disabled })}${o.checked ? ' checked' : ''}><span>${esc(o.label)}</span></label>`
+    return `<label class="jy-cb">${C.check({ on: o.checked, mixed: o.mixed, disabled: o.disabled, attrs: { name: o.name, 'data-act': o.act } })}<span>${esc(o.label)}</span></label>`
   }
 
   function segmented(items, active, o) {

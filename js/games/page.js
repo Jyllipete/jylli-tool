@@ -232,7 +232,7 @@
           <div class="ga-row-t"><b>${esc(T('row_' + r.id))}${r.rec ? `<em class="ga-rec">${esc(T('recommended'))}</em>` : ''}</b><span>${esc(T('rowS_' + r.id))}</span>${why ? `<span class="ga-why">${esc(why)}</span>` : ''}</div>
           <span class="nt-chip-s" data-tone="${tone}">${esc(T('st_' + r.status))}</span>
           ${lock ? `<button type="button" class="ga-lock" data-act="premium" aria-label="${esc(T('unlock'))}" title="${esc(T('lockedS'))}">${JylliIcons.svg('lock')}</button>`
-            : `<button type="button" class="ga-sw" role="switch" aria-checked="${set}" data-act="row" data-id="${esc(g.id)}" data-row="${r.id}" ${sw || set ? '' : 'disabled'} aria-label="${esc(T('row_' + r.id))}"><i></i></button>`}</div>`
+            : `${JylliControls.sw({ on: set, disabled: !(sw || set), label: T('row_' + r.id), attrs: { 'data-act': 'row', 'data-id': g.id, 'data-row': r.id } })}`}</div>`
       }).join('')
       const legacy = g.legacy ? `<div class="ga-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}<span>${esc(T('legacyNote'))}</span><button type="button" class="nt-sec sm" data-act="migrate">${esc(T('bnLegacyCta'))}</button></div>` : ''
       return `${legacy}${exeHtml(g)}<div class="ga-rows-h"><b>${esc(T('rowsT'))}</b>${rec && prem ? `<button type="button" class="nt-cta sm" data-act="tunegame" data-id="${esc(g.id)}">${JylliIcons.svg('wand-magic-sparkles')}${esc(T('ctaTuneOne', { n: rec }))}</button>` : ''}</div>

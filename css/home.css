@@ -114,8 +114,6 @@
 .hm-row-a { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; flex: none; }
 .hm-row[data-off="1"] .hm-row-t > label, .hm-row[data-off="1"] .hm-row-i { color: var(--j-t3); }
 .hm .hm-hit { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 -8px; cursor: pointer; }
-.hm .hm-check { width: 18px; height: 18px; margin: 0; accent-color: var(--j-accent); cursor: pointer; }
-.hm .hm-check:disabled { cursor: not-allowed; }
 .hm .hm-row-t .hm-row-block { display: inline-flex; align-items: center; gap: 4px; color: var(--j-warn); }
 .hm-names summary { display: inline-flex; align-items: center; min-height: 32px; margin: -4px 0; cursor: pointer; font-size: var(--jy-fs-1); color: var(--j-accent-text); }
 .hm-names ul { padding: 4px 0 0 16px; list-style: disc; font-size: var(--jy-fs-1); }

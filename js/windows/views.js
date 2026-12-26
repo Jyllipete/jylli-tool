@@ -49,7 +49,7 @@
     const g = P.previewGroups(m, ids)
     const rows = g.groups.map(gr => `<div class="wn-pv-lane"><div class="wn-pv-lane-t">${JylliIcons.svg(P.LANE_ICON[gr.lane] || 'circle')}${esc(T('lane_' + gr.lane))}</div>${gr.ids.map(id => {
       const it = m.items.find(i => i.id === id)
-      return `<label class="wn-pv-row"><input type="checkbox" data-pv="${esc(id)}" checked><span class="wn-pv-name">${esc(nameOf(id))}</span>${it.reboot ? `<span class="wn-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>` : ''}${it.tier >= 3 ? `<span class="wn-chip-s risk3">${esc(T('tagExpert'))}</span>` : ''}</label>`
+      return `<label class="wn-pv-row"><input type="checkbox" class="jy-check" data-pv="${esc(id)}" checked><span class="wn-pv-name">${esc(nameOf(id))}</span>${it.reboot ? `<span class="wn-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>` : ''}${it.tier >= 3 ? `<span class="wn-chip-s risk3">${esc(T('tagExpert'))}</span>` : ''}</label>`
     }).join('')}</div>`).join('')
     const notes = (extra || []).map(n => ['circle-info', n])
     if (g.restorePoint) notes.push(['shield-halved', T('pvRp')])

@@ -142,7 +142,7 @@
       const size = i.unknown ? `<button type="button" class="cu-measure" data-act="measure">${esc(T('measure'))}</button>` : sizeHtml(i.bytes)
       const ctrl = perm
         ? `<button type="button" class="cu-hold" data-hold="${esc(i.id)}" aria-label="${esc(T('holdAria', { name: T('n_' + i.id) }))}"><span class="cu-hold-fill"></span><span class="cu-hold-t">${esc(T('hold'))}</span></button>`
-        : `<label class="cu-check"><input type="checkbox" data-sel="${esc(i.id)}"${on ? ' checked' : ''}${i.bytes > 0 ? '' : ' disabled'} aria-label="${esc(T('n_' + i.id))}"><span></span></label>`
+        : `<label class="cu-check"><input type="checkbox" class="jy-check" data-sel="${esc(i.id)}"${on ? ' checked' : ''}${i.bytes > 0 ? '' : ' disabled'} aria-label="${esc(T('n_' + i.id))}"></label>`
       return `<article class="cu-card cu-g-${esc(i.group)}${on ? ' on' : ''}${open ? ' open' : ''}" data-id="${esc(i.id)}" data-g="${esc(i.group)}" data-lane="${esc(i.lane)}">
         ${ctrl}
         <div class="cu-ico cu-g-${esc(i.group)}">${JylliIcons.svg(esc(i.icon || GROUP_ICON[i.group]))}</div>

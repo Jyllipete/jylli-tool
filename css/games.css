@@ -28,7 +28,7 @@
 .ga-layout { display: inline-flex; border: 1px solid var(--j-line-strong); border-radius: var(--r-md); overflow: hidden; }
 .ga-layout button { width: 34px; height: 30px; border: 0; background: transparent; color: var(--j-t3); cursor: pointer; }
 .ga-layout button[aria-pressed="true"] { background: var(--j-hover); color: var(--j-t1); }
-.ga-sel:focus-visible, .ga-layout button:focus-visible, .ga-card:focus-visible, .ga-fav:focus-visible, .ga-sw:focus-visible, .ga-thumb:focus-visible, .ga-tr:focus-visible, .ga-d-tabs button:focus-visible, .ga-pill:focus-visible, .ga-d-close:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.ga-sel:focus-visible, .ga-layout button:focus-visible, .ga-card:focus-visible, .ga-fav:focus-visible, .ga-thumb:focus-visible, .ga-tr:focus-visible, .ga-d-tabs button:focus-visible, .ga-pill:focus-visible, .ga-d-close:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
 /* ── library: grid + detail ── */
 .ga-lib { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
@@ -107,10 +107,7 @@
 .ga-rec { margin-left: 8px; font-style: normal; font-weight: 500; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(var(--c-accent-rgb), .14); color: var(--c-accent-fg, var(--c-accent)); }
 .ga-row .nt-chip-s[data-tone="ok"] { background: var(--j-ok-soft); color: var(--j-ok); } .ga-row .nt-chip-s[data-tone="warn"] { background: var(--j-warn-soft); color: var(--j-warn); } .ga-row .nt-chip-s[data-tone="info"] { background: var(--j-info-soft); color: var(--j-info); }
 @media (max-width: 520px) { .ga-row { grid-template-columns: 34px minmax(0, 1fr) auto; } .ga-row .nt-chip-s { display: none; } }
-.ga-sw { position: relative; width: 42px; height: 24px; flex: none; border-radius: 999px; border: 1px solid var(--j-line-strong); background: var(--j-hover); cursor: pointer; padding: 0; transition: background var(--ga-t), border-color var(--ga-t); }
-.ga-sw i, .ga-sw svg.j-ic { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--j-t2); transition: transform var(--ga-t) var(--ease-out-expo, ease-out), background var(--ga-t); }
-.ga-sw[aria-checked="true"] { background: var(--c-accent); border-color: transparent; } .ga-sw[aria-checked="true"] i, .ga-sw[aria-checked="true"] svg.j-ic { transform: translateX(18px); background: var(--on-accent, white); }
-.ga-sw:disabled { opacity: .4; cursor: not-allowed; }
+
 .ga-lock { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--j-line-strong); background: transparent; color: var(--j-t3); cursor: pointer; }
 .ga-lock:hover { background: var(--j-hover); color: var(--j-t1); }
 .ga-foot, .ga-p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--j-t3); } .ga-p { color: var(--j-t2); font-size: var(--font-size-sm, 12.5px); }

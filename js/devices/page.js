@@ -47,7 +47,7 @@
       try { r = await root.api.devices2Scan({ force: !!force }) } catch (e) { r = null }
       if (S.disposed) return
       S.loading = false
-      if (!r || !r.ok) { S.failed = true; if (r && r.error === 'unsupported_platform') S.unsupported = true } else { S.snap = r.snap; if (!S.kbdDraft && r.snap.kbd) S.kbdDraft = { delay: r.snap.kbd.delay, speed: r.snap.kbd.speed } }
+      if (!r || !r.ok) { S.failed = true; if (r && r.error === 'unsupported_platform') S.unsupported = true } else { S.snap = r.snap; S.kbdNow = r.snap.kbd || null; if (!S.kbdDraft && r.snap.kbd) S.kbdDraft = { delay: r.snap.kbd.delay, speed: r.snap.kbd.speed } }
       render()
     }
 
@@ -204,8 +204,8 @@
         const wrap = t.closest('[data-kbd]')
         const d = Number(wrap.querySelector('[data-kbd-delay]').value), s = Number(wrap.querySelector('[data-kbd-speed]').value)
         S.kbdDraft = { delay: d, speed: s }
-        wrap.querySelector('[data-kbd-delay-t]').textContent = T('kbdMs', { n: P.repeatDelayMs(d) })
-        wrap.querySelector('[data-kbd-speed-t]').textContent = T('kbdCps', { n: P.repeatCps(s) })
+        const now = S.kbdNow, apply = host.querySelector('[data-act="kbd-apply"]')
+        if (apply) apply.disabled = !!S.busy || !!(now && now.delay === d && now.speed === s)
       }
     }
     host.addEventListener('click', onClick)

@@ -129,14 +129,7 @@
 .cu-clean-n svg.j-ic { width: 1.2em; height: 1.2em; }
 
 /* checkbox */
-.cu-check { position: relative; width: 22px; height: 22px; margin-top: 9px; cursor: pointer; }
-.cu-check input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.cu-check span { position: absolute; inset: 0; border-radius: 7px; border: 1.5px solid var(--j-line-strong); background: var(--j-raised); transition: background calc(150ms * var(--motion-scale, 1)), border-color calc(150ms * var(--motion-scale, 1)); }
-.cu-check span::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform calc(150ms * var(--motion-scale, 1)) var(--ease-spring, ease-out); }
-.cu-check input:checked + span { background: var(--c-accent); border-color: var(--c-accent); }
-.cu-check input:checked + span::after { transform: rotate(45deg) scale(1); }
-.cu-check input:disabled + span { opacity: .4; }
-.cu-check input:focus-visible + span { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.cu-check { display: inline-flex; margin-top: 9px; cursor: pointer; }
 
 /* hold to confirm */
 .cu-hold { --hold: 0; position: relative; overflow: hidden; height: 38px; padding: 0 18px; border-radius: var(--r-md); border: 1px solid var(--c-danger-ring); background: var(--j-danger-soft); color: var(--j-danger); font: inherit; font-size: var(--font-size-sm, 12px); font-weight: 600; cursor: pointer; touch-action: none; user-select: none; }

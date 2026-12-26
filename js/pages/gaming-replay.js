@@ -16,6 +16,7 @@
 
   root.buildReplay = function buildReplay(c) {
     const { html, raw } = ui
+    JylliControls.textFormat('replay-clock', t => P.clock(t))
     const S = { list: null, open: null, session: null, advice: [], t: 0, series: new Set(), chart: null, disposed: false, opening: 0 }
     c.innerHTML = String(html`
       <div class="tk-hero" id="rep-hero-host"></div>
@@ -149,10 +150,10 @@
           </div>
           ${recap ? html`<p class="j-muted" id="replay-recap">${tUIf('replayRecapDip', { fps: recap.dip.fps, t: P.clock(recap.dip.at) })} · ${tUIf('replayRecapSteady', { pct: recap.steadyPct })}</p>` : ''}
           ${compareHtml(s)}
-          <ul class="rp-legend" aria-label="${T('legend')}"><li><span class="rp-key" data-line="fps" aria-hidden="true"></span>FPS (${T('leftAxis')})</li>${have.map(d => html`<li><label class="rp-check"><input type="checkbox" data-rs="${d.key}"${S.series.has(d.key) ? ' checked' : ''}> <span class="rp-key" data-line="${d.key.replace(/\W/g, '-')}" aria-hidden="true"></span>${tUI(d.label)} (${d.unit === 'W' ? '0–' + Math.round(P.topOf(s, d)) + ' W' : '0–100 ' + d.unit})</label></li>`)}</ul>
+          <ul class="rp-legend" aria-label="${T('legend')}"><li><span class="rp-key" data-line="fps" aria-hidden="true"></span>FPS (${T('leftAxis')})</li>${have.map(d => html`<li><label class="rp-check"><input type="checkbox" class="jy-check" data-rs="${d.key}"${S.series.has(d.key) ? ' checked' : ''}> <span class="rp-key" data-line="${d.key.replace(/\W/g, '-')}" aria-hidden="true"></span>${tUI(d.label)} (${d.unit === 'W' ? '0–' + Math.round(P.topOf(s, d)) + ' W' : '0–100 ' + d.unit})</label></li>`)}</ul>
           ${have.length ? '' : html`<p class="rp-note">${tUI('replayNoSensors')}</p>`}
           <canvas id="replay-canvas" class="rp-canvas" role="img" aria-label="${tUI('replayChartAria')}"></canvas>
-          <input type="range" id="replay-scrub" min="0" max="${Math.max(0, s.bins.length - 1)}" value="0" step="1" aria-label="${tUI('replayScrub')}" class="j-replay-scrub">
+          ${raw(JylliControls.range({ id: 'replay-scrub', cls: 'rp-scrub', min: 0, max: Math.max(0, s.bins.length - 1), value: 0, field: false, text: 'replay-clock', label: tUI('replayScrub') }))}
           <div id="replay-readout" class="j-muted j-num" role="status" aria-live="polite"></div>
           <div class="j-stat-label j-home-label">${tUI('replayAdvice')}</div>
           <div id="replay-advice">${S.advice.length ? S.advice.map(a => ui.callout(tUI('replayAdvice_' + a.id).replace(/\{(\w+)\}/g, (m, k) => a.evidence[k] ?? m), a.severity === 'warn' ? 'warn' : 'info')) : html`<span class="j-muted">${tUI('replayAdviceNone')}</span>`}</div>`,
@@ -160,7 +161,7 @@
       const canvas = detail.querySelector('#replay-canvas')
       S.chart = JylliReplayChart.create(canvas)
       S.chart.set(s, S.series)
-      const point = e => { const t = S.chart.secondAt(e.clientX); detail.querySelector('#replay-scrub').value = t; seek(t) }
+      const point = e => { const t = S.chart.secondAt(e.clientX); const scrub = detail.querySelector('#replay-scrub'); scrub.value = t; JylliControls.sync(scrub); seek(t) }
       canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); point(e) })
       canvas.addEventListener('pointermove', e => { if (e.buttons) point(e) })
       seek(0)

@@ -163,11 +163,7 @@
 .cm-state { font-size: 12px; color: var(--j-t3); white-space: nowrap; }
 .cm-state[data-tone="ok"] { color: var(--j-ok); } .cm-state[data-tone="warn"] { color: var(--j-warn); } .cm-state[data-tone="info"] { color: var(--j-info); }
 .cm-ctl { display: flex; justify-content: flex-end; min-width: 76px; }
-.cm-sw { position: relative; width: 40px; height: 20px; flex: none; padding: 0; border: 1px solid var(--j-t3); border-radius: 999px; background: transparent; cursor: pointer; }
-.cm-knob { position: absolute; top: 3px; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--j-t2); transition: transform calc(160ms * var(--motion-scale, 1)); }
-.cm-sw[aria-checked="true"] { border-color: var(--c-accent); background: var(--c-accent); } .cm-sw[aria-checked="true"] .cm-knob { transform: translateX(18px); background: var(--on-accent); }
-.cm-sw:disabled { opacity: .5; cursor: default; }
-.cm-sw.busy .cm-knob { animation: cm-breathe calc(600ms * var(--motion-scale, 1)) ease-in-out infinite alternate; }
+
 .cm-details { padding: 0 4px 14px 36px; }
 
 /* ───────── speed check ───────── */

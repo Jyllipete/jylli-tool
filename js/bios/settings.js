@@ -29,7 +29,7 @@
     for (const x of list) { const c = CAT.categoryOf(x); counts.set(c, (counts.get(c) || 0) + 1) }
     const chip = (id, label, n) => `<button type="button" class="nt-chip" data-act="cat" data-id="${id}" aria-pressed="${s.cat === id}">${esc(label)} <span class="mono">${n}</span></button>`
     return `<div class="bs-tools"><input type="search" class="bs-input bs-search" data-field="q" value="${esc(s.q)}" placeholder="${esc(T('setSearch', { n: list.length }))}" aria-label="${esc(T('setSearch', { n: list.length }))}">
-        ${staging ? `<label class="bs-check"><input type="checkbox" data-field="changed"${s.changed ? ' checked' : ''}> ${esc(T('setChangedOnly'))}</label>` : ''}</div>
+        ${staging ? `<label class="bs-check"><input type="checkbox" class="jy-check" data-field="changed"${s.changed ? ' checked' : ''}> ${esc(T('setChangedOnly'))}</label>` : ''}</div>
       <div class="bs-chips">${chip('all', T('setAll'), list.length)}${CAT.ORDER.filter(c => counts.has(c)).map(c => chip(c, T('cat_' + c), counts.get(c))).join('')}</div>
       ${shown.length ? `<ul class="bs-sets">${shown.map(rowFn).join('')}</ul>` : `<p class="nt-empty">${esc(T('setNoMatch'))}</p>`}
       ${all.length > shown.length ? `<div class="bs-actions"><button type="button" class="nt-sec" data-act="more">${esc(T('setMore', { n: Math.min(PAGE, all.length - shown.length) }))}</button></div>` : ''}`

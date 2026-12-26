@@ -42,7 +42,7 @@
       const opt = (v, label, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`
       const status = [look(pinned, exe) ? T('pinnedNow') : '', kind && plan ? T('planKeeps', { n: plan.count, t: plan.total }) : '', level ? T('prioNow', { level: T('prio_' + level) }) : ''].filter(Boolean).join(' · ')
       const coreSel = plans().length ? `<label>${esc(T('planLabel'))}<select data-f="plan"${busy ? ' aria-busy="true"' : ''}>${opt('', T('planAll'), kind)}${plans().map(p => opt(p.kind, T('plan_' + p.kind), kind)).join('')}</select></label>
-        <label class="cm-check-l"><input type="checkbox" data-f="remember"${remember ? ' checked' : ''}${!kind ? ' disabled' : ''}><span>${esc(T('planRemember'))}</span></label>` : ''
+        <label class="cm-check-l">${JylliControls.sw({ as: 'input', on: remember, disabled: !kind, attrs: { 'data-f': 'remember' } })}<span>${esc(T('planRemember'))}</span></label>` : ''
       const levels = LEVELS.includes(level) || !level ? LEVELS : [...LEVELS, level]
       return `<li class="cm-game" data-exe="${esc(exe)}">
         <div class="cm-game-h"><span class="cm-line-t"><b>${esc(P.progName(exe))}</b><span>${esc(status || T('gmDefault'))}</span></span>${threadStrip(plan)}<button type="button" class="cm-sec sm" data-act="remove" aria-label="${esc(T('gmRemove', { name: P.progName(exe) }))}"${busy ? ' aria-busy="true"' : ''}>${esc(T('forget'))}</button></div>

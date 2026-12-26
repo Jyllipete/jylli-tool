@@ -127,7 +127,8 @@ test('exclusions: chips, coverage and the .exe hint are shown; the list is escap
 test('the Game Shield sliders use the engine limits and the markers follow the values', () => {
   const { x } = ctx('en')
   const html = V.cardGs(base(), x)
-  assert.ok(html.includes('data-slider="tier3"') && /min="50" max="90"/.test(html) && /min="55" max="95"/.test(html))
+  assert.ok(html.includes('data-slider="tier3"') && /data-floor="50" data-ceil="90"/.test(html) && /data-floor="55" data-ceil="95"/.test(html))
+  assert.strictEqual(html.match(/min="50" max="95"/g).length, 2)   // one scale, so the two thresholds can be compared
   assert.ok(html.includes('left:44%') && html.includes('left:67%'))
 })
 

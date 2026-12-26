@@ -34,9 +34,8 @@
   const SEG_ATTR = { applyMode: 'data-applymode', colorScheme: 'data-scheme', 'discordPresence.detail': 'data-dp-detail', 'discordPresence.whenHidden': 'data-dp-hidden' }
 
   V.switchCtl = function (c, e, value, disabled) {
-    const id = SWITCH_IDS[e.key] ? ` id="${SWITCH_IDS[e.key]}"` : ''
     const busy = c.S.save[e.key] && c.S.save[e.key].state === 'saving'
-    return `<button type="button"${id} class="nt-sw${busy ? ' busy' : ''}" role="switch" aria-checked="${!!value}" aria-label="${c.esc(V.title(c, e))}" data-act="toggle" data-key="${e.key}" data-fk="${e.key}"${disabled ? ' disabled' : ''}><span class="nt-knob"></span></button>`
+    return JylliControls.sw({ id: SWITCH_IDS[e.key], on: !!value, busy: !!busy, disabled: !!disabled, label: V.title(c, e), attrs: { 'data-act': 'toggle', 'data-key': e.key, 'data-fk': e.key } })
   }
 
   V.segCtl = function (c, e, value, disabled) {

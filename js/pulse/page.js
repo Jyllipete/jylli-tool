@@ -122,14 +122,21 @@
       views.rules.innerHTML = '<div data-slot="ga"></div><section class="pu-card" id="pu-prefs"></section>'
       ga = root.JylliGameAuto.mount(views.rules.querySelector('[data-slot="ga"]'), { where: 'pulse' })
     }
+    // the HUD follows the handle; a save that fails puts the stored value back
+    const opacity = root.JylliControls.saver({
+      send: v => A().pulse2SetPrefs({ hud: { opacity: v / 100 } }),
+      done: r => { S.prefs = r.prefs },
+      fail: () => paintPrefs(),
+    })
+    const keepOpacity = (input, now) => opacity.push(Number(input.value), now)
     function paintPrefs() {
       const p = S.prefs, host = q('#pu-prefs'); if (!p) return
       const seg = (name, vals, cur) => `<div class="pu-seg" role="group" aria-label="${esc(T('hud' + name[0].toUpperCase() + name.slice(1)))}">${vals.map(v => `<button type="button" data-act="pref" data-name="${name}" data-val="${v}" aria-pressed="${v === cur}">${esc(T(name + '_' + v))}</button>`).join('')}</div>`
       host.innerHTML = `<h3 class="pu-h">${esc(T('hudTitle'))}</h3><p class="pu-muted">${esc(T('hudWhy'))}</p><div class="pu-rules">
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudLayout'))}</h4></div>${seg('layout', ['minimal', 'standard', 'full'], p.hud.layout)}</div>
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudCorner'))}</h4></div>${seg('corner', ['tl', 'tr', 'bl', 'br'], p.hud.corner)}</div>
-        <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudOpacity'))}</h4></div><input type="range" class="gs-slider" min="30" max="100" step="5" value="${Math.round(p.hud.opacity * 100)}" style="--gs-fill-pct:${Math.round((Math.round(p.hud.opacity * 100) - 30) / 70 * 100)}%" data-act="opacity" aria-label="${esc(T('hudOpacity'))}"><span class="pu-mono" id="pu-op-val">${Math.round(p.hud.opacity * 100)}%</span></div>
-        <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('pinCockpit'))}</h4><p class="pu-muted">${esc(T('pinWhy'))}</p></div><label class="pu-check"><input type="checkbox" data-act="pin"${p.pin ? ' checked' : ''}><span>${esc(T('pinOn'))}</span></label></div>
+        <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hudOpacity'))}</h4></div>${root.JylliControls.range({ min: 30, max: 100, step: 5, value: Math.round(p.hud.opacity * 100), def: 90, unit: '%', label: T('hudOpacity'), attrs: { 'data-act': 'opacity' } })}</div>
+        <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('pinCockpit'))}</h4><p class="pu-muted">${esc(T('pinWhy'))}</p></div><label class="pu-check">${root.JylliControls.sw({ as: 'input', on: !!p.pin, attrs: { 'data-act': 'pin' } })}<span>${esc(T('pinOn'))}</span></label></div>
         <div class="pu-rule-row"><div class="pu-rule-main"><h4>${esc(T('hotkeys'))}</h4><p class="pu-muted">${esc(T('hotkeysWhy'))}</p></div><div class="pu-keys">
           <label>${esc(T('keyHud'))}<input class="pu-in" data-act="key" data-name="hud" value="${esc(p.keys.hud)}" spellcheck="false"></label>
           <label>${esc(T('keyMark'))}<input class="pu-in" data-act="key" data-name="mark" value="${esc(p.keys.mark)}" spellcheck="false"></label></div></div></div>`
@@ -183,15 +190,12 @@
     })
     el.addEventListener('change', e => {
       const t = e.target
-      if (t.dataset && t.dataset.act === 'pin') A().pulse2SetPrefs({ pin: t.checked }).then(r => { if (r && r.ok) S.prefs = r.prefs })
+      if (t.dataset && t.dataset.act === 'pin') A().pulse2SetPrefs({ pin: t.checked }).then(r => { if (r && r.ok) S.prefs = r.prefs; else paintPrefs() }, () => paintPrefs())
       else if (t.dataset && t.dataset.act === 'key') A().pulse2SetPrefs({ keys: { [t.dataset.name]: t.value.trim() } }).then(r => { if (r && r.ok) { S.prefs = r.prefs; paintPrefs() } })
-      else if (t.dataset && t.dataset.act === 'opacity') A().pulse2SetPrefs({ hud: { opacity: Number(t.value) / 100 } }).then(r => { if (r && r.ok) S.prefs = r.prefs })
+      else if (t.dataset && t.dataset.act === 'opacity') keepOpacity(t, true)
     })
     el.addEventListener('input', e => {
-      if (e.target.dataset && e.target.dataset.act === 'opacity') {
-        q('#pu-op-val').textContent = e.target.value + '%'
-        e.target.style.setProperty('--gs-fill-pct', Math.round((Number(e.target.value) - 30) / 70 * 100) + '%')   // the track fill follows the thumb (min 30, max 100)
-      }
+      if (e.target.dataset && e.target.dataset.act === 'opacity') keepOpacity(e.target, false)
     })
 
     // ── segments ──

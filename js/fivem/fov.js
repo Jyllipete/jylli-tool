@@ -17,11 +17,21 @@
     const gone = () => S.disposed || host.hidden
 
     const num = v => (v > 0 ? '+' : '') + v
-    const slider = (id, v, d, off) => `<div class="fv-fov-row"><label for="fv-fov-${id}">${esc(T('fov_' + id))}</label><input type="range" id="fv-fov-${id}" data-act="slide" data-id="${id}" min="${d.min}" max="${d.max}" step="1" value="${v}"${off ? ' disabled' : ''}><output class="fv-mono">${esc(num(v))}</output></div>`
+    const slider = (id, v, d, off) => `<div class="fv-fov-row"><label for="fv-fov-${id}">${esc(T('fov_' + id))}</label>${root.JylliControls.range({ id: 'fv-fov-' + id, label: T('fov_' + id), min: d.min, max: d.max, value: v, origin: 0, def: d.preset[id], signed: true, disabled: off, attrs: { 'data-act': 'slide', 'data-id': id } })}</div>`
+    const check = (act, on, label) => `<label class="fv-fov-check">${root.JylliControls.sw({ as: 'input', on, attrs: { 'data-act': act } })}<span>${esc(label)}</span></label>`
+    // Values go to the engine while the handle is still moving, so the game follows; one save at a time, newest wins.
+    const draft = {}
+    const keeper = root.JylliControls.saver({
+      send: values => A().fivem2FovSet({ values }),
+      ok: r => !!(r && r.values),
+      done: r => { for (const k of Object.keys(draft)) delete draft[k]; if (!st.dragging) take(r) },
+      fail: () => { for (const k of Object.keys(draft)) delete draft[k]; st.dragging = false; fail(); load() },
+    })
     const btn = (cls, act, label, off) => `<button type="button" class="${cls}" data-act="${act}"${off || st.busy ? ' disabled' : ''}>${esc(label)}</button>`
 
     function paint() {
       const d = st.data
+      if (st.dragging) return
       body.hidden = third.hidden = true
       if (S.report && !S.report.loc.installed) { setHtml(head, `<div class="fv-empty">${JylliIcons.svg('eye')}<h3>${esc(T('e_notInstalledT'))}</h3><p>${esc(T('e_notInstalledB'))}</p></div>`); setHtml(foot, ''); return }
       if (!d) { setHtml(head, `<p class="fv-muted" role="status">${esc(T('loading'))}</p>`); setHtml(foot, ''); return }
@@ -40,10 +50,10 @@
       body.hidden = third.hidden = false
       const v = d.values
       setHtml(body, `<h3 class="fv-h">${esc(T('fov_views'))}</h3>${['fp', 'zoom', 'aim', 'veh'].map(id => slider(id, v[id], d)).join('')}` +
-        `<label class="fv-fov-check"><input type="checkbox" data-act="bars"${v.bars ? ' checked' : ''}> <span>${esc(T('fov_bars'))}</span></label>` +
+        check('bars', v.bars, T('fov_bars')) +
         `<div class="fv-btns">${btn('fv-sec', 'preset', T('fov_preset'))}${btn('fv-sec', 'zero', T('fov_zero'))}</div>`)
       setHtml(third, `<h3 class="fv-h">${esc(T('fov_tpT'))}</h3><p class="fv-muted">${esc(T('fov_tpB'))}</p>` +
-        `<label class="fv-fov-check"><input type="checkbox" data-act="tpOn"${v.tpOn ? ' checked' : ''}> <span>${esc(T('fov_tpOn'))}</span></label>` + slider('tp', v.tp, d, !v.tpOn))
+        check('tpOn', v.tpOn, T('fov_tpOn')) + slider('tp', v.tp, d, !v.tpOn))
       setHtml(foot, `<p class="fv-muted">${esc(T('fov_credit'))}</p>${btn('fv-sec', 'remove', T('fov_remove'))}`)
     }
 
@@ -59,7 +69,7 @@
       clearTimeout(st.timer)
       st.timer = setTimeout(async () => {
         if (S.disposed) return
-        if (!gone() && !st.busy && st.data && st.data.on) await load()
+        if (!gone() && !st.busy && !st.dragging && !keeper.pending() && st.data && st.data.on) await load()
         schedule()
       }, POLL_MS)
     }
@@ -81,14 +91,20 @@
       if (!r || !r.ok) fail(r)
     }
     const set = async values => take(await A().fivem2FovSet({ values }).catch(() => null))
+    function slide(s, now) {
+      st.dragging = !now
+      draft[s.dataset.id] = Number(s.value)
+      st.data.values = { ...st.data.values, ...draft }
+      keeper.push({ ...draft }, now)
+    }
 
     box.addEventListener('input', e => {
       const s = e.target.closest('[data-act="slide"]')
-      if (s) s.parentNode.querySelector('output').textContent = num(Number(s.value))
+      if (s) slide(s, false)
     })
     box.addEventListener('change', async e => {
       const s = e.target.closest('[data-act]'); if (!s) return
-      if (s.dataset.act === 'slide') await set({ [s.dataset.id]: Number(s.value) })
+      if (s.dataset.act === 'slide') slide(s, true)
       else if (s.dataset.act === 'bars') await set({ bars: s.checked })
       else if (s.dataset.act === 'tpOn') {
         const on = s.checked

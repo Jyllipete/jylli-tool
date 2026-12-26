@@ -68,7 +68,7 @@
           const changed = Object.prototype.hasOwnProperty.call(st.pending, k.key)
           let ctl
           if (!k.editable) ctl = `<span class="fv-mono fv-path">${esc(cur == null ? T('notSet') : cur)}</span>`
-          else if (k.type === 'bool01') ctl = `<label class="fv-sw2"><input type="checkbox" data-key="${esc(k.key)}"${cur === '1' ? ' checked' : ''}${running() ? ' disabled' : ''}><span>${esc(cur === '1' ? T('on') : T('off'))}</span></label>`
+          else if (k.type === 'bool01') ctl = `<label class="fv-sw2">${JylliControls.sw({ as: 'input', on: cur === '1', disabled: running(), attrs: { 'data-key': k.key } })}<span>${esc(cur === '1' ? T('on') : T('off'))}</span></label>`
           else if (k.type === 'enum') ctl = `<select class="fv-in" data-key="${esc(k.key)}"${running() ? ' disabled' : ''}>${cur == null ? `<option value="" selected>${esc(T('notSet'))}</option>` : ''}${k.values.map(v => `<option value="${esc(v)}"${cur === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`
           else ctl = `<input class="fv-in fv-in-s" type="text" inputmode="numeric" data-key="${esc(k.key)}" value="${esc(cur == null ? '' : cur)}" placeholder="${esc(T('notSet'))}"${running() ? ' disabled' : ''}>`
           return `<div class="fv-grow" data-changed="${changed}"><div class="fv-ik"><span class="fv-gl fv-mono">${esc(k.key)}</span><span class="fv-muted">${esc(T('kd_' + k.key))}${k.key === 'EnableFullMemoryDump' ? ' ' + esc(T('kw_EnableFullMemoryDump')) : ''}</span></div>${ctl}</div>`

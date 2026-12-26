@@ -99,12 +99,6 @@
 .db-intent em { width: 6px; height: 6px; border-radius: 50%; background: var(--j-ok); }
 .db-switches { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 4px; border-top: 1px solid var(--j-line); }
 .db-sw { display: inline-flex; align-items: center; gap: 10px; font-size: var(--font-size-sm, 12px); color: var(--j-t2); cursor: pointer; padding-top: 10px; }
-.db-sw input { position: absolute; opacity: 0; width: 0; height: 0; }
-.db-sw-k { position: relative; width: 32px; height: 18px; flex: none; border-radius: 999px; background: var(--j-hover); border: 1px solid var(--j-line-strong); transition: background calc(150ms * var(--motion-scale, 1)); }
-.db-sw-k::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--j-t2); transition: transform calc(150ms * var(--motion-scale, 1)), background calc(150ms * var(--motion-scale, 1)); }
-.db-sw input:checked + .db-sw-k { background: var(--c-accent); border-color: var(--c-accent); }
-.db-sw input:checked + .db-sw-k::after { transform: translateX(14px); background: var(--on-accent); }
-.db-sw input:focus-visible + .db-sw-k { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
 /* tools */
 .db-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
@@ -185,14 +179,7 @@
 .db-clean-n svg.j-ic { width: 1.2em; height: 1.2em; }
 .db-empty { justify-content: center; padding: 28px 12px; font-size: var(--font-size-base, 14px); text-align: center; }
 
-.db-check { position: relative; width: 22px; height: 22px; margin-top: 9px; cursor: pointer; flex: none; }
-.db-check input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.db-check span { position: absolute; inset: 0; border-radius: 7px; border: 1.5px solid var(--j-line-strong); background: var(--j-raised); transition: background calc(150ms * var(--motion-scale, 1)), border-color calc(150ms * var(--motion-scale, 1)); }
-.db-check span::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform calc(150ms * var(--motion-scale, 1)) var(--ease-spring, ease-out); }
-.db-check input:checked + span { background: var(--c-accent); border-color: var(--c-accent); }
-.db-check input:checked + span::after { transform: rotate(45deg) scale(1); }
-.db-check input:disabled + span { opacity: .4; }
-.db-check input:focus-visible + span { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.db-check { display: inline-flex; margin-top: 9px; cursor: pointer; flex: none; }
 
 .db-skel { display: flex; flex-direction: column; gap: 8px; }
 .db-skel i, .db-skel svg.j-ic { display: block; height: 70px; border-radius: var(--r-lg); background: linear-gradient(90deg, var(--j-card), var(--j-raised), var(--j-card)); background-size: 200% 100%; animation: db-shimmer calc(1400ms * var(--motion-scale, 1)) linear infinite; }
@@ -291,11 +278,6 @@
 .db-ads { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
 .db-ad { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--r-md); background: var(--j-raised); border: 1px solid var(--j-line); cursor: pointer; }
 .db-ad.off { opacity: .6; cursor: default; }
-.db-ad input { position: absolute; opacity: 0; width: 0; height: 0; }
-.db-ad-k { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--j-line-strong); background: var(--j-card); position: relative; }
-.db-ad input:checked + .db-ad-k { background: var(--c-accent); border-color: var(--c-accent); }
-.db-ad input:checked + .db-ad-k::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.db-ad input:focus-visible + .db-ad-k { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .db-ad-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .db-ad-t b { font-size: var(--font-size-base, 14px); font-weight: 600; color: var(--j-t1); }
 .db-ad-t em { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--j-t3); }

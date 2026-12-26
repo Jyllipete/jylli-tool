@@ -233,7 +233,7 @@
       return `<div class="su-row" role="option" tabindex="0" aria-selected="${e.id === S.sel}" data-act="select" data-id="${esc(e.id)}" data-lane="${e.lane}">
         ${root.JylliStartupViews.icon(ctx, e)}<span class="su-nm"><b>${esc(name)}</b><i>${esc(P.sub(e) || T('src_' + e.src))}</i></span>
         <span class="su-chips">${stateChips(e)}</span>${impactCell(e)}
-        <button type="button" class="su-sw" role="switch" aria-checked="${on}" data-act="toggle" data-id="${esc(e.id)}" ${e.canToggle ? '' : 'disabled'} title="${esc(e.canToggle ? '' : T(e.kind === 'appx' ? 'dManageWin' : 'dAdminNote'))}" aria-label="${esc(name + ': ' + T(on ? 'swOnLabel' : 'swOffLabel'))}"><i></i></button></div>`
+        ${JylliControls.sw({ on, disabled: !e.canToggle, title: e.canToggle ? null : T(e.kind === 'appx' ? 'dManageWin' : 'dAdminNote'), label: name + ': ' + T(on ? 'swOnLabel' : 'swOffLabel'), key: 'su:' + e.id, attrs: { 'data-act': 'toggle', 'data-id': e.id } })}</div>`
     }
 
     // ── detail ──
@@ -258,7 +258,7 @@
       const delayBtns = e.canDelay ? `<div class="su-lv" role="group" aria-label="${esc(T('dDelayT'))}">${P.DELAYS.map(sec => `<button type="button" data-act="delay" data-id="${esc(e.id)}" data-sec="${sec}">${esc(T('dDelay', { s: sec }))}</button>`).join('')}</div>`
         : e.delayed ? `<div class="su-lv" role="group" aria-label="${esc(T('dDelayT'))}">${P.DELAYS.map(sec => `<button type="button" data-act="delay" data-id="${esc(e.id)}" data-sec="${sec}" aria-pressed="${sec === e.delay.sec}">${esc(T('dDelay', { s: sec }))}</button>`).join('')}<button type="button" data-act="undelay" data-id="${esc(e.id)}">${esc(T('dUndelay'))}</button></div>` : ''
       const keepBlock = e.kind === 'appx' ? '' : `<section><div class="su-sec-h"><b>${esc(T('dKeepT'))}</b></div><p class="su-p">${esc(T('dKeepS'))}</p>
-          <button type="button" class="su-sw" role="switch" aria-checked="${e.pinned}" data-act="keep" data-id="${esc(e.id)}" aria-label="${esc(T('dKeepT'))}" ${e.canToggle ? '' : 'disabled'}><i></i></button>${premium() ? '' : `<span class="su-lock">${JylliIcons.svg('lock')}${esc(T('dKeepLocked'))}</span>`}</section>`
+          ${JylliControls.sw({ on: e.pinned, disabled: !e.canToggle, label: T('dKeepT'), key: 'su-keep:' + e.id, attrs: { 'data-act': 'keep', 'data-id': e.id } })}${premium() ? '' : `<span class="su-lock">${JylliIcons.svg('lock')}${esc(T('dKeepLocked'))}</span>`}</section>`
       const appBtn = e.appId ? `<button type="button" class="nt-sec sm" data-act="goto" data-page="app-optimizer">${JylliIcons.svg('table-cells-large')}${esc(T('dShowApps'))}</button>` : ''
       const fileBtn = e.file || e.exe ? `<button type="button" class="nt-sec sm" data-act="reveal" data-id="${esc(e.id)}">${JylliIcons.svg('folder-open')}${esc(T('dOpenFile'))}</button>` : ''
       const winBtn = e.kind === 'appx' ? `<button type="button" class="nt-sec sm" data-act="winsettings">${JylliIcons.svg('gear')}${esc(T('dManageWin'))}</button>` : ''
@@ -268,7 +268,7 @@
         <div class="su-d-body">
           <section><div class="su-sec-h"><b>${esc(T('dStartsTitle'))}</b></div>
             <div class="su-d-sw"><p class="su-p">${esc(stateLine)}</p>
-            <button type="button" class="su-sw" role="switch" aria-checked="${on}" data-act="toggle" data-id="${esc(e.id)}" ${e.canToggle ? '' : 'disabled'} aria-label="${esc(name + ': ' + T(on ? 'swOnLabel' : 'swOffLabel'))}"><i></i></button></div>
+            ${JylliControls.sw({ on, disabled: !e.canToggle, label: name + ': ' + T(on ? 'swOnLabel' : 'swOffLabel'), key: 'su-d:' + e.id, attrs: { 'data-act': 'toggle', 'data-id': e.id } })}</div>
             ${why ? `<p class="su-why">${esc(why)}</p>` : ''}${e.needsAdmin ? `<p class="su-foot">${esc(T('dAdminNote'))}</p>` : ''}${e.kind === 'appx' ? `<p class="su-foot">${esc(T('dAppxNote'))}</p>` : ''}</section>
           ${delayBtns ? `<section><div class="su-sec-h"><b>${esc(T('dDelayT'))}</b></div><p class="su-p">${esc(T('dDelayS'))}</p>${delayBtns}</section>` : ''}
           <section><div class="su-sec-h"><b>${esc(T('dMeasured'))}</b></div><div class="su-now">${nowHtml(e)}</div></section>

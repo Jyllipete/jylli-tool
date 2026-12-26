@@ -18,6 +18,10 @@ Format: `YYYY-MM-DD: decision. Why.` Link the evidence doc it relates to.
 - 2026-12-23: Home rebuilt around "catch up and play": one headline, a recorded score line, one button that runs only safe steps after showing them, games with launch, a slim live strip. The dial and carousel are gone. Why: the old hero repeated the score three times and most suggestions were links. See [[HOME_EVIDENCE]].
 2026-12-23: The BIOS tab is rebuilt around one "BIOS visit" (list, restart, proof afterwards); Overview and History are free, the rest Premium. Why: custom-built PCs cannot be written from Windows, so the value is knowing what to change and whether it took effect.
 
+## 2026-12-26: One control system
+
+- One switch, one slider and one checkbox everywhere. A switch acts at once and lands on what was read back; a checkbox only picks from a list or confirms. A slider that needs Apply shows the value in use now. Why: twelve switch styles and four sliders had drifted apart, and several showed a state the PC did not have.
+
 ## 2026-12-25: First launch is one unbroken shot
 
 - One 3D object from the installer to Home, on one black stage. The language is chosen on the sign-in screen's first frame; the boot scan's mark unfolds into the instrument that setup is built around.

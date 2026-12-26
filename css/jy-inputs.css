@@ -1,0 +1,134 @@
+/* The one switch, checkbox and slider (markup and behaviour: js/ui/controls.js). Colours only from the --j-* tokens.
+ * html body raises specificity above the old per-page input resets while staying below component states. */
+
+/* ── switch: 44 x 24, off = hollow knob, on = solid knob with a check ── */
+html body .jy-sw {
+  --kx: 4px; --kw: 14px;
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; display: inline-block; vertical-align: middle;
+  width: 44px; min-width: 44px; height: 24px; min-height: 24px; margin: 0; padding: 0; border-radius: 12px;
+  border: 1px solid var(--j-line-strong); background: var(--j-sunken); box-shadow: inset 0 1px 2px rgb(0 0 0 / .28); cursor: pointer;
+  transition: background-color var(--jy-t-med) var(--jy-ease), border-color var(--jy-t-med) var(--jy-ease);
+}
+html body .jy-sw::after {
+  content: ""; position: absolute; top: 4px; left: var(--kx); width: var(--kw); height: 14px; box-sizing: border-box; border-radius: 7px;
+  border: 2px solid var(--j-t2); background: transparent;
+  transition: left var(--jy-t-med) var(--jy-ease), width var(--jy-t-fast) var(--jy-ease), background-color var(--jy-t-med) var(--jy-ease), border-color var(--jy-t-med) var(--jy-ease);
+}
+/* the check on the knob */
+html body .jy-sw::before {
+  content: ""; position: absolute; z-index: 1; top: 8px; left: 28px; width: 7px; height: 3px; box-sizing: content-box;
+  border-left: 2px solid var(--j-accent); border-bottom: 2px solid var(--j-accent); transform: rotate(-45deg); opacity: 0;
+  transition: opacity var(--jy-t-fast) var(--jy-ease);
+}
+html body .jy-sw:hover:not(:disabled) { border-color: var(--j-t2); }
+html body .jy-sw:active:not(:disabled) { --kw: 19px; }
+html body .jy-sw:is([aria-checked="true"], :checked) { --kx: 24px; border-color: var(--j-accent); background: var(--j-accent); box-shadow: none; }
+html body .jy-sw:is([aria-checked="true"], :checked):active:not(:disabled) { --kx: 19px; }
+html body .jy-sw:is([aria-checked="true"], :checked):hover:not(:disabled) { border-color: var(--j-accent-hover); background: var(--j-accent-hover); }
+html body .jy-sw:is([aria-checked="true"], :checked)::after { border-color: var(--j-on-accent); background: var(--j-on-accent); }
+html body .jy-sw:is([aria-checked="true"], :checked)::before { opacity: 1; transition-delay: var(--jy-t-fast); }
+html body .jy-sw:is([aria-checked="mixed"], :indeterminate) { --kx: 13px; --kw: 16px; }
+
+/* where it was before this redraw: held for one frame, so the knob travels */
+html body .jy-sw[data-from="false"] { --kx: 4px; background: var(--j-sunken); border-color: var(--j-line-strong); }
+html body .jy-sw[data-from="false"]::after { border-color: var(--j-t2); background: transparent; }
+html body .jy-sw[data-from="false"]::before { opacity: 0; transition: none; }
+html body .jy-sw[data-from="true"] { --kx: 24px; background: var(--j-accent); border-color: var(--j-accent); }
+html body .jy-sw[data-from="true"]::after { border-color: var(--j-on-accent); background: var(--j-on-accent); }
+html body .jy-sw[data-from="true"]::before { opacity: 1; }
+html body .jy-sw[data-from="busy"] { --kx: 14px; }
+
+/* working: the knob waits in the middle and turns until the result has been read back */
+html body .jy-sw[aria-busy="true"] { --kx: 14px; --kw: 14px; cursor: progress; border-color: var(--j-accent); background: var(--j-sunken); }
+html body .jy-sw[aria-busy="true"]::after { border-color: var(--j-accent); border-right-color: transparent; background: transparent; animation: jy-sw-turn .7s linear infinite; }
+html body .jy-sw[aria-busy="true"]::before { opacity: 0; }
+@keyframes jy-sw-turn { to { transform: rotate(360deg); } }
+
+html body .jy-sw:disabled:not([aria-busy]) { cursor: default; opacity: .5; box-shadow: none; }
+/* locked: a padlock in the knob */
+html body .jy-sw[data-state="locked"]:disabled:not([aria-busy]) { opacity: .8; border-style: dashed; }
+html body .jy-sw[data-state="locked"]::before {
+  opacity: 1; top: 6px; left: calc(var(--kx) + 3px); width: 8px; height: 10px; border: 0; transform: none; background: var(--j-t1);
+  -webkit-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 10"><path d="M2 4V3a2 2 0 0 1 4 0v1h1v6H1V4zm1 0h2V3a1 1 0 0 0-2 0z"/></svg>') center / contain no-repeat;
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 10"><path d="M2 4V3a2 2 0 0 1 4 0v1h1v6H1V4zm1 0h2V3a1 1 0 0 0-2 0z"/></svg>') center / contain no-repeat;
+}
+html body .jy-sw[data-state="locked"]::after { width: 14px; height: 16px; top: 3px; border-color: var(--j-raised); background: var(--j-raised); }
+html body .jy-sw[data-state="locked"]:is([aria-checked="true"], :checked)::before { background: var(--j-accent); }
+html body .jy-sw[data-state="locked"]:is([aria-checked="true"], :checked)::after { border-color: var(--j-on-accent); background: var(--j-on-accent); }
+
+html body .jy-sw[data-state="drifted"] { border-color: var(--j-warn); }
+html body .jy-sw.is-hover { border-color: var(--j-t2); }
+html body .jy-sw.is-focus { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+
+/* ── checkbox: 20 px ── */
+html body .jy-check {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; display: inline-grid; place-content: center; vertical-align: middle;
+  width: 20px; min-width: 20px; height: 20px; min-height: 20px; margin: 0; padding: 0; border-radius: var(--jy-r1);
+  border: 1.5px solid var(--j-line-strong); background: var(--j-sunken); box-shadow: inset 0 1px 2px rgb(0 0 0 / .2); cursor: pointer;
+  transition: background-color var(--jy-t-fast) var(--jy-ease), border-color var(--jy-t-fast) var(--jy-ease);
+}
+html body .jy-check::after {
+  content: ""; width: 10px; height: 5px; border-left: 2px solid var(--j-on-accent); border-bottom: 2px solid var(--j-on-accent);
+  transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform var(--jy-t-fast) var(--jy-ease);
+}
+html body .jy-check:hover:not(:disabled) { border-color: var(--j-t2); }
+html body .jy-check:active:not(:disabled) { transform: scale(.92); }
+html body .jy-check:is(:checked, :indeterminate) { border-color: var(--j-accent); background: var(--j-accent); box-shadow: none; }
+html body .jy-check:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+html body .jy-check:indeterminate::after { height: 0; border-left: 0; transform: none; }
+html body .jy-check:disabled { cursor: default; opacity: .45; }
+
+/* ── slider ── */
+jy-range.jy-range { --thumb: 12px; display: flex; align-items: center; gap: var(--jy-s3); min-width: 0; width: 100%; }
+.jy-track { position: relative; flex: 1 1 auto; min-width: 80px; height: 28px; }
+.jy-rail { position: absolute; left: 0; right: 0; top: 11px; height: 6px; border-radius: 3px; background: var(--j-sunken); box-shadow: inset 0 0 0 1px var(--j-line), inset 0 1px 2px rgb(0 0 0 / .3); pointer-events: none; }
+.jy-rail i { position: absolute; top: 0; bottom: 0; }
+.jy-fill { left: calc(var(--a, 0) * (100% - var(--thumb)) + var(--thumb) / 2); width: calc((var(--b, 0) - var(--a, 0)) * (100% - var(--thumb))); background: var(--j-accent); border-radius: 3px; }
+html body .jy-rail i.jy-live { top: 2px; bottom: 2px; left: 0; width: calc(var(--live, 0) * 100%); background: var(--j-t1); opacity: .65; border-radius: 1px; transition: width var(--jy-t-med) var(--jy-ease); }
+.jy-mark { width: 2px; margin-left: -1px; border-radius: 1px; pointer-events: auto; }
+html body .jy-rail i.jy-mark { top: -4px; bottom: -4px; }
+.jy-mark.is-def { left: calc(var(--def, 0) * (100% - var(--thumb)) + var(--thumb) / 2); background: var(--j-t3); }
+.jy-mark.is-cur { left: calc(var(--cur, 0) * (100% - var(--thumb)) + var(--thumb) / 2); background: var(--j-ok); }
+html body input.jy-range-in { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 100%; height: 28px; min-height: 28px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+html body input.jy-range-in::-webkit-slider-runnable-track { height: 28px; background: transparent; }
+html body input.jy-range-in::-webkit-slider-thumb {
+  -webkit-appearance: none; width: var(--thumb); height: 22px; margin-top: 3px; box-sizing: border-box; border-radius: 4px;
+  border: 1px solid var(--j-line-strong); background: linear-gradient(90deg, transparent 4px, var(--j-accent) 4px 6px, transparent 6px) center / 100% 10px no-repeat var(--j-t1);
+  box-shadow: 0 1px 4px rgb(0 0 0 / .45); transition: transform var(--jy-t-fast) var(--jy-ease);
+}
+html body input.jy-range-in:hover::-webkit-slider-thumb { transform: scaleY(1.1); }
+html body input.jy-range-in:active::-webkit-slider-thumb { transform: scale(.82, 1.14); cursor: grabbing; }
+html body input.jy-range-in:focus-visible { outline: 0; }
+html body input.jy-range-in:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+html body input.jy-range-in:disabled { cursor: default; }
+.jy-range:has(input:disabled) .jy-track { opacity: .45; }
+
+.jy-num { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 8px 0 4px; border-radius: var(--jy-r1); border: 1px solid var(--j-line); background: var(--j-sunken); color: var(--j-t1); }
+.jy-num:hover { border-color: var(--j-line-strong); }
+.jy-num:focus-within { border-color: var(--j-focus); box-shadow: 0 0 0 1px var(--j-focus); }
+html body .jy-num input.jy-val { width: 4ch; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none !important; outline: 0; color: inherit; text-align: right; font: 600 var(--jy-fs-2) var(--jy-font-mono); font-variant-numeric: tabular-nums; }
+.jy-unit { color: var(--j-t3); font-size: var(--jy-fs-1); white-space: nowrap; }
+.jy-num:has(input:disabled) { opacity: .45; }
+
+/* one focus ring */
+html body :is(.jy-sw, .jy-check):focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+
+/* no motion when the user asked for none, or a game is running */
+html.motion-reduced :is(.jy-sw, .jy-check, .jy-range) *, html.motion-reduced :is(.jy-sw, .jy-check), html.motion-reduced .jy-sw::after, html.motion-reduced .jy-sw::before,
+body.motion-reduced :is(.jy-sw, .jy-check, .jy-range) *, body.motion-reduced :is(.jy-sw, .jy-check), body.motion-reduced .jy-sw::after, body.motion-reduced .jy-sw::before,
+body.game-live :is(.jy-sw, .jy-check, .jy-range) *, body.game-live :is(.jy-sw, .jy-check), body.game-live .jy-sw::after, body.game-live .jy-sw::before { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html body .jy-sw::after, html body .jy-sw[aria-busy="true"]::after { transition: none; animation: none; } }
+
+/* Windows high contrast: system colours, state still readable by shape */
+@media (forced-colors: active) {
+  html body .jy-sw, html body .jy-check { border-color: CanvasText; background: Canvas; forced-color-adjust: none; }
+  html body .jy-sw::after { border-color: CanvasText; }
+  html body .jy-sw:is([aria-checked="true"], :checked), html body .jy-check:is(:checked, :indeterminate) { border-color: Highlight; background: Highlight; }
+  html body .jy-sw:is([aria-checked="true"], :checked)::after { border-color: HighlightText; background: HighlightText; }
+  html body .jy-sw::before { border-color: Highlight; }
+  html body .jy-check::after { border-color: HighlightText; }
+  .jy-rail { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
+  .jy-fill { background: Highlight; }
+  .jy-mark.is-def, .jy-mark.is-cur { background: CanvasText; }
+  html body input.jy-range-in::-webkit-slider-thumb { forced-color-adjust: none; background: CanvasText; border-color: Canvas; }
+}

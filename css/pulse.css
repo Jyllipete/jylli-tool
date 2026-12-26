@@ -174,8 +174,6 @@
 .pu-seg button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 
 .pu-check { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: var(--font-size-base, 13px); color: var(--j-t2); cursor: pointer; }
-.pu-check input { width: 16px; height: 16px; accent-color: var(--c-accent); cursor: pointer; }
-.pu-check input:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .pu-flash { animation: pu-flash calc(1200ms * var(--motion-scale, 1)) ease-out; }
 @keyframes pu-flash { from { border-color: var(--c-accent); background: var(--j-accent-soft); } to { border-color: var(--j-line-strong); } }
 body.game-live .pu-flash { animation: none; }
@@ -231,7 +229,7 @@ body.game-live .pu-flash { animation: none; }
 
 /* the shared launch-rule builders (js/pages/gaming-pulse.js) keep their old classes; bring them to this tab's rules */
 
-.pu input.gs-slider { height: 24px; min-height: 24px; background: transparent; border: 0; }
+.pu-rule-row jy-range.jy-range { flex: 1 1 220px; max-width: 320px; }
 
 .pu-steps + .pu-h { margin-top: 14px; }
 #ck-audit-bar { --w: 0%; }

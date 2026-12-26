@@ -68,7 +68,7 @@
     const names = s.names && s.names.length ? `<details class="hm-names"><summary>${esc(T('cuShowNames'))}</summary><ul>${s.names.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''
     const block = s.block === 'admin' ? `<span class="hm-row-block">${ic('lock')} ${esc(T('cuNeedsAdmin'))}</span>` : ''
     return `<li class="hm-row" data-step="${s.id}" data-off="${s.block || !s.checked ? 1 : 0}">
-      <label class="hm-hit"><input type="checkbox" id="${id}" class="hm-check" data-act="tick" data-step="${s.id}" data-key="${id}"${s.checked && !s.block ? ' checked' : ''}${s.block ? ' disabled' : ''}></label>
+      <label class="hm-hit"><input type="checkbox" id="${id}" class="jy-check hm-check" data-act="tick" data-step="${s.id}" data-key="${id}"${s.checked && !s.block ? ' checked' : ''}${s.block ? ' disabled' : ''}></label>
       <span class="hm-row-i">${ic(STEP_ICON[s.id])}</span>
       <div class="hm-row-t"><label for="${id}">${esc(s.title)}</label><span>${esc(s.why)}</span>${block}${names}</div>
       <span class="hm-tag" data-effect="${s.effect}">${esc(T('fx_' + s.effect))}</span></li>`

@@ -68,7 +68,7 @@
       const set = x.state === 'set'
       return `<div class="su-rw" data-tone="${set ? 'ok' : x.state === 'drifted' ? 'warn' : ''}"><span class="su-rw-i">${JylliIcons.svg(esc(x.icon))}</span>
         <div class="su-rw-t"><b>${esc(T('sw_' + x.id))}</b><span>${esc(T('swS_' + x.id))}</span><span class="su-why">${esc(T('swState_' + x.state))}</span></div>
-        <button type="button" class="su-sw" role="switch" aria-checked="${set}" data-act="switch" data-sw="${esc(x.id)}" ${x.state === 'unknown' ? 'disabled' : ''} aria-label="${esc(T('sw_' + x.id))}"><i></i></button></div>`
+        ${JylliControls.sw({ on: set, disabled: x.state === 'unknown', label: T('sw_' + x.id), attrs: { 'data-act': 'switch', 'data-sw': x.id } })}</div>`
     }).join('')
     const rel = [['explorer', 'windows-opti', 'windows', 'bolt'], ['fast', 'hardware', 'power', 'power-off'], ['edge', 'app-optimizer', '', 'globe']]
     cards.push(`<section class="su-card"><div class="su-card-h"><b>${esc(T('behaveT'))}</b><span>${esc(T('behaveS'))}</span></div><div class="su-rws">${sw}</div>

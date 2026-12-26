@@ -77,7 +77,7 @@
     const g = P.previewGroups(m, ids)
     const rows = g.groups.map(gr => `<div class="nt-pv-lane"><div class="nt-pv-lane-t">${JylliIcons.svg(P.LANE_ICON[gr.lane] || 'circle')}${esc(T('lane_' + gr.lane))}</div>${gr.ids.map(id => {
       const it = m.items.find(i => i.id === id)
-      return `<label class="nt-pv-row"><input type="checkbox" data-pv="${esc(id)}" checked><span class="nt-pv-name">${esc(nameOf(id))}</span>${it.reboot ? `<span class="nt-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>` : ''}</label>`
+      return `<label class="nt-pv-row"><input type="checkbox" class="jy-check" data-pv="${esc(id)}" checked><span class="nt-pv-name">${esc(nameOf(id))}</span>${it.reboot ? `<span class="nt-chip-s">${JylliIcons.svg('rotate-right')}${esc(T('tagRestart'))}</span>` : ''}</label>`
     }).join('')}</div>`).join('')
     const notes = []
     if (g.restorePoint) notes.push(['shield-halved', T('pvRp')])

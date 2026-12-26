@@ -53,7 +53,7 @@
       else if (it.retired) ctl = it.remembered === 'applied' ? flip(T('restore')) : ''
       else if (it.lane === 'repair' && it.status === 'native') ctl = ''                  // nothing was limited, so there is nothing to flip
       else if (it.status === 'drifted') ctl = flip(T('putBack'), ' warn')
-      else ctl = `<button type="button" role="switch" class="cm-sw${busy ? ' busy' : ''}" aria-checked="${on}" aria-label="${esc(nameOf(id))}" data-act="flip" data-id="${esc(id)}"${busy || P.isLocked(it) ? ' disabled' : ''}${P.isLocked(it) ? ` title="${esc(T('lockedWhy'))}"` : ''}><span class="cm-knob"></span></button>`
+      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id } })
       return `<article class="cm-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-row"' : ''}${open ? ' data-open="1"' : ''}>
         <div class="cm-main"><button type="button" class="cm-row-h" data-act="open" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="cmd-${esc(id)}"><span class="cm-glyph" data-tone="${look.tone}">${JylliIcons.svg(look.glyph)}</span><span class="cm-txt"><span class="cm-name">${esc(nameOf(id))}<span class="cm-tags">${chipsOf(it)}</span></span><span class="cm-desc">${esc(descOf(id))}</span>${notesOf(it)}</span></button><span class="cm-state" data-tone="${look.tone}">${esc(statusText(it))}</span><div class="cm-ctl">${ctl}</div></div>
         <div class="cm-details" id="cmd-${esc(id)}"${open ? '' : ' hidden'}></div></article>`

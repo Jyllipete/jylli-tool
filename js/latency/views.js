@@ -148,7 +148,7 @@
     return `<div class="nt-chips-bar" role="group" aria-label="${x.esc(x.T('durLabel'))}">${x.P.DURATIONS.map(m => `<button type="button" class="nt-chip" data-act="duration" data-min="${m == null ? '' : m}" aria-pressed="${m === picked}">${x.esc(m == null ? x.T('durOpen') : x.T('durMin', { n: m }))}</button>`).join('')}</div>`
   }
   function autoRow(x, on) {
-    return `<div class="lt-auto"><span><b>${x.esc(x.T('autoT'))}</b><span>${x.esc(x.T('autoS'))}</span></span><label class="j-switch"><input type="checkbox" data-act="auto"${on ? ' checked' : ''} aria-label="${x.esc(x.T('autoT'))}"><span class="j-switch-track"></span></label></div>`
+    return `<div class="lt-auto"><span><b>${x.esc(x.T('autoT'))}</b><span>${x.esc(x.T('autoS'))}</span></span>${JylliControls.sw({ as: 'input', on, label: x.T('autoT'), attrs: { 'data-act': 'auto' } })}</div>`
   }
   function recorder(x, s) {
     return `<div class="nt-card-h"><div><b>${x.esc(x.T('recT'))}</b><span>${x.esc(x.T('recS'))}</span></div></div>

@@ -6,7 +6,7 @@
 .j-root { font-family: var(--font); font-size: var(--fs-3); color: var(--j-t1); }
 .j-num, .j-stat-value, .j-ring-label, .j-table td.j-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-:where(.j-btn, .j-tab, .j-seg-item, .j-row-click, .j-switch input, .j-nav-item, .j-input, .j-select):focus-visible {
+:where(.j-btn, .j-tab, .j-seg-item, .j-row-click, .j-nav-item, .j-input, .j-select):focus-visible {
   outline: 2px solid var(--c-accent); outline-offset: 2px;
 }
 
@@ -50,16 +50,6 @@
   font: 500 var(--fs-1)/1 var(--font-mono); color: var(--j-t3); background: var(--j-raised); border: 1px solid var(--j-line-strong);
 }
 
-/* ── Switch ── */
-.j-switch { position: relative; display: inline-block; width: 32px; height: 18px; flex: none; cursor: pointer; }
-.j-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.j-switch-track { position: absolute; inset: 0; border-radius: 9px; background: var(--j-hover); border: 1px solid var(--j-line-strong); transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast); pointer-events: none; }
-.j-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--j-t2); transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast); }
-.j-switch input:checked + .j-switch-track { background: var(--c-accent); border-color: transparent; }
-.j-switch input:checked + .j-switch-track::after { transform: translateX(14px); background: var(--on-accent); }
-.j-switch input:disabled + .j-switch-track { opacity: .45; }
-.j-switch input:disabled { cursor: not-allowed; }
-
 /* ── Card ── */
 .j-card { background: var(--j-card); border: 1px solid var(--j-line); border-radius: var(--r-md); box-shadow: var(--hairline-top); }
 .j-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 0; }
@@ -97,7 +87,6 @@
 .j-search { position: relative; display: inline-flex; align-items: center; }
 .j-search i { position: absolute; left: 10px; font-size: var(--fs-2); color: var(--j-t3); pointer-events: none; }
 .j-search .j-input { padding-left: 30px; width: 100%; }
-.j-check { width: 16px; height: 16px; accent-color: var(--c-accent); cursor: pointer; }
 
 /* ── Meter, ring, spark, stat ── */
 .j-meter { height: 4px; border-radius: 2px; background: var(--j-hover); overflow: hidden; }
@@ -376,8 +365,6 @@
 #confirm-modal-title { font-size: var(--fs-4) !important; font-weight: 600 !important; }
 #confirm-modal-body { font-size: var(--fs-3) !important; color: var(--j-t2) !important; }
 
-
-
 /* ── Foundation additions (button sizes and states, tooltip, error state, hover tips) ── */
 .j-btn-lg { height: 36px; padding: 0 16px; }
 .j-btn-primary { box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
@@ -424,9 +411,6 @@
 #page-content :where(*):not(.j-badge-pro, .jk, .jk *) { text-transform: none; }
 #page-content :where([class*="label"], [class*="badge"], [class*="title"], th, [class*="stat"], [class*="pill"]):not(.jk, .jk *) { letter-spacing: 0; }
 
-  
-
-#page-content input[type="range"] { min-height: 20px; }
 
 /* Spec chips moved to Home (This PC) and the status bar; the element stays only because init code fills it */
 
@@ -441,9 +425,7 @@
 .fix-cat-section[hidden], .fix-card[hidden] { display: none; }
 .fix-card { gap: 14px; }
 
-
 #page-content #pulse-hero { border-radius: var(--r-lg); background: var(--j-card); }
-#page-content input[type="range"].gs-slider { accent-color: var(--c-accent); }
 
 /* Pulse: choose a game and activate first, rules and history after */
 
@@ -469,7 +451,6 @@
 #page-content .u-row7 { display: flex; align-items: center; gap: 7px; }
 #page-content .u-cap { font-size: 11px; color: var(--j-t3); }
 #page-content .u-ellip { font-size: 11px; color: var(--j-t3); white-space: normal; overflow-wrap: break-word; }
-
 
 .j-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 12px; font-size: var(--fs-2); color: var(--j-t3); }
 
@@ -501,7 +482,6 @@
 /* ═══ Network hero (js/pages/network-hero.js) ═══ */
 
 /* ═══ Game carousel + replay ═══ */
-.j-replay-scrub { width: 100%; accent-color: var(--c-accent); }
 
 .j-region-focus { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 ::view-transition-group(part-gpu) { animation-duration: calc(240ms * var(--motion-scale)); animation-timing-function: var(--ease-out); }

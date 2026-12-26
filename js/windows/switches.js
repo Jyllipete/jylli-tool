@@ -78,7 +78,7 @@
       else if (it.retired) ctl = it.remembered === 'applied' ? `<button type="button" class="wn-sec sm" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('restore'))}</button>` : ''
       else if (it.status === 'drifted') ctl = `<button type="button" class="wn-sec sm warn" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('putBack'))}</button>`
       else if (it.tier >= 3 && !on) ctl = `<button type="button" class="wn-sec sm" data-act="flip" data-id="${esc(id)}"${busy ? ' disabled' : ''}>${esc(T('review'))}</button>`
-      else ctl = `<button type="button" role="switch" class="wn-sw${busy ? ' busy' : ''}" aria-checked="${on}" aria-label="${esc(nameOf(id))}" data-act="flip" data-id="${esc(id)}"${busy || P.isLocked(it) ? ' disabled' : ''}${P.isLocked(it) ? ` title="${esc(T('lockedWhy'))}"` : ''}><span class="wn-knob"></span></button>`
+      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id } })
       return `<article class="wn-row" id="tcw-${esc(id)}" data-tweak-id="${esc(id)}" data-members="${esc(id)}" data-status="${it.status}" data-tier="${it.tier}" data-applied="${on ? '1' : '0'}"${S.flash[id] ? ` data-flash="${S.flash[id]}"` : ''}${isFirst ? ' data-tour="tweak-row"' : ''}${open ? ' data-open="1"' : ''}>
         <div class="wn-main">${headHtml(id, open, it, nameOf(id), descOf(id), notesOf(it), chipsOf(it))}<span class="wn-state" data-tone="${look.tone}">${esc(ctx.statusText(it))}</span><div class="wn-ctl">${ctl}</div></div>
         <div class="wn-details" id="wnd-${esc(id)}"${open ? '' : ' hidden'}></div></article>`

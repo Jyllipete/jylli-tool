@@ -352,7 +352,7 @@
       ${t.choice === 'on' && !t.framesAvailable ? `<p class="ao-item-s">${esc(g('tuNoFrames'))}</p>` : ''}
       ${blocker}${doing ? `<p class="ao-item-s" role="status">${esc(doing)}</p>` : ''}
       ${games.map(x => `<div class="ao-diff"><div class="ao-diff-g">${JylliArt.mini({ id: x.id, name: x.name })}${esc(x.name)} <button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="forget" data-id="${esc(x.id)}">${esc(g('tuForget'))}</button></div>${x.levers.map(row).join('')}</div>`).join('') || (t.choice === 'on' ? `<p class="ao-item-s">${esc(g('tuWaiting'))}</p>` : '')}
-      ${t.choice === 'on' ? `<label class="ao-tuner-opt"><input type="checkbox" data-tuner="power"${t.power ? ' checked' : ''}> <span>${esc(g('tuPower'))}</span></label>` : ''}
+      ${t.choice === 'on' ? `<label class="ao-tuner-opt">${JylliControls.sw({ as: 'input', on: !!t.power, attrs: { 'data-tuner': 'power' } })} <span>${esc(g('tuPower'))}</span></label>` : ''}
       <div class="ao-tuner-a"><button type="button" class="j-btn j-btn-ghost j-btn-sm" data-tuner="${t.choice === 'on' ? 'off' : 'on'}">${esc(g(t.choice === 'on' ? 'tuTurnOff' : 'tuOn'))}</button></div></aside>`
   }
   function wireTuner(r, offer) {
@@ -423,7 +423,7 @@
       ${shieldHtml(A.profile)}
       <div class="ao-note">${JylliIcons.svg('life-ring')}<span>${esc(g('safetyNote'))}</span></div>
       <div class="ao-actions"><button class="j-btn j-btn-ghost" id="ao-rescan">${esc(g('rescan'))}</button><span class="ao-spacer"></span>
-        <label class="ao-prove"><input type="checkbox" id="ao-prove" ${A.prove ? 'checked' : ''}> ${esc(g('prove'))}</label>
+        <label class="ao-prove"><input type="checkbox" class="jy-check" id="ao-prove" ${A.prove ? 'checked' : ''}> ${esc(g('prove'))}</label>
         ${p && p.rebootRequired ? `<span class="ao-prove">${esc(g('vdReboot'))}</span>` : ''}
         <button class="j-btn j-btn-primary ao-boost" id="ao-go" ${p && p.steps.length ? '' : 'disabled'}>${JylliIcons.svg('bolt')} ${esc(g('boost'))}</button></div></div>`)
     counts()
@@ -494,7 +494,7 @@
     if (A.intensity !== 'max') return ''
     const ex = expertViews(A.findings); if (!ex.length) return ''
     return `<div class="ao-expert"><h2 class="ao-h2">${esc(g('expertTitle'))} <b>${ex.length}</b></h2><p class="ao-item-s">${esc(g('expertLead'))}</p>
-      ${ex.map(f => `<div class="ao-item"><input type="checkbox" id="ao-x-${f.id}" data-expert="${f.id}" ${A.expertOk.has(f.id) ? 'checked' : ''}>
+      ${ex.map(f => `<div class="ao-item"><input type="checkbox" class="jy-check" id="ao-x-${f.id}" data-expert="${f.id}" ${A.expertOk.has(f.id) ? 'checked' : ''}>
         <div><label for="ao-x-${f.id}" class="ao-item-t">${esc(g(f.titleKey, f.vars || {}))}</label><div class="ao-item-s">${esc(g(f.whyKey, f.vars || {}))}</div>${riskBlock(f)}</div>${riskLabel(f)}</div>`).join('')}</div>`
   }
   function maxHintHtml() {
@@ -524,7 +524,7 @@
     if (f.id === 'startup-apps') {
       const items = (f.detail && f.detail.items) || []
       if (!A.startupOn) A.startupOn = new Set(items.filter(i => i.defaultOn).map(i => i.name))
-      return `<div class="ao-sub-list">${items.map(i => `<label><input type="checkbox" data-startup="${esc(i.name)}" ${A.startupOn.has(i.name) ? 'checked' : ''}> ${esc(i.name)} <span class="ao-count">${esc(g('cat_' + i.category))}</span></label>`).join('')}</div>`
+      return `<div class="ao-sub-list">${items.map(i => `<label><input type="checkbox" class="jy-check" data-startup="${esc(i.name)}" ${A.startupOn.has(i.name) ? 'checked' : ''}> ${esc(i.name)} <span class="ao-count">${esc(g('cat_' + i.category))}</span></label>`).join('')}</div>`
     }
     return ''
   }
@@ -533,9 +533,9 @@
     return `${modeSwitchHtml()}${maxHintHtml()}
       <div class="ao-tiles" role="radiogroup" aria-label="${esc(g('goalLabel'))}">${USE.map(([id, k]) => `<button type="button" class="ao-tile" role="radio" aria-checked="${A.useCase === id}" data-use="${id}"><b>${esc(g(k))}</b><span>${esc(g(k + 'S'))}</span></button>`).join('')}</div>
       <div class="ao-mods">${moduleViews(A.findings, A.on).map(m => `<div class="ao-mod" data-mod="${m.id}" data-on="${m.on}" data-open="${A.expanded.has(m.id)}">
-        <div class="ao-mod-h"><label class="j-switch"><input type="checkbox" data-mod-on="${m.id}" ${m.on ? 'checked' : ''} aria-label="${esc(g('mod_' + m.id))}"><span class="j-switch-track"></span></label>
+        <div class="ao-mod-h">${JylliControls.sw({ as: 'input', on: m.on, label: g('mod_' + m.id), attrs: { 'data-mod-on': m.id } })}
           <button type="button" class="ao-mod-open" data-toggle-open="${m.id}" aria-expanded="${A.expanded.has(m.id)}"><b>${esc(g('mod_' + m.id))}</b><span class="ao-count">${m.onCount}/${m.total}</span>${JylliIcons.svg('chevron-right', { cls: 'ao-chev' })}</button></div>
-        ${A.expanded.has(m.id) ? `<div class="ao-mod-items">${m.items.map(f => `<div class="ao-item"><input type="checkbox" id="ao-i-${f.id}" data-find="${f.id}" ${f.on ? 'checked' : ''}>
+        ${A.expanded.has(m.id) ? `<div class="ao-mod-items">${m.items.map(f => `<div class="ao-item"><input type="checkbox" class="jy-check" id="ao-i-${f.id}" data-find="${f.id}" ${f.on ? 'checked' : ''}>
           <div><label for="ao-i-${f.id}" class="ao-item-t">${esc(g(f.titleKey, f.vars || {}))}</label><div class="ao-item-s">${esc(g(f.whyKey, f.vars || {}))}</div>${f.intensity === 'max' ? riskBlock(f) : ''}${f.on ? itemSub(f) : ''}
             ${f.undoable === false ? `<div class="ao-item-s">${esc(g('notUndoable'))}</div>` : ''}</div><span class="ao-win-b">${badges(f)}</span></div>`).join('')}</div>` : ''}</div>`).join('')}
       ${expertHtml()}</div>`

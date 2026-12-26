@@ -133,7 +133,6 @@ article.fv-twk:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .fv-cmd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
 .fv-cmd code { padding: 2px 8px; border-radius: 6px; background: var(--j-sunken); }
 .fv-sw2 { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 12px); color: var(--j-t2); cursor: pointer; }
-.fv-sw2 input { width: 16px; height: 16px; accent-color: var(--c-accent); }
 
 /* charts */
 .fv-chartbox { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--r-lg); background: var(--j-card); border: 1px solid var(--j-line-strong); }
@@ -257,10 +256,8 @@ html.motion-reduced .fv *, html.motion-reduced .fv, body.game-live .fv * , body.
 /* FOV view */
 .fv-fov { display: grid; gap: 14px; max-width: 720px; }
 .fv-fov .fv-block[hidden] { display: none; }
-.fv-fov-row { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr) 3.5em; gap: 12px; align-items: center; padding: 4px 0; }
-.fv-fov-row input[type="range"] { width: 100%; accent-color: var(--c-accent); }
-.fv-fov-row input[type="range"]:disabled { opacity: .45; }
-.fv-fov-row output { text-align: right; }
+.fv-fov-row { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr); gap: 12px; align-items: center; padding: 4px 0; }
+
 .fv-fov-check { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
 .fv-fov-foot { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-@media (max-width: 640px) { .fv-fov-row { grid-template-columns: 1fr 3.5em; } .fv-fov-row label { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .fv-fov-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }

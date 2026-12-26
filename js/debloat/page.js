@@ -208,8 +208,8 @@
       if (!S.model) { intents.innerHTML = ''; return }
       const chips = CL().INTENTS.map(k => `<button type="button" class="db-intent${S.intents[k] ? ' on' : ''}" data-intent="${k}" aria-pressed="${!!S.intents[k]}">${JylliIcons.svg(esc(({ gaming: 'gamepad', xbox: 'trophy', stream: 'video', work: 'briefcase', dev: 'code', laptop: 'laptop', print: 'print' })[k]))}<span>${esc(T('int_' + k))}</span>${S.auto[k] ? `<em title="${esc(T('detected'))}"></em>` : ''}</button>`).join('')
       intents.innerHTML = `<header><div><h3>${esc(T('forTitle'))}</h3><p>${esc(T('forSub'))}</p></div></header><div class="db-intent-row">${chips}</div>
-        <div class="db-switches"><label class="db-sw"><input type="checkbox" id="db-protect" ${S.shield ? 'checked' : ''}><span class="db-sw-k"></span><span>${esc(T('shield'))}</span></label>
-        <label class="db-sw"><input type="checkbox" id="db-deprov" ${S.deprovision ? 'checked' : ''}><span class="db-sw-k"></span><span>${esc(T('deprov'))}</span></label></div>`
+        <div class="db-switches"><label class="db-sw">${JylliControls.sw({ as: 'input', id: 'db-protect', on: S.shield })}<span>${esc(T('shield'))}</span></label>
+        <label class="db-sw">${JylliControls.sw({ as: 'input', id: 'db-deprov', on: S.deprovision })}<span>${esc(T('deprov'))}</span></label></div>`
     }
     intents.addEventListener('click', e => {
       const b = e.target.closest('[data-intent]'); if (!b || S.phase === 'running') return
@@ -280,7 +280,7 @@
       const icon = GROUP_ICON[it.group] || LAYER_ICON[it.layer]
       const ctrl = kept
         ? `<span class="db-lock" title="${esc(reasonText(v.reason))}">${JylliIcons.svg('lock')}</span>`
-        : `<label class="db-check"><input type="checkbox" data-sel="${esc(it.id)}"${on ? ' checked' : ''} aria-label="${esc(nameOf(it.id))}"><span></span></label>`
+        : `<label class="db-check"><input type="checkbox" class="jy-check" data-sel="${esc(it.id)}"${on ? ' checked' : ''} aria-label="${esc(nameOf(it.id))}"></label>`
       return `<article class="db-card db-l-${it.layer}${on ? ' on' : ''}${open ? ' open' : ''}${kept ? ' kept' : ''}" data-id="${esc(it.id)}" data-l="${esc(it.layer)}" data-lane="${esc(v.lane)}">
         ${ctrl}
         <div class="db-ico db-l-${it.layer}">${JylliIcons.svg(esc(icon))}</div>

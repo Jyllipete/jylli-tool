@@ -155,10 +155,7 @@
       const t3 = el.querySelector('[data-slider="tier3"]'), mid = el.querySelector('[data-slider="mid"]')
       const p = M.clampPair(t3.value, mid.value, r.dataset.slider)
       t3.value = p.tier3; mid.value = p.mid
-      for (const [k, v] of [['tier3', p.tier3], ['mid', p.mid]]) {
-        const n = el.querySelector('[data-slider="' + k + '"]'); n.style.setProperty('--p', Math.round((v - 50) / 45 * 100) + '%')
-        const o = el.querySelector('[data-out="' + k + '"]'); if (o) o.textContent = v + '%'
-      }
+      root.JylliControls.sync(t3); root.JylliControls.sync(mid)
     })
     el.addEventListener('change', async e => {
       const r = e.target.closest('[data-slider]'); if (!r || !cur()) return

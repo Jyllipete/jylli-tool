@@ -146,7 +146,7 @@
     const note = s.policy && s.policy.blocked ? T('protPolicy') : s.vss && s.vss.disabled ? T('protVss') : ''
     return `<section class="rs-card" aria-label="${esc(T('protT'))}"><header><b>${esc(T('protT'))}</b><span class="rs-pill" data-on="${on ? 1 : 0}">${esc(T(on ? 'protOn' : s.protection === 'off' ? 'protOff' : 'protUnknown'))}</span></header>
       <div class="rs-sw-row"><p>${esc(T('protS', { drive: s.drive || 'C:' }))}</p>
-        <button type="button" class="rs-sw" role="switch" aria-checked="${on}" data-act="protect-toggle" aria-label="${esc(T('protT'))}"><i></i></button></div>
+        ${JylliControls.sw({ on: !!on, label: T('protT'), attrs: { 'data-act': 'protect-toggle' } })}</div>
       ${note ? `<p class="rs-note" data-tone="warn">${esc(note)}</p>` : ''}
       <div class="rs-cap"><div class="rs-cap-h"><span>${esc(T('capT'))}</span><b>${esc(st && st.has ? (st.unbounded ? T('capNone') : P.fmtBytes(st.max) + (cap != null ? ` (${Math.round(cap)}%)` : '')) : '–')}</b></div>
         ${share != null ? `<i class="rs-bar" role="img" aria-label="${esc(T('fUsedAria', { pct: Math.round(share * 100) }))}"><u style="width:${Math.round(share * 100)}%" data-hi="${share >= 0.85 ? 1 : 0}"></u></i>` : ''}
@@ -208,7 +208,7 @@
         <section><h4>${esc(T('shFacts'))}</h4><ul class="rs-ul plain"><li>${JylliIcons.svg('file-shield')}<span>${esc(T('shF1'))}</span></li><li>${JylliIcons.svg('gears')}<span>${esc(T('shF2'))}</span></li><li>${JylliIcons.svg('power-off')}<span>${esc(T('shF3'))}</span></li></ul></section>
         <section><h4>${esc(T('shReady'))}</h4><ul class="rs-ul checks">${checks}</ul></section>
       </div>
-      <label class="rs-ack"><input type="checkbox" data-ack><span>${esc(T('shAck'))}</span></label>
+      <label class="rs-ack"><input type="checkbox" class="jy-check" data-ack><span>${esc(T('shAck'))}</span></label>
       <footer class="nt-sheet-f rs-sh-f"><button type="button" class="nt-sec warn" data-del>${JylliIcons.svg('trash')}${esc(T('shDelete'))}</button><span class="rs-grow"></span><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-go disabled>${JylliIcons.svg('rotate-left')}${esc(T('shRestore'))}</button></footer>`
   }
 })(typeof window !== 'undefined' ? window : globalThis)

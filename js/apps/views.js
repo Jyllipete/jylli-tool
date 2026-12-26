@@ -33,7 +33,7 @@
     host.innerHTML = `
       <section class="ap-card ap-gt-head" data-on="${on ? 1 : 0}">
         <div class="ap-gt-t"><h3>${esc(T('gtT'))}</h3><p>${esc(T('gtLead'))}</p></div>
-        <button type="button" class="ap-sw" role="switch" aria-checked="${on}" data-act="gt-toggle" aria-label="${esc(T('gtT'))}"><i></i></button>
+        ${JylliControls.sw({ on, label: T('gtT'), attrs: { 'data-act': 'gt-toggle' } })}
         ${status}
         <p class="ap-foot">${esc(on ? T(stepping === 1 ? 'gtNow_1' : 'gtNow', { n: stepping }) : T('gtOffNote'))}</p>
       </section>

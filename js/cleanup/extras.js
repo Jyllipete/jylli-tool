@@ -103,7 +103,7 @@
       let r = null; try { r = await root.api.cleanup2LargeFiles() } catch (e) { r = null }
       if (!r || !r.ok) { big.innerHTML = `<p class="cu-empty sm">${esc(T('mapFail'))}</p>`; return }
       if (!r.files.length) { big.innerHTML = `<p class="cu-empty sm">${esc(T('bigNone'))}</p>`; return }
-      big.innerHTML = `<ul class="cu-files">${r.files.slice(0, 25).map(f => `<li><label><input type="checkbox" data-f="${esc(f.path)}" data-b="${f.bytes}"><span class="cu-fn" title="${esc(f.path)}">${esc(f.name)}</span></label><em>${esc(T('age', { d: f.ageDays }))}${f.reason === 'installer' ? ' · ' + esc(T('installer')) : ''}</em><b>${esc(fmt(f.bytes))}</b></li>`).join('')}</ul>
+      big.innerHTML = `<ul class="cu-files">${r.files.slice(0, 25).map(f => `<li><label><input type="checkbox" class="jy-check" data-f="${esc(f.path)}" data-b="${f.bytes}"><span class="cu-fn" title="${esc(f.path)}">${esc(f.name)}</span></label><em>${esc(T('age', { d: f.ageDays }))}${f.reason === 'installer' ? ' · ' + esc(T('installer')) : ''}</em><b>${esc(fmt(f.bytes))}</b></li>`).join('')}</ul>
         <button type="button" class="cu-sec" data-trash disabled>${JylliIcons.svg('trash-can')}<span></span></button><p class="cu-r-note">${esc(T('bigNote'))}</p>`
       refresh()
     }

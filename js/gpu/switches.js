@@ -79,7 +79,7 @@
       if (it.locked) ctl = `<button type="button" class="gp-sec sm" data-act="premium">${esc(T('unlock'))}</button>`
       else if (it.retired) ctl = it.remembered === 'applied' ? flip(T('restore')) : ''
       else if (it.status === 'drifted') ctl = flip(T('putBack'), ' warn')
-      else ctl = `<button type="button" role="switch" class="gp-sw${busy ? ' busy' : ''}" aria-checked="${on}" aria-label="${esc(nameOf(id))}" data-act="flip" data-id="${esc(id)}"${busy || P.isLocked(it) ? ' disabled' : ''}${P.isLocked(it) ? ` title="${esc(T('lockedWhy'))}"` : ''}><span class="gp-knob"></span></button>`
+      else ctl = JylliControls.sw({ on, busy, locked: !busy && P.isLocked(it), title: P.isLocked(it) ? T('lockedWhy') : null, label: nameOf(id), attrs: { 'data-act': 'flip', 'data-id': id } })
       return shell(it, { first, on, look: P.statusLook(it.status), name: nameOf(id), desc: descOf(id), notes: it.caution ? noteHtml(ui('applic_' + it.caution)) : '', state: statusText(it), ctl })
     }
 

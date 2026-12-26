@@ -170,7 +170,7 @@
     const sentence = [P.whenText(T, r.when), ...conds].join(' · ')
     const legacy = r.origin === 'legacy'
     return `<li class="sd-row sd-c${colour}" data-id="${esc(r.id)}" data-state="${state}"${S.flash === r.id ? ' data-flash="1"' : ''}>
-      <label class="sd-check"><input type="checkbox" data-sel="${esc(r.id)}"${S.sel.has(r.id) ? ' checked' : ''} aria-label="${esc(T('selectRow', { name }))}"></label>
+      <label class="sd-check"><input type="checkbox" class="jy-check" data-sel="${esc(r.id)}"${S.sel.has(r.id) ? ' checked' : ''} aria-label="${esc(T('selectRow', { name }))}"></label>
       <span class="sd-icons" aria-hidden="true">${icons}</span>
       <div class="sd-row-main">
         <div class="sd-row-name"><b title="${esc(r.steps.map(s => T('s_' + s)).join(', '))}">${esc(name)}</b><span class="sd-pill" data-state="${state}">${esc(T('st_' + state))}</span>${legacy ? `<span class="nt-chip-s risk2">${esc(T('legacyTag'))}</span>` : ''}</div>
@@ -182,7 +182,7 @@
       <div class="sd-row-act">
         ${legacy && r.upgradable ? `<button type="button" class="nt-sec sm warn" data-act="upgrade" data-id="${esc(r.id)}">${icon('circle-up')}${esc(T('upgrade'))}</button>` : ''}
         <button type="button" class="nt-sec sm sd-run" data-act="run" data-id="${esc(r.id)}"${running ? ' aria-disabled="true"' : ''}>${running ? icon('spinner', 'spin') : icon('play')}<span>${esc(running ? T('running') : T('runNow'))}</span></button>
-        <button type="button" class="nt-sw${S.pending.has(r.id) ? ' busy' : ''}" role="switch" aria-checked="${r.enabled}" data-act="toggle" data-id="${esc(r.id)}" aria-label="${esc(T(r.enabled ? 'swPause' : 'swResume', { name }))}"${S.pending.has(r.id) ? ' aria-disabled="true"' : ''}><span class="nt-knob"></span></button>
+        ${JylliControls.sw({ on: !!r.enabled, label: T(r.enabled ? 'swPause' : 'swResume', { name }), attrs: { 'data-act': 'toggle', 'data-id': r.id, 'aria-busy': S.pending.has(r.id) ? 'true' : null, 'aria-disabled': S.pending.has(r.id) ? 'true' : null } })}
         ${legacy ? '' : `<button type="button" class="sd-icobtn" data-act="edit" data-id="${esc(r.id)}" aria-label="${esc(T('editName', { name }))}" title="${esc(T('edit'))}"${running ? ' disabled' : ''}>${icon('pen')}</button>`}
         <button type="button" class="sd-icobtn" data-act="menu" data-id="${esc(r.id)}" aria-haspopup="true" aria-expanded="${S.menu === r.id}" aria-label="${esc(T('moreName', { name }))}" title="${esc(T('more'))}">${icon('ellipsis')}</button>
         ${S.menu === r.id ? `<div class="sd-menu">
@@ -258,7 +258,7 @@
       <button type="button" class="sd-tile" data-step="${s.id}" aria-pressed="false"${s.available ? '' : ' disabled'}>
         <span class="sd-tile-ico">${icon(s.icon)}</span><span class="sd-tile-t"><b>${esc(T('s_' + s.id))}</b><span>${esc(s.available ? T('sd_' + s.id) : T(s.why === 'gpu' ? 'why_' + s.requires : 'why_profile'))}</span></span>
         <span class="sd-lane" data-lane="${s.lane}">${esc(T('lane_' + s.lane))}</span><span class="sd-tick">${icon('check')}</span></button>`).join('')}</div></div>`).join('')
-    const sw = (k) => `<div class="sd-cond" data-cond="${k}"><span><b id="sd-o-${k}">${esc(T('o_' + k))}</b><span>${esc(T('oh_' + k))}</span></span><button type="button" class="nt-sw" role="switch" aria-checked="false" aria-labelledby="sd-o-${k}" data-opt="${k}"><span class="nt-knob"></span></button></div>`
+    const sw = (k) => `<div class="sd-cond" data-cond="${k}"><span><b id="sd-o-${k}">${esc(T('o_' + k))}</b><span>${esc(T('oh_' + k))}</span></span>${JylliControls.sw({ labelledby: 'sd-o-' + k, key: 'sd-o-' + k, attrs: { 'data-opt': k } })}</div>`
     const starters = mode === 'new' && S.snap.starters.length ? `<div class="sd-sec"><h4>${esc(T('starters'))}</h4><div class="sd-chips">${S.snap.starters.map(s => `<button type="button" class="nt-chip" data-starter="${esc(s.id)}" aria-pressed="false">${icon(s.icon)}${esc(T('st_' + s.id))}</button>`).join('')}</div></div>` : ''
     return `<header class="nt-sheet-h"><h3>${esc(T(mode === 'edit' ? 'cmpEdit' : mode === 'dup' ? 'cmpDup' : 'cmpNew'))}</h3><p>${esc(T('cmpSub'))}</p></header>
       <div class="sd-comp">
@@ -281,7 +281,7 @@
         <aside class="sd-preview" aria-label="${esc(T('pvT'))}"><div data-preview></div></aside>
       </div>
       <div class="sd-comp-f">
-        <label class="sd-ack" data-ack-row hidden><input type="checkbox" data-ack><span>${esc(T('ackL'))}</span></label>
+        <label class="sd-ack" data-ack-row hidden><input type="checkbox" class="jy-check" data-ack><span>${esc(T('ackL'))}</span></label>
         <p class="sd-err" role="alert" data-err hidden></p>
         <footer class="nt-sheet-f"><button type="button" class="nt-sec" data-close>${esc(T('cancel'))}</button><button type="button" class="nt-cta" data-save>${icon('check')}<span>${esc(T(mode === 'edit' ? 'save' : 'create'))}</span></button></footer>
       </div>`

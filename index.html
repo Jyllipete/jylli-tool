@@ -15,6 +15,7 @@
 <title>Jylli Tool</title>
 <link rel="stylesheet" href="css/jy-core.css">
 <link rel="stylesheet" href="css/jy-forms.css">
+<link rel="stylesheet" href="css/jy-inputs.css">
 <link rel="stylesheet" href="css/jy-dialogs.css">
 <link rel="stylesheet" href="css/jy-motion.css">
 <link rel="stylesheet" href="css/tour.css">
@@ -506,6 +507,7 @@
 <script src="js/esc.js"></script>
 <script src="js/theme-data.js"></script>
 <script src="js/theme-sync.js"></script>
+<script src="js/ui/controls.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/routes.js"></script>
 <script src="js/mode.js"></script>
@@ -1027,19 +1029,6 @@ async function init(isPremium = false) {
   showPage(_resumePage && JylliRoutes.resolve(_resumePage) ? _resumePage : 'dashboard')
   startMetrics()
   api.uiReady?.()
-
-  // Delegated toggle bounce — fires once on any .toggle-switch input change
-  document.addEventListener('change', function(e) {
-    if (e.target.matches('.toggle-switch input')) {
-      const row = e.target.closest('.tweak-row')
-      if (row) {
-        row.classList.remove('toggle-bounce')
-        void row.offsetWidth
-        row.classList.add('toggle-bounce')
-        setTimeout(() => row.classList.remove('toggle-bounce'), 220)
-      }
-    }
-  })
 
   // Background pre-scan — refresh stale preflight data silently (>6h old or missing)
   // on a first launch it waits for setup, which runs its own read-only scan

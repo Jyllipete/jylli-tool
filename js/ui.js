@@ -42,7 +42,7 @@
   ui.pro = label => html`<span class="j-badge j-badge-pro">${label || 'Pro'}</span>`
   ui.kbd = text => html`<kbd class="j-kbd">${text}</kbd>`
 
-  ui.switch = ({ id, checked, onchange, disabled, label } = {}) => html`<label class="j-switch"><input type="checkbox" role="switch" ${raw(attrs({ id, checked, onchange, disabled, 'aria-label': label }))}><span class="j-switch-track"></span></label>`
+  ui.switch = ({ id, checked, onchange, disabled, label } = {}) => raw(root.JylliControls.sw({ as: 'input', id, on: checked, disabled, label, attrs: { onchange } }))
 
   ui.card = ({ title, sub, actions, body, flush, id } = {}) => html`<section class="${cls('j-card', flush && 'j-card-flush')}" ${raw(attrs({ id }))}>${(title || actions) ? html`<header class="j-card-head"><div class="j-card-titles">${title ? html`<h3 class="j-card-title">${title}</h3>` : ''}${sub ? html`<p class="j-card-sub">${sub}</p>` : ''}</div>${actions ? html`<div class="j-card-actions">${actions}</div>` : ''}</header>` : ''}<div class="j-card-body">${body}</div></section>`
 

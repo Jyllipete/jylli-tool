@@ -43,7 +43,7 @@
       <div class="bs-chips">${S.model.presets.map(p => `<button type="button" class="nt-chip" data-act="preset" data-id="${esc(p.id)}" aria-pressed="${p.items.length > 0 && p.items.length === n && p.items.every(i => pick.has(i))}"${p.items.length ? '' : ' disabled'} title="${p.items.length ? '' : esc(T('presetEmpty'))}">${esc(T('preset_' + p.id))}</button>`).join('')}</div>
       <ul class="bs-picks">${list.map(r => {
         const t = root.JylliBiosOverview.rowText(ctx, r)
-        return `<li><label><input type="checkbox" data-field="pick" data-id="${esc(r.id)}"${pick.has(r.id) ? ' checked' : ''}><span><b>${esc(t.name)}</b><small>${esc(t.why)}</small></span><em data-tone="${(P.LOOK[r.state] || P.LOOK.info)[0]}">${esc(t.value)}</em></label></li>`
+        return `<li><label><input type="checkbox" class="jy-check" data-field="pick" data-id="${esc(r.id)}"${pick.has(r.id) ? ' checked' : ''}><span><b>${esc(t.name)}</b><small>${esc(t.why)}</small></span><em data-tone="${(P.LOOK[r.state] || P.LOOK.info)[0]}">${esc(t.value)}</em></label></li>`
       }).join('')}</ul>
       <div class="bs-actions"><button type="button" class="nt-cta" data-act="make"${n ? '' : ' disabled'}>${JylliIcons.svg('list-check')}${esc(T('a_makeList'))}</button></div>
     </div>`

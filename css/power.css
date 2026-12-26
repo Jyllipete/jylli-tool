@@ -136,7 +136,7 @@
 .pw-saved { width: 14px; font-size: 13px; color: var(--j-ok); opacity: 0; transition: opacity calc(240ms * var(--motion-scale, 1)); } .pw-to label[data-flash="ok"] .pw-saved { opacity: 1; } .pw-to label[data-flash="ok"], .pw-to label[data-flash="warn"] { animation: none; }
 .pw-tidy { margin: 0 24px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow: auto; }
 .pw-tidy label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--j-line); cursor: pointer; transition: background calc(160ms * var(--motion-scale, 1)); }
-.pw-tidy label:hover { background: var(--j-raised); } .pw-tidy input { margin-top: 3px; accent-color: var(--c-accent); }
+.pw-tidy label:hover { background: var(--j-raised); } .pw-tidy label > .jy-check { margin-top: 1px; }
 .pw-tidy span { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .pw-tidy b { font-size: 13.5px; color: var(--j-t1); } .pw-tidy small { font-size: 12px; color: var(--j-t3); }
 
 /* ───────── sleep and wake ───────── */

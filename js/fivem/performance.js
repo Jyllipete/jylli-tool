@@ -77,7 +77,7 @@
     })
 
     // In-game overlay
-    hudBox.innerHTML = `<h3 class="fv-h">${esc(T('hudT'))}</h3><p class="fv-muted">${esc(T('hudB'))}</p><div class="fv-line"><label class="fv-sw2"><input type="checkbox" data-hud="auto"${root.settings && root.settings.fivemHudEnabled ? ' checked' : ''}><span>${esc(T('hudAuto'))}</span></label><span class="fv-btns"><button type="button" class="fv-sec" data-act="hud-show">${esc(T('hudShow'))}</button><button type="button" class="fv-sec" data-act="hud-hide">${esc(T('hudHide'))}</button></span></div>`
+    hudBox.innerHTML = `<h3 class="fv-h">${esc(T('hudT'))}</h3><p class="fv-muted">${esc(T('hudB'))}</p><div class="fv-line"><label class="fv-sw2">${JylliControls.sw({ as: 'input', on: !!(root.settings && root.settings.fivemHudEnabled), attrs: { 'data-hud': 'auto' } })}<span>${esc(T('hudAuto'))}</span></label><span class="fv-btns"><button type="button" class="fv-sec" data-act="hud-show">${esc(T('hudShow'))}</button><button type="button" class="fv-sec" data-act="hud-hide">${esc(T('hudHide'))}</button></span></div>`
     hudBox.addEventListener('change', async e => {
       const h = e.target.closest('[data-hud="auto"]'); if (!h) return
       root.settings.fivemHudEnabled = h.checked

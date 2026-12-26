@@ -13,34 +13,34 @@
   /** onState(limit info) is called after each read, so the power finder below can use the same answer. */
   function mount(card, ctx, onState) {
     const { T, esc, ui, S, root: R } = ctx
-    let st = null, busy = false, msg = '', liveW = null, gone = false
+    let st = null, busy = false, msg = '', liveW = null, gone = false, draft = null
 
     function paintLive() {
       const el = card.querySelector('[data-live]')
       if (!el || !st || !st.supported) return
       el.textContent = liveW == null ? '–' : Math.round(liveW) + ' W'
-      const bar = card.querySelector('[data-pbar]')
-      if (bar && liveW != null) bar.style.setProperty('--p', Math.max(0, Math.min(100, liveW / st.max * 100)))
+      const bar = card.querySelector('jy-range')
+      if (bar && bar.live && liveW != null) bar.live(liveW)
     }
     function paint() {
       const head = `<div class="gp-sh"><h3 class="gp-h">${esc(ui('plTitle'))}</h3><span class="gp-muted">${esc(st && st.supported ? ui(st.current !== st.default ? 'plCustom' : 'plStock') : T('pwrSub'))}</span></div>`
       if (!st) { card.innerHTML = head + `<div class="gp-sk"></div>`; return }
       if (st.error) { card.innerHTML = head + `<p class="gp-muted">${esc(ui('plUnavailable'))}</p>`; return }
       if (!st.supported) { card.innerHTML = head + `<p class="gp-note">${JylliIcons.svg('circle-info')}${esc(ui(WHY[st.reason] || 'plUnsupported'))}</p>`; return }
-      const cur = st.current
+      const cur = draft == null ? st.current : draft
       const free = !S.premium
       card.innerHTML = head + `<p class="gp-muted">${esc(ui('plDesc'))}</p>
-        <div class="gp-pwr"><div class="gp-pwr-now"><span>${esc(T('pwrNow'))}</span><b data-live>–</b></div><div class="gp-pwr-track" aria-hidden="true"><i data-pbar></i><u style="left:${Math.round((st.default - st.min) / (st.max - st.min) * 100)}%"></u></div></div>
-        <div class="gp-pl-row"><input type="range" data-range min="${st.min}" max="${st.max}" step="1" value="${cur}" aria-label="${esc(ui('plTitle'))}"${free || busy ? ' disabled' : ''}><output data-out>${cur} W</output></div>
-        <div class="gp-pl-scale"><span>${st.min} W</span><span>${esc(ui('plDefault'))}: ${st.default} W</span><span>${st.max} W</span></div>
+        <div class="gp-pwr"><div class="gp-pwr-now"><span>${esc(T('pwrNow'))}</span><b data-live>–</b></div></div>
+        <div class="gp-pl-row">${R.JylliControls.range({ min: 0, max: st.max, floor: st.min, value: cur, def: st.default, applied: st.current, unit: 'W', label: ui('plTitle'), disabled: free || busy, attrs: { 'data-range': true } })}</div>
+        <div class="gp-pl-scale"><span>${st.min}–${st.max} W</span><span>${esc(ui('plDefault'))}: ${st.default} W</span><span>${esc(R.JylliControls.label('applied'))}: ${st.current} W</span></div>
         ${st.needsAdmin ? `<p class="gp-note" data-tone="warn">${JylliIcons.svg('triangle-exclamation')}${esc(ui('plNeedsAdmin'))} <button type="button" class="gp-sec sm" data-admin>${esc(ui('dashRelaunchAdmin'))}</button></p>` : ''}
         <div class="gp-actions">${free
     ? `<button type="button" class="gp-sec sm" data-p="premium">${JylliIcons.svg('crown')}${esc(T('unlock'))}</button>`
-    : `<button type="button" class="gp-sec sm" data-p="apply"${busy ? ' disabled' : ''}>${esc(ui('plApply'))}</button><button type="button" class="gp-sec sm" data-p="reset"${busy || cur === st.default ? ' disabled' : ''}>${esc(ui('plReset'))}</button>`}</div>
+    : `<button type="button" class="gp-sec sm" data-p="apply"${busy || cur === st.current ? ' disabled' : ''}>${esc(ui('plApply'))}</button><button type="button" class="gp-sec sm" data-p="reset"${busy || cur === st.default ? ' disabled' : ''}>${esc(ui('plReset'))}</button>`}</div>
         <div class="gp-pl-pol"><span>${esc(ui('plPolicy'))}</span><div class="gp-toggle" role="group" aria-label="${esc(ui('plPolicy'))}">${['session', 'persist'].map(v => `<button type="button" data-pol="${v}" aria-pressed="${(R.settings.gpuPowerLimitPolicy || 'session') === v}">${esc(ui('plPolicy_' + v))}</button>`).join('')}</div></div>
         <p class="gp-muted" data-msg role="status">${esc(msg)}</p>`
-      const range = card.querySelector('[data-range]'), out = card.querySelector('[data-out]')
-      if (range) range.oninput = () => { out.textContent = range.value + ' W' }
+      const range = card.querySelector('[data-range]')
+      if (range) range.oninput = () => { draft = Number(range.value); const a = card.querySelector('[data-p="apply"]'); if (a) a.disabled = busy || draft === st.current }
       paintLive()
     }
     async function refresh() {
@@ -48,6 +48,7 @@
       try { r = await R.api.gpuPowerLimitGet() } catch (e) { r = null }
       if (gone) return
       st = r || { error: true }
+      draft = null
       paint()
       if (onState) onState(st)
     }

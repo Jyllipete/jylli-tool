@@ -146,7 +146,7 @@
       return `<div class="ap-meters" aria-label="${esc(T('metersLabel'))}">
           ${metric('cpu', T('m_cpu'), P.fmtPct(t.cpu), s.segments.cpu)}${metric('ram', T('m_ram'), P.fmtMem(t.ram), s.segments.ram)}${metric('vram', T('m_vram'), P.fmtVram(t.vram), s.segments.vram, s.gpu ? '' : T('mNoVram'))}</div>
         <div class="ap-gtmini" data-on="${g.enabled ? 1 : 0}"><span class="ap-gtmini-t"><b>${esc(T('gtT'))}</b><i>${esc(g.active ? T('gtActiveS', { n: g.active.procs, apps: g.active.apps }) : g.enabled ? T(g.preview.length === 1 ? 'gtNow_1' : 'gtNow', { n: g.preview.length }) : T('gtOffShort'))}</i></span>
-          <button type="button" class="ap-sw" role="switch" aria-checked="${g.enabled}" data-act="gt-toggle" aria-label="${esc(T('gtT'))}"><i></i></button></div>`
+          ${JylliControls.sw({ on: g.enabled, label: T('gtT'), attrs: { 'data-act': 'gt-toggle' } })}</div>`
     }
 
     function paintFinds() {
@@ -224,7 +224,7 @@
         return `<div class="ap-rw" data-status="${r.status}" data-tone="${tone}"><span class="ap-rw-i">${JylliIcons.svg(esc(P.ROW_ICON[r.id] || 'sliders'))}</span>
           <div class="ap-rw-t"><b>${esc(T('row_' + r.id))}${a.rec.includes(r.id) ? `<em class="ap-rec">${esc(T('recommended'))}</em>` : ''}</b><span>${esc(T('rowS_' + r.id))}</span>${why ? `<span class="ap-why">${esc(why)}</span>` : ''}</div>
           <span class="nt-chip-s" data-tone="${tone}">${esc(T('st_' + r.status))}</span>
-          <button type="button" class="ap-sw" role="switch" aria-checked="${set}" data-act="row" data-row="${r.id}" ${sw || set ? '' : 'disabled'} aria-label="${esc(T('row_' + r.id))}"><i></i></button></div>`
+          ${JylliControls.sw({ on: set, disabled: !(sw || set), label: T('row_' + r.id), attrs: { 'data-act': 'row', 'data-row': r.id } })}</div>`
       }).join('')
       return `<div class="ap-rws">${items}</div>${policy ? `<p class="ap-foot">${esc(T('managedNote'))}</p>` : ''}`
     }
