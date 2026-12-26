@@ -147,6 +147,10 @@
       T('ga-detail', ['One game at a time', 'Play it, tune it, see how it ran. Every change is read back from Windows and can be undone. A guessed program file is never changed until you confirm it.'], ['Yksi peli kerrallaan', 'Pelaa, viritä, katso miten se pyöri. Jokainen muutos luetaan takaisin Windowsista ja sen voi perua. Arvattua ohjelmatiedostoa ei muuteta ennen kuin vahvistat sen.']),
       T('ga-views', ['Library, Play history, Automation, History', 'Play history shows only sessions Jylli really recorded. Automation applies a profile when a game starts. History lists every change with its own undo.'], ['Kirjasto, Pelihistoria, Automaatio, Historia', 'Pelihistoria näyttää vain sessiot, jotka Jylli oikeasti tallensi. Automaatio ottaa profiilin käyttöön pelin käynnistyessä. Historia listaa jokaisen muutoksen omalla peruutuksellaan.']),
     ] },
+    personalize: { v: 1, stops: [
+      T('lk-stage', ['Your desktop, as a model', 'Point at a theme and it shows here first. Nothing in Windows changes until you press the button.'], ['Työpöytäsi pienoismallina', 'Osoita teemaa, niin se näkyy ensin tässä. Windowsissa mikään ei muutu ennen kuin painat painiketta.']),
+      T('lk-acts', ['Try, then decide', 'Every change is shown for 15 seconds. Keep it, or it goes back by itself. "Put everything back" returns your own settings.'], ['Kokeile ja päätä', 'Jokainen muutos näkyy 15 sekuntia. Säilytä se, tai se palautuu itsestään. "Palauta kaikki" tuo omat asetuksesi takaisin.']),
+    ] },
     prolock: { v: 2, stops: [
       T('prolock-card', ['This page is part of Premium', 'The rest of the app is fully yours. Premium adds this page and the advanced controls behind it, and one purchase covers all of them.'], ['Tämä sivu kuuluu Premiumiin', 'Muu sovellus on täysin käytössäsi. Premium lisää tämän sivun ja sen taakse jäävät edistyneet säätimet, ja yksi ostos kattaa ne kaikki.']),
       T('prolock-cta', ['When you are ready', 'This opens the store in your browser. Nothing is purchased here.'], ['Kun olet valmis', 'Tämä avaa kaupan selaimessa. Mitään ei osteta täällä.']),

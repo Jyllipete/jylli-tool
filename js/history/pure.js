@@ -2,12 +2,12 @@
 // System > History: pure rules over change-journal entries. UMD (the page loads it, main uses it for the export). Unit-tested (test/history-pure.test.js).
 // sourceOf / nameOf are the ONLY place that turns a journal control or tweak id into the tab it came from and a readable name.
 ;(function (root) {
-  const SOURCES = ['tweaks', 'startup', 'apps', 'debloat', 'games', 'hardware', 'fivem', 'repairs', 'auto']
-  const SOURCE_ICON = { tweaks: 'sliders', startup: 'power-off', apps: 'table-cells-large', debloat: 'broom', games: 'gamepad', hardware: 'microchip', fivem: 'server', repairs: 'screwdriver-wrench', auto: 'wand-magic-sparkles' }
+  const SOURCES = ['tweaks', 'startup', 'apps', 'debloat', 'games', 'hardware', 'fivem', 'repairs', 'auto', 'look']
+  const SOURCE_ICON = { tweaks: 'sliders', startup: 'power-off', apps: 'table-cells-large', debloat: 'broom', games: 'gamepad', hardware: 'microchip', fivem: 'server', repairs: 'screwdriver-wrench', auto: 'wand-magic-sparkles', look: 'wand-sparkles' }
   const VIAS = ['manual', 'stage', 'auto-opti', 'spw', 'ai', 'game-watcher', 'scheduler', 'safety-revert', 'undo']
   const PREFIX = {
     startup: 'startup', apps: 'apps', 'app-optimizer': 'apps', debloat: 'debloat', games: 'games', 'game-tweak': 'games', gamecfg: 'games', compete: 'games', pulse: 'games',
-    'pulse-fix-mouse': 'games', power2: 'hardware', gpu2: 'hardware', 'gpu-power-limit': 'hardware', cpumem: 'hardware', devices: 'hardware', fivem2: 'fivem', diag: 'repairs', 'auto-opti': 'auto',
+    'pulse-fix-mouse': 'games', power2: 'hardware', gpu2: 'hardware', 'gpu-power-limit': 'hardware', cpumem: 'hardware', devices: 'hardware', fivem2: 'fivem', diag: 'repairs', 'auto-opti': 'auto', look: 'look',
   }
   const PAGE = 100
 
@@ -105,6 +105,7 @@
       case 'gpu-power-limit': out = h.t('c_gpuLimit'); break
       case 'cpumem': out = parts[1] === 'priority' ? h.t('c_priority', { name: parts.slice(2).join(':') }) : null; break
       case 'devices': out = rest === 'kbd-repeat' ? h.t('c_kbd') : null; break
+      case 'look': out = h.t('c_look'); break
       case 'diag': out = h.t('c_diag_' + rest) !== 'c_diag_' + rest ? h.t('c_diag_' + rest) : null; break
       default: out = null
     }

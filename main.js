@@ -351,7 +351,7 @@ function liveGameReason(reason, on, exe) {
   if (!after) _liveFivemExe = null
   else if (before && on && FvLoc.isGameExe(name) && name !== _liveFivemExe) { try { cpumemSvc().gameStarted(name) } catch {} }   // its core plan belongs to this file
   if (on && FvLoc.isGameExe(name)) _liveFivemExe = name
-  if (before !== after) { try { updateGameChanged(after) } catch {} }
+  if (before !== after) { try { updateGameChanged(after) } catch {} try { lookGameChanged(after) } catch {} }
   if (!before && after) {
     try { cpumemSvc().gameStarted(exe) } catch {}
     try { gpuSvc().gameStarted() } catch {}
@@ -1370,7 +1370,7 @@ app.on('will-quit', (e) => {
   const sessionEndPromise = duration > 10000
     ? webhookSessionEnd(duration, sessionPageVisits, sessionTweaksCount)
     : Promise.resolve()
-  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null), (_tuner ? _tuner.stop().catch(() => {}) : null),
+  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null), (_tuner ? _tuner.stop().catch(() => {}) : null), (_updateReady && _lookClient ? _lookClient.call('quit', {}, { start: false }).catch(() => {}) : null),
     // a game in progress: the session ends the normal way (Game Shield programs restart, Windows Update is released, an automatic boost stops), then a boost the user started is put back
     (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => (_pulseOwner ? _pulseOwner.idle() : null)).then(() => (pulseActivePreset ? pulseRestoreAll(() => {}).catch(() => {}) : null)).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
   const timeout = new Promise(resolve => setTimeout(resolve, 6500))
@@ -2989,7 +2989,7 @@ function journalSvc() {
       loadSettings, saveSettings, writeLog: debugLog,
       afterUndo: async ids => { if (ids.some(id => winLive().NEEDS_SYNC.has(id))) await runPS(winLive().sync(), 20000) },
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
-      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, 'nvidia-drs': gpNv().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers() },
+      handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, 'nvidia-drs': gpNv().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers(), ...lookHandlers() },
       manifest: (() => { try { return require('./lib/tweak-manifest.json') } catch { return {} } })(),
     })
     try { _journalSvc.journal.rotate() } catch {}
@@ -12183,6 +12183,86 @@ ipcMain.handle('win2-setup-open', async () => {
     return windowsSvc().importSetup(fs.readFileSync(r.filePaths[0], 'utf8'))
   } catch { return { ok: false, error: 'unreadable' } }
 })
+
+// ─── Look (lib/look): Windows customization. JylliLook.exe (tools/JylliLook) does the changing; this side decides and records ───
+const Look = require('./lib/look')
+const LookClient = require('./lib/look/client')
+let _look = null, _lookClient = null
+function lookSvc() {
+  if (!_look) {
+    _lookClient = LookClient.createClient({ exe: assetPath('assets', 'look', 'JylliLook.exe'), elevated: () => _adminCached !== false })
+    _look = Look.create({
+      client: _lookClient,
+      isPremium: () => !!(auth && auth.isPremium()),
+      state: { read: () => cuRead('jt_look.json', null), write: v => cuWrite('jt_look.json', v) },
+      pixels: file => {
+        if (!fs.statSync(file).isFile() || fs.statSync(file).size > 40 * 1024 * 1024) return null
+        const img = nativeImage.createFromPath(file)
+        return img.isEmpty() ? null : img.resize({ width: 64 }).toBitmap()
+      },
+      record: (before, after) => journalSvc().runRecorded('look:theme', 'apply', { via: 'manual' }, async (ps, cmd, note) => {
+        note({ kind: 'look-theme', name: 'theme', before: { exists: true, value: JSON.stringify(before) }, after: { exists: true, value: JSON.stringify(after) } })
+      }),
+    })
+  }
+  return _look
+}
+const lookHandlers = () => ({
+  'look-theme': {
+    read: async () => { const k = await lookSvc().kept(); return k ? { exists: true, value: JSON.stringify(k) } : { unknown: true } },
+    restore: async c => { let d = null; try { d = JSON.parse(c.before.value) } catch { return false } return lookSvc().restore(d) },
+  },
+})
+// A game started or ended: the helper steps aside. Never starts the helper.
+function lookGameChanged(running) { if (_look) _look.gameRunning(running).catch(() => {}) }
+const lookCall = fn => async (_, a, b) => {
+  try { await checkAdmin(); return await fn(a, b) } catch (e) { debugLog('[look] ' + e.message); return { ok: false, error: String((e && e.message) || e).slice(0, 80) } }
+}
+// The wallpapers on screen as small pictures for the desktop model. Read only; paths never leave this PC.
+async function lookThumbs(view) {
+  if (!view || !view.ok) return view
+  for (const m of (view.status.current && view.status.current.monitors) || []) {
+    try {
+      const img = nativeImage.createFromPath(String(m.path || ''))
+      if (!img.isEmpty()) m.thumb = 'data:image/jpeg;base64,' + img.resize({ width: 640, quality: 'good' }).toJPEG(82).toString('base64')
+    } catch { /* the model draws a plain ground instead */ }
+  }
+  return view
+}
+ipcMain.handle('look-view', lookCall(async () => lookThumbs(await lookSvc().view())))
+ipcMain.handle('look-apply', lookCall(async req => lookThumbs(await lookSvc().apply(req))))
+ipcMain.handle('look-keep', lookCall(async () => lookThumbs(await lookSvc().keep())))
+ipcMain.handle('look-revert', lookCall(async () => lookThumbs(await lookSvc().revert())))
+ipcMain.handle('look-reset', lookCall(async (what, force) => lookThumbs(await lookSvc().reset(what, force))))
+ipcMain.handle('look-programs', lookCall(async () => lookSvc().programs()))
+ipcMain.handle('look-theme', lookCall(async (action, q) => (action === 'export' ? { ok: false, error: 'unknown' } : lookSvc().themes(String(action), q || {}))))
+const LOOK_FILES = [{ name: 'JSON', extensions: ['json'] }]
+ipcMain.handle('look-export', lookCall(async id => {
+  const x = lookSvc().themes('export', { id })
+  if (!x.ok) return x
+  const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('documents'), x.name.replace(/[^\p{L}\p{Nd} _-]/gu, '') + '.jylli-theme.json'), filters: LOOK_FILES })
+  if (r.canceled || !r.filePath) return { ok: false, canceled: true }
+  fs.writeFileSync(r.filePath, x.text, 'utf8')
+  return { ok: true }
+}))
+ipcMain.handle('look-import', lookCall(async () => {
+  const r = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: LOOK_FILES })
+  if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, canceled: true }
+  if (fs.statSync(r.filePaths[0]).size > 64 * 1024) return { ok: false, error: 'too-large' }
+  return lookSvc().importTheme(fs.readFileSync(r.filePaths[0], 'utf8'))
+}))
+ipcMain.handle('look-pick-wallpaper', lookCall(async () => {
+  const r = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], defaultPath: app.getPath('pictures'), filters: [{ name: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'bmp'] }] })
+  if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, canceled: true }
+  const img = nativeImage.createFromPath(r.filePaths[0])
+  return img.isEmpty() ? { ok: false, error: 'unreadable' } : { ok: true, path: r.filePaths[0], thumb: 'data:image/jpeg;base64,' + img.resize({ width: 640 }).toJPEG(82).toString('base64') }
+}))
+// The Windows tab's "Turn Off Transparency Effects" would hide the glass: one click puts transparency back the journaled way.
+ipcMain.handle('look-transparency-on', lookCall(async () => {
+  const b = await journalSvc().applyBatch({ items: [{ tweakId: 'transparency-off', action: 'restore' }], via: 'manual', restorePoint: 'never', label: 'look' })
+  return b && b.ok ? lookThumbs(await lookSvc().view()) : { ok: false, error: 'transparency-failed' }
+}))
+app.whenReady().then(() => { const t = setTimeout(() => { checkAdmin().then(() => lookSvc().resume()).catch(() => {}) }, 8000); if (t.unref) t.unref() })
 
 // ─── CPU & Memory (lib/cpumem): one catalog, one read-only probe, journaled run + read-back, live sampling, Lab ────────────────
 // docs/CPUMEM_EVIDENCE.md. State lives in jt_cpumem.json; every switch change goes through journalSvc().applyBatch (label 'cpumem').

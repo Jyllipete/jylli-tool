@@ -11,6 +11,7 @@
     { id: 'games', page: 'game-opti', icon: 'gamepad', key: ['simple', 'navGames'] },
     { id: 'clean', page: 'cleanup', icon: 'broom', key: ['simple', 'navClean'] },
     { id: 'fix', page: 'fixes', icon: 'screwdriver-wrench', key: ['simple', 'navFix'] },
+    { id: 'look', page: 'personalize', icon: 'palette', key: ['ui', 'navPersonalize'] },
     { id: 'settings', page: 'settings', icon: 'gear', key: ['ui', 'navSettings'] },
   ]
 
@@ -37,7 +38,7 @@
     'sm-back': { parent: 'fix', icon: 'rotate-left', tabs: ['restore', 'history'] },
   }
   // The tabs the sidebar pages themselves stand for.
-  const SIDEBAR_TABS = { dashboard: ['home'], 'game-opti': ['games'], cleanup: ['cleanup', 'startup'], fixes: ['fixes', 'diagnostics'], settings: ['settings'] }
+  const SIDEBAR_TABS = { dashboard: ['home'], 'game-opti': ['games'], cleanup: ['cleanup', 'startup'], fixes: ['fixes', 'diagnostics'], personalize: ['personalize'], settings: ['settings'] }
 
   // The mode in effect. Before a choice is stored: a profile that already finished first launch keeps the full app, a new one starts Simple.
   function modeOf(settings) {

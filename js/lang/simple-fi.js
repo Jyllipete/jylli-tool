@@ -5,7 +5,7 @@ LANG.fi.simple = {
   modeSimple: 'Helppo', modeAdvanced: 'Laaja', modeSwitch: 'Helppo tai laaja näkymä',
   gateT: 'Tämä on laajassa näkymässä', gateB: 'Laaja näkymä näyttää kaikki työkalut ja asetukset. Tietokoneella ei muutu mitään, kun vaihdat, ja voit palata takaisin vasemmasta alakulmasta.', gateOk: 'Vaihda laajaan',
   upgradeT: 'Uutta: helppo näkymä', upgradeB: 'Käytössäsi on laaja näkymä, joten kaikki on entisillä paikoillaan. Kytkin on vasemmassa alakulmassa.',
-  sub_home: 'Näin koneesi voi', sub_games: 'Pelisi, valmiina pelattaviksi', sub_clean: 'Tilaa takaisin ja nopeampi käynnistys', sub_fix: 'Valitse, mikä on vialla', sub_settings: 'Kieli, ulkoasu ja käynnistys',
+  sub_look: 'Lasi, värit ja taustakuva', sub_home: 'Näin koneesi voi', sub_games: 'Pelisi, valmiina pelattaviksi', sub_clean: 'Tilaa takaisin ja nopeampi käynnistys', sub_fix: 'Valitse, mikä on vialla', sub_settings: 'Kieli, ulkoasu ja käynnistys',
   looking: 'Katsotaan konettasi…',
   retry: 'Yritä uudelleen',
   close: 'Sulje',

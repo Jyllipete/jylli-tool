@@ -54,6 +54,7 @@
     },
     "asarUnpack": [
       "lib/os-poller.ps1",
+      "assets/look/**",
       "assets/lhm/**",
       "assets/fancontrol/**",
       "assets/cpuz/**",

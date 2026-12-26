@@ -26,8 +26,8 @@ test('wrapper pages open their first tab; tab ids select within the section', ()
   assert.strictEqual(R.resolve('unknown-page'), null)
 })
 
-test('tab ids are unique per section and sections cover 5 destinations plus settings', () => {
-  assert.deepStrictEqual(R.SECTIONS.map(s => s.id), ['home', 'optimize', 'gaming', 'clean', 'system', 'settings'])
+test('tab ids are unique per section and sections cover 6 destinations plus settings', () => {
+  assert.deepStrictEqual(R.SECTIONS.map(s => s.id), ['home', 'optimize', 'gaming', 'clean', 'personalize', 'system', 'settings'])
   for (const s of R.SECTIONS) assert.strictEqual(new Set(s.tabs.map(t => t.id)).size, s.tabs.length, s.id)
 })
 

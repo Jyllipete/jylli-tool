@@ -26,6 +26,7 @@
       { id: 'debloat', page: 'debloater' },
       { id: 'startup', page: 'startup-manager' },
     ] },
+    { id: 'personalize', icon: 'palette', page: 'personalize', tabs: [{ id: 'personalize', page: 'personalize' }] },
     { id: 'system', icon: 'sliders', tabs: [
       { id: 'diagnostics', page: 'preflight' },
       { id: 'fixes', page: 'fixes' },

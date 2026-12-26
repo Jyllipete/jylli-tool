@@ -1,0 +1,152 @@
+'use strict'
+// Personalize: the markup of each part of the page. Every function takes the page context and returns escaped HTML; page.js handles the events.
+;(function (root) {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const icon = n => root.JylliIcons.svg(n)
+  const Ctl = () => root.JylliControls
+  const PRESET_KEY = { 'clear-glass': 'p_clear', frosted: 'p_frosted', 'dark-glass': 'p_dark', 'quiet-mica': 'p_mica', 'from-wallpaper': 'p_wall' }
+
+  const btn = (act, label, cls, ic, extra) => `<button type="button" class="j-btn ${cls || 'j-btn-secondary'} j-btn-md" data-act="${act}"${extra || ''}>${ic ? icon(ic) : ''}<span>${esc(label)}</span></button>`
+  const seg = (act, label, items, on) => `<div class="j-seg jk lk-seg" role="group" aria-label="${esc(label)}">${items.map(([v, t]) => `<button type="button" class="j-seg-item${v === on ? ' j-seg-active' : ''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${v === on}">${esc(t)}</button>`).join('')}</div>`
+  const select = (act, label, items, on, extra) => `<select class="lk-select" data-ch="${act}" aria-label="${esc(label)}"${extra || ''}>${items.map(([v, t]) => `<option value="${esc(v)}"${v === on ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+
+  function banners(ctx) {
+    const { T, S } = ctx, st = S.view.status, out = []
+    const add = (tone, t, s, act, label) => out.push(`<div class="lk-note" data-tone="${tone}" role="status">${icon(tone === 'warn' ? 'triangle-exclamation' : 'circle-info')}<div><b>${esc(t)}</b><span>${esc(s)}</span></div>${act ? btn(act, label, 'j-btn-secondary') : ''}</div>`)
+    if (st.safeMode) add('warn', T('safeT'), T('safeS'), 'reset-all', T('resetAll'))
+    if (S.conflicts) add('warn', T('conflictT'), T('conflictS', { list: S.conflicts.map(k => T('c_' + k)).join(', ') }), 'reset-force', T('conflictGo'))
+    if (S.error) add('warn', T('errT'), T('err_' + S.error) === 'err_' + S.error ? T('errGeneric') : T('err_' + S.error))
+    if (S.doc.windows && S.doc.windows.enabled && st.current && st.current.transparency === false) add('warn', T('transT'), T('transS'), 'transparency-on', T('transGo'))
+    if (st.highContrast) add('info', T('hcT'), T('hcS'))
+    if (st.paused === 'game') add('info', T('gameT'), T('gameS'))
+    if (st.off && st.off.length) add('warn', T('offT'), T('offS', { list: st.off.join(', ') }))
+    if (st.caps && !st.caps.win11) add('info', T('win10T'), T('win10S'))
+    return out.join('')
+  }
+
+  function presets(ctx) {
+    const { T, S } = ctx, v = S.view
+    const card = (id, name, sub, mine) => `<button type="button" class="lk-preset" data-act="pick" data-id="${esc(id)}" aria-pressed="${S.picked === id}" data-preset="${esc(id)}"><span class="lk-chipwin" data-kind="${esc(mine ? 'own' : id)}" aria-hidden="true"><i></i></span><b>${esc(name)}</b><small>${esc(sub)}</small></button>`
+    return v.presets.map(p => card(p.id, T(PRESET_KEY[p.id]), T(PRESET_KEY[p.id] + 'S'))).join('') +
+      (v.premium ? v.themes.map(t => card(t.id, t.name, T('ownTheme'), true)).join('') : '')
+  }
+
+  function actions(ctx) {
+    const { T, S } = ctx
+    const warns = S.pickedWarnings || []
+    return `${btn('try', T('try'), 'j-btn-primary', 'wand-sparkles', !S.picked || S.busy ? ' disabled' : '')}${btn('reset-all', T('resetAll'), 'j-btn-ghost', 'rotate-left', S.busy || !S.view.status.changedByJylli || !S.view.status.changedByJylli.length ? ' disabled' : '')}
+      <div class="lk-warns">${warns.map(w => `<span>${icon('triangle-exclamation')}${esc(T('w_' + w.k, { ratio: w.ratio }))}</span>`).join('')}</div>`
+  }
+
+  function basics(ctx) {
+    const { T, S } = ctx, v = S.view, st = v.status, cur = st.current || {}, sys = S.doc.system || {}
+    const changed = st.changedByJylli || []
+    const light = k => (typeof sys[k] === 'boolean' ? sys[k] : cur[k] !== false)
+    const accent = (sys.accent || cur.accent || root.JylliLookColor.WIN.accent).toLowerCase()
+    const swatches = [...new Set([...((v.palette && v.palette.swatches) || []).slice(0, 4), ...root.JylliLookColor.SWATCHES])].slice(0, 10)
+    const reset = k => (changed.includes(k) ? `<button type="button" class="lk-reset" data-act="reset" data-what="${k}" title="${esc(T('resetOne'))}" aria-label="${esc(T('resetOne') + ': ' + T('c_' + k))}">${icon('rotate-left')}</button>` : '')
+    const row = (k, control, note) => `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('c_' + k))}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>${reset(k)}<div class="lk-row-c">${control}</div></div>`
+    const modes = k => seg('mode-' + k, T('c_' + k), [['light', T('light')], ['dark', T('dark')]], light(k) ? 'light' : 'dark')
+    const mons = cur.monitors || []
+    return `<section class="lk-card"><h3>${esc(T('basicsT'))}</h3>
+      ${row('appsLight', modes('appsLight'), T('m_win'))}
+      ${row('systemLight', modes('systemLight'), T('m_win'))}
+      ${row('accent', `<div class="lk-swatches">${swatches.map(c => `<button type="button" class="lk-swatch" data-act="accent" data-v="${c}" style="background:${c}" aria-label="${esc(T('c_accent') + ' ' + c)}" aria-pressed="${c.toLowerCase() === accent}"></button>`).join('')}<input type="color" class="lk-color" data-ch="accent" value="${accent}" aria-label="${esc(T('customColor'))}"></div>`, T('m_win'))}
+      ${row('wallpaper', `<div class="lk-walls">${mons.length > 1 ? mons.map((m, i) => btn('wall', T('wallMon', { n: i + 1 }), 'j-btn-secondary', 'image', ` data-mon="${esc(m.id)}"`)).join('') : ''}${btn('wall', T(mons.length > 1 ? 'wallAll' : 'wallPick'), 'j-btn-secondary', 'image', ' data-mon="*"')}</div>`, cur.backgroundType === 2 ? T('slideshowNote') : cur.backgroundType === 3 ? T('spotlightNote') : '')}
+    </section>`
+  }
+
+  // ── advanced ─────────────────────────────────────────────────────────
+  function control(ctx, c, w) {
+    const { T, S } = ctx, caps = S.view.status.caps || {}
+    const off = c.need && !caps[c.need]
+    const set = w[c.id] !== undefined
+    let ui = ''
+    if (c.type === 'choice') ui = select('win-' + c.id, T('c_' + c.id), c.options.map(o => [o, T('o_' + c.id + '_' + o)]), w[c.id] || c.options[0], off ? ' disabled' : '')
+    else if (c.type === 'range') ui = Ctl().range({ min: c.min, max: c.max, value: w[c.id] == null ? c.def : w[c.id], def: c.def, unit: '%', label: T('c_' + c.id), disabled: !!off, attrs: { 'data-ch': 'win-' + c.id } })
+    else if (c.type === 'toggle') ui = Ctl().sw({ on: w[c.id] === true, disabled: !!off, label: T('c_' + c.id), key: 'lk-' + c.id, attrs: { 'data-act': 'win-toggle', 'data-id': c.id } })
+    else if (c.type === 'color') ui = `<input type="color" class="lk-color" data-ch="win-${c.id}" value="${esc(/^#/.test(w[c.id] || '') ? w[c.id] : root.JylliLookColor.WIN.unset)}" data-empty="${set ? '0' : '1'}" aria-label="${esc(T('c_' + c.id))}"${off ? ' disabled' : ''}>` +
+      (c.id === 'border' ? `<button type="button" class="j-btn j-btn-ghost j-btn-sm" data-act="border-none" aria-pressed="${w.border === 'none'}"${off ? ' disabled' : ''}>${esc(T('noBorder'))}</button>` : '')
+    const note = off ? T('why_' + c.why) : T('h_' + c.id) === 'h_' + c.id ? T('m_' + c.method) : T('m_' + c.method) + '. ' + T('h_' + c.id)
+    return `<div class="lk-row"${off ? ' data-off="1"' : ''}><div class="lk-row-t"><b>${esc(T('c_' + c.id))}</b><small>${esc(note)}</small></div>
+      ${set && !off ? `<button type="button" class="lk-reset" data-act="unset" data-id="${c.id}" title="${esc(T('resetOne'))}" aria-label="${esc(T('resetOne') + ': ' + T('c_' + c.id))}">${icon('rotate-left')}</button>` : ''}<div class="lk-row-c">${ui}</div></div>`
+  }
+
+  function glass(ctx) {
+    const { T, S } = ctx, w = S.doc.windows || {}
+    const part = S.inactive ? { ...w, ...(w.inactive || {}) } : w
+    const list = S.view.controls.filter(c => (c.section === 'glass' || c.section === 'frame'))
+    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('glassOn'))}</b><small>${esc(T('glassOnS'))}</small></div><div class="lk-row-c">${Ctl().sw({ on: !!w.enabled, label: T('glassOn'), key: 'lk-on', attrs: { 'data-act': 'win-enabled' } })}</div></div>
+      ${w.enabled ? `${seg('state', T('stateLabel'), [['active', T('stateActive')], ['inactive', T('stateInactive')]], S.inactive ? 'inactive' : 'active')}
+      ${S.inactive ? `<p class="lk-hint">${esc(T('inactiveHint'))}</p>` : ''}
+      ${list.map(c => control(ctx, c, part)).join('')}
+      <p class="lk-hint">${esc(T('contrastNote'))}</p>
+      <div class="lk-foot">${btn('reset', T('resetSection'), 'j-btn-ghost', 'rotate-left', ' data-what="windows"')}</div>` : ''}`
+  }
+
+  function desktop(ctx) {
+    const { T, S } = ctx, sys = S.doc.system || {}, cur = S.view.status.current || {}
+    const rows = ['accentOnTitles', 'accentOnTaskbar'].map(k => `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('c_' + k))}</b><small>${esc(T('m_win') + (k === 'accentOnTaskbar' ? '. ' + T('h_accentOnTaskbar') : ''))}</small></div><div class="lk-row-c">${Ctl().sw({ on: typeof sys[k] === 'boolean' ? sys[k] : cur[k] === true, label: T('c_' + k), key: 'lk-' + k, attrs: { 'data-act': 'sys-toggle', 'data-id': k } })}</div></div>`)
+    const pos = (sys.wallpaper && sys.wallpaper.position) || cur.position || 'fill'
+    return rows.join('') + `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('position'))}</b><small>${esc(T('m_doc'))}</small></div><div class="lk-row-c">${select('position', T('position'), ['fill', 'fit', 'stretch', 'center', 'tile', 'span'].map(p => [p, T('pos_' + p)]), pos, sys.wallpaper ? '' : ' disabled')}</div></div>
+      ${sys.wallpaper ? '' : `<p class="lk-hint">${esc(T('positionHint'))}</p>`}`
+  }
+
+  function apps(ctx) {
+    const { T, S } = ctx
+    if (!S.programs) return `<div class="j-skeleton lk-sk" role="status" aria-label="${esc(T('loading'))}"></div>`
+    const rules = new Map((S.doc.rules || []).map(r => [r.exe, r]))
+    const excluded = new Set(S.doc.excluded || [])
+    const open = new Map(S.programs.map(p => [p.exe.toLowerCase(), p]))
+    const names = [...new Set([...open.keys(), ...rules.keys(), ...excluded])].sort()
+    const rows = names.map(exe => {
+      const p = open.get(exe), r = rules.get(exe)
+      const mode = excluded.has(exe) || (r && r.mode === 'exclude') ? 'exclude' : r ? 'custom' : 'default'
+      const fixed = p && (p.status === 'elevated' || p.status === 'game')
+      const notes = [p ? '' : T('notOpen'), p && p.status !== 'ok' && p.status !== 'excluded' ? T('s_' + p.status) : '', p && p.ownTitleBar ? T('ownTitle') : '', p && p.ownTransparency ? T('ownTrans') : ''].filter(Boolean)
+      return `<div class="lk-row lk-app"><div class="lk-row-t"><b>${esc(exe)}</b><small>${esc(notes.join('. ') || T('allWorks'))}</small></div><div class="lk-row-c">
+        ${fixed ? `<span class="lk-tag">${esc(T('alwaysSkipped'))}</span>` : select('rule', exe, [['default', T('ruleDefault')], ['exclude', T('ruleExclude')], ['custom', T('ruleCustom')]], mode, ` data-exe="${esc(exe)}"`)}
+        ${mode === 'custom' ? select('rule-material', T('c_material'), ['none', 'clear', 'glass', 'mica', 'micaalt', 'acrylic'].map(o => [o, T('o_material_' + o)]), (r.windows && r.windows.material) || 'none', ` data-exe="${esc(exe)}"`) +
+          Ctl().range({ min: 60, max: 100, value: (r.windows && r.windows.opacity) || 100, unit: '%', label: T('c_opacity') + ' ' + exe, attrs: { 'data-ch': 'rule-opacity', 'data-exe': exe } }) : ''}
+      </div></div>`
+    })
+    return `<p class="lk-hint">${esc(T('appsHint'))}</p>${rows.join('') || `<p class="lk-hint">${esc(T('noApps'))}</p>`}<div class="lk-foot">${btn('programs', T('refresh'), 'j-btn-ghost', 'rotate-left')}</div>`
+  }
+
+  function auto(ctx) {
+    const { T, S } = ctx, v = S.view, sc = S.doc.schedule || { mode: 'off' }
+    const options = [['', T('pickTheme')], ...v.presets.map(p => [p.id, T(PRESET_KEY[p.id])]), ...v.themes.map(t => [t.id, t.name])]
+    const rows = sc.mode === 'time' ? sc.entries.map((e, i) => `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('from'))}</b></div><div class="lk-row-c"><input type="time" class="lk-time" data-ch="sched-time" data-i="${i}" value="${esc(e.from)}" aria-label="${esc(T('from'))}">${select('sched-theme', T('themeLabel'), options, e.theme || '', ` data-i="${i}"`)}<button type="button" class="lk-reset" data-act="sched-del" data-i="${i}" aria-label="${esc(T('remove'))}" title="${esc(T('remove'))}">${icon('trash')}</button></div></div>`).join('') + (sc.entries.length < 6 ? `<div class="lk-foot">${btn('sched-add', T('addTime'), 'j-btn-ghost', 'plus')}</div>` : '')
+      : sc.mode === 'theme' ? ['light', 'dark'].map(k => `<div class="lk-row"><div class="lk-row-t"><b>${esc(T(k === 'light' ? 'whenLight' : 'whenDark'))}</b></div><div class="lk-row-c">${select('sched-variant', T(k === 'light' ? 'whenLight' : 'whenDark'), options, (sc[k] && sc[k].theme) || '', ` data-i="${k}"`)}</div></div>`).join('') : ''
+    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('autoT'))}</b><small>${esc(T('autoS'))}</small></div><div class="lk-row-c">${seg('sched-mode', T('autoT'), [['off', T('autoOff')], ['time', T('autoTime')], ['theme', T('autoTheme')]], sc.mode)}</div></div>${rows}
+      <div class="lk-row"><div class="lk-row-t"><b>${esc(T('batteryT'))}</b><small>${esc(T('batteryS'))}</small></div><div class="lk-row-c">${select('battery', T('batteryT'), [['reduce', T('bat_reduce')], ['off', T('bat_off')], ['keep', T('bat_keep')]], S.doc.battery || 'reduce')}</div></div>`
+  }
+
+  function themes(ctx) {
+    const { T, S } = ctx, list = S.view.themes
+    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('saveT'))}</b><small>${esc(T('saveS'))}</small></div><div class="lk-row-c"><input type="text" class="lk-name" maxlength="40" placeholder="${esc(T('namePh'))}" aria-label="${esc(T('namePh'))}">${btn('theme-save', T('save'), 'j-btn-secondary', 'floppy-disk')}${btn('theme-import', T('import'), 'j-btn-ghost', 'download')}</div></div>
+      ${list.map(t => `<div class="lk-row"><div class="lk-row-t"><input type="text" class="lk-name lk-name-own" maxlength="40" value="${esc(t.name)}" data-ch="theme-rename" data-id="${esc(t.id)}" aria-label="${esc(T('rename'))}"></div><div class="lk-row-c">${btn('pick', T('show'), 'j-btn-ghost', null, ` data-id="${esc(t.id)}"`)}${btn('theme-duplicate', T('duplicate'), 'j-btn-ghost', 'copy', ` data-id="${esc(t.id)}"`)}${btn('theme-export', T('export'), 'j-btn-ghost', 'file-export', ` data-id="${esc(t.id)}"`)}${btn('theme-delete', S.confirmDelete === t.id ? T('deleteSure') : T('delete'), 'j-btn-ghost', 'trash', ` data-id="${esc(t.id)}"`)}</div></div>`).join('') || `<p class="lk-hint">${esc(T('noThemes'))}</p>`}`
+  }
+
+  function experimental(ctx) {
+    const { T, S } = ctx, c = S.view.controls.find(x => x.id === 'seethrough'), caps = S.view.status.caps || {}
+    const on = S.doc.experimental === true, ok = !!caps.taskbarSeethrough
+    return `<div class="lk-row"><div class="lk-row-t"><b>${esc(T('expT'))}</b><small>${esc(T('expS'))}</small></div><div class="lk-row-c">${Ctl().sw({ on, label: T('expT'), key: 'lk-exp', attrs: { 'data-act': 'exp' } })}</div></div>
+      ${on ? `<div class="lk-row"${ok ? '' : ' data-off="1"'}><div class="lk-row-t"><b>${esc(T('c_seethrough'))}</b><small>${esc(ok ? T('h_seethrough') : T('why_needs22621'))}</small></div>
+        <div class="lk-row-c">${Ctl().sw({ on: !!S.doc.taskbar, disabled: !ok, label: T('c_seethrough'), key: 'lk-see', attrs: { 'data-act': 'seethrough' } })}${S.doc.taskbar ? Ctl().range({ min: c.min, max: c.max, value: S.doc.taskbar.seethrough, def: c.def, unit: '%', label: T('c_seethrough'), attrs: { 'data-ch': 'seethrough' } }) : ''}</div></div>` : ''}
+      <h4>${esc(T('cantT'))}</h4><ul class="lk-cant">${['cantBlur', 'cantTaskbar', 'cantInside', 'cantColors'].map(k => `<li>${esc(T(k))}</li>`).join('')}</ul>`
+  }
+
+  const TABS = { glass, desktop, apps, auto, themes, experimental }
+  function advanced(ctx) {
+    const { T, S } = ctx
+    if (!S.view.premium) return `<section class="lk-card lk-locked">${icon('lock')}<div><b>${esc(T('lockT'))}</b><span>${esc(T('lockS'))}</span></div>${btn('premium', T('unlock'), 'j-btn-primary')}</section>`
+    if (!S.advanced) return `<section class="lk-card lk-locked">${icon('sliders')}<div><b>${esc(T('advT'))}</b><span>${esc(T('advS'))}</span></div>${btn('advanced', T('advOpen'), 'j-btn-secondary')}</section>`
+    return `<section class="lk-card"><div class="lk-adv-h"><h3>${esc(T('advT'))}</h3>${btn('advanced', T('advClose'), 'j-btn-ghost')}</div>
+      ${seg('tab', T('advT'), Object.keys(TABS).map(k => [k, T('tab_' + k)]), S.tab)}<div class="lk-adv">${TABS[S.tab](ctx)}</div></section>`
+  }
+
+  const api = { banners, presets, actions, basics, advanced, btn, PRESET_KEY }
+  root.JylliLookPanels = api
+  if (typeof module !== 'undefined' && module.exports) module.exports = api
+})(typeof window !== 'undefined' ? window : globalThis)

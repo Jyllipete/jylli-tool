@@ -4,7 +4,7 @@ LANG.fi.hist2 = {
   search: 'Hae muutoksia, avaimia tai nimiä', viaLabel: 'Tekijä', viaAll: 'Kaikki', chipsLabel: 'Suodata alueen mukaan', chipAll: 'Kaikki',
   via_manual: 'Sinun vaihtamasi', via_stage: 'Valmisteltu ja otettu käyttöön', 'via_auto-opti': 'Auto-Optimize', via_spw: 'Älykäs profiilivelho', via_ai: 'Tekoälyn suositus',
   'via_game-watcher': 'Peliprofiili', via_scheduler: 'Ajastin', 'via_safety-revert': 'Turvapalautus', via_undo: 'Kumoaminen',
-  src_tweaks: 'Säädöt', src_startup: 'Käynnistys', src_apps: 'Sovellukset', src_debloat: 'Karsinta', src_games: 'Pelit', src_hardware: 'Laitteisto', src_fivem: 'FiveM', src_repairs: 'Korjaukset', src_auto: 'Auto-Optimize',
+  src_tweaks: 'Säädöt', src_startup: 'Käynnistys', src_apps: 'Sovellukset', src_debloat: 'Karsinta', src_games: 'Pelit', src_hardware: 'Laitteisto', src_fivem: 'FiveM', src_repairs: 'Korjaukset', src_auto: 'Auto-Optimize', src_look: 'Ulkoasu',
 
   eyeLoad: 'Luetaan lokia', vLoad: 'Haetaan jokaista muutosta', eyeFail: 'Ei luettu', vFail: 'Muutoslokia ei voitu lukea', vFailS: 'Mitään ei muutettu. Muutoksesi ovat yhä tallessa tällä koneella.', retry: 'Yritä uudelleen',
   eyeNone: 'Ei vielä muutoksia', vNone: 'Mitään ei ole vielä kirjattu', vNoneS: 'Tästä eteenpäin tekemäsi muutokset näkyvät tässä todellisine ennen- ja jälkeen-arvoineen, valmiina kumottaviksi.',
@@ -37,7 +37,7 @@ LANG.fi.hist2 = {
   olderClear: 'Tyhjennä vanhempi loki', olderClearT: 'Tyhjennetäänkö vanhempi loki?', olderClearB: 'Vain tämä yksinkertainen lista tyhjennetään. Yllä olevaan muutoslokiin ja sen kumoamiseen ei kosketa.', olderCleared: 'Vanhempi loki tyhjennetty', olderClearFail: 'Lokia ei voitu tyhjentää',
 
   unknownChange: 'Nimetön muutos', c_shell: 'Hiiren oikean painikkeen valikon kohta', c_pulseMouse: 'Osoittimen tarkennus pois', c_power_plan: 'Käytössä oleva virrankäyttösuunnitelma', c_power_timeout: 'Näytön ja lepotilan aikakatkaisu', 'c_power_plan-tidy': 'Virrankäyttösuunnitelmat siivottu', c_power_wake: 'Herätysoikeudet', c_power_mode: 'Windowsin virtatila',
-  c_display: 'Näytön virkistystaajuus', c_gpuLimit: 'GPU:n tehoraja', c_gpuCard: 'Pelin näytönohjain', c_gpuDriver: 'NVIDIA-ajurin asetus', c_gpuHags: 'Laitteistokiihdytetty GPU-ajoitus', c_priority: 'Prosessin {name} CPU-prioriteetti', c_kbd: 'Näppäimistön toistonopeus',
+  c_look: 'Työpöydän ulkoasu', c_display: 'Näytön virkistystaajuus', c_gpuLimit: 'GPU:n tehoraja', c_gpuCard: 'Pelin näytönohjain', c_gpuDriver: 'NVIDIA-ajurin asetus', c_gpuHags: 'Laitteistokiihdytetty GPU-ajoitus', c_priority: 'Prosessin {name} CPU-prioriteetti', c_kbd: 'Näppäimistön toistonopeus',
   'c_diag_enable-trim': 'Korjaus: TRIM päälle', 'c_diag_enable-firewall': 'Korjaus: palomuuri päälle', 'c_diag_enable-wu': 'Korjaus: Windows Update päälle', 'c_diag_launcher-priority': 'Korjaus: käynnistimen prioriteetti', 'c_diag_restore-pagefile': 'Korjaus: Windows hallitsee sivutustiedostoa', c_diag_memdiag: 'Korjaus: muistitesti ajastettu', 'c_diag_dism-sfc': 'Korjaus: Windowsin järjestelmätiedostot', c_diag_restart: 'Uudelleenkäynnistys', c_diag_runtimes: 'Korjaus: ajonaikaiset kirjastot asennettu',
 }
 

@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="css/scheduler.css">
 <link rel="stylesheet" href="css/restore.css">
 <link rel="stylesheet" href="css/devices.css">
+<link rel="stylesheet" href="css/look.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/cleanup.css">
 <link rel="stylesheet" href="css/diagnostics.css">
@@ -472,6 +473,8 @@
 <script src="js/lang/restore-fi.js"></script>
 <script src="js/lang/devices-en.js"></script>
 <script src="js/lang/devices-fi.js"></script>
+<script src="js/lang/look-en.js"></script>
+<script src="js/lang/look-fi.js"></script>
 <script src="js/lang/settings-en.js"></script>
 <script src="js/lang/settings-fi.js"></script>
 <script src="js/lang/gate-en.js"></script>
@@ -707,6 +710,10 @@
 <script src="js/devices/pure.js"></script>
 <script src="js/devices/views.js"></script>
 <script src="js/devices/page.js"></script>
+<script src="lib/look/color.js"></script>
+<script src="js/look/stage.js"></script>
+<script src="js/look/panels.js"></script>
+<script src="js/look/page.js"></script>
 <script src="js/games/views.js"></script>
 <script src="js/games/page.js"></script>
 <script src="lib/gameauto/model.js"></script>
@@ -1222,7 +1229,7 @@ const CMD_PAGES = {
   pulse: ['bolt', 'boost fps'], replay: ['clock', 'sessions'], latency: ['wave-square', 'dpc isr driver stutter'], games: ['gamepad', 'peli competitive'],
   apps: ['layer', 'discord browser obs'], fivem: ['car', 'gta server cache'], cleanup: ['broom', 'temp disk space tila'], debloat: ['trash', 'bloatware uninstall poista'],
   startup: ['rocket', 'boot autostart'], diagnostics: ['stethoscope', 'bsod crash health kaatuminen'], fixes: ['wrench', 'repair sfc dism korjaa'],
-  processes: ['diagram-project', 'task manager prosessit'], devices: ['keyboard', 'mouse monitor controller hiiri näyttö'], bios: ['server', 'uefi xmp expo'],
+  processes: ['diagram-project', 'task manager prosessit'], devices: ['keyboard', 'mouse monitor controller hiiri näyttö'], bios: ['server', 'uefi xmp expo'], personalize: ['palette', 'personalize windows theme glass wallpaper accent ulkoasu teema lasi taustakuva'],
   scheduler: ['clock', 'schedule ajastus'], restore: ['shield-halved', 'restore point palautus undo'], history: ['clipboard-list', 'changelog undo historia'], settings: ['gear', 'language theme asetukset'],
 }
 const cmdPages = () => JylliRoutes.SECTIONS.flatMap(sec => sec.tabs.map(t => {
@@ -1363,7 +1370,7 @@ async function askAdvanced(page, tabId) {
   if ((await settingsSetMode('advanced')).ok) showPage(page, tabId)
 }
 const _NAV_ORDER = [
-  'dashboard','preflight',
+  'dashboard','personalize','preflight',
   'performance','gaming','network','privacy-cleanup',
   'startup-manager','process-manager','latency-monitor','bios-tuner',
   'pulse','fivem','scheduler','changelog','settings',
