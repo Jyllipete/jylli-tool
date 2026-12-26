@@ -59,7 +59,7 @@ LANG.fi.look = {
   noChanged: 'Täällä ei ole vielä muutettu mitään.',
   ramNone: 'Taustamuisti: 0 Mt',
   ramNoneS: 'Windows säilyttää nämä asetukset itse, joten mitään Jyllin osaa ei jää käyntiin.',
-  ramOn: 'Taustamuisti: {mb} / {max} Mt',
+  ramOn: 'Taustamuisti: noin {mb} / {max} Mt',
   ramOnS: 'Ikkunatyylit, automaattinen vaihto tai tehosteet pitävät jotain pientä käynnissä.',
   followsNote: 'Myös Windowsia seuraavat ohjelmat vaihtavat tämän mukana',
 dtT: 'Valmiit työpöydät',

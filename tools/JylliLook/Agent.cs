@@ -80,7 +80,6 @@ namespace JylliLook
         {
             Dictionary<string, object> fx = safeMode ? null : J.Map(doc, "effects");
             bool any = Engine.AnyOn(fx);
-            if (any) Engine.Baseline();
             List<object> failed = Engine.Apply(fx);
             if (any && Engine.Installed)
             {

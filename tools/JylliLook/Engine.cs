@@ -325,7 +325,6 @@ namespace JylliLook
             if (!Directory.Exists(Dir)) return true;
             Stop();
             Store.Delete(AppliedFile);
-            Store.Delete("engine-baseline.json");
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 try { Directory.Delete(Dir, true); return true; }
@@ -339,29 +338,13 @@ namespace JylliLook
         }
 
         // ── memory ───────────────────────────────────────────────────────────
-        static long ShellBytes()
-        {
-            long sum = 0;
-            foreach (string name in new string[] { "explorer", "StartMenuExperienceHost", "ShellHost" })
-                foreach (Process p in Process.GetProcessesByName(name)) using (p) sum += p.PrivateMemorySize64;
-            return sum;
-        }
-
-        /// The shell's own memory before the first effect, so later growth can be told apart.
-        public static void Baseline()
-        {
-            if (Store.Read("engine-baseline.json") == null) Store.Write("engine-baseline.json", J.Obj("mb", (int)(ShellBytes() / 1048576)));
-        }
-
+        /// The engine's own processes. What the effects add inside Explorer cannot be told apart from Explorer's own swings
+        /// (about 50 MB on a used PC), so the app adds the catalog's figure per effect instead.
         static int RamMb()
         {
-            List<Process> running = Ours();
-            if (running.Count == 0) return 0;
-            long mine = 0;
-            foreach (Process p in running) using (p) mine += p.PrivateMemorySize64;
-            int before = J.Int(Store.Read("engine-baseline.json"), "mb", 0, 0, 100000);
-            long growth = before > 0 ? Math.Max(0, ShellBytes() / 1048576 - before) : 0;
-            return (int)Math.Round(mine / 1048576.0 + growth);
+            long sum = 0;
+            foreach (Process p in Ours()) using (p) sum += p.PrivateMemorySize64;
+            return (int)Math.Round(sum / 1048576.0);
         }
     }
 }

@@ -145,3 +145,10 @@ new Explorer window (it also hides New, cut, copy, paste and the back buttons). 
 not measured.
 
 Not proven there: the other controls of these four, the other Explorer styles, what `hideMaximized` does on the second monitor.
+
+## Memory with all 14 effects (2026-12-26, DESKTOP-2QHVPTT)
+
+All 14 loaded (module list: 12 in Explorer, 2 in Start, 1 each in Search and ShellHost) and visible on the taskbar.
+`windhawk.exe` 2 MB; growth in the shell processes about 4 to 13 MB, the higher figure if all of Start's growth on its first start is
+ours. **Total about 6 to 15 MB, under the 40 MB limit.** Explorer's own size moved by 50 MB during both runs, so shell growth cannot be
+measured live: the page now shows the engine's measured memory plus the catalog's figure per effect (about 25 MB for all 14).

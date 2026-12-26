@@ -59,7 +59,7 @@ LANG.en.look = {
   noChanged: 'Nothing here has been changed yet.',
   ramNone: 'Background memory: 0 MB',
   ramNoneS: 'Windows keeps these settings itself, so nothing of Jylli’s stays running.',
-  ramOn: 'Background memory: {mb} of {max} MB',
+  ramOn: 'Background memory: about {mb} of {max} MB',
   ramOnS: 'Window styles, switching or effects keep something small running.',
   followsNote: 'Programs that follow Windows will follow this too',
 dtT: 'Ready-made desktops',
