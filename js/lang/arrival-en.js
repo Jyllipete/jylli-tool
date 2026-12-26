@@ -15,7 +15,7 @@ LANG.en.arrival = {
   foundFail: 'The check did not finish', foundGame: 'A game is running', foundLater: 'You can run the check later from Home.',
   untouched: 'Nothing on your PC has been changed.', likely: 'Likely',
   part_cpu: 'CPU', part_ram: 'RAM', part_gpu: 'GPU', part_storage: 'Storage', part_display: 'Display', part_board: 'Motherboard', part_os: 'Windows',
-  eyebrowAsk: 'One question', askTitle: 'May we count how the app is used?', askBody: 'Anonymous usage statistics help us improve the app. No personal data, ever.',
+  eyebrowAsk: 'One question', askTitle: 'May we count how the app is used?', askBody: 'Anonymous usage data helps us improve the app: PC specs, the pages and changes you use, game FPS, errors and crashes. No names, no file paths, no account.',
   askYes: 'Yes, you may', askNo: 'No thank you',
   eyebrowReady: 'Ready', readyT: 'You\'re ready.',
   readyFound: '{n} things are waiting for you.', readyFound_1: '1 thing is waiting for you.', readyClean: 'Your PC is in good shape.',

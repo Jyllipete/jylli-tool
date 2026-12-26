@@ -360,9 +360,9 @@ pfFailed:'Skannaus epäonnistui.', saveError:'Tiedostoa ei voitu tallentaa.',
       
       
       settingsAnalytics:'Anonyymi käyttötilasto',
-      settingsAnalyticsDesc:'Lähetä anonyymiä istuntodataa Jylli Toolin kehittämisen tueksi (oletuksena pois)',
+      settingsAnalyticsDesc:'Nimettömät tiedot käytöstä ja virheistä: koneen tiedot, sivut, muutokset, pelien FPS, kaatumiset. Ei nimiä eikä tiedostopolkuja (oletuksena pois)',
       analyticsConsentTitle:'Auta kehittämään Jylli Toolia?',
-      analyticsConsentBody:'Jaa anonyymit käyttötilastot — sovellusversio, tietokoneen tiedot (CPU, GPU, RAM, Windows-versio), istunnon kesto ja kaatumisraportit. Ei nimiä, tiedostopolkuja eikä tilitietoja. Voit muuttaa valintaa milloin tahansa Asetuksissa. Valitse Peruuta pitääksesi sen pois päältä.',
+      analyticsConsentBody:'Jaa nimettömät käyttötiedot: sovellusversio ja tietokoneen tiedot (CPU, GPU, RAM, Windows-versio), istunnon kesto, avaamasi sivut, tekemäsi ja perumasi muutokset ja onnistuivatko ne, tehostukset, pelisessiot FPS-lukuineen, korjaukset, siivoukset, päivitykset, virheet ja kaatumiset. Tiedot liitetään tämän tietokoneen satunnaiseen numeroon, ei koskaan nimeesi tai Discord-tiliisi, eikä niissä ole tiedostopolkuja. Voit muuttaa valintaa milloin tahansa Asetuksissa. Valitse Peruuta pitääksesi sen pois päältä.',
       analyticsConsentAllow:'Jaa tilastot',
       settingsStartup:'Käynnistä Windowsin käynnistyksessä',
       settingsStartupDesc:'Käynnistä Jylli Tool automaattisesti Windowsin käynnistyessä',

@@ -6,7 +6,9 @@ let _trayBusy = 0
   ipcMain.handle = (ch, fn) => _handle(ch, async (e, ...a) => {
     const track = typeof mainWindow !== 'undefined' && mainWindow && !mainWindow.isDestroyed() && e && e.sender === mainWindow.webContents
     if (track) _trayBusy++
-    try { return await fn(e, ...a) } finally { if (track) _trayBusy-- }
+    try { return await fn(e, ...a) }
+    catch (err) { try { usageTrack('ipc_error', { handler: ch, code: String(err?.code || err?.name || 'error'), message: String(err?.message || err).slice(0, 400), stack: String(err?.stack || '').slice(0, 1200) }) } catch {} throw err }
+    finally { if (track) _trayBusy-- }
   })
 }
 const path = require('path')
@@ -549,9 +551,56 @@ function saveAnalytics(data) {
   try { writeFileAtomic(ANALYTICS_PATH, JSON.stringify(data, null, 2)) } catch {}
 }
 
-const { scrubPaths } = require('./lib/privacy')
+const { scrubPaths, redact } = require('./lib/privacy')
 const { sfcScript } = require('./lib/sfc')
 const Bcd = require('./lib/bcd')
+
+// ─── Usage log ───────────────────────────────────────────────────────────────
+// Detailed, anonymous, opt-in: lib/usage/ keeps the queue and sends it; what may be in it is listed here and in the permission text.
+// Once the person has agreed to that text (detailOn), it replaces the single events below; bug reports stay on their own route.
+const { createUsage, detailOn } = require('./lib/usage')
+let _usage = null, _usageStartSent = false, _usageSys = null, _usageView = ''
+// BOT_URL, or a local bot when running from source (for testing)
+const usageBase = () => (!app.isPackaged && /^http:\/\/[\w.-]+:\d+$/.test(process.env.JYLLI_BOT_URL || '') ? process.env.JYLLI_BOT_URL : BOT_URL)
+function usageLog() {
+  if (!_usage) _usage = createUsage({
+    dir: app.getPath('userData'), url: usageBase() + '/v2/tool/telemetry', version: APP_VERSION,
+    context: () => { const s = loadSettings(); return { os: getSystemFields().winVer, appLang: s.language === 'fi' ? 'fi' : 'en', premium: !!(auth && auth.isPremium()), mode: JylliMode.modeOf(s) } },
+    redact: str => redact(str, { userName: os.userInfo().username, hostName: os.hostname() }),
+    log: debugLog,
+  })
+  return _usage
+}
+const usageTrack = (name, props) => { try { _usage?.track(name, props) } catch {} }
+/** Starts or stops the log so it matches what the person has answered. Safe to call at any time. */
+function usageSync() {
+  try {
+    const s = loadSettings()
+    if (detailOn(s)) {
+      const analytics = loadAnalytics()
+      if (!analytics.userId) return                     // webhookLaunch makes the id, then calls this again
+      const u = usageLog()
+      if (!u.isActive() && u.start({ installId: analytics.userId, existing: (analytics.sessions || 0) > 1 })) u.startHeartbeat()
+      if (!_usageStartSent && _usageSys) _usageStartSent = usageTrack_appStart(u, analytics)
+    } else if (s.analyticsConsent === false) _usage?.off()
+  } catch (e) { debugLog('[usage] ' + e.message) }
+}
+function usageTrack_appStart(u, analytics) {
+  const info = _usageSys, sys = getSystemFields()
+  const days = iso => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)) : undefined)
+  return u.track('app_start', {
+    cpu: sys.cpu, gpu: sys.gpu, ramGb: Math.round(os.totalmem() / 1073741824), os: sys.winVer, disk: sys.diskType,
+    vramMB: info.vramMB, laptop: !!sys.isLaptop, wifi: !!sys.isWifi, fivem: !!sys.hasFiveM, launches: analytics.sessions,
+    daysSinceFirst: days(analytics.firstSeen), daysSinceLast: info.daysSinceLast, cpuTemp: _lastMetrics?.cpuTemp || undefined, gpuTemp: _lastMetrics?.gpuTemp || undefined,
+    startMs: Date.now() - sessionStartTime,
+  })
+}
+/** A tweak that ran: fixes are reported as fixes, a tweak put back as an undo. */
+function usageTweak({ id, action, ok, code, via, ms }) {
+  if (id.startsWith('fix-') && action === 'apply') usageTrack('fix_run', { id, ok, code })
+  else if (action === 'restore') usageTrack('tweak_undo', { id, ok, code })
+  else usageTrack('tweak_apply', { id, ok, code, via, ms })
+}
 
 // Telemetry is opt-in (settings.analyticsConsent === true). Bug reports are an explicit user action and are
 // always sent, but only with the fields shown in the bug-report dialog.
@@ -560,6 +609,12 @@ function notifyBot(event, extra = {}, { force = false } = {}) {
   return new Promise((resolve) => {
     try {
       if (!force && loadSettings().analyticsConsent !== true) return resolve()
+      // the detailed log carries all of this: only the two sensor reports have no other source there
+      if (!force && detailOn(loadSettings())) {
+        if (event === 'lhm_unavailable') usageTrack('lhm_unavailable', { status: String(extra.lhmStatus || ''), elevated: !!extra.lhmElevated })
+        if (event === 'metrics_error') usageTrack('metrics_error', { exitCode: extra.psExitCode, stderr: String(extra.stderr || '').slice(0, 600) })
+        return resolve()
+      }
       const { winVer, osBuild, cpu, ram, gpu, isLaptop, isWifi, hasFiveM, diskType } = getSystemFields()
       const analytics = loadAnalytics()
       const payload = JSON.stringify({
@@ -684,6 +739,8 @@ function webhookError(type, err) {
     analytics.crashCount = crashCount
     saveAnalytics(analytics)
     const uptimeMs = Date.now() - sessionStartTime
+    usageTrack(isCrash ? 'crash' : 'unhandled_rejection', { message: msg.slice(0, 600), stack: stack.slice(0, 1800), uptimeMs, lastAction: _lastAction, ...(isCrash ? { type: 'main' } : {}) })
+    if (isCrash) { try { _usage?.persist() } catch {} }
     notifyBot('crash', { type, errorMsg: scrubPaths(msg).slice(0, 800), stack: scrubPaths(stack).slice(0, 800), lastAction: _lastAction, crashCount, uptimeMs })
   } catch {}
 }
@@ -723,6 +780,18 @@ ipcMain.handle('submit-bug-report', (_, data) => {
 })
 
 // Wire up global error handlers
+app.on('render-process-gone', (_, wc, d) => { if (d.reason !== 'clean-exit') usageTrack('renderer_gone', { reason: d.reason, exitCode: d.exitCode, uptimeMs: Date.now() - sessionStartTime }) })
+app.on('child-process-gone', (_, d) => { if (d.reason !== 'clean-exit') usageTrack('child_gone', { type: d.type, reason: d.reason, exitCode: d.exitCode, proc: d.serviceName || d.name, uptimeMs: Date.now() - sessionStartTime }) })
+// errors nothing in a page caught (our own pages only): Chromium writes them to the console as "Uncaught ..."
+app.on('web-contents-created', (_, wc) => {
+  wc.on('console-message', (ev, _level, oldMessage, oldLine, oldSource) => {
+    const message = String((ev && ev.message) ?? oldMessage ?? '')
+    if (!message.startsWith('Uncaught')) return
+    const source = String((ev && ev.sourceId) ?? oldSource ?? '')
+    if (source && !source.startsWith('file:')) return
+    usageTrack('renderer_error', { message: message.slice(0, 600), source: source.split('/').pop().slice(0, 120), line: (ev && ev.lineNumber) ?? oldLine, view: _usageView || undefined })
+  })
+})
 const _recentCrashes = []
 process.on('uncaughtException',  (err) => {
   try { activityLog.add({ level: 'error', msg: 'App error: ' + (err?.message || err) }); activityLog.flush() } catch {}
@@ -1370,7 +1439,8 @@ app.on('will-quit', (e) => {
   const sessionEndPromise = duration > 10000
     ? webhookSessionEnd(duration, sessionPageVisits, sessionTweaksCount)
     : Promise.resolve()
-  const cleanup = Promise.all([silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null), (_tuner ? _tuner.stop().catch(() => {}) : null), (_updateReady && _lookClient ? _lookClient.call('quit', {}, { start: false }).catch(() => {}) : null),
+  const usageEnd = Promise.resolve(_usage?.quit(_updateReady ? 'update' : 'window')).catch(() => {})
+  const cleanup = Promise.all([usageEnd, silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null), (_tuner ? _tuner.stop().catch(() => {}) : null), (_updateReady && _lookClient ? _lookClient.call('quit', {}, { start: false }).catch(() => {}) : null),
     // a game in progress: the session ends the normal way (Game Shield programs restart, Windows Update is released, an automatic boost stops), then a boost the user started is put back
     (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => (_pulseOwner ? _pulseOwner.idle() : null)).then(() => (pulseActivePreset ? pulseRestoreAll(() => {}).catch(() => {}) : null)).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
   const timeout = new Promise(resolve => setTimeout(resolve, 6500))
@@ -1390,12 +1460,16 @@ app.on('will-quit', (e) => {
 })
 
 // ── Session tracking IPC ─────────────────────────────────────────────────────
-ipcMain.handle('analytics-page-visit', (_, page) => {
+ipcMain.handle('analytics-page-visit', (_, page, tab) => {
   sessionPageVisits[page] = (sessionPageVisits[page] || 0) + 1
+  const name = s => (typeof s === 'string' && /^[a-z0-9_-]{1,40}$/i.test(s) ? s : undefined)
+  const view = `${name(page) || ''}/${name(tab) || ''}`
+  if (name(page) && view !== _usageView) { usageTrack('view', { page: name(page), tab: name(tab) }); _lastAction = 'view ' + view }
+  _usageView = view
 })
 ipcMain.handle('analytics-tweak-applied', (_, tweakId) => {
   sessionTweaksCount++
-  if (tweakId) _sessionTweakList.push(String(tweakId))
+  if (tweakId) { _sessionTweakList.push(String(tweakId)); _lastAction = 'tweak ' + String(tweakId).slice(0, 48) }
 })
 
 // ─── PowerShell runner ────────────────────────────────────────────────────────
@@ -1927,7 +2001,12 @@ async function runSystemInfo() {
   if (info.isLaptop) getSystemFields._cachedIsLaptop = info.isLaptop
   if (info.isWifi)   getSystemFields._cachedIsWifi   = info.isWifi
   if (info.diskType) getSystemFields._cachedDiskType = info.diskType
-  if (!_webhookLaunchFired) { _webhookLaunchFired = true; webhookLaunch() }
+  if (!_webhookLaunchFired) {
+    _webhookLaunchFired = true
+    webhookLaunch()
+    _usageSys = { vramMB: info.vramMB || undefined, daysSinceLast: _pendingSessionStart?.daysSinceLast ?? undefined }
+    usageSync()
+  }
   if (_pendingSessionStart !== null) {
     const temps = _lastMetrics ? { cpuTemp: _lastMetrics.cpuTemp || null, gpuTemp: _lastMetrics.gpuTemp || null } : {}
     notifyBot('session_start', { ..._pendingSessionStart, ...temps })
@@ -2091,6 +2170,12 @@ ipcMain.handle('save-settings', (_, data) => {
   const current = loadSettings()
   for (const k of MAIN_OWNED_SETTINGS) { if (k in current) clean[k] = current[k]; else delete clean[k] }
   const saved = saveSettings(clean)
+  if (saved) {
+    usageSync()
+    for (const key of ['language', 'experienceMode', 'gameWatcherEnabled', 'autoPulseEnabled', 'updateAutoDownload', 'startAtLogin', 'theme']) {
+      if (current[key] !== undefined && clean[key] !== current[key]) usageTrack('setting', { key, value: String(clean[key]) })
+    }
+  }
   if (saved && typeof clean.language === 'string') presenceSet({ lang: clean.language === 'fi' ? 'fi' : 'en' })
   if (saved) silentModeSync()   // turned on or off in the middle of a game: takes effect at once
   if (saved && clean.updateAutoDownload && !current.updateAutoDownload) updateMaybeAutoDownload()
@@ -2496,6 +2581,7 @@ const _restorePointSvc = createRestorePointService({ runPS })
 let _rpStatusCache = null // { newestAt } for the session; reset after a point is created
 async function createRestorePointInternal(send, desc = 'JylliTool_AutoOpti') {
   const r = await _restorePointSvc.create(desc, send)
+  usageTrack('restore_point', { ok: !!r.ok, code: r.ok ? undefined : String(r.code || r.reason || 'error').slice(0, 48) })
   if (r.ok) { const s = loadSettings(); s.lastRestorePointAt = Date.now(); saveSettings(s); _rpStatusCache = null; try { if (_restoreSvc) _restoreSvc.invalidate() } catch {} }   // the Restore tab (and the nav dot) reload when ANY feature makes a point
   return r.ok ? r : { ...r, error: r.reason }
 }
@@ -2987,6 +3073,7 @@ function journalSvc() {
       createRestorePoint: async () => { const r = await createRestorePointInternal(() => {}); return { ...r, name: 'JylliTool_AutoOpti' } },
       emit: (ch, payload) => { if (ch === 'log') activityLog.add(payload); mainWindow?.webContents.send(ch, payload) },
       loadSettings, saveSettings, writeLog: debugLog,
+      onResult: usageTweak, onBatch: b => usageTrack('tweak_batch', b),
       afterUndo: async ids => { if (ids.some(id => winLive().NEEDS_SYNC.has(id))) await runPS(winLive().sync(), 20000) },
       noteSettingsWrites: patch => { for (const [k, v] of Object.entries(patch)) _settingsWriteLog.note(k, v) },
       handlers: { 'pulse-priority': pulsePriorityUndo, 'gpu-power-limit': powerLimitSvc().undoHandler, 'nvidia-drs': gpNv().undoHandler, dns: dnsUndoHandler, ...autoOptiUndoHandlers, ...AoNic.handlers({ runPS }), ...powerUndoHandlers, ...debloatSvc().handlers, ...fivemSvc().handlers(), ...gamecfgSvc().handlers(), ...startupSvc().handlers(), ...lookHandlers() },
@@ -8975,9 +9062,17 @@ try {
 function updateEvent(ev) {
   const before = _update
   _update = UpdateState.reduce(_update, ev)
+  usageUpdate(ev, before)
   if (_update === before || !mainWindow || mainWindow.isDestroyed()) return
   mainWindow.webContents.send('settings2-update', updateSnapshot())
   updateTaskbar()
+}
+let _usageDownloadAt = 0
+function usageUpdate(ev, before) {
+  if (ev.type === 'available' && before.version !== ev.version) usageTrack('update_available', { version: ev.version })
+  if (ev.type === 'progress' && !_usageDownloadAt) _usageDownloadAt = Date.now()
+  if (ev.type === 'downloaded') usageTrack('update_downloaded', { version: ev.version, ms: _usageDownloadAt ? Date.now() - _usageDownloadAt : undefined })
+  if (ev.type === 'error') { const kind = UpdateState.errorKind(ev.message || ''); if (kind !== 'network') usageTrack('update_error', { kind, message: String(ev.message || '').split('\n')[0].slice(0, 300) }) }
 }
 // Download progress on the taskbar button. Only cleared if we set it: tweak batches use the same bar.
 function updateTaskbar() {
@@ -9220,6 +9315,7 @@ ipcMain.handle('install-update', async () => {
   if (await updateGameRunning()) { updateGameCheck(); return { ok: false, reason: 'game' } }
   // Quit the normal way: will-quit puts everything back first, then starts the installer exactly once.
   _installAndRestart = true
+  usageTrack('update_restart', { version: _update.version })
   app.isQuitting = true
   app.quit()
   return { ok: true }
@@ -10751,6 +10847,7 @@ async function activatePulseCore(presetId, killBg, send, via) {
 
   send(`◆ Pulse activating — ${preset.name}`, 'head')
   pulseActivePreset = presetId
+  usageTrack('boost_start', { preset: String(presetId).startsWith('custom') ? 'custom' : String(presetId).slice(0, 32) })
   lastUsedPulsePreset = presetId
   pulseStartTimestamp = Date.now()
   pulseBatchId = pulseNewId()
@@ -10820,6 +10917,7 @@ async function pulseApplyDeferred() {
 }
 
 async function deactivatePulseCore(send) {
+  if (pulseActivePreset) usageTrack('boost_stop', { ms: pulseStartTimestamp ? Date.now() - pulseStartTimestamp : undefined })
   pulseActivePreset = null
   presenceRefresh()
   const restored = await pulseRestoreAll(send)   // false when something could not be put back (it stays in the journal and is retried at the next start)
@@ -11665,6 +11763,9 @@ let _gameAuto = null
 const gwLog = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
 
 /** Per-game effects at the start of a session. Returns ledger events; Update Guard, Game Shield and Auto-Pulse are handled by the service. */
+// Only games the app knows by name are named; a program the user added is "other"
+const usageGame = id => (PULSE_PRESETS[id] ? String(id) : 'other')
+const _usageGameAt = new Map()
 async function gameSessionStart(game) {
   const ev = []
   activeGameProfile = game.id; activeGameName = game.name; activeGameExe = game.exe
@@ -11674,6 +11775,8 @@ async function gameSessionStart(game) {
   _appsGameP = appsSvc().gameStart(appsGameOf(game.id)).catch(e => ({ ok: false, error: String((e && e.message) || e) }))   // Game time: programs step back while the game runs (result awaited below)
   presenceRefresh()   // Discord shows the game
   silentModeSync()    // Settings > Silent mode
+  _usageGameAt.set(game.id, Date.now())
+  usageTrack('game_start', { game: usageGame(game.id) })
   tunerGameStarted(game)
   gwLog(`🎮 Game detected: ${game.name} — applying optimizations…`, 'head')
 
@@ -11760,12 +11863,14 @@ async function gameSessionEnd(game, reason) {
   ariaFpsStop()
 
   // PresentMon: stop session capture, parse, send histogram to renderer
-  let _sessionFps = null
+  let _sessionFps = null, _usagePeaks = {}
   if (_pmSessionProc) {
     stopPresentMon(_pmSessionProc); _pmSessionProc = null
     await new Promise(r => setTimeout(r, 400))
     const recorded = sessionRecFinish(); _bgWakeUntil = 0; bgNeedsUpdate()
     const sessionStats = SessionRec.frameStats(recorded) || _pmFrames.stats()
+    const peak = k => { const v = (recorded?.series?.[k] || []).filter(n => typeof n === 'number'); return v.length ? Math.max(...v) : undefined }
+    _usagePeaks = { cpuPeak: peak('cpu.temp.package'), gpuPeak: peak('gpu0.temp.core') }
     if (sessionStats) {
       _sessionFps = { avgFps: Math.round(1000 / sessionStats.mean), low1Fps: Math.round(1000 / sessionStats.p1Low) }
       mainWindow?.webContents.send('game-frame-session', { game: prev, stats: sessionStats })
@@ -11773,6 +11878,9 @@ async function gameSessionEnd(game, reason) {
     }
     _pmFrames.reset()
   }
+
+  usageTrack('game_end', { game: usageGame(prev), ms: _usageGameAt.has(prev) ? Date.now() - _usageGameAt.get(prev) : undefined, fpsAvg: _sessionFps?.avgFps, fpsLow: _sessionFps?.low1Fps, ..._usagePeaks })
+  _usageGameAt.delete(prev)
 
   // ARIA: build session summary and fire to renderer
   if (_ariaEnabled && _ariaSessionStart) {
@@ -12056,6 +12164,7 @@ ipcMain.handle('cleanup2-scan', async (_, opts = {}) => {
 /** One cleanup run with its history entry: the Cleanup tab and Home's Catch up both go through here. */
 async function runCleanup(ids, confirmed, onProgress) {
   const out = await cleanupSvc.run({ ids, confirmed, onProgress })
+  usageTrack('cleanup_run', { ok: !!out.ok, bytes: out.receipt?.total, items: out.receipt?.rows?.filter(r => r.freed > 0).length })
   if (out.ok) {
     const entries = cuRead('jt_cleanup_history.json', [])
     entries.unshift(Cleanup2.receipt.historyEntry(out.receipt))

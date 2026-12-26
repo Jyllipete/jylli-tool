@@ -339,9 +339,9 @@ pfFailed:'Scan failed.', saveError:'Could not save the file.',
       
       
       settingsAnalytics:'Anonymous Usage Stats',
-      settingsAnalyticsDesc:'Send anonymous session data to help improve Jylli Tool (off by default)',
+      settingsAnalyticsDesc:'Anonymous data about use and errors: PC specs, pages, changes, game FPS, crashes. No names or file paths (off by default)',
       analyticsConsentTitle:'Help improve Jylli Tool?',
-      analyticsConsentBody:'Share anonymous usage stats — app version, PC specs (CPU, GPU, RAM, Windows build), session length and crash reports. No names, no file paths, no account info. You can change this any time in Settings. Choose Cancel to keep it off.',
+      analyticsConsentBody:'Share anonymous usage data: app version and PC specs (CPU, GPU, RAM, Windows build), session length, the pages you open, the changes you apply or undo and whether they worked, boosts, game sessions with FPS, fixes, cleanups, updates, errors and crashes. It is tied to a random number for this PC, never to your name or Discord account, and has no file paths. You can change this any time in Settings. Choose Cancel to keep it off.',
       analyticsConsentAllow:'Share stats',
       settingsStartup:'Start at Windows Startup',
       settingsStartupDesc:'Launch Jylli Tool automatically when Windows starts',

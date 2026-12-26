@@ -15,7 +15,7 @@ LANG.fi.arrival = {
   foundFail: 'Tarkistus jäi kesken', foundGame: 'Peli on käynnissä', foundLater: 'Voit ajaa tarkistuksen myöhemmin etusivulta.',
   untouched: 'PC:lläsi ei ole muutettu mitään.', likely: 'Todennäköinen',
   part_cpu: 'CPU', part_ram: 'RAM', part_gpu: 'GPU', part_storage: 'Tallennustila', part_display: 'Näyttö', part_board: 'Emolevy', part_os: 'Windows',
-  eyebrowAsk: 'Yksi kysymys', askTitle: 'Saammeko laskea, miten sovellusta käytetään?', askBody: 'Nimettömät käyttötilastot auttavat meitä parantamaan sovellusta. Ei koskaan henkilötietoja.',
+  eyebrowAsk: 'Yksi kysymys', askTitle: 'Saammeko laskea, miten sovellusta käytetään?', askBody: 'Nimettömät käyttötiedot auttavat meitä parantamaan sovellusta: koneen tiedot, käyttämäsi sivut ja muutokset, pelien FPS, virheet ja kaatumiset. Ei nimiä, tiedostopolkuja eikä tiliä.',
   askYes: 'Kyllä saatte', askNo: 'Ei kiitos',
   eyebrowReady: 'Valmista', readyT: 'Olet valmis.',
   readyFound: '{n} asiaa odottaa sinua.', readyFound_1: '1 asia odottaa sinua.', readyClean: 'PC:si on hyvässä kunnossa.',

@@ -1150,8 +1150,8 @@ async function init(isPremium = false) {
     }, { delay: 3000 })
   }
 
-  // Existing installs: ask once about opt-in telemetry
-  if (settings.onboardingDone && settings.analyticsConsent === undefined) JylliOpenings.add('analytics', 50, askAnalyticsConsent, { delay: 2500 })
+  // Existing installs: ask once about opt-in telemetry, and again when the list of what is shared has grown
+  if (settings.onboardingDone && analyticsUnanswered()) JylliOpenings.add('analytics', 50, askAnalyticsConsent, { delay: 2500 })
 
   // AV tip — shown once if a known aggressive AV is detected
   // It waits its turn with the other things that want the screen, so it never sits on first-launch setup
@@ -1397,7 +1397,7 @@ function showPage(page, tabId) {
   try { api.uiPageChanged && api.uiPageChanged(page) } catch (e) {}
   if (route) Shell.render(route)
   api.discordSetPage(page, route && route.tab).catch(() => {})
-  api.analyticsPageVisit(page).catch(() => {})
+  api.analyticsPageVisit(page, route && route.tab).catch(() => {})
 
   const c = document.getElementById('page-content')
   c.dataset.page = page
@@ -1525,14 +1525,19 @@ function syncGameAutoMirrors(st) {
 }
 
 // Telemetry is opt-in: nothing is sent until the user says yes (first run, or once for existing installs).
+// Version 2 of the question lists page views, changes, game sessions and errors; a yes to the older one shares only what it listed.
+function analyticsUnanswered() {
+  return settings.analyticsConsent === undefined || (settings.analyticsConsent === true && settings.analyticsVersion !== 2)
+}
 async function askAnalyticsConsent() {
-  if (settings.analyticsConsent !== undefined) return
+  if (!analyticsUnanswered()) return
   let allow = false
   try {
     await showConfirm({ title: tUI('analyticsConsentTitle'), body: tUI('analyticsConsentBody'), okText: tUI('analyticsConsentAllow'), okStyle: 'info', icon: 'chart-simple' })
     allow = true
   } catch {}
   settings.analyticsConsent = allow
+  settings.analyticsVersion = 2
   api.saveSettings(settings)
 }
 
@@ -1543,6 +1548,7 @@ async function settingsSave() {
 
 function settingsToggleAnalytics(on) {
   settings.analyticsConsent = !!on
+  settings.analyticsVersion = 2
   return settingsSave()
 }
 
@@ -2345,7 +2351,7 @@ async function applyTweak(id, action = 'apply') {
     invalidatePageCache(currentPage)
     updateDiscordScore()
     if (action === 'apply') {
-      api.analyticsTweakApplied().catch(() => {})
+      api.analyticsTweakApplied(id).catch(() => {})
       const tweakName = SEARCH_INDEX.find(r => r.id === id)?.label || id
       showUndoSnackbar(id, tweakName, result.journalId)
       try { JylliSound.play('apply') } catch {}

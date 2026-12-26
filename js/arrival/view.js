@@ -301,8 +301,8 @@
   const ACTS = {
     next: () => go(1),
     back: () => go(-1),
-    yes: () => { root.settings.analyticsConsent = true; save(); show('ready') },
-    no: () => { root.settings.analyticsConsent = false; save(); show('ready') },
+    yes: () => { root.settings.analyticsConsent = true; root.settings.analyticsVersion = 2; save(); show('ready') },
+    no: () => { root.settings.analyticsConsent = false; root.settings.analyticsVersion = 2; save(); show('ready') },
     home: () => finish('home'),
     boost: () => finish('boost'),
     later: () => sheet(true),
