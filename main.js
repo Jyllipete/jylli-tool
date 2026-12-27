@@ -12196,6 +12196,9 @@ const cuEnv = new Proxy(process.env, { get: (t, k) => (k === 'JYLLI_FIVEM_ROOT' 
   : k === 'JYLLI_CLEAN_EXCLUDE' ? cuExclude.list().join('\n') : k === 'JYLLI_OWN' ? app.getPath('userData') : t[k]) })
 const cuStore = (name, fallback) => ({ read: () => cuRead(name, fallback), write: v => { cuWrite(name, v) } })
 const cuExclude = CuExclude.create(cuStore('jt_cleanup_exclude.json', []))
+// Auto-Optimize and Scheduler work from the process environment, so the never-touch list and its file are kept there too.
+const cuExcludeSync = () => { process.env.JYLLI_CLEAN_EXCLUDE = cuExclude.list().join('\n'); process.env.JYLLI_EXCLUDE_FILE = cuFile('jt_cleanup_exclude.json') }
+app.whenReady().then(cuExcludeSync)
 // Things moved aside stay on their own drive (a rename, never a copy), for 14 days.
 const cuHold = CuHold.create({
   env: process.env, store: cuStore('jt_cleanup_holds.json', []),
@@ -12346,10 +12349,12 @@ ipcMain.handle('cleanup2-open', async (_, key, index) => {
 ipcMain.handle('cleanup2-never', (_, key, index) => {
   const thing = cuThing(key)
   const p = thing && thing.paths[Number(index) || 0]
-  return p ? cuExclude.add(p) : { ok: false }
+  const out = p ? cuExclude.add(p) : { ok: false }
+  cuExcludeSync()
+  return out
 })
 ipcMain.handle('cleanup2-never-list', () => ({ ok: true, paths: cuExclude.list() }))
-ipcMain.handle('cleanup2-never-remove', (_, p) => cuExclude.remove(String(p || '')))
+ipcMain.handle('cleanup2-never-remove', (_, p) => { const out = cuExclude.remove(String(p || '')); cuExcludeSync(); return out })
 ipcMain.handle('cleanup2-uninstall-game', async (_, key) => {
   if (!requiresPremium('cleanup2-uninstall-game')) return { ok: false, reason: 'premium_required' }
   const f = cuGames.concat(cleanupSvc.lastFinds()).find(x => x.key === key && x.finder === 'games')
@@ -13857,7 +13862,8 @@ function homeSvc() {
       isAdmin: () => checkAdmin().catch(() => null),
       cleanupHistory: () => cuRead('jt_cleanup_history.json', []),
       cleanupScans: () => cuRead('jt_cleanup_scans.json', []),
-      cleanupLane: id => { const t = Cleanup2.targets.get(id); return t ? t.lane : null },
+      // used setup files and app caches rebuild or are spent: they count with the safe lane, the same things Catch up takes
+      cleanupLane: id => { if (id === 'find-appcaches' || id === 'find-installers') return 'safe'; const t = Cleanup2.targets.get(id); return t ? t.lane : null },
       debloatSummary: () => debloatSvc().summary(),
       tunerGames: () => tunerSvc().status().games,
       bios: () => biosSvc.homeFacts(),
@@ -13917,8 +13923,9 @@ function homeRunner() {
         const model = await cleanupSvc.scan({})
         const safe = model.items.filter(i => i.lane === 'safe' && i.bytes > 0)
         const ids = safe.filter(i => !i.lockedBy.length && !(Cleanup2.targets.get(i.id) || {}).needsExplorerRestart).map(i => i.id)
-        if (!ids.length) return { ok: true, receipt: { total: 0, rows: [], aborted: false }, skipped: safe.length }
-        const out = await runCleanup(ids, [], p => onProgress({ done: p.index + (p.phase === 'done' ? 1 : 0), total: p.count, bytes: p.total }))
+        const finds = CuKeep.plan(model, CuKeep.normalize(), { targets: Cleanup2.targets }).finds
+        if (!ids.length && !finds.length) return { ok: true, receipt: { total: 0, rows: [], aborted: false }, skipped: safe.length }
+        const out = await runCleanup(ids, [], p => onProgress({ done: p.index + (p.phase === 'done' ? 1 : 0), total: p.count, bytes: p.total }), finds)
         return out.ok ? { ...out, skipped: safe.length - ids.length } : out
       },
       stopCleanup: () => cleanupSvc.abort(),

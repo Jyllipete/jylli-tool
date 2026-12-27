@@ -179,6 +179,8 @@
       call(() => root.api.startup2Scan({})).then(r => { if (!S.dead) { S.startup = r && r.entries ? r.entries : null; paint() } })
     }
     const safeItems = S => (S.files ? S.files.items.filter(i => i.lane === 'safe' && i.bytes > 0) : [])
+    // spent setup files and other apps' caches: the same extras Keep clean takes by default
+    const junk = S => ((S.files && S.files.finds) || []).filter(f => (f.finder === 'appcaches' || f.finder === 'installers') && f.preselected && f.bytes > 0)
     const worth = S => (S.startup || []).filter(e => e.lane === 'worth' && e.enabled && e.canToggle)
     const view = {
       html(S) {
@@ -186,7 +188,7 @@
         if (S.files === undefined) files = card(T('filesT'), T('filesLooking'), '', { icon: 'broom' })
         else if (!S.files) files = card(T('filesT'), T('failedB'), btn('reload', T('retry')), { icon: 'broom' })
         else {
-          const items = safeItems(S), total = items.reduce((n, i) => n + i.bytes, 0)
+          const total = safeItems(S).concat(junk(S)).reduce((n, i) => n + i.bytes, 0)
           files = total > 1024 ** 2
             ? card(T('filesFreeT', { size: size(total) }), T('filesFreeB'), btn('free', T('filesGo', { size: size(total) }), { primary: true, big: true, icon: 'broom' }), { icon: 'broom', cls: 'sm-hero', tour: 'sm-files' })
             : card(T('filesNoneT'), S.freed ? T('filesFreed', { size: size(S.freed) }) : T('filesNoneB'), '', { icon: 'circle-check', cls: 'sm-hero sm-ok', tour: 'sm-files' })
@@ -207,10 +209,11 @@
       acts: {
         reload: ctx => load(ctx),
         async free(ctx) {
-          const items = safeItems(ctx.S)
-          if (!items.length || !(await askList(T('freeT'), T('freeB'), items.map(i => root.tG('cleanup2', 'n_' + i.id)), T('freeGo'), 'broom'))) return
+          const items = safeItems(ctx.S), finds = junk(ctx.S)
+          const names = items.map(i => root.tG('cleanup2', 'n_' + i.id)).concat([...new Set(finds.map(f => f.finder))].map(k => root.tG('cleanup2', 'hk_' + k)))
+          if (!names.length || !(await askList(T('freeT'), T('freeB'), names, T('freeGo'), 'broom'))) return
           ctx.work(T('cleaning'), async () => {
-            const r = await call(() => root.api.cleanup2Run({ ids: items.map(i => i.id), confirmed: [] }))
+            const r = await call(() => root.api.cleanup2Run({ ids: items.map(i => i.id), finds: finds.map(f => f.key), confirmed: [] }))
             if (!r || !r.ok) { root.toast(T('failedT'), T('failedB'), 'err'); return }
             ctx.S.freed = r.receipt.total
             root.toast(T('doneT'), T('filesFreed', { size: size(r.receipt.total) }), 'ok')

@@ -59,8 +59,8 @@ const everyStep = () => spec({ steps: catalog.STEPS.map(s => s.id), when: { kind
 test('the largest possible routine still fits on a command line', () => {
   const games = Array.from({ length: 300 }, (_, i) => `AVeryLongGameExecutableName-${i}.exe`)
   const env = { ...fixture.ENV, USERPROFILE: 'C:\\Users\\' + 'n'.repeat(40), TEMP: 'C:\\Users\\' + 'n'.repeat(40) + '\\AppData\\Local\\Temp', LOCALAPPDATA: 'C:\\Users\\' + 'n'.repeat(40) + '\\AppData\\Local' }
-  const encoded = S.encodeScript(S.taskScript({ name: 'JT_routine_abcdef', spec: everyStep(), env, games, fs: fixture.FS }))
-  assert.ok(encoded.length <= S.ENCODED_LIMIT, 'encoded ' + encoded.length)
+  const { encoded, fits } = S.encodeTask({ name: 'JT_routine_abcdef', spec: everyStep(), env: { ...env, JYLLI_EXCLUDE_FILE: env.LOCALAPPDATA + '\\jt_cleanup_exclude.json' }, games, fs: fixture.FS })   // as the app builds it
+  assert.ok(fits && encoded.length <= S.ENCODED_LIMIT, 'encoded ' + encoded.length)
   assert.ok(S.registerScript({ name: 'JT_routine_abcdef', spec: everyStep(), encoded, env, now: NOW }).length < 30000)
 })
 test('long folder paths shrink the game list instead of failing, keeping the first names', () => {
