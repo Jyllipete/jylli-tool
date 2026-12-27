@@ -50,9 +50,11 @@
       reg = rows.length ? `<ul class="cu-reg">${rows.map(([id, v]) => `<li><span>${esc(T('n_' + id))}</span><b>${esc(T('refill', { size: fmt(v.perDay * 7) }))}</b></li>`).join('')}</ul>` : `<p class="cu-empty sm">${esc(T('regNeed'))}</p>`
     } else reg = `<div class="cu-reg-lock"><ul class="cu-reg blur" aria-hidden="true"><li><span>Discord</span><b>~140 MB / week</b></li><li><span>Edge, Chrome</span><b>~600 MB / week</b></li><li><span>Steam</span><b>~90 MB / week</b></li></ul><button type="button" class="cu-sec" data-sg-open="spaceMap">${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button></div>`
     const proj = d.projection ? `<div class="cu-proj">${JylliIcons.svg('hourglass-half')}<span>${esc(T('projFull', { days: d.projection.days, date: new Date(d.projection.date).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }), rate: fmt(d.projection.perDay) }))}</span></div>` : ''
+    const runs = list.length ? `<ul class="cu-reg">${list.slice(0, 10).map(h => `<li><span>${esc(day(h.ts))}${h.auto ? ' · ' + esc(T('histAuto')) : ''}<em>${esc(T('histItems', { n: h.itemCount || 0 }))}${h.heldBytes ? ' · ' + esc(T('rKept', { size: fmt(h.heldBytes) })) : ''}</em></span><b>${esc(fmt(h.freedBytes || 0))}</b></li>`).join('')}</ul>` : ''
     host.innerHTML = `<div class="cu-hist">
       <div class="cu-tiles"><div><span>${esc(T('histTotal'))}</span><b>${esc(fmt(d.total || 0))}</b></div><div><span>${esc(T('histCleans'))}</span><b>${list.length}</b></div><div><span>${esc(T('histLast'))}</span><b>${last ? esc(day(last.ts)) : '–'}</b></div></div>
       <section class="cu-panel"><header><h3>${esc(T('histTitle'))}</h3></header>${bars}${proj}</section>
+      ${runs ? `<section class="cu-panel"><header><h3>${esc(T('histRecent'))}</h3></header>${runs}</section>` : ''}
       <section class="cu-panel"><header><h3>${esc(T('regTitle'))} ${root.JylliSign.tag('spaceMap', { word: !d.premium, press: true })}</h3><p>${esc(T('regSub'))}</p></header>${reg}</section></div>`
   }
 })(typeof window !== 'undefined' ? window : globalThis)

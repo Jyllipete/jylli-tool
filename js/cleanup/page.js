@@ -132,17 +132,21 @@
     const sw = root.JylliTab.seg([
       { id: 'reclaim', label: T('segReclaim'), icon: 'broom' },
       { id: 'map', label: T('segMap'), icon: 'chart-pie' },
+      { id: 'keep', label: T('segKeep'), icon: 'wand-magic-sparkles' },
       { id: 'history', label: T('segHistory'), icon: 'clock-rotate-left' },
     ], view, id => show(id))
     bar.appendChild(sw.el)
     host.appendChild(bar)
-    const views = { reclaim: el('div', 'cu-view'), map: el('div', 'cu-view'), history: el('div', 'cu-view') }
+    const views = { reclaim: el('div', 'cu-view'), map: el('div', 'cu-view'), keep: el('div', 'cu-view'), history: el('div', 'cu-view') }
     for (const k of Object.keys(views)) { views[k].dataset.view = k; host.appendChild(views[k]) }
     const built = {}
     function show(id) {
       view = id
       sw.set(id)
       for (const k of Object.keys(views)) views[k].hidden = k !== id
+      if (id === 'keep' && built.keep) views.keep.dispatchEvent(new Event('cu:shown'))
+      if (id === 'reclaim') paintAuto()
+      if (id === 'history') built.history = false   // cleans happen elsewhere too, so it is read again each time
       if (id !== 'reclaim' && !built[id] && root.JylliCleanupExtras) { built[id] = true; root.JylliCleanupExtras[id](views[id], { T, esc, el, fmt, parts, showClean: () => show('reclaim') }) }
     }
 
@@ -541,22 +545,16 @@
       cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'jylli-cleanup.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }, 'image/png')
     }
 
-    // ── autopilot (Premium) ──
+    // ── keep clean: a line at the foot of the list, the rest has its own view ──
     async function paintAuto() {
       const prem = !!(root.settings && root.settings.isPremium)
-      let rule = { mode: 'off', thresholdBytes: 2 * 1073741824 }
-      const g = await call('cleanup2AutopilotGet'); if (g && g.ok) rule = g.rule
-      const modes = ['off', 'weekly', 'threshold']
+      const g = prem ? await call('cleanup2AutopilotGet') : null
+      const mode = g && g.ok ? g.rule.mode : 'off'
       autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico">${ico('wand-magic-sparkles')}</span>
-        <div><h3>${esc(T('autoTitle'))} ${root.JylliSign.tag('autopilot', { word: !prem, press: true })}</h3><p>${esc(T('autoSub'))}</p></div></div>
-        <div class="cu-auto-c" ${root.JylliSign.attrs('autopilot')}>${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${rule.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${rule.mode === k}"><span>${esc(T('auto_' + k, { gb: Math.round(rule.thresholdBytes / 1073741824) }))}</span></button>`).join('')}</div>`
-          : `<button type="button" class="cu-sec" data-sg-open="autopilot">${ico('unlock')}<span>${esc(T('unlock'))}</span></button>`}</div></section>`
+        <div><h3>${esc(T('autoTitle'))} ${root.JylliSign.tag('autopilot', { word: !prem, press: true })}</h3><p>${esc(mode === 'off' ? T('autoSub') : T('autoIs', { rule: T('rule_' + mode) }))}</p></div></div>
+        <button type="button" class="cu-sec" data-act="keep">${ico('sliders')}<span>${esc(T('autoSet'))}</span></button></section>`
     }
-    autoSlot.addEventListener('click', async e => {
-      const b = e.target.closest('[data-mode]'); if (!b) return
-      const r = await call('cleanup2AutopilotSet', { mode: b.dataset.mode })
-      if (r && r.ok) { paintAuto(); toast(T('autoSaved')) }
-    })
+    autoSlot.addEventListener('click', e => { if (e.target.closest('[data-act="keep"]')) { show('keep'); sw.el.scrollIntoView({ block: 'nearest' }) } })
 
     // ── start ──
     paintAll(); paintHolds(); paintAuto(); loadHolds()

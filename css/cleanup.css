@@ -304,3 +304,24 @@ html.motion-reduced .cu-drive svg.j-ic { width: 1.2em; height: 1.2em; }
 .cu-dup-p em { font-style: normal; margin-left: 8px; color: var(--j-t2); }
 .cu-lock-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 @media (max-width: 1100px) { .cu-drv-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ───────── Keep clean ───────── */
+.cu-keep { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cu-keep-top { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 24px; }
+.cu-keep-top[data-on="true"] { border-color: var(--c-accent-ring); background: linear-gradient(170deg, var(--j-accent-soft), var(--j-card) 70%); }
+.cu-keep-top header h3 { font-size: 20px; }
+.cu-keep-rule { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.cu-keep-limit { display: flex; flex-wrap: wrap; gap: 6px; }
+.cu-mini-b[aria-pressed="true"] { border-color: var(--c-accent-ring); background: var(--j-accent-soft); color: var(--c-accent); }
+.cu-keep-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cu-flist.cu-cats { max-height: none; }
+.cu-cats li { grid-template-columns: 18px minmax(0, 1fr) auto; }
+.cu-waits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cu-waits li { display: flex; align-items: center; gap: 10px; font-size: var(--font-size-sm, 12px); color: var(--j-t2); }
+.cu-waits li.now { color: var(--j-warn); }
+.cu-reg li span em { display: block; font-style: normal; color: var(--j-t3); }
+@media (max-width: 1100px) { .cu-keep { grid-template-columns: minmax(0, 1fr); } .cu-keep-rule { align-items: flex-start; } }
+.cu-cats .cu-fn b { display: flex; align-items: center; gap: 7px; }
+.cu-cats .cu-fn b svg.j-ic { flex: none; color: var(--j-t3); }
+.cu-flist em.cu-fsize { font-style: normal; color: var(--j-t3); }
+.cu-hist-bars .cu-hb i.auto { background: repeating-linear-gradient(135deg, var(--c-accent) 0 3px, rgba(var(--c-accent-rgb), .35) 3px 7px); }

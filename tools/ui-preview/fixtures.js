@@ -126,11 +126,9 @@ function respond(name, args, ctx) {
     case 'getRestoreStatus': return { newestAt: now - (ctx && ctx.hm === 'healthy' ? 1 : 12) * 86400000, lastCreatedAt: null }
     case 'listProfiles': return premium ? { 'Gaming Mode': { name: 'Gaming Mode', tweaks: { tweak_mmcss: 'applied', 'tweak_game-dvr': 'applied' }, savedAt: now - 86400000 } } : {}
     // Cleanup: tools/ui-preview/cleanup-fixture.js (?cl=clean|fail|held)
-    case 'cleanup2Scan': case 'cleanup2Run': case 'cleanup2Holds': case 'cleanup2NeverList': case 'cleanup2Inside': case 'cleanup2Open': case 'cleanup2Never': case 'cleanup2NeverRemove': case 'cleanup2Restore': case 'cleanup2Purge': case 'cleanup2Close': case 'cleanup2UninstallGame': case 'cleanup2Drives': case 'cleanup2Map': case 'cleanup2Largest': case 'cleanup2Search': case 'cleanup2Dupes': case 'cleanup2DupesRemove': case 'cleanup2Stop': case 'cleanup2Trash': case 'cleanup2Reveal': case 'cleanup2Games': case 'cleanup2Leftovers':
+    case 'cleanup2Scan': case 'cleanup2Run': case 'cleanup2Holds': case 'cleanup2NeverList': case 'cleanup2Inside': case 'cleanup2Open': case 'cleanup2Never': case 'cleanup2NeverRemove': case 'cleanup2Restore': case 'cleanup2Purge': case 'cleanup2Close': case 'cleanup2UninstallGame': case 'cleanup2Drives': case 'cleanup2Map': case 'cleanup2Largest': case 'cleanup2Search': case 'cleanup2Dupes': case 'cleanup2DupesRemove': case 'cleanup2Stop': case 'cleanup2Trash': case 'cleanup2Reveal': case 'cleanup2Games': case 'cleanup2Leftovers': case 'cleanup2AutopilotGet': case 'cleanup2AutopilotSet':
       return require('./cleanup-fixture').respond(name, args, ctx, premium)
     case 'cleanup2Abort': return { ok: true }
-    case 'cleanup2AutopilotGet': return { ok: true, rule: { mode: premium ? 'weekly' : 'off', thresholdBytes: 2 * 1073741824, lastRunTs: 0 } }
-    case 'cleanup2AutopilotSet': return { ok: true, rule: args[0] }
     case 'cleanup2History': {
       const D = 86400000, G = 1073741824
       return { ok: true, premium, total: 41.6 * G, history: [6.1, 3.2, 8.4, 2.1, 5.7, 4.4, 9.8, 1.9].map((g, i) => ({ ts: now - i * 4 * D, freedBytes: g * G, itemCount: 7, auto: i % 3 === 1 })),

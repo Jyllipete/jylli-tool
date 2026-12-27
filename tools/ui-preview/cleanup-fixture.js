@@ -79,8 +79,14 @@ let dupes = () => [
   { bytes: 2.1 * G, waste: 2.1 * G, paths: ['C:\\Users\\Pete\\Videos\\clip-final.mp4', 'C:\\Users\\Pete\\Downloads\\clip-final (1).mp4'] },
   { bytes: 410 * M, waste: 820 * M, paths: ['C:\\Users\\Pete\\Documents\\mods\\pack.rpf', 'C:\\Users\\Pete\\Downloads\\pack.rpf', 'C:\\Users\\Pete\\Desktop\\old\\pack.rpf'] }]
 
+let rule = { mode: 'threshold', thresholdBytes: 5 * G, freeBytes: 20 * G, take: ['caches', 'installers'], lastRunTs: Date.now() - 3 * DAY }
+
 function respond(name, args, ctx, premium) {
   switch (name) {
+    case 'cleanup2AutopilotGet': return { ok: true, rule: premium ? rule : { ...rule, mode: 'off' }, admin: false, waiting: 'active', last: { ts: rule.lastRunTs, freedBytes: 6.4 * G, heldBytes: 0 }, scannedTs: Date.now() - DAY,
+      amounts: { caches: 6.2 * G, installers: 4.8 * G, temp: 7.6 * G, versions: 749 * M, leftovers: 410 * M, drivers: 5.8 * G },
+      growth: ctx.cl === 'clean' ? [] : [{ path: 'C:\\Users\\Pete\\AppData\\Local\\FiveM', bytes: 22 * G, grew: 6.3 * G, days: 4 }, { path: 'C:\\Users\\Pete\\AppData\\Roaming\\obsidian', bytes: 3 * G, grew: 1.4 * G, days: 4 }] }
+    case 'cleanup2AutopilotSet': rule = { ...rule, ...args[0] }; return { ok: true, rule }
     case 'cleanup2Drives': return { ok: true, system: 'C:\\', drives: [{ root: 'C:\\', totalBytes: 937 * G, freeBytes: 232 * G }, { root: 'D:\\', totalBytes: 1863 * G, freeBytes: 640 * G }] }
     case 'cleanup2Map': return map(args[0])
     case 'cleanup2Largest': return { ok: true, items: BIG().filter(f => !args[1] || Date.now() - f.time > 180 * DAY) }
@@ -99,4 +105,4 @@ function respond(name, args, ctx, premium) {
   }
 }
 
-module.exports = { respond, NAMES: ['cleanup2Scan', 'cleanup2Run', 'cleanup2Holds', 'cleanup2NeverList', 'cleanup2Inside', 'cleanup2Open', 'cleanup2Never', 'cleanup2NeverRemove', 'cleanup2Restore', 'cleanup2Purge', 'cleanup2Close', 'cleanup2UninstallGame', 'cleanup2Drives', 'cleanup2Map', 'cleanup2Largest', 'cleanup2Search', 'cleanup2Dupes', 'cleanup2DupesRemove', 'cleanup2Stop', 'cleanup2Trash', 'cleanup2Reveal', 'cleanup2Games', 'cleanup2Leftovers'] }
+module.exports = { respond, NAMES: ['cleanup2Scan', 'cleanup2Run', 'cleanup2Holds', 'cleanup2NeverList', 'cleanup2Inside', 'cleanup2Open', 'cleanup2Never', 'cleanup2NeverRemove', 'cleanup2Restore', 'cleanup2Purge', 'cleanup2Close', 'cleanup2UninstallGame', 'cleanup2Drives', 'cleanup2Map', 'cleanup2Largest', 'cleanup2Search', 'cleanup2Dupes', 'cleanup2DupesRemove', 'cleanup2Stop', 'cleanup2Trash', 'cleanup2Reveal', 'cleanup2Games', 'cleanup2Leftovers', 'cleanup2AutopilotGet', 'cleanup2AutopilotSet'] }

@@ -12171,6 +12171,7 @@ const CuDisk = require('./lib/cleanup/disk')
 const CuHold = require('./lib/cleanup/hold')
 const CuExclude = require('./lib/cleanup/exclude')
 const CuEngine = require('./lib/cleanup/engine')
+const CuKeep = require('./lib/cleanup/keep')
 const cuSend = (ch, d) => { try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(ch, d) } catch {} }
 const cuFile = n => path.join(app.getPath('userData'), n)
 // State files are written to a temp file and renamed, so a crash or power cut mid-write can never leave a half-written file. The previous good copy is kept as .bak and read when the main file is missing or corrupt (a lost state file would forget Game time sessions, pins and history).
@@ -12285,17 +12286,12 @@ for (const id of Cleanup2.targets.ids()) {
 }
 
 ipcMain.handle('cleanup2-scan', async (_, opts = {}) => {
+  _cuPageOpen = true
   try {
     // the drive's own numbers first, so the page can draw the bar while the folders are being read
     cleanupDiskInfo().then(disk => disk && cuSend('cleanup2-progress', { kind: 'scan', disk })).catch(() => {})
     const model = await cleanupSvc.scan({ analyzeDism: !!opts.analyzeDism, premium: !!(auth && auth.isPremium()), onProgress: p => cuSend('cleanup2-progress', { kind: 'scan', ...p }) })
-    const snaps = cuRead('jt_cleanup_scans.json', [])
-    if (!snaps.length || Date.now() - snaps[0].ts > 3600000) {
-      const sizes = Object.fromEntries(model.items.map(i => [i.id, i.bytes]))
-      for (const f of model.finds || []) sizes[f.id] = (sizes[f.id] || 0) + f.bytes
-      snaps.unshift({ ts: model.ts, free: model.disk ? model.disk.freeBytes : null, sizes })
-      cuWrite('jt_cleanup_scans.json', snaps.slice(0, 60))
-    }
+    await cuSnapshot(model)
     return { ok: true, model }
   } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 200) } }
 })
@@ -12451,7 +12447,7 @@ cuDriveHandle('cleanup2-games', async () => {
   return { ok: true, steam: libs.length > 0, games: cuGames.map(g => ({ key: g.key, name: g.name, bytes: g.bytes, played: g.detail.played, idleDays: g.detail.idleDays })) }
 })
 cuDriveHandle('cleanup2-leftovers', async () => ({ ok: true, items: cleanupSvc.lastFinds().filter(f => f.finder === 'leftovers').map(f => ({ key: f.key, name: f.name, bytes: f.bytes, saves: (f.flags || []).includes('saves') })) }))
-ipcMain.handle('cleanup2-close', () => { cuDisk.stop(); return { ok: true } })
+ipcMain.handle('cleanup2-close', () => { _cuPageOpen = false; cuDisk.stop(); return { ok: true } })
 app.on('will-quit', () => cuDisk.stop())
 // Holds past their 14 days are deleted, and a move cut short by a crash is sorted out.
 app.whenReady().then(() => setTimeout(() => { cuHold.recover().then(() => cuHold.purge()).catch(() => {}) }, 30000))
@@ -12467,42 +12463,87 @@ ipcMain.handle('cleanup2-history', async () => {
   return { ok: true, history: history.slice(0, 30), total: Cleanup2.insights.totalReclaimed(history), regrowth, projection: disk ? Cleanup2.insights.projectFull(points, disk) : null, premium }
 })
 
-ipcMain.handle('cleanup2-autopilot-get', () => ({ ok: true, rule: cuRead('jt_cleanup_autopilot.json', { mode: 'off', thresholdBytes: 2 * 1073741824, lastRunTs: 0 }) }))
-ipcMain.handle('cleanup2-autopilot-set', (_, rule) => {
-  if (!requiresPremium('cleanup2-autopilot-set')) return { ok: false, reason: 'premium_required' }
-  const cur = cuRead('jt_cleanup_autopilot.json', { mode: 'off', thresholdBytes: 2 * 1073741824, lastRunTs: 0 })
-  const mode = ['off', 'weekly', 'threshold'].includes(rule && rule.mode) ? rule.mode : 'off'
-  const thr = Math.max(256 * 1048576, Math.min(100 * 1073741824, Number(rule && rule.thresholdBytes) || cur.thresholdBytes))
-  const next = { mode, thresholdBytes: thr, lastRunTs: cur.lastRunTs || 0 }
-  cuWrite('jt_cleanup_autopilot.json', next)
-  return { ok: true, rule: next }
-})
-
-// Autopilot: when the app has been open a while and the rule is due, clean the safe lane quietly. It never touches the review or
-// permanent lanes, never restarts Explorer or services, and stays out of the way while a game is running.
+// ── Keep clean (Premium). Rules, what it may take and growth are decided in lib/cleanup/keep.js ──
+const cuKeepRule = change => CuKeep.normalize(cuRead('jt_cleanup_autopilot.json', {}), change)
 const cleanupGameOn = () => !!(_systemContext.gameRunning || activeGameProfile || _competeTrack)
+function cuKeepBlocked() {
+  let onBattery = false, idleSeconds = 0
+  try { const { powerMonitor } = require('electron'); onBattery = powerMonitor.isOnBatteryPower() === true; idleSeconds = powerMonitor.getSystemIdleTime() } catch { /* unknown counts as in use */ }
+  return CuKeep.blocked({ premium: !!(auth && auth.isPremium()), gameOn: cleanupGameOn(), onBattery, idleSeconds })
+}
+/** Sizes of the big folders where programs keep their data, saved with a scan so the next one can say what grew. */
+async function cuFolderSizes() {
+  const out = {}
+  for (const root of [process.env.LOCALAPPDATA, process.env.APPDATA, process.env.ProgramData, process.env.USERPROFILE]) {
+    if (!root) continue
+    const r = await cuDisk.children(root, 100).catch(() => null)
+    for (const i of (r && r.items) || []) if (i.dir && i.bytes > 200 * 1048576 && i.name.toLowerCase() !== 'appdata') out[i.path] = i.bytes
+  }
+  return out
+}
+async function cuSnapshot(model) {
+  const snaps = cuRead('jt_cleanup_scans.json', [])
+  if (snaps.length && Date.now() - snaps[0].ts <= 3600000) return
+  const sizes = Object.fromEntries(model.items.map(i => [i.id, i.bytes]))
+  for (const f of model.finds || []) sizes[f.id] = (sizes[f.id] || 0) + f.bytes
+  snaps.unshift({ ts: model.ts, free: model.disk ? model.disk.freeBytes : null, sizes, folders: await cuFolderSizes() })
+  cuWrite('jt_cleanup_scans.json', snaps.slice(0, 60))
+}
+
+/** What each category held at the last scan. */
+function cuAmounts(sizes) {
+  const safe = Cleanup2.targets.TARGETS.filter(t => t.lane === 'safe').reduce((a, t) => a + (sizes[t.id] || 0), 0)
+  return Object.fromEntries(CuKeep.CATEGORIES.map(c => [c.id, c.id === 'caches' ? safe + (sizes['find-appcaches'] || 0) : sizes['find-' + c.id] || 0]))
+}
+
+let _cuKeeping = false, _cuPageOpen = false
 async function cleanupAutopilot() {
+  if (_cuKeeping || cuKeepBlocked()) return
+  _cuKeeping = true
   try {
-    if (!auth || !auth.isPremium() || cleanupGameOn()) return
-    const rule = cuRead('jt_cleanup_autopilot.json', null)
-    if (!rule || rule.mode === 'off') return
-    if (rule.mode === 'weekly' && !Cleanup2.insights.autopilotDue(rule, { lastRunTs: rule.lastRunTs, safeBytes: 0 })) return
-    const model = await cleanupSvc.scan({ only: Cleanup2.targets.TARGETS.filter(t => t.lane === 'safe').map(t => t.id) })
-    if (!Cleanup2.insights.autopilotDue(rule, { lastRunTs: rule.lastRunTs, safeBytes: model.totals.safe })) return
-    const ids = model.items.filter(i => i.lane === 'safe' && i.bytes > 0 && !Cleanup2.targets.get(i.id).needsExplorerRestart && !Cleanup2.targets.get(i.id).needsService && !i.lockedBy.length).map(i => i.id)
-    if (!ids.length) return
-    if (cleanupGameOn()) return   // a game may have started while the folders were measured
-    const out = await cleanupSvc.run({ ids, confirmed: [] })
+    let rule = cuKeepRule()
+    const freeBytes = async () => (await cleanupDiskInfo() || {}).freeBytes ?? null
+    if (!CuKeep.worthChecking(rule, { now: Date.now(), freeBytes: await freeBytes() })) return
+    const model = await cleanupSvc.scan({ premium: true })
+    await cuSnapshot(model)
+    cuWrite('jt_cleanup_autopilot.json', rule = cuKeepRule({ lastCheckedTs: Date.now() }))
+    const plan = CuKeep.plan(model, rule, { targets: Cleanup2.targets, admin: await checkAdmin().catch(() => false) })
+    if (!CuKeep.due(rule, { now: Date.now(), bytes: plan.bytes, freeBytes: await freeBytes() })) return
+    if (cuKeepBlocked()) return   // a game may have started, or the user come back, while the folders were measured
+    const out = await cleanupSvc.run({ ids: plan.ids, confirmed: [], finds: plan.finds })
     if (!out.ok) return
     const entries = cuRead('jt_cleanup_history.json', [])
     entries.unshift({ ...Cleanup2.receipt.historyEntry(out.receipt), auto: true })
     cuWrite('jt_cleanup_history.json', entries.slice(0, 60))
-    cuWrite('jt_cleanup_autopilot.json', { ...rule, lastRunTs: Date.now() })
-    cuSend('cleanup2-autopilot-done', { freed: out.receipt.total, count: out.receipt.rows.filter(r => r.freed > 0).length })
-  } catch {}
+    cuWrite('jt_cleanup_autopilot.json', cuKeepRule({ lastRunTs: Date.now() }))
+    cuSend('cleanup2-autopilot-done', { freed: out.receipt.total, count: out.receipt.rows.filter(r => r.freed > 0 || r.heldBytes > 0).length })
+  } catch { /* looked at again in half an hour */ } finally {
+    _cuKeeping = false
+    if (!_cuPageOpen) cuDisk.stop()
+  }
 }
-// Looked at again every half hour, so a game or a long session only postpones the run.
+// Looked at again every half hour, also from the tray, so a game or a long session only postpones the run.
 app.whenReady().then(() => { setTimeout(cleanupAutopilot, 120000); setInterval(cleanupAutopilot, 30 * 60000).unref() })
+
+ipcMain.handle('cleanup2-autopilot-get', async () => {
+  const history = cuRead('jt_cleanup_history.json', [])
+  const snaps = cuRead('jt_cleanup_scans.json', [])
+  const last = history.find(h => h.auto)
+  const admin = await checkAdmin().catch(() => false)
+  return {
+    ok: true, rule: cuKeepRule(), admin, waiting: cuKeepBlocked(),
+    last: last ? { ts: last.ts, freedBytes: last.freedBytes, heldBytes: last.heldBytes || 0 } : null,
+    amounts: snaps.length ? cuAmounts(snaps[0].sizes) : null, scannedTs: snaps.length ? snaps[0].ts : null,
+    growth: auth && auth.isPremium() ? CuKeep.growth(snaps) : [],
+  }
+})
+ipcMain.handle('cleanup2-autopilot-set', (_, change) => {
+  if (!requiresPremium('cleanup2-autopilot-set')) return { ok: false, reason: 'premium_required' }
+  const c = change && typeof change === 'object' ? change : {}
+  const next = cuKeepRule(Object.fromEntries(['mode', 'thresholdBytes', 'freeBytes', 'take'].filter(k => k in c).map(k => [k, c[k]])))
+  cuWrite('jt_cleanup_autopilot.json', next)
+  return { ok: true, rule: next }
+})
 
 // ─── Windows (lib/windows): one catalog, one read-only probe, journaled batch run, read-back verification ───────────────────
 const Windows2 = require('./lib/windows')
