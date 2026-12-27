@@ -53,7 +53,7 @@ Competitive Mode reads every frame and says whether the processor or the graphic
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/q-fps-en-dark.webp">
-  <img src=".github/readme/q-fps-en-light.webp" width="100%" alt="A game being measured: score, average and 1% low frame rate, a frame-time graph and the limiter reading GPU-bound.">
+  <img src=".github/readme/q-fps-en-light.webp" width="100%" alt="Competitive Mode: the chosen game with its average and 1% low frame rate, and what will change for that game session.">
 </picture>
 
 ### Which driver causes the stutter?

@@ -16,17 +16,17 @@ const SIZE = '1600x1025'
 
 const RUNS = {
   ao: ['--auto-opti'],
-  pulse: ['--pulse'],
+
   latency: ['--latency'],
   fivem: ['--fivem'],
-  pages: ['--pages', 'dashboard,bios-tuner,debloater,replay', '--state', 'bs=back,rp=full', '--hm-state', 'healthy'],
+  pages: ['--pages', 'dashboard,bios-tuner,debloater,replay,compete', '--state', 'bs=back,rp=full', '--hm-state', 'healthy'],
 }
 
 const HERO = ['pages/dashboard', 'ao/ao-2-verdict', 'latency/lt-2-now', 'fivem/fv-1-overview', 'pages/bios-tuner']
 const AUTO = ['ao/ao-1-scan', 'ao/ao-2-verdict', 'ao/ao-3b-proof', 'ao/ao-4b-run-mid', 'ao/ao-5-result']
 // The crop keeps the tab and drops the sidebar and title bar. x/y/w are fractions of the screenshot.
 const TILES = {
-  'q-fps': ['pulse/pu-2-live', { x: .178, y: .198, w: .812 }],
+  'q-fps': ['pages/compete', { x: .178, y: .198, w: .812 }],
   'q-driver': ['latency/lt-2-now', { x: .178, y: .198, w: .812 }],
   'q-fivem': ['fivem/fv-1-overview', { x: .178, y: .17, w: .812 }],
   'q-windows': ['pages/debloater', { x: .178, y: .17, w: .812 }],

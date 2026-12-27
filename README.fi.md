@@ -53,7 +53,7 @@ Kilpailutila lukee jokaisen ruudun ja kertoo, onko rajana prosessori vai näytö
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/q-fps-fi-dark.webp">
-  <img src=".github/readme/q-fps-fi-light.webp" width="100%" alt="Peli mittauksessa: pistemäärä, keskimääräinen ja 1 %:n alin FPS, ruutuajan käyrä ja rajoittajana näytönohjain.">
+  <img src=".github/readme/q-fps-fi-light.webp" width="100%" alt="Kilpailutila: valittu peli, sen keskimääräinen ja hitaimman 1 %:n FPS sekä se, mitä pelikerran ajaksi muutetaan.">
 </picture>
 
 ### Mikä ajuri saa pelin pätkimään?
