@@ -126,7 +126,7 @@ function respond(name, args, ctx) {
     case 'getRestoreStatus': return { newestAt: now - (ctx && ctx.hm === 'healthy' ? 1 : 12) * 86400000, lastCreatedAt: null }
     case 'listProfiles': return premium ? { 'Gaming Mode': { name: 'Gaming Mode', tweaks: { tweak_mmcss: 'applied', 'tweak_game-dvr': 'applied' }, savedAt: now - 86400000 } } : {}
     // Cleanup: tools/ui-preview/cleanup-fixture.js (?cl=clean|fail|held)
-    case 'cleanup2Scan': case 'cleanup2Run': case 'cleanup2Holds': case 'cleanup2NeverList': case 'cleanup2Inside': case 'cleanup2Open': case 'cleanup2Never': case 'cleanup2NeverRemove': case 'cleanup2Restore': case 'cleanup2Purge': case 'cleanup2Close': case 'cleanup2UninstallGame':
+    case 'cleanup2Scan': case 'cleanup2Run': case 'cleanup2Holds': case 'cleanup2NeverList': case 'cleanup2Inside': case 'cleanup2Open': case 'cleanup2Never': case 'cleanup2NeverRemove': case 'cleanup2Restore': case 'cleanup2Purge': case 'cleanup2Close': case 'cleanup2UninstallGame': case 'cleanup2Drives': case 'cleanup2Map': case 'cleanup2Largest': case 'cleanup2Search': case 'cleanup2Dupes': case 'cleanup2DupesRemove': case 'cleanup2Stop': case 'cleanup2Trash': case 'cleanup2Reveal': case 'cleanup2Games': case 'cleanup2Leftovers':
       return require('./cleanup-fixture').respond(name, args, ctx, premium)
     case 'cleanup2Abort': return { ok: true }
     case 'cleanup2AutopilotGet': return { ok: true, rule: { mode: premium ? 'weekly' : 'off', thresholdBytes: 2 * 1073741824, lastRunTs: 0 } }
@@ -136,16 +136,6 @@ function respond(name, args, ctx) {
       return { ok: true, premium, total: 41.6 * G, history: [6.1, 3.2, 8.4, 2.1, 5.7, 4.4, 9.8, 1.9].map((g, i) => ({ ts: now - i * 4 * D, freedBytes: g * G, itemCount: 7, auto: i % 3 === 1 })),
         regrowth: premium ? { 'clean-browsers': { perDay: 90 * 1048576, samples: 3 }, 'clean-discord': { perDay: 20 * 1048576, samples: 2 }, 'clean-spotify': { perDay: 40 * 1048576, samples: 2 } } : null, projection: { days: 212, perDay: 3.4 * G, date: now + 212 * D } }
     }
-    case 'cleanup2SpaceMap': {
-      const G = 1073741824, p = String(args[0] || 'C:\\')
-      const n = (name, gb, kind, dir = true) => ({ name, path: p.replace(/\\$/, '') + '\\' + name, bytes: gb * G, kind, dir })
-      return { ok: true, path: p, total: 1051 * G, partial: false, nodes: [n('Games', 412, 'games'), n('Users', 288, 'media'), n('Program Files', 96, 'apps'), n('Windows', 61, 'system'), n('Program Files (x86)', 54, 'apps'), n('ProgramData', 22, 'system'), n('Projektit', 9, 'files'), n('$Recycle.Bin', 3.8, 'system'), { name: '', path: p, bytes: 2.4 * G, kind: 'files', dir: false, files: 6 }] }
-    }
-    case 'cleanup2LargeFiles': return { ok: true, partial: false, total: 38e9, files: [
-      { path: 'C:\\Users\\Pete\\Videos\\raw-2025-02.mkv', name: 'raw-2025-02.mkv', bytes: 14.2e9, ageDays: 420, reason: 'large-old' }, { path: 'C:\\Users\\Pete\\Downloads\\Windows11_23H2.iso', name: 'Windows11_23H2.iso', bytes: 6.1e9, ageDays: 210, reason: 'installer' },
-      { path: 'C:\\Users\\Pete\\Documents\\vm\\ubuntu.vhdx', name: 'ubuntu.vhdx', bytes: 11.4e9, ageDays: 160, reason: 'large-old' }] }
-    case 'cleanup2Trash': return { ok: true, freed: 14.2e9, failed: [] }
-    case 'scanPhantomApps': return premium ? [{ folderPath: 'C:\\Users\\Pete\\AppData\\Roaming\\OldLauncher', folderName: 'OldLauncher', sizeBytes: 312 * 1048576, label: 'Large orphan' }, { folderPath: 'C:\\Program Files\\Leftover', folderName: 'Leftover', sizeBytes: 12000, label: 'Empty folder' }] : { ok: false, reason: 'premium_required' }
     case 'getTempSize': return { totalMB: 2840 }
     case 'getDiskUsage': return { ok: true, folders: [] }
     case 'getRecycleBinSize': return { sizeMB: 412 }

@@ -310,9 +310,17 @@ contextBridge.exposeInMainWorld('api', {
   cleanup2History:      ()           => ipcRenderer.invoke('cleanup2-history'),
   cleanup2AutopilotGet: ()           => ipcRenderer.invoke('cleanup2-autopilot-get'),
   cleanup2AutopilotSet: (rule)       => ipcRenderer.invoke('cleanup2-autopilot-set', rule),
-  cleanup2SpaceMap:     (dir)        => ipcRenderer.invoke('cleanup2-spacemap', dir),
-  cleanup2LargeFiles:   ()           => ipcRenderer.invoke('cleanup2-largefiles'),
+  cleanup2Drives:       ()           => ipcRenderer.invoke('cleanup2-drives'),
+  cleanup2Map:          (dir)        => ipcRenderer.invoke('cleanup2-map', dir),
+  cleanup2Largest:      (drive, old) => ipcRenderer.invoke('cleanup2-largest', drive, old),
+  cleanup2Search:       (drive, q)   => ipcRenderer.invoke('cleanup2-search', drive, q),
+  cleanup2Dupes:        ()           => ipcRenderer.invoke('cleanup2-dupes'),
+  cleanup2DupesRemove:  (paths)      => ipcRenderer.invoke('cleanup2-dupes-remove', paths),
+  cleanup2Stop:         ()           => ipcRenderer.invoke('cleanup2-stop'),
   cleanup2Trash:        (paths)      => ipcRenderer.invoke('cleanup2-trash', paths),
+  cleanup2Reveal:       (p)          => ipcRenderer.invoke('cleanup2-reveal', p),
+  cleanup2Games:        ()           => ipcRenderer.invoke('cleanup2-games'),
+  cleanup2Leftovers:    ()           => ipcRenderer.invoke('cleanup2-leftovers'),
   onCleanup2Progress:   (cb)         => on('cleanup2-progress', cb),
   onCleanup2Autopilot:  (cb)         => on('cleanup2-autopilot-done', cb),
   win2Scan:             ()           => ipcRenderer.invoke('win2-scan'),
@@ -586,8 +594,6 @@ contextBridge.exposeInMainWorld('api', {
   onFivem2Route:        (cb)         => on('fivem2-route', cb),
 
   // Cleanup Extended
-  scanPhantomApps:      ()           => ipcRenderer.invoke('scan-phantom-apps'),
-  deletePhantomFolder:  (folderPath) => ipcRenderer.invoke('delete-phantom-folder', folderPath),
 
 
   // ARIA Session Coach

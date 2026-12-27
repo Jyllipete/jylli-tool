@@ -143,7 +143,7 @@
       view = id
       sw.set(id)
       for (const k of Object.keys(views)) views[k].hidden = k !== id
-      if (id !== 'reclaim' && !built[id] && root.JylliCleanupExtras) { built[id] = true; root.JylliCleanupExtras[id](views[id], { T, esc, el, fmt, parts }) }
+      if (id !== 'reclaim' && !built[id] && root.JylliCleanupExtras) { built[id] = true; root.JylliCleanupExtras[id](views[id], { T, esc, el, fmt, parts, showClean: () => show('reclaim') }) }
     }
 
     // ── Clean ──

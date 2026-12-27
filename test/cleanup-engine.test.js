@@ -140,22 +140,14 @@ test('special: DISM parsing never invents a size', () => {
   assert.ok(/Clear-RecycleBin/.test(special.RECYCLE_CLEAN))
 })
 
-test('explore: space map sizes folders, large-file finder honours age, trash guard stays in the user profile', async () => {
+test('explore: the map colour key, and the trash guard stays in the user profile', () => {
   const ex = require('../lib/cleanup/explore')
-  const root = tree([['a/1.bin', 3000, 1], ['a/b/2.bin', 1000, 1], ['c/3.bin', 500, 1], ['loose.bin', 50, 1]])
-  const m = await ex.spaceMap(root)
-  assert.deepStrictEqual(m.nodes.map(n => [n.name, n.bytes]), [['a', 4000], ['c', 500], ['', 50]])
-  assert.strictEqual(m.total, 4550)
   assert.strictEqual(ex.kindOf('C:\\Program Files (x86)\\Steam\\steamapps'), 'games')
   assert.strictEqual(ex.kindOf('C:\\Windows\\System32'), 'system')
-  const up = tree([['Downloads/old.iso', 2048, 24 * 100], ['Downloads/new.iso', 2048, 24], ['Videos/clip.mp4', 4096, 24 * 200]])
-  const lf = await ex.largeFiles({ USERPROFILE: up }, { bigBytes: 4000, oldDays: 90 })
-  assert.deepStrictEqual(lf.files.map(f => f.name), ['clip.mp4'])
   const env = { USERPROFILE: 'C:\\Users\\a' }
   assert.ok(ex.trashAllowed('C:\\Users\\a\\Downloads\\x.iso', env))
   assert.ok(!ex.trashAllowed('C:\\Users\\a', env)); assert.ok(!ex.trashAllowed('C:\\Windows\\System32', env))
   assert.ok(!ex.trashAllowed('C:\\Users\\a\\AppData\\Roaming\\x', env)); assert.ok(!ex.trashAllowed('C:\\Users\\a\\..\\b\\x', env))
-  for (const r of [root, up]) fs.rmSync(r, { recursive: true, force: true })
 })
 
 test('a clean that needs a restart first is held in the deletion itself, not only hidden from the list', async () => {

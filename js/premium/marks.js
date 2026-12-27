@@ -33,6 +33,8 @@
     // care
     autopilot: 'M21 3L3 10.5l8 2.5 2.5 8L21 3 11 13',
     spaceMap: 'M3 3h18v18H3V3h10v18V11h8',
+    duplicates: 'M9 15H3V3h12v6h6v12H9V9h6',
+    unplayed: 'M12 3a9 9 0 1 1-9 9h9V3',
     leftovers: 'M5 21V10a7 7 0 0 1 14 0v11l-2.5-2-2 2-2.5-2-2.5 2-2-2-2.5 2',
     debloatGuard: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0h-4H7',
     startupGuard: 'M7.5 5.5a8.5 8.5 0 1 0 9 0L12 10V2',

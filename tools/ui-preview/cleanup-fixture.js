@@ -63,8 +63,33 @@ const holds = ctx => (ctx.cl === 'held' ? [
   { id: 'b', ts: Date.now() - 9 * DAY, expires: Date.now() + 5 * DAY, kind: 'driver', label: '', bytes: 5.8 * G, files: 300, paths: [] },
 ] : [])
 
+const file = (path, bytes, days, trash) => ({ path, name: path.slice(path.lastIndexOf('\\') + 1), dir: false, bytes, files: 1, time: Date.now() - days * DAY, trash })
+function map(dir) {
+  const at = dir.replace(/\\$/, '') + '\\'
+  const d = (name, gb, kind) => ({ name, path: at + name, dir: true, bytes: gb * G, files: 100, kind, trash: false })
+  const items = dir.length <= 3 ? [d('Games', 262, 'games'), d('Users', 208, 'media'), d('Program Files', 76, 'apps'), d('Windows', 58, 'system'), d('Program Files (x86)', 41, 'apps'), d('ProgramData', 24, 'system'), d('Projektit', 9, 'files'), d('$Recycle.Bin', 3.8, 'system'),
+    { ...file('C:\\pagefile.sys', 12 * G, 0, false), kind: 'system' }, { ...file('C:\\hiberfil.sys', 13.1 * G, 0, false), kind: 'system' }, { ...file('C:\\swapfile.sys', 0.25 * G, 0, false), kind: 'system' }]
+    : [d('cache', 41, 'files'), d('data', 22, 'files'), { ...file(at + 'archive.pak', 9 * G, 40, true), kind: 'files' }]
+  return { ok: true, path: dir, bytes: items.reduce((a, i) => a + i.bytes, 0) + 4 * G, files: 824568, unreadable: 82, items }
+}
+const BIG = () => [
+  file('C:\\Users\\Pete\\Videos\\raw-2025-02.mkv', 14.2 * G, 420, true), file('C:\\hiberfil.sys', 13.1 * G, 0, false), file('C:\\Users\\Pete\\Documents\\vm\\ubuntu.vhdx', 11.4 * G, 160, true),
+  file('C:\\Users\\Pete\\Downloads\\Windows11_23H2.iso', 6.1 * G, 210, true), file('C:\\Games\\Squad\\SquadGame\\Content\\Paks\\pakchunk0.pak', 4.8 * G, 200, false)]
+let dupes = () => [
+  { bytes: 2.1 * G, waste: 2.1 * G, paths: ['C:\\Users\\Pete\\Videos\\clip-final.mp4', 'C:\\Users\\Pete\\Downloads\\clip-final (1).mp4'] },
+  { bytes: 410 * M, waste: 820 * M, paths: ['C:\\Users\\Pete\\Documents\\mods\\pack.rpf', 'C:\\Users\\Pete\\Downloads\\pack.rpf', 'C:\\Users\\Pete\\Desktop\\old\\pack.rpf'] }]
+
 function respond(name, args, ctx, premium) {
   switch (name) {
+    case 'cleanup2Drives': return { ok: true, system: 'C:\\', drives: [{ root: 'C:\\', totalBytes: 937 * G, freeBytes: 232 * G }, { root: 'D:\\', totalBytes: 1863 * G, freeBytes: 640 * G }] }
+    case 'cleanup2Map': return map(args[0])
+    case 'cleanup2Largest': return { ok: true, items: BIG().filter(f => !args[1] || Date.now() - f.time > 180 * DAY) }
+    case 'cleanup2Search': return { ok: true, items: BIG().filter(f => f.name.toLowerCase().includes(String(args[1]).toLowerCase())) }
+    case 'cleanup2Dupes': return { ok: true, groups: dupes(), partial: false }
+    case 'cleanup2DupesRemove': return { ok: true, removed: args[0], freed: 2.1 * G, refused: [] }
+    case 'cleanup2Trash': return { ok: true, removed: args[0], freed: 14.2 * G, failed: [] }
+    case 'cleanup2Games': return { ok: true, steam: true, games: finds(true).filter(f => f.finder === 'games').map(f => ({ key: f.key, name: f.name, bytes: f.bytes, played: f.detail.played, idleDays: f.detail.idleDays })) }
+    case 'cleanup2Leftovers': return { ok: true, items: finds(true).filter(f => f.finder === 'leftovers').map(f => ({ key: f.key, name: f.name, bytes: f.bytes, saves: f.flags.includes('saves') })) }
     case 'cleanup2Scan': return scan(ctx, premium)
     case 'cleanup2Run': return run(args[0])
     case 'cleanup2Holds': return { ok: true, holds: holds(ctx) }
@@ -74,4 +99,4 @@ function respond(name, args, ctx, premium) {
   }
 }
 
-module.exports = { respond, NAMES: ['cleanup2Scan', 'cleanup2Run', 'cleanup2Holds', 'cleanup2NeverList', 'cleanup2Inside', 'cleanup2Open', 'cleanup2Never', 'cleanup2NeverRemove', 'cleanup2Restore', 'cleanup2Purge', 'cleanup2Close', 'cleanup2UninstallGame'] }
+module.exports = { respond, NAMES: ['cleanup2Scan', 'cleanup2Run', 'cleanup2Holds', 'cleanup2NeverList', 'cleanup2Inside', 'cleanup2Open', 'cleanup2Never', 'cleanup2NeverRemove', 'cleanup2Restore', 'cleanup2Purge', 'cleanup2Close', 'cleanup2UninstallGame', 'cleanup2Drives', 'cleanup2Map', 'cleanup2Largest', 'cleanup2Search', 'cleanup2Dupes', 'cleanup2DupesRemove', 'cleanup2Stop', 'cleanup2Trash', 'cleanup2Reveal', 'cleanup2Games', 'cleanup2Leftovers'] }

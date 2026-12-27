@@ -33,6 +33,8 @@ LANG.en.premiumFeat = {
 
   name_autopilot: 'Cleanup autopilot', text_autopilot: 'Cleans the safe files by itself, weekly or when space runs low.',
   name_spaceMap: 'Space map', text_spaceMap: 'Shows what fills your drive and which files are largest.',
+  name_duplicates: 'Duplicate files', text_duplicates: 'Finds identical files in your folders and keeps one of each.',
+  name_unplayed: 'Unplayed games', text_unplayed: 'Lists large games you have not played for months.',
   name_leftovers: 'Leftover finder', text_leftovers: 'Finds what removed programs left behind.',
   name_debloatGuard: 'Debloat guard', text_debloatGuard: 'Notices when Windows puts removed apps back.',
   name_startupGuard: 'Startup guard', text_startupGuard: 'Keeps a program off startup even when it switches itself back on.',

@@ -33,6 +33,8 @@ LANG.fi.premiumFeat = {
 
   name_autopilot: 'Siivousautomaatti', text_autopilot: 'Siivoaa turvalliset tiedostot itse, viikoittain tai kun tila käy vähiin.',
   name_spaceMap: 'Tilakartta', text_spaceMap: 'Näyttää, mikä täyttää levyn ja mitkä tiedostot ovat suurimmat.',
+  name_duplicates: 'Kaksoiskappaleet', text_duplicates: 'Löytää kansioistasi samanlaiset tiedostot ja jättää kustakin yhden.',
+  name_unplayed: 'Pelaamattomat pelit', text_unplayed: 'Listaa isot pelit, joita et ole pelannut kuukausiin.',
   name_leftovers: 'Jäänteiden etsijä', text_leftovers: 'Löytää, mitä poistetut ohjelmat jättivät jälkeensä.',
   name_debloatGuard: 'Debloat-vahti', text_debloatGuard: 'Huomaa, jos Windows palauttaa poistetut sovellukset.',
   name_startupGuard: 'Käynnistysvahti', text_startupGuard: 'Pitää ohjelman pois käynnistyksestä, vaikka se kytkisi itsensä takaisin.',

@@ -12355,11 +12355,102 @@ ipcMain.handle('cleanup2-never', (_, key, index) => {
 ipcMain.handle('cleanup2-never-list', () => ({ ok: true, paths: cuExclude.list() }))
 ipcMain.handle('cleanup2-never-remove', (_, p) => cuExclude.remove(String(p || '')))
 ipcMain.handle('cleanup2-uninstall-game', async (_, key) => {
-  const f = cleanupSvc.lastFinds().find(x => x.key === key && x.finder === 'games')
+  if (!requiresPremium('cleanup2-uninstall-game')) return { ok: false, reason: 'premium_required' }
+  const f = cuGames.concat(cleanupSvc.lastFinds()).find(x => x.key === key && x.finder === 'games')
   if (!f || !/^\d+$/.test(f.detail.appid)) return { ok: false }
   await shell.openExternal('steam://uninstall/' + f.detail.appid)
   return { ok: true }
 })
+// The Drive view (Premium): where the space went, the largest and the doubled files, games nobody plays. The scanner only reads; the one
+// deleting action is "move to the Recycle Bin", and only for a path this process listed itself.
+const cuShown = new Set()
+let cuDupes = [], cuGames = [], cuDupesRun = 0
+const cuShow = list => { if (cuShown.size > 20000) cuShown.clear(); for (const x of list) cuShown.add(String(x.path).toLowerCase()); return list }
+const cuRootOf = p => { const m = /^([A-Za-z]):\\/.exec(String(p || '')); return m && String(p).length < 520 && !/[*?<>|"\0]/.test(p) ? m[1].toUpperCase() + ':\\' : null }
+const cuScanTick = p => cuSend('cleanup2-progress', { kind: 'drive', files: p.files, bytes: p.bytes })
+/** premium check + the drive scanned once, then fn(root). */
+function cuDriveHandle(name, fn) {
+  ipcMain.handle(name, async (_, ...args) => {
+    if (!requiresPremium(name)) return { ok: false, reason: 'premium_required' }
+    try { return await fn(...args) } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 160) } }
+  })
+}
+const cuRow = i => ({ path: i.path, name: i.name, dir: !!i.dir, bytes: i.bytes, files: i.files, time: i.newest, trash: !i.dir && Cleanup2.explore.trashAllowed(i.path, process.env) })
+ipcMain.handle('cleanup2-drives', async () => {
+  const drives = await Promise.all('CDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(async l => {
+    try { const s = await fs.promises.statfs(l + ':\\'); return s.blocks ? { root: l + ':\\', totalBytes: s.blocks * s.bsize, freeBytes: s.bavail * s.bsize } : null } catch { return null }
+  }))
+  return { ok: true, system: (process.env.SystemDrive || 'C:').toUpperCase() + '\\', drives: drives.filter(Boolean) }
+})
+cuDriveHandle('cleanup2-map', async dir => {
+  const root = cuRootOf(dir)
+  if (!root) return { ok: false }
+  await cuDisk.ensure([root], cuScanTick)
+  const at = path.win32.resolve(dir)
+  const r = await cuDisk.children(at, 400)
+  if (!r.found) return { ok: false }
+  return { ok: true, path: at, bytes: r.bytes, files: r.files, unreadable: r.unreadable, items: cuShow(r.items.map(i => ({ ...cuRow(i), kind: Cleanup2.explore.kindOf(i.path) }))) }
+})
+cuDriveHandle('cleanup2-largest', async (drive, old) => {
+  const root = cuRootOf(drive)
+  if (!root) return { ok: false }
+  await cuDisk.ensure([root], cuScanTick)
+  return { ok: true, items: cuShow((await cuDisk.largest({ under: root, min: 200 * 1048576, max: 80, olderDays: old ? 180 : 0 })).map(cuRow)) }
+})
+cuDriveHandle('cleanup2-search', async (drive, text) => {
+  const root = cuRootOf(drive), q = String(text || '').trim().slice(0, 80)
+  if (!root || q.length < 2) return { ok: false }
+  await cuDisk.ensure([root], cuScanTick)
+  return { ok: true, items: cuShow((await cuDisk.search(q, { under: root, max: 80 })).map(cuRow)) }
+})
+cuDriveHandle('cleanup2-dupes', async () => {
+  const run = ++cuDupesRun
+  const { userFolders } = require('./lib/cleanup/finders/duplicates')
+  const under = userFolders(process.env).filter(p => fs.existsSync(p))
+  await cuDisk.ensure([...new Set(under.map(p => cuRootOf(p)).filter(Boolean))], cuScanTick)
+  const r = await require('./lib/cleanup/finders/duplicates').search({ disk: cuDisk, env: process.env, excluded: cuExclude.list() }, {}, t => cuSend('cleanup2-progress', { kind: 'dupes', done: t.done, total: t.total }))
+  if (run !== cuDupesRun) return { ok: false, reason: 'superseded' }
+  cuDupes = r.groups
+  for (const g of cuDupes) cuShow(g.paths.map(p => ({ path: p })))
+  return { ok: true, groups: cuDupes, partial: r.partial }
+})
+ipcMain.handle('cleanup2-stop', () => { cuDisk.abort(); return { ok: true } })
+/** After files have left a folder the tree is read again, so the map and the lists stay true. */
+const cuForget = paths => cuDisk.refresh([...new Set(paths.map(p => path.win32.dirname(p)))]).catch(() => {})
+cuDriveHandle('cleanup2-dupes-remove', async paths => {
+  const r = await require('./lib/cleanup/finders/duplicates').remove({ env: process.env, excluded: cuExclude.list() }, cuDupes, (Array.isArray(paths) ? paths : []).slice(0, 500), p => shell.trashItem(path.win32.resolve(p)))
+  const gone = new Set(r.removed)
+  cuDupes = cuDupes.map(g => ({ ...g, paths: g.paths.filter(p => !gone.has(p)) })).filter(g => g.paths.length > 1)
+  await cuForget(r.removed)
+  return { ok: true, removed: r.removed, freed: r.freed, refused: r.refused }
+})
+cuDriveHandle('cleanup2-trash', async paths => {
+  let freed = 0; const removed = [], failed = []
+  for (const p of (Array.isArray(paths) ? paths : []).slice(0, 100)) {
+    try {
+      if (!cuShown.has(String(p).toLowerCase()) || !Cleanup2.explore.trashAllowed(p, process.env) || CuExclude.covers(cuExclude.list(), p)) throw new Error('not-allowed')
+      const st = fs.lstatSync(p)
+      if (!st.isFile()) throw new Error('not-a-file')
+      await shell.trashItem(path.win32.resolve(p))
+      freed += st.size; removed.push(p)
+    } catch { failed.push(p) }
+  }
+  await cuForget(removed)
+  return { ok: true, freed, removed, failed }
+})
+ipcMain.handle('cleanup2-reveal', (_, p) => {
+  if (!cuShown.has(String(p || '').toLowerCase()) || !fs.existsSync(p)) return { ok: false }
+  shell.showItemInFolder(path.win32.resolve(p))
+  return { ok: true }
+})
+cuDriveHandle('cleanup2-games', async () => {
+  await cuSteamRead()
+  const libs = _cuSteam.libs
+  await cuDisk.ensure([...new Set(libs.map(p => cuRootOf(p + '\\')).filter(Boolean))], cuScanTick)
+  cuGames = await require('./lib/cleanup/finders/games').run({ disk: cuDisk, libraries: libs, now: Date.now() })
+  return { ok: true, steam: libs.length > 0, games: cuGames.map(g => ({ key: g.key, name: g.name, bytes: g.bytes, played: g.detail.played, idleDays: g.detail.idleDays })) }
+})
+cuDriveHandle('cleanup2-leftovers', async () => ({ ok: true, items: cleanupSvc.lastFinds().filter(f => f.finder === 'leftovers').map(f => ({ key: f.key, name: f.name, bytes: f.bytes, saves: (f.flags || []).includes('saves') })) }))
 ipcMain.handle('cleanup2-close', () => { cuDisk.stop(); return { ok: true } })
 app.on('will-quit', () => cuDisk.stop())
 // Holds past their 14 days are deleted, and a move cut short by a crash is sorted out.
@@ -13532,37 +13623,6 @@ gcHandle('gamecfg-preview', async (a, s) => { const r = await s.preview(gcId(a.i
 gcHandle('gamecfg-apply', (a, s) => s.apply(gcId(a.id), gcMap(a.changes)))
 gcHandle('gamecfg-undo', (a, s) => s.undo(gcId(a.id)))
 gcHandle('gamecfg-launch', (a, s) => s.launch(gcId(a.id)))
-
-// Premium explorers (read-only) and the one deleting action they have: send to the Recycle Bin.
-let _cuMapCtl = null
-ipcMain.handle('cleanup2-spacemap', async (_, dir) => {
-  if (!requiresPremium('cleanup2-spacemap')) return { ok: false, reason: 'premium_required' }
-  const p = typeof dir === 'string' && /^[A-Za-z]:\\/.test(dir) && dir.length < 520 && !/[*?<>|"\0]/.test(dir) ? path.win32.resolve(dir) : 'C:\\'
-  if (_cuMapCtl) _cuMapCtl.aborted = true
-  const ctl = _cuMapCtl = { aborted: false }
-  const r = await Cleanup2.explore.spaceMap(p, { ctl })
-  return ctl.aborted ? { ok: false, reason: 'superseded' } : r
-})
-ipcMain.handle('cleanup2-largefiles', async () => {
-  if (!requiresPremium('cleanup2-largefiles')) return { ok: false, reason: 'premium_required' }
-  return Cleanup2.explore.largeFiles(process.env)
-})
-ipcMain.handle('cleanup2-trash', async (_, paths) => {
-  if (!requiresPremium('cleanup2-trash')) return { ok: false, reason: 'premium_required' }
-  const list = (Array.isArray(paths) ? paths : []).slice(0, 50)
-  let freed = 0; const failed = []
-  for (const p of list) {
-    if (!Cleanup2.explore.trashAllowed(p, process.env)) { failed.push(p); continue }
-    try {
-      const st = fs.lstatSync(p)
-      if (st.isSymbolicLink()) { failed.push(p); continue }
-      const size = st.isFile() ? st.size : (await Cleanup2.explore.sizeOf(p, fs.promises, Date.now() + 15000)).bytes
-      await shell.trashItem(path.win32.resolve(p))
-      freed += size
-    } catch { failed.push(p) }
-  }
-  return { ok: true, freed, failed }
-})
 
 // ─── Support bundle ──────────────────────────────────────────────────────────
 // What a helper needs, as one text file the user previews, saves, or sends into their own Discord ticket. lib/support/bundle.js decides what it
@@ -14746,28 +14806,6 @@ ipcMain.handle('pulse-save-session', async (_, record) => {
 })
 
 // ─── Thermal Status ───────────────────────────────────────────────────────────
-
-// ─── Cleanup Extended ────────────────────────────────────────────────────────
-const Leftovers = require('./lib/cleanup/leftovers')   // the one rule for what may be listed and removed
-const leftoverRoots = () => [app.getPath('appData'), process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'), process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean)
-ipcMain.handle('scan-phantom-apps', async () => {
-  if (!requiresPremium('scan-phantom-apps')) return { ok: false, reason: 'premium_required' }
-  try { return await Leftovers.scan(fs.promises, leftoverRoots()) } catch { return [] }   // the page reads the array directly
-})
-
-ipcMain.handle('delete-phantom-folder', async (_, folderPath) => {
-  if (!requiresPremium('delete-phantom-folder')) return { ok: false, reason: 'premium_required' }
-  if (!folderPath || typeof folderPath !== 'string' || folderPath.length > 520 || /[*?<>|"\0]/.test(folderPath)) return { ok: false, error: 'invalid_path' }
-  const normalized = path.win32.resolve(folderPath)
-  // only a folder directly inside one of the scanned places
-  if (!leftoverRoots().some(r => path.win32.dirname(normalized).toLowerCase() === path.win32.resolve(r).toLowerCase())) return { ok: false, error: 'path_not_allowed' }
-  if (Leftovers.PROTECTED.has(path.win32.basename(normalized).toLowerCase())) return { ok: false, error: 'protected_folder' }
-  if (!(await Leftovers.inspect(fs.promises, normalized))) return { ok: false, error: 'no_longer_leftover' }
-  try {
-    await shell.trashItem(normalized)   // Recycle Bin, so a wrong guess is recoverable
-    return { ok: true }
-  } catch (e) { return { ok: false, error: e.message } }
-})
 
 // ─── Silent Mode ──────────────────────────────────────────────────────────────
 // Settings > Silent mode: while a game session runs, Windows app toasts are off, the Discord status is cleared and Jylli Tool runs at Above Normal.

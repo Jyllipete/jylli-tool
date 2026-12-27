@@ -5,6 +5,7 @@ const bar = require('../js/cleanup/bar')
 const page = require('../js/cleanup/page')
 const extras = require('../js/cleanup/extras')
 const receipt = require('../lib/cleanup/receipt')
+const drive = require('../js/cleanup/drive')
 
 test('bar: the drive shares add up and a small cleanable part stays visible', () => {
   const d = bar.shares(1000, 600, 6)
@@ -108,4 +109,18 @@ test('LANG: every finder has its words in both languages, and the two languages 
     for (const k of ['temp', 'versions', 'leftovers', 'driver', 'drivers', 'installers', 'appcaches']) assert.ok(g['hk_' + k], code + ': hk_' + k)
   }
   assert.deepStrictEqual(keys.en, keys.fi)
+})
+
+test('drive: the map gathers the small entries into one tile and the areas still add up', () => {
+  const items = [{ name: 'a', bytes: 900 }, { name: 'b', bytes: 99 }, { name: 'c', bytes: 1 }, { name: 'd', bytes: 0 }]
+  const t = drive.tiles(items, 1000)
+  assert.deepStrictEqual(t.map(x => x.name || 'rest'), ['a', 'b'])
+  assert.strictEqual(drive.tiles(items, 2000).find(x => x.rest).bytes, 2000 - 999)
+  assert.strictEqual(drive.tiles([...items, { name: 'e', bytes: 500 }], 1500, 1).find(x => x.rest).n, 3)
+})
+
+test('drive: a duplicate set can never lose every copy from the page', () => {
+  const groups = [{ paths: ['a', 'b'] }, { paths: ['c', 'd', 'e'] }]
+  assert.deepStrictEqual(drive.keepOne(groups, new Set(['a', 'b', 'd'])), ['b', 'd'])
+  assert.strictEqual(drive.folderOf('C:\\x.bin'), 'C:\\')
 })
