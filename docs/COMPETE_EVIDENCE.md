@@ -69,7 +69,28 @@ So holding background programs back works when something competes, and does noth
 gains. Later runs were dropped: under the memory load one priority change was reported as failed although it had landed, so it was not undone and
 the following "off" runs were not off. The session now gives back priority and power changes even when the step reported failure.
 
-Not checked: any FPS or stutter gain in a real game; a real game session (frames, the measured test, graphics swap on a real launch); elevated-only paths (frame
+FiveM benchmark on this PC 2026-12-27: a private server on the same PC (downloaded maps and cars, generated scripts, fake
+players, gunfire), a fixed camera route of 150 s, frame times read in the game, the real app switching conditions in random
+order, two laps per cell. Slowest 1 % in FPS, with stutters a minute in brackets:
+
+| Background load | Off | Priority + efficiency | Stutter guard | Both |
+|---|---|---|---|---|
+| none | 19 (53) | 28 (63) | 42 (15) | 57 (0) |
+| 16 busy threads | 34 (7) | 37 (5) | 42 (1) | 40 (5) |
+
+Average FPS went 78 to 88 with both and nothing else running, 69 to 72 under load. Read it with care, and do not quote it as a
+gain a player will get:
+
+- Only "both, no load" is clearly beyond the lap-to-lap spread. Under load the difference was not measurable.
+- "Off" was worse with no load than with load, which is not explained. So is the guard doing well on an idle PC.
+- The PC starts FiveM at High priority through a registry setting. The runner set the game to Normal before every lap; on this
+  PC as it is, Competitive Mode skips the priority step. One earlier lap at High had a slowest 1 % of 35 FPS.
+- The server ran on the same PC and competes with the game, which a public server does not. The PC was also not fully idle:
+  the guard named other programs (ffmpeg, node) during some laps.
+- The scene is heavier than the server it was modelled on (about 80 FPS against 140-160).
+- Not done: graphics levels, a repeatability run, PresentMon cross-check.
+
+Not checked: an FPS or stutter gain on a public server or another PC; in a real game session the measured test and the graphics swap on a real launch; elevated-only paths (frame
 recording, power plan switch, Search pause); Steam / Epic / Xbox launch; anti-cheat behaviour; the shortcut's UAC prompt.
 
 Page in the preview (2026-12-27): all 9 themes, dark and light (accent links at least 4.5:1, no sideways scroll), 1060x660 up to 1920x1080.
