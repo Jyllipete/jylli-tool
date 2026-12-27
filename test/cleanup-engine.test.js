@@ -157,3 +157,32 @@ test('explore: space map sizes folders, large-file finder honours age, trash gua
   assert.ok(!ex.trashAllowed('C:\\Users\\a\\AppData\\Roaming\\x', env)); assert.ok(!ex.trashAllowed('C:\\Users\\a\\..\\b\\x', env))
   for (const r of [root, up]) fs.rmSync(r, { recursive: true, force: true })
 })
+
+test('a clean that needs a restart first is held in the deletion itself, not only hidden from the list', async () => {
+  const root = tree([['old.cab', 100, 400]])
+  const orig = targets.get('clean-wu'), saved = orig.roots
+  orig.roots = () => [root]
+  const svc = cleanup.create({ env: {}, runPS: async () => ({ out: '' }), running: async () => new Set(), has: async () => ({}), wuPending: async () => true })
+  const r = await svc.cleanOne('clean-wu')
+  orig.roots = saved
+  assert.strictEqual(r.held, 'restart-pending'); assert.strictEqual(r.freed, 0); assert.ok(fs.existsSync(path.join(root, 'old.cab')))
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('a folder that cannot be read is reported, never shown as clean', async () => {
+  const root = tree([['open/a.tmp', 10, 100], ['shut/b.tmp', 10, 100]])
+  const shut = path.join(root, 'shut')
+  const fake2 = { ...fs, promises: { ...fs.promises, readdir: (p, o) => p === shut ? Promise.reject(Object.assign(new Error('no'), { code: 'EACCES' })) : fs.promises.readdir(p, o) } }
+  const s = await walk.scanTarget(fake([root]), {}, { fs: fake2 })
+  assert.strictEqual(s.bytes, 10); assert.strictEqual(s.unreadable, 1)
+  const m = receipt.buildModel({ 'clean-temp': { present: true, bytes: 0, unreadable: 1 } }, {})
+  assert.strictEqual(m.unreadable, 1)
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('one-click items never restart Explorer or a service, and drive letters come from Windows', () => {
+  for (const t of targets.TARGETS) if (t.needsExplorerRestart || t.needsService) assert.notStrictEqual(t.lane, 'safe', t.id)
+  const env = { SystemDrive: 'D:', JYLLI_STEAM_ROOT: 'E:\\Steam', JYLLI_STEAM_LIBS: 'E:\\Steam\nF:\\Lib' }
+  assert.deepStrictEqual(targets.resolveRoots(targets.get('clean-old-windows'), env, fs), ['D:\\Windows.old'])
+  assert.deepStrictEqual(targets.resolveRoots(targets.get('clean-steam-shaders'), env, fs), ['E:\\Steam\\steamapps\\shadercache', 'F:\\Lib\\steamapps\\shadercache'])
+})

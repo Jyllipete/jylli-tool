@@ -12184,8 +12184,10 @@ const cuWrite = (n, v) => {
   } catch { try { fs.unlinkSync(tmp) } catch {} return false }   // callers that care (gameauto) report a failed write instead of assuming it worked
 }
 let _cuHas = null
+// Steam's folder and libraries, read before each scan or clean that needs them (libraries can sit on any drive)
+let _cuSteam = { root: undefined, libs: [] }
 const cleanupSvc = Cleanup2.create({
-  env: new Proxy(process.env, { get: (t, k) => (k === 'JYLLI_FIVEM_ROOT' ? fivemRoot() : t[k]) }),   // the FiveM cache is cleaned where FiveM is
+  env: new Proxy(process.env, { get: (t, k) => (k === 'JYLLI_FIVEM_ROOT' ? fivemRoot() : k === 'JYLLI_STEAM_ROOT' ? _cuSteam.root : k === 'JYLLI_STEAM_LIBS' ? _cuSteam.libs.join('\n') : t[k]) }),   // the FiveM cache is cleaned where FiveM is
   runPS: (s, ms) => runPS(s, ms),
   running: async () => {
     const r = await runPS('(Get-Process | Select-Object -ExpandProperty Name | Sort-Object -Unique) -join ","', 8000)
@@ -12195,6 +12197,10 @@ const cleanupSvc = Cleanup2.create({
   },
   has: async () => {
     if (_cuHas) return _cuHas
+    try {
+      const root = await steamRoot()
+      if (root) _cuSteam = { root, libs: GamesRegistry.libraryPaths(fs.readFileSync(path.join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8')) }
+    } catch { /* no Steam, or no library file: the default folder is used */ }
     const r = await runPS('(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join "|"', 8000)
     const g = String(r.out || '').toLowerCase()
     _cuHas = { nvidia: /nvidia|geforce|quadro/.test(g), amd: /\bamd\b|radeon/.test(g), fivem: await fivemFind() }
@@ -12279,9 +12285,10 @@ ipcMain.handle('cleanup2-autopilot-set', (_, rule) => {
 
 // Autopilot: when the app has been open a while and the rule is due, clean the safe lane quietly. It never touches the review or
 // permanent lanes, never restarts Explorer or services, and stays out of the way while a game is running.
+const cleanupGameOn = () => !!(_systemContext.gameRunning || activeGameProfile || _competeTrack)
 async function cleanupAutopilot() {
   try {
-    if (!auth || !auth.isPremium()) return
+    if (!auth || !auth.isPremium() || cleanupGameOn()) return
     const rule = cuRead('jt_cleanup_autopilot.json', null)
     if (!rule || rule.mode === 'off') return
     if (rule.mode === 'weekly' && !Cleanup2.insights.autopilotDue(rule, { lastRunTs: rule.lastRunTs, safeBytes: 0 })) return
@@ -12289,6 +12296,7 @@ async function cleanupAutopilot() {
     if (!Cleanup2.insights.autopilotDue(rule, { lastRunTs: rule.lastRunTs, safeBytes: model.totals.safe })) return
     const ids = model.items.filter(i => i.lane === 'safe' && i.bytes > 0 && !Cleanup2.targets.get(i.id).needsExplorerRestart && !Cleanup2.targets.get(i.id).needsService && !i.lockedBy.length).map(i => i.id)
     if (!ids.length) return
+    if (cleanupGameOn()) return   // a game may have started while the folders were measured
     const out = await cleanupSvc.run({ ids, confirmed: [] })
     if (!out.ok) return
     const entries = cuRead('jt_cleanup_history.json', [])
@@ -12298,7 +12306,8 @@ async function cleanupAutopilot() {
     cuSend('cleanup2-autopilot-done', { freed: out.receipt.total, count: out.receipt.rows.filter(r => r.freed > 0).length })
   } catch {}
 }
-app.whenReady().then(() => setTimeout(cleanupAutopilot, 120000))
+// Looked at again every half hour, so a game or a long session only postpones the run.
+app.whenReady().then(() => { setTimeout(cleanupAutopilot, 120000); setInterval(cleanupAutopilot, 30 * 60000).unref() })
 
 // ─── Windows (lib/windows): one catalog, one read-only probe, journaled batch run, read-back verification ───────────────────
 const Windows2 = require('./lib/windows')
