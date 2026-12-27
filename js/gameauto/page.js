@@ -27,7 +27,7 @@
     const S = { st: null, loading: true, failed: false, busy: {}, exMsg: null, open: new Set((lsGet('gx_open') || '').split(',').filter(Boolean)), drag: false, disposed: false }
     const el = document.createElement('div')
     el.className = 'jk nt gx'
-    el.dataset.where = opts.where || 'pulse'
+    el.dataset.where = opts.where || 'compete'
     el.innerHTML = '<div data-slot="body"></div>'
     host.appendChild(el)
     const slots = { body: el.querySelector('[data-slot="body"]') }
@@ -55,7 +55,7 @@
       const st = S.st
       setHtml(slots.body, 'body', `<div class="gx-stack">${V.strip(st, x)}${V.flow(st, x)}<div class="gx-cards">${V.cardUg(st, x)}${V.cardAp(st, x)}${V.cardGs(st, x)}</div>${V.ledger(st, x)}</div>`)
     }
-    const setState = st => { S.st = st; api.last = st; paint(); try { if (root.JylliPulsePage && root.JylliPulsePage._active && root.JylliPulsePage._active.armedChanged) root.JylliPulsePage._active.armedChanged() } catch (e) { /* pulse page not open */ } }
+    const setState = st => { S.st = st; api.last = st; paint(); }
 
     async function load() {
       S.loading = !S.st; S.failed = false; paint()
@@ -138,7 +138,7 @@
       else if (act === 'retry-ug') retry('ug')
       else if (act === 'retry-gs') retry('gs')
       else if (act === 'reload') load()
-      else if (act === 'open-pulse') { try { root.showPage('pulse') } catch (er) { /* navigation is optional */ } }
+      else if (act === 'open-pulse') { try { root.showPage('compete') } catch (er) { /* navigation is optional */ } }
       else if (act === 'open-games') { try { root.showPage('game-opti') } catch (er) { /* navigation is optional */ } }
     })
     el.addEventListener('submit', e => { const f = e.target.closest('[data-form="ex"]'); if (f) { e.preventDefault(); addExclusion(f) } })

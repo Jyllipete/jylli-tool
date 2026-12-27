@@ -16,7 +16,6 @@
     ] },
     { id: 'gaming', icon: 'gamepad', tabs: [
       { id: 'compete', page: 'compete' },
-      { id: 'pulse', page: 'pulse', premium: true },
       { id: 'replay', page: 'replay' },
       { id: 'latency', page: 'latency-monitor', premium: true },
       { id: 'games', page: 'game-opti' },
@@ -45,7 +44,8 @@
   // Old wrapper pages and aliases that are not a tab of their own -> tab they open on
   const ALIASES = {
     performance: ['optimize', 'windows'],
-    gaming: ['gaming', 'pulse'],
+    gaming: ['gaming', 'compete'],
+    pulse: ['gaming', 'compete'],   // Pulse was merged into Compete: old links still land
     'privacy-cleanup': ['clean', 'cleanup'],
   }
 

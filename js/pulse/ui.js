@@ -5,7 +5,6 @@
 ;(function (root) {
   const art = () => (typeof window !== 'undefined' && window.JylliArt) || require('../ui/art')
   const isNode = typeof module !== 'undefined' && module.exports
-  const Steps = isNode ? require('../../lib/pulse/steps') : root.JylliPulseSteps
   const Score = isNode ? require('../../lib/pulse/score') : root.JylliPulseScore
 
   const DASH = '–'
@@ -97,39 +96,6 @@
     return `<div class="pu-hitlog"><h4 class="pu-h">${esc(T('hitLog'))}</h4><ul>${rows.map(r => `<li><span class="pu-mono">${esc(T('hitAgo', { n: r.ago }))}</span><span class="pu-mono">${r.ms} ms</span><em class="pu-chip" data-tone="${HIT_TONE[r.cause] || 'idle'}">${esc(causeName(r.cause, T))}</em></li>`).join('')}</ul></div>`
   }
 
-  // ── boost receipt ─────────────────────────────────────────────────────────────
-  // Three honest groups: what Pulse changed (each proven by a read-back), what it left alone and why, and what it only recommends.
-  const STEP_ICON = { ok: 'circle-check', fail: 'circle-xmark', run: 'circle-notch', skip: 'minus', idle: 'circle' }
-  function stepRow(s, T) {
-    const v = vars(s.vars || {})
-    const why = s.state === 'skip' ? T('stepSkip_' + (v.reason || 'unknown'), v) : s.state === 'fail' ? T('stepFail_' + (v.reason || 'not-changed'), v) : T('stepWhy_' + s.id, v)
-    const fine = s.state === 'ok' ? `<p class="pu-muted pu-fine">${esc(T('stepEffect_' + s.id))} ${esc(T('stepTrade_' + s.id))}</p>` : ''
-    const label = s.state === 'ok' && s.verified ? T('stepState_ok') : T('stepState_' + s.state)
-    return `<li data-state="${esc(s.state)}" title="${esc(s.detail || '')}">${JylliIcons.svg(STEP_ICON[s.state] || 'circle')}<div class="pu-step-b"><span>${esc(T('step_' + s.id))}</span><p class="pu-muted">${esc(why)}</p>${fine}</div><em>${esc(label)}</em></li>`
-  }
-  function measureHtml(m, T) {
-    if (!m) return ''
-    const head = `<h4 class="pu-h">${esc(T('msTitle'))}</h4>`
-    if (m.state === 'pending' || m.state === 'collecting') return `<section class="pu-measure">${head}<p class="pu-muted">${esc(T('msCollecting', { pct: n0((m.progress || 0) * 100) || '0' }))}</p></section>`
-    if (m.state === 'unavailable') return `<section class="pu-measure">${head}<p class="pu-muted">${esc(T('msUnavailable_' + (m.reason || 'no-after')))}</p></section>`
-    const rows = [['avgFps', ''], ['low1Fps', ''], ['p99Ms', ' ms'], ['smooth', '']].map(([k, u]) => {
-      const b = m.before && m.before[k], a = m.after && m.after[k], d = m.delta && m.delta[k]
-      const good = k === 'p99Ms'
-      return `<tr><th scope="row">${esc(T({ avgFps: 'fps_avg', low1Fps: 'fps_low1', p99Ms: 'fps_p99', smooth: 'fps_smooth' }[k]))}</th><td>${has(b) ? esc(String(b)) + u : DASH}</td><td>${has(a) ? esc(String(a)) + u : DASH}</td><td>${deltaHtml(d, u, !good)}</td></tr>`
-    }).join('')
-    const warn = m.capped ? T('msCapped') : !m.comparable ? T('msWeak', { before: m.limiters && m.limiters.before ? T('lim_' + m.limiters.before) : DASH, after: m.limiters && m.limiters.after ? T('lim_' + m.limiters.after) : DASH }) : ''
-    return `<section class="pu-measure">${head}<table class="pu-table"><thead><tr><th></th><th scope="col">${esc(T('msBefore'))}</th><th scope="col">${esc(T('msAfter'))}</th><th scope="col">${esc(T('msChange'))}</th></tr></thead><tbody>${rows}</tbody></table>${warn ? `<p class="pu-muted pu-warn">${esc(warn)}</p>` : ''}<p class="pu-muted">${esc(T('msNote'))}</p></section>`
-  }
-  function receiptHtml(boost, T) {
-    const b = boost || {}
-    const by = {}
-    for (const s of b.steps || []) by[s.id] = s
-    const rows = Steps.IDS.filter(id => by[id]).map(id => stepRow(by[id], T))
-    const none = b.none && (b.active || (b.steps || []).length) ? `<p class="pu-muted pu-none">${esc(T('receiptNone'))}</p>` : ''
-    const recs = (b.recs || []).length ? `<h4 class="pu-h">${esc(T('receiptRecs'))}</h4><ul class="pu-recs">${b.recs.map(r => `<li>${JylliIcons.svg('lightbulb')}<span>${esc(T('rec_' + r.id, vars(r.vars || {})))}</span></li>`).join('')}</ul>` : ''
-    return `${none}<ul class="pu-steps">${rows.join('')}</ul>${recs}${measureHtml(b.measure, T)}`
-  }
-
   // ── pre-flight ────────────────────────────────────────────────────────────────
   function preflightHtml(res, T) {
     if (!res) return ''
@@ -205,15 +171,14 @@
     })() : ''
     const vs = d.vsLast ? `<section class="pu-card"><h4 class="pu-h">${esc(T('deb_vsLast'))}</h4><dl class="pu-vs"><div><dt>${esc(T('fps_avg'))}</dt><dd>${deltaHtml(d.vsLast.avgFps, '', true)}</dd></div><div><dt>${esc(T('fps_low1'))}</dt><dd>${deltaHtml(d.vsLast.low1Fps, '', true)}</dd></div><div><dt>${esc(T('deb_score'))}</dt><dd>${deltaHtml(d.vsLast.score, '', true)}</dd></div><div><dt>${esc(T('deb_hitchesLabel'))}</dt><dd>${deltaHtml(d.vsLast.hitches, '', true)}</dd></div></dl></section>` : ''
     const marks = d.marks && d.marks.length ? `<section class="pu-card"><h4 class="pu-h">${esc(T('deb_marks'))}</h4><ul class="pu-marks">${d.marks.map(m => `<li><b>${esc(clock(m.sec))}</b><span>${esc(m.label || T('mark'))}</span></li>`).join('')}</ul></section>` : ''
-    const boost = d.boost ? `<p class="pu-muted">${esc(T('deb_boost', { ok: d.boost.ok, total: d.boost.total }))}</p>` : `<p class="pu-muted">${esc(T('deb_noBoost'))}</p>`
-    return `<div class="pu-deb"><div class="pu-deb-top"><div class="pu-score" data-tone="${tone}"><b>${d.score == null ? DASH : esc(d.score)}</b><small>/1000</small><span>${esc(T('deb_score'))}</span></div><div class="pu-deb-v"><h3>${esc(head)}</h3><p class="pu-muted">${esc(lead)}</p>${boost}</div></div>
+    return `<div class="pu-deb"><div class="pu-deb-top"><div class="pu-score" data-tone="${tone}"><b>${d.score == null ? DASH : esc(d.score)}</b><small>/1000</small><span>${esc(T('deb_score'))}</span></div><div class="pu-deb-v"><h3>${esc(head)}</h3><p class="pu-muted">${esc(lead)}</p></div></div>
       <div class="pu-river pu-river-s" data-river="session" role="img" aria-label="${esc(T('riverAria'))}"></div>
       <dl class="pu-fps">${[['avg', n0(sm.avgFps), 'FPS'], ['low1', n0(sm.low1Fps), 'FPS'], ['low01', n0(sm.low01Fps), 'FPS'], ['hitches', String(d.hitches.length), ''], ['length', clock(d.durationSec), '']].map(([k, v, u]) => `<div data-na="${v == null ? 1 : 0}"><dt>${esc(T('fps_' + k))}</dt><dd>${show(v == null ? null : esc(v))}<small>${esc(u)}</small></dd></div>`).join('')}</dl>
       <div class="pu-cols2"><section class="pu-card"><h4 class="pu-h">${esc(T('deb_causes'))}</h4><ul class="pu-bars">${causes}</ul></section><section class="pu-card"><h4 class="pu-h">${esc(T('deb_parts'))}</h4><ul class="pu-bars">${parts}</ul></section></div>
       <div class="pu-cols2">${ba}${vs}</div>${marks}</div>`
   }
 
-  const api = { DASH, esc, n0, n1, show, vars, clock, srcName, fpsCells, fpsStrip, TILES, tileValue, vitalsHtml, paintVitals, limiterHtml, hitLog, hitLogHtml, receiptHtml, preflightHtml, measureHtml, causeName, verdictName, when, ribbonPath, sessionsHtml, deltaHtml, debriefHtml }
+  const api = { DASH, esc, n0, n1, show, vars, clock, srcName, fpsCells, fpsStrip, TILES, tileValue, vitalsHtml, paintVitals, limiterHtml, hitLog, hitLogHtml, preflightHtml, causeName, verdictName, when, ribbonPath, sessionsHtml, deltaHtml, debriefHtml }
   root.JylliPulseUI = api
   if (isNode) module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

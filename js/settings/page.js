@@ -456,7 +456,7 @@
       'welcome-film': () => root.JylliWelcome && JylliWelcome.play({ replay: true }),
       'repair-startup': async () => { flag('startAtLogin', 'saving'); const r = await applyValue(SC.get('startAtLogin'), true); await load('info'); saved('startAtLogin', r.ok) },
       'hud-config': () => root.api.openFpsHudSettings().catch(() => toast(T('saveFailed'), '', 'err')),
-      pulse: () => root.showPage('pulse'),
+      pulse: () => root.JylliCompeteHub.open('rules'),
       'tours-reset': () => root.JylliTour && JylliTour.reset(),
       welcome: () => root.startOnboarding(),
       'sensors-refresh': async () => { S.sensorsBusy = true; paintSection('sensors'); await load('sensors'); S.sensorsBusy = false; paintSection('sensors') },

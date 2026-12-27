@@ -58,7 +58,7 @@ test('the markup: shipped art is in it at once; anything else is a monogram that
 
 test('no page draws game or program art past the shared component', () => {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
-  const files = [...walk(path.join(root, 'js')), path.join(root, 'index.html'), path.join(root, 'pulse.html'), path.join(root, 'main.js')].filter(f => /\.(js|html)$/.test(f))
+  const files = [...walk(path.join(root, 'js')), path.join(root, 'index.html'), path.join(root, 'main.js')].filter(f => /\.(js|html)$/.test(f))
   for (const f of files) assert.ok(!/assets[\\/](games|apps)[\\/]/.test(fs.readFileSync(f, 'utf8')), path.relative(root, f))
 })
 

@@ -10,7 +10,6 @@ const A = require('../lib/pulse/attribution')
 const Sess = require('../lib/pulse/session')
 const Pre = require('../lib/pulse/preflight')
 const Fivem = require('../lib/fivem/attribution')
-const Steps = require('../lib/pulse/steps')
 
 const steady = (n, ms = 8) => new Array(n).fill(ms)
 
@@ -193,9 +192,6 @@ test('preflight: a healthy machine is ok', () => {
 })
 
 // ── boost steps ──────────────────────────────────────────────────────────────────
-test('steps: the receipt lists exactly the changes the planner can make', () => {
-  assert.deepEqual(Steps.IDS, ['power', 'priority', 'deprio'])
-})
 
 test('attribution: one instant of telemetry gets the same causes and order as a recorded second', () => {
   assert.deepEqual(A.sampleCauses({ gpu: 99, cpu: 95, gpuTemp: 90 }), ['thermal', 'gpu-bound', 'cpu-bound'])

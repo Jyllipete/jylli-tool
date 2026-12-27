@@ -72,7 +72,7 @@
     const games = picked.length ? picked : installedGames(input.games)
     if (games.length && prof.useCase !== 'work') {
       if (input.isPremium) add({ id: 'game', tab: 'games', base: 50, vars: { n: games.length }, impact: 'high', risk: 1, minutes: 3, action: { type: 'tab', page: 'game-opti', tab: 'games' } })
-      else add({ id: 'gamePulse', tab: 'pulse', base: 45, impact: 'medium', risk: 1, minutes: 2, action: { type: 'tab', page: 'pulse', tab: 'pulse' } })
+      else add({ id: 'gamePulse', tab: 'compete', base: 45, impact: 'medium', risk: 1, minutes: 2, action: { type: 'tab', page: 'compete', tab: 'compete' } })
     }
     if (si.isWifi) add({ id: 'network', tab: 'network', base: 35, impact: 'medium', risk: 2, minutes: 3, action: { type: 'tab', page: 'network', tab: 'network' } })
 

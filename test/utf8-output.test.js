@@ -80,10 +80,10 @@ test('the store titles of GTA V and Siege as they are named today are recognised
   assert.strictEqual(known.matchName("Tom Clancy's Rainbow Six® Siege X").id, 'r6siege')
 })
 
-test('Pulse never lowers the parts of FiveM, game input or the driver host', () => {
-  const P = require('../lib/pulse/plan')
-  for (const n of ['FiveM_ChromeBrowser', 'FiveM_ROSService', 'GameInputRedistService', 'gamingservices', 'WUDFHost', 'MidiSrv', 'atk-hub-service']) assert.ok(P.isProtected(n), n)
-  assert.ok(!P.isProtected('chrome'))
+test('Jylli never lowers the parts of FiveM, game input or the driver host', () => {
+  const P = require('../lib/processes/protect')
+  for (const n of ['FiveM_ChromeBrowser', 'FiveM_ROSService', 'GameInputRedistService', 'gamingservices', 'WUDFHost', 'MidiSrv', 'atk-hub-service']) assert.ok(P.keeps(n), n)
+  assert.ok(!P.keeps('chrome'))
 })
 
 test('boot settings are read by element name, so a translated Yes still counts and Windows defaults do not', () => {

@@ -1,7 +1,7 @@
 // What the Liquid Glass dock can hold and how pinning changes it (UMD, pure). An item is a tab id of js/routes.js.
 ;(function (root) {
   const MAX = 9
-  const DEFAULT = ['home', 'windows', 'games', 'pulse', 'cleanup', 'diagnostics']
+  const DEFAULT = ['home', 'windows', 'games', 'compete', 'cleanup', 'diagnostics']
   // icon (js/icons.js name) per tab
   const ITEMS = {
     home: ['house'], premium: ['premium'], windows: ['window'], cpumem: ['microchip'], gpu: ['display'], power: ['bolt'], network: ['globe'],

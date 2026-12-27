@@ -49,11 +49,11 @@ Auto-Optimize is free. Premium adds live tuning while you play, fitted game sett
 
 ### What limits my frame rate?
 
-Pulse reads every frame and says whether the processor or the graphics card is the limit. The GPU tab names what holds the card back.
+Competitive Mode reads every frame and says whether the processor or the graphics card is the limit. The GPU tab names what holds the card back.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/q-fps-en-dark.webp">
-  <img src=".github/readme/q-fps-en-light.webp" width="100%" alt="Pulse during a game: score, average and 1% low frame rate, a frame-time graph and the limiter reading GPU-bound.">
+  <img src=".github/readme/q-fps-en-light.webp" width="100%" alt="A game being measured: score, average and 1% low frame rate, a frame-time graph and the limiter reading GPU-bound.">
 </picture>
 
 ### Which driver causes the stutter?
@@ -105,10 +105,10 @@ Replay keeps your game sessions and warns when a game gets noticeably slower, sa
 
 ## The whole app
 
-Five sections plus Premium, Personalize and Settings, 27 pages. **Free** pages work in full. **Free+** pages work for free and have extra Premium tools. **Premium** pages need Premium.
+Five sections plus Premium, Personalize and Settings, 26 pages. **Free** pages work in full. **Free+** pages work for free and have extra Premium tools. **Premium** pages need Premium.
 
 <details>
-<summary><b>See all 27 pages</b></summary>
+<summary><b>See all 26 pages</b></summary>
 
 | Section | Page | Plan | What it does |
 |---|---|---|---|
@@ -120,7 +120,6 @@ Five sections plus Premium, Personalize and Settings, 27 pages. **Free** pages w
 | Optimize | Power | Free+ | Plans, sleep, battery, live draw. Premium: performance plan, PCIe |
 | Optimize | Network | Free | Route check, adapter and DNS switches |
 | Gaming | Competitive Mode | Free+ | One game: graphics levels put back after, stutter guard, changes measured on your PC |
-| Gaming | Pulse | Premium | Frame-by-frame view and a boost that reverts when the game closes |
 | Gaming | Replay | Free | Recorded sessions and slower-game warnings |
 | Gaming | Latency | Premium | Which driver stalls the PC |
 | Gaming | Games | Free+ | Your library of installed games. Premium: per-game changes |
@@ -170,7 +169,7 @@ flowchart LR
 
 **Evidence.** Each area has a file saying why it does what it does, what was checked on a real PC, and what was **not**:
 
-[Tweaks](docs/TWEAK_EVIDENCE.md) · [Auto-Optimize](docs/AUTO_OPTI_EVIDENCE.md) · [Tuner](docs/TUNER_EVIDENCE.md) · [Pulse](docs/PULSE_EVIDENCE.md) · [Latency](docs/LATENCY_EVIDENCE.md) · [GPU](docs/GPU_EVIDENCE.md) · [CPU & Memory](docs/CPUMEM_EVIDENCE.md) · [BIOS](docs/BIOS_EVIDENCE.md) · [FiveM](docs/FIVEM_EVIDENCE.md) · [Debloater](docs/DEBLOAT_EVIDENCE.md) · [Network](docs/NETWORK_EVIDENCE.md) · [Restore](docs/RESTORE_EVIDENCE.md) · [all docs](docs/Home.md)
+[Tweaks](docs/TWEAK_EVIDENCE.md) · [Auto-Optimize](docs/AUTO_OPTI_EVIDENCE.md) · [Tuner](docs/TUNER_EVIDENCE.md) · [Frame view](docs/PULSE_EVIDENCE.md) · [Latency](docs/LATENCY_EVIDENCE.md) · [GPU](docs/GPU_EVIDENCE.md) · [CPU & Memory](docs/CPUMEM_EVIDENCE.md) · [BIOS](docs/BIOS_EVIDENCE.md) · [FiveM](docs/FIVEM_EVIDENCE.md) · [Debloater](docs/DEBLOAT_EVIDENCE.md) · [Network](docs/NETWORK_EVIDENCE.md) · [Restore](docs/RESTORE_EVIDENCE.md) · [all docs](docs/Home.md)
 
 ## Free and Premium
 
@@ -179,7 +178,7 @@ flowchart LR
 | Auto-Optimize (safe mode) | ✓ | ✓ |
 | Windows, Network, Replay, Diagnostics, Fixes, Restore points, History | ✓ | ✓ |
 | Cleanup, Debloater, Startup, CPU & Memory, GPU, Power, BIOS overview | ✓ | ✓ |
-| Pulse with 13 game presets, Latency, FiveM, Scheduler | | ✓ |
+| Sessions and pre-flight check, 13 game presets, Latency, FiveM, Scheduler | | ✓ |
 | Maximum mode, live tuning, per-game settings, guided BIOS visit | | ✓ |
 
 Every Premium feature has its own mark in the app, and the Premium page lists them all with their state.

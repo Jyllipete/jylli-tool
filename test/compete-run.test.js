@@ -62,6 +62,15 @@ test('a step that fails is reported as skipped and not undone', async () => {
   assert.ok(!r.log.includes('undo:eco'))
 })
 
+test('a priority or power change that reports failure is still given back: under load it may have landed', async () => {
+  const r = rig(); r.deps.apply.priority = async () => { throw new Error('timed out') }; r.deps.apply.power = async () => ({ ok: false, reason: 'not-switched' })
+  await r.svc.start({ gameId: 'steam:730' })
+  await until(() => r.svc.status().state === 'running' && r.svc.status().steps.some(s => s.id === 'power' && s.state === 'skipped'))
+  const out = await r.svc.stop()
+  assert.ok(r.log.includes('undo:priority') && r.log.includes('undo:power'))
+  assert.strictEqual(out.receipt.reverted, out.receipt.applied)
+})
+
 test('Stop reverts at once; a second start while busy is refused; unknown ids are refused', async () => {
   const r = rig()
   assert.strictEqual((await r.svc.start({ gameId: 'nope' })).error, 'unknown-game')

@@ -5,7 +5,6 @@
 ;(function (root) {
   // tab id -> legacy page + tab id (for the chips), icon, which facts apply. Order = order of the chips.
   const TABS = {
-    pulse:     { page: 'pulse',           icon: 'bolt',          facts: ['gpu', 'cpu', 'games'] },
     games:     { page: 'game-opti',       icon: 'gamepad',       facts: ['games', 'gpu'] },
     fivem:     { page: 'fivem',           icon: 'car-side',      facts: ['gpu', 'cpu'] },
     latency:   { page: 'latency-monitor', icon: 'wave-square',   facts: ['cpu', 'gpu'] },
@@ -41,9 +40,6 @@
   function previewHtml(tab, t) {
     const T = t || (k => k)
     switch (tab) {
-      case 'pulse': return `<div class="jp-pv"><div class="jp-chips"><span class="jp-chip jp-on">FiveM</span><span class="jp-chip">CS2</span><span class="jp-chip">Valorant</span></div>
-        ${row('Timer', '0.5 ms', 1, 'ok')}${row('Priority', 'High', 2, 'ok')}${row('CPU cores', '8 / 8', 3, 'ok')}${row('Background apps', T('pvPulseBg'), 4)}
-        <div class="jp-foot">${JylliIcons.svg('rotate-left')}${T('pvPulseRestore')}</div></div>`
       case 'games': return `<div class="jp-pv jp-cards">${['FiveM', 'CS2', 'Rust'].map((g, i) => `<div class="jp-card" style="--i:${i + 1}"><div class="jp-card-t">${g}</div>${bar([86, 64, 72][i], i + 1)}<div class="jp-card-s">${[12, 9, 7][i]} ${T('pvTweaks')}</div></div>`).join('')}</div>`
       case 'fivem': return `<div class="jp-pv jp-split"><svg viewBox="0 0 80 80" class="jp-ring" aria-hidden="true"><circle cx="40" cy="40" r="32" class="jp-ring-bg"/><circle cx="40" cy="40" r="32" class="jp-ring-fg" pathLength="100"/></svg>
         <div class="jp-col">${row(T('pvFivemRow1'), T('pvFivemTier'), 1, 'ok')}${row(T('pvFivemRow2'), T('pvFivemTweaks'), 2)}${row(T('pvFivemRow3'), T('pvFivemCache'), 3)}</div></div>`
@@ -100,7 +96,7 @@
 
   /** Fills `c` with the pitch for `tab`. Safe to call for any tab id; unknown ids fall back to a plain panel. */
   async function build(c, tab) {
-    if (!TABS[tab]) tab = 'pulse'
+    if (!TABS[tab]) tab = 'compete'
     const def = TABS[tab]
     const own = root.JylliPremiumCatalog && root.JylliPremiumCatalog.ofTab(tab)
     const sign = root.JylliSign ? root.JylliSign.mark(own || 'premium', 'j-ic') : ''

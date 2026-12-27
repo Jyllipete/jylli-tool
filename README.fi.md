@@ -49,11 +49,11 @@ Auto-optimointi on ilmainen. Premium lisää live-säädön pelin aikana, koneel
 
 ### Mikä rajoittaa FPS:ää?
 
-Pulse lukee jokaisen ruudun ja kertoo, onko rajana prosessori vai näytönohjain. GPU-välilehti nimeää, mikä korttia jarruttaa.
+Kilpailutila lukee jokaisen ruudun ja kertoo, onko rajana prosessori vai näytönohjain. GPU-välilehti nimeää, mikä korttia jarruttaa.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/q-fps-fi-dark.webp">
-  <img src=".github/readme/q-fps-fi-light.webp" width="100%" alt="Pulse pelin aikana: pistemäärä, keskimääräinen ja 1 %:n alin FPS, ruutuajan käyrä ja rajoittajana näytönohjain.">
+  <img src=".github/readme/q-fps-fi-light.webp" width="100%" alt="Peli mittauksessa: pistemäärä, keskimääräinen ja 1 %:n alin FPS, ruutuajan käyrä ja rajoittajana näytönohjain.">
 </picture>
 
 ### Mikä ajuri saa pelin pätkimään?
@@ -105,10 +105,10 @@ Toisto säilyttää pelikerrat ja varoittaa, jos peli hidastuu selvästi, ja ker
 
 ## Koko sovellus
 
-Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 27 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseksi. **Ilmainen+** toimii ilmaiseksi ja sisältää lisäksi Premium-työkaluja. **Premium** vaatii Premiumin.
+Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 26 sivua. **Ilmainen** sivu toimii kokonaan ilmaiseksi. **Ilmainen+** toimii ilmaiseksi ja sisältää lisäksi Premium-työkaluja. **Premium** vaatii Premiumin.
 
 <details>
-<summary><b>Näytä kaikki 27 sivua</b></summary>
+<summary><b>Näytä kaikki 26 sivua</b></summary>
 
 | Osio | Sivu | Taso | Mitä tekee |
 |---|---|---|---|
@@ -120,7 +120,6 @@ Viisi osiota sekä Premium, Ulkoasu ja Asetukset, 27 sivua. **Ilmainen** sivu to
 | Optimoi | Virta | Ilmainen+ | Virrankäyttö, lepotila, akku. Premium: suorituskykyvirtasuunnitelma, PCIe |
 | Optimoi | Verkko | Ilmainen | Reittitesti, sovittimen ja DNS:n kytkimet |
 | Pelaaminen | Kilpailutila | Ilmainen+ | Yksi peli: jälkeenpäin palautettava grafiikkataso, nykimissuoja, koneellasi mitatut muutokset |
-| Pelaaminen | Pulse | Premium | Ruutukohtainen näkymä ja tehostus, joka palautuu pelin sulkeutuessa |
 | Pelaaminen | Toisto | Ilmainen | Nauhoitetut pelikerrat ja hidastumisvaroitukset |
 | Pelaaminen | Viive | Premium | Mikä ajuri pysäyttää koneen |
 | Pelaaminen | Pelit | Ilmainen+ | Asennettujen pelien kirjasto. Premium: pelikohtaiset muutokset |
@@ -170,7 +169,7 @@ flowchart LR
 
 **Näyttö.** Jokaisella osa-alueella on tiedosto, joka kertoo miksi se toimii näin, mitä on testattu oikealla koneella ja mitä **ei** (englanniksi):
 
-[Säädöt](docs/TWEAK_EVIDENCE.md) · [Auto-optimointi](docs/AUTO_OPTI_EVIDENCE.md) · [Live-säätö](docs/TUNER_EVIDENCE.md) · [Pulse](docs/PULSE_EVIDENCE.md) · [Viive](docs/LATENCY_EVIDENCE.md) · [GPU](docs/GPU_EVIDENCE.md) · [CPU & Muisti](docs/CPUMEM_EVIDENCE.md) · [BIOS](docs/BIOS_EVIDENCE.md) · [FiveM](docs/FIVEM_EVIDENCE.md) · [Bloatware](docs/DEBLOAT_EVIDENCE.md) · [Verkko](docs/NETWORK_EVIDENCE.md) · [Palautus](docs/RESTORE_EVIDENCE.md) · [kaikki](docs/Home.md)
+[Säädöt](docs/TWEAK_EVIDENCE.md) · [Auto-optimointi](docs/AUTO_OPTI_EVIDENCE.md) · [Live-säätö](docs/TUNER_EVIDENCE.md) · [Ruutunäkymä](docs/PULSE_EVIDENCE.md) · [Viive](docs/LATENCY_EVIDENCE.md) · [GPU](docs/GPU_EVIDENCE.md) · [CPU & Muisti](docs/CPUMEM_EVIDENCE.md) · [BIOS](docs/BIOS_EVIDENCE.md) · [FiveM](docs/FIVEM_EVIDENCE.md) · [Bloatware](docs/DEBLOAT_EVIDENCE.md) · [Verkko](docs/NETWORK_EVIDENCE.md) · [Palautus](docs/RESTORE_EVIDENCE.md) · [kaikki](docs/Home.md)
 
 ## Ilmainen ja Premium
 
@@ -179,7 +178,7 @@ flowchart LR
 | Auto-optimointi (turvallinen tila) | ✓ | ✓ |
 | Windows, Verkko, Toisto, Diagnostiikka, Korjaukset, Palautuspisteet, Historia | ✓ | ✓ |
 | Siivous, Bloatware, Käynnistys, CPU & Muisti, GPU, Virta, BIOS-yleiskuva | ✓ | ✓ |
-| Pulse ja 13 pelipresettiä, Viive, FiveM, Ajastin | | ✓ |
+| Sessiot ja ennakkotarkistus, 13 pelipresettiä, Viive, FiveM, Ajastin | | ✓ |
 | Maksimitila, live-säätö, pelikohtaiset asetukset, ohjattu BIOS-käynti | | ✓ |
 
 Jokaisella Premium-ominaisuudella on sovelluksessa oma merkkinsä, ja Premium-sivu listaa ne kaikki tiloineen.

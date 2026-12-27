@@ -55,9 +55,6 @@ let SETTINGS_PATH = null
 let LOG_PATH = null
 
 let mainWindow = null
-let pulseWindow = null
-// pulse.html listens to a few live events that are produced for the main window; mirror them to it while it is open.
-const sendToPulse = (ch, payload) => { try { if (pulseWindow && !pulseWindow.isDestroyed()) pulseWindow.webContents.send(ch, payload) } catch {} }
 let fivemHudWindow = null
 let tray = null
 const TrayNeeds = require('./lib/tray')
@@ -414,11 +411,9 @@ function presenceRefresh() {
     const tracked = activeGameProfile || (_competeTrack && _competeTrack.id)
     if (tracked && PULSE_PRESETS[tracked]) name = PULSE_PRESETS[tracked].name
     else if (_competeTrack && GamesKnown.BY_ID[_competeTrack.id]) name = GamesKnown.BY_ID[_competeTrack.id].name   // built-in names only
-    else if (pulseActivePreset && PULSE_PRESETS[pulseActivePreset]) name = PULSE_PRESETS[pulseActivePreset].name
     else if (_systemContext.gameRunning && _systemContext.gameName) name = _systemContext.gameName
     if (name !== _presenceGame.name) _presenceGame = { name, since: Date.now() }
-    const pulse = pulseActivePreset && PULSE_PRESETS[pulseActivePreset] ? { name: PULSE_PRESETS[pulseActivePreset].name, since: pulseStartTimestamp || Date.now() } : null
-    presenceSet({ game: name ? { name, since: _presenceGame.since, isFivem: /fivem/i.test(name) } : null, pulse })
+    presenceSet({ game: name ? { name, since: _presenceGame.since, isFivem: /fivem/i.test(name) } : null, pulse: null })
   } catch {}
 }
 
@@ -1042,8 +1037,7 @@ async function bundleApply(id, fails) {
 
 function updateTrayMenu() {
   if (!tray) return
-  const pulseOn = !!pulseActivePreset
-  const autoPulseOn = !!(_pulseOwner && _pulseOwner.autoPreset())
+  const competing = competeActive() || !!autoActive()
   const shown = mainWindow && mainWindow.isVisible()
 
   // Build Profiles submenu from saved game bundles
@@ -1067,11 +1061,8 @@ function updateTrayMenu() {
           }
         }
       }
-      // Apply Pulse preset if one is specified
-      if (b.pulsePreset && !pulseActivePreset) {
-        await activatePulse(b.pulsePreset, false, send).catch(() => {})
-        mainWindow?.webContents.send('tray-pulse-changed', { active: true, presetId: b.pulsePreset })
-      }
+      // A bundle that names a game starts Competitive Mode's session on it
+      if (b.pulsePreset && !competeActive()) await autoStart(b.pulsePreset).catch(() => {})
       if (bundleFails.length) send(`⚠ Bundle "${b.name}" activated, but ${bundleFails.length} tweak(s) did not apply: ${bundleFails.map(f => f.id).join(', ')}`, 'warn')
       else send(`✓ Bundle "${b.name}" activated.`, 'ok')
       mainWindow?.webContents.send('game-bundle-activated', { name: b.name })
@@ -1086,7 +1077,7 @@ function updateTrayMenu() {
   const settingsNow = loadSettings(), simple = JylliMode.isSimple(settingsNow), fi = settingsNow.language === 'fi'
   const openLabel = fi ? 'Avaa Jylli Tool' : 'Open Jylli Tool', quitLabel = fi ? 'Sulje Jylli Tool' : 'Quit Jylli Tool'
   const quit = () => { app.isQuitting = true; app.quit() }
-  if (simple && !pulseOn) {
+  if (simple && !competing) {
     tray.setContextMenu(Menu.buildFromTemplate([{ label: openLabel, click: () => showFromTray('menu') }, { label: quitLabel, click: quit }]))
     tray.setToolTip('Jylli Tool')
     return
@@ -1101,40 +1092,11 @@ function updateTrayMenu() {
     { type: 'separator' },
     ...profilesMenu,
     {
-      label: pulseOn
-        ? `⚡ Pulse ACTIVE${autoPulseOn ? ' (Auto)' : ''} — ${pulseActivePreset || ''}`
-        : '  Pulse: inactive',
-      enabled: false,
-    },
-    {
-      label: pulseOn ? '⏹  Stop Pulse' : '⚡ Start Pulse (auto-detect)',
-      enabled: !!auth && auth.isPremium(),
+      label: competing ? '⏹  Stop Competitive Mode' : '⚡ Open Competitive Mode',
       click: async () => {
-        if (!requiresPremium('tray-pulse')) return
-        const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
-        if (pulseOn) {
-          await deactivatePulse(send)
-          mainWindow?.webContents.send('tray-pulse-changed', { active: false })
-        } else {
-          // Detect running game first, fall back to last used preset
-          let presetId = null
-          try {
-            const r = await runPS('Get-Process | Select-Object -ExpandProperty Name', 5000)
-            const lines = r.out.toLowerCase().split('\n').map(l => l.trim())
-            for (const [id, p] of Object.entries(PULSE_PRESETS)) {
-              const pattern = p.exe.toLowerCase()
-              const match = pattern.includes('_gtaprocess')
-                ? lines.some(l => l.endsWith('_gtaprocess'))
-                : pattern.endsWith('*')
-                  ? lines.some(l => l.startsWith(pattern.slice(0, -1)))
-                  : lines.some(l => l === pattern)
-              if (match) { presetId = id; break }
-            }
-          } catch {}
-          presetId = presetId || lastUsedPulsePreset || Object.keys(PULSE_PRESETS)[0]
-          await activatePulse(presetId, false, send)
-          mainWindow?.webContents.send('tray-pulse-changed', { active: true, presetId })
-        }
+        if (!competing) { showFromTray('menu'); mainWindow?.webContents.executeJavaScript("showPage('compete')").catch(() => {}); return }
+        await autoStop().catch(() => {})
+        if (competeActive()) await competeSvc().stop().catch(() => {})
         updateTrayMenu()
       },
     },
@@ -1153,7 +1115,7 @@ function updateTrayMenu() {
   ])
 
   tray.setContextMenu(menu)
-  tray.setToolTip(pulseOn ? `Jylli Tool — Pulse active (${pulseActivePreset})` : 'Jylli Tool')
+  tray.setToolTip(competing ? 'Jylli Tool — Competitive Mode' : 'Jylli Tool')
 }
 
 function createTray() {
@@ -1187,7 +1149,7 @@ function bgFacts() {
     visible: uiWanted(),
     session: !!(_sessionRec && _sessionRec.active) || Date.now() < _bgWakeUntil,
     powerGuard,
-    hud: open(fivemHudWindow) || open(_fpsHudWindow) || open(_puHud) || open(pulseWindow),
+    hud: open(fivemHudWindow) || open(_fpsHudWindow) || open(_puHud),
     aria: !!_ariaEnabled && !!activeGameProfile,   // ARIA's alerts only reach a window while a game runs; before, it kept three sensor processes alive in the tray for ever
   }
 }
@@ -1295,8 +1257,6 @@ function uiReadyFlush() {
   if (!wc) return
   try {
     for (const p of _uiLogBuf.splice(0)) wc.send('log', p)
-    if (pulseActivePreset) wc.send('pulse-tick', { preset: pulseActivePreset, active: true })
-    { const ap = _pulseOwner && _pulseOwner.autoPreset(); if (ap) wc.send('game-watcher-event', { event: 'auto-pulse-start', gameId: ap, presetId: ap }) }
     if (activeGameProfile) wc.send('game-watcher-event', { event: 'game-started', gameId: activeGameProfile, displayName: activeGameName })
     if (_gameAuto) wc.send('gameauto-event', { type: 'state', state: _gameAuto.snapshot() })
     if (_systemContext.gameRunning) wc.send('game-detected', { name: _systemContext.gameName, genre: _systemContext.gameGenre })
@@ -1446,7 +1406,7 @@ app.on('will-quit', (e) => {
   const usageEnd = Promise.resolve(_usage?.quit(_updateReady ? 'update' : 'window')).catch(() => {})
   const cleanup = Promise.all([usageEnd, silentModeSync(false), (sessionEndPromise || Promise.resolve()).finally(() => presenceShutdown().catch(() => {})), processesSvc().resumeAll().catch(() => {}), (_powerLimit ? _powerLimit.onQuit().catch(() => {}) : null), (competeActive() ? competeSvc().stop().catch(() => {}) : null), (_tuner ? _tuner.stop().catch(() => {}) : null), (_updateReady && _lookClient ? _lookClient.call('quit', {}, { start: false }).catch(() => {}) : null),
     // a game in progress: the session ends the normal way (Game Shield programs restart, Windows Update is released, an automatic boost stops), then a boost the user started is put back
-    (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => (_pulseOwner ? _pulseOwner.idle() : null)).then(() => (pulseActivePreset ? pulseRestoreAll(() => {}).catch(() => {}) : null)).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
+    (_gameAuto ? _gameAuto.stopWatcher().catch(() => {}) : Promise.resolve()).then(() => autoStop()).then(() => (snapshots && snapshots.load('update-guard') ? ugSvc().release() : null)).catch(() => {})])
   const timeout = new Promise(resolve => setTimeout(resolve, 6500))
   Promise.race([cleanup, timeout]).finally(() => {
     try { gameShieldShutdown() } catch {}   // if the restore above ran out of time, at least start the programs Game Shield stopped
@@ -2946,17 +2906,6 @@ ipcMain.handle('autodetect-aom-answers', async () => {
 })
 
 // Pulse: per-core load for the heatmap ({ "0": 12, "1": 40, ... }). CIM instead of Get-Counter so it works on any Windows language.
-ipcMain.handle('pulse-get-core-loads', async () => {
-  if (!requiresPremium('pulse-get-core-loads')) return {}
-  const r = await runPS("Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -EA SilentlyContinue | Where-Object { $_.Name -ne '_Total' } | Sort-Object { [int](($_.Name -split ',')[-1]) } | Select-Object -ExpandProperty PercentProcessorTime | ConvertTo-Json -Compress", 8000)
-  try {
-    const v = JSON.parse(r.out || '[]')
-    const arr = Array.isArray(v) ? v : [v]
-    const out = {}
-    arr.forEach((x, i) => { if (Number.isFinite(Number(x))) out[i] = Math.max(0, Math.min(100, Math.round(Number(x)))) })
-    return out
-  } catch { return {} }
-})
 
 ipcMain.handle('check-lghub', async () => {
   const r = await runPS(`
@@ -3910,7 +3859,7 @@ function tunerSvc() {
       bgMask: () => cpumemSvc().backgroundMask(),
       power: powerLimitSvc(), powerOptIn: () => loadSettings().aom_tuner_power === true,
     }),
-    busy: () => (pulseActivePreset ? 'pulse' : competeActive() ? 'compete' : null),
+    busy: () => (competeActive() || autoActive() ? 'compete' : null),
     hot: () => _sensorValues.gpu_core_temp >= AoBench.HOT_CORE_C || _sensorValues.cpu_package_temp >= 95,
     env: () => ({ driver: _tunerEnv.driver, cpu: _tunerEnv.cpu, gpu: _tunerEnv.gpu, build: os.release(), hz: require('electron').screen.getPrimaryDisplay().displayFrequency || null }),
     emit: st => { try { mainWindow?.webContents.send('auto-opti-tuner', st) } catch {} },
@@ -10594,13 +10543,6 @@ ipcMain.handle('kill-process', async (_, pid, who) => {
   return { ok: r.ok, reason: r.reason }
 })
 
-// ─── Pulse Window ─────────────────────────────────────────────────────────────
-
-ipcMain.handle('close-pulse-window', () => {
-  if (pulseWindow && !pulseWindow.isDestroyed()) { pulseWindow.__puCloseOk = true; pulseWindow.close() }   // an explicit close skips the keep-the-boost question
-  pulseWindow = null
-})
-
 // ─── FiveM HUD Window ────────────────────────────────────────────────────────
 let _hudPingInterval = null
 
@@ -10667,9 +10609,7 @@ ipcMain.handle('open-fivem-hud', () => { openFivemHud() })
 ipcMain.handle('close-fivem-hud', () => { closeFivemHud() })
 
 // ─── Pulse ────────────────────────────────────────────────────────────────────
-// docs/PULSE_EVIDENCE.md. A boost is a plan (lib/pulse/plan.js) made from this PC, this game and what is running. Each change goes through the
-// change journal (control `pulse:<step>`), is read back to prove it took effect, and is undone when the boost ends, the game closes, an error
-// happens, the app quits, or - after a crash or forced shutdown - at the next start (pulseRecover).
+// The priority helpers Competitive Mode uses, and putting back what earlier versions' Pulse boost changed (pulseRecover, at start).
 const PULSE_PRESETS = {
   fortnite:     { name: 'Fortnite',            exe: 'FortniteClient-Win64-Shipping' },
   valorant:     { name: 'Valorant',            exe: 'VALORANT-Win64-Shipping' },
@@ -10686,13 +10626,9 @@ const PULSE_PRESETS = {
   overwatch:    { name: 'Overwatch 2',         exe: 'Overwatch' },
 }
 
-let pulseActivePreset = null
-let lastUsedPulsePreset = null       // remembered for tray "Start Pulse" shortcut
-let pulseStartTimestamp = null       // set when Pulse activates, cleared on restore
 let pulseBatchId = null
 let pulseVia = 'manual'
-let pulseDeferredGame = false        // the boost started before the game did: its priority is applied when the game appears
-const Pu2Plan = require('./lib/pulse/plan')
+const HIGH_PERF_GUID = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'   // Windows' built-in High performance plan
 const pulseNewId = () => require('crypto').randomBytes(6).toString('hex')
 const pulseExePattern = preset => preset.exe.replace('_GTAProcess', '*GTAProcess')
 
@@ -10756,45 +10692,6 @@ async function pulseSetPriorities(control, items, to, meta) {
 }
 
 /** What the planner needs, from one PowerShell run (about 1 s: two CPU-time samples) plus what the app already knows. */
-async function pulseGatherFacts(preset) {
-  const pat = pulseExePattern(preset)
-  const r = await runPS(`$ErrorActionPreference = 'SilentlyContinue'
-$n = [Environment]::ProcessorCount
-$a = @{}; Get-Process | ForEach-Object { try { $a[$_.Id] = $_.TotalProcessorTime.TotalMilliseconds } catch {} }
-Start-Sleep -Milliseconds 1000
-$rows = @()
-Get-Process | ForEach-Object { $p = $_; try {
-  $c = 0; if ($a.ContainsKey($p.Id)) { $c = [math]::Round((($p.TotalProcessorTime.TotalMilliseconds - $a[$p.Id]) / 1000 / $n) * 100, 1) }
-  $cls = ''; try { $cls = $p.PriorityClass.ToString() } catch {}
-  $st = ''; try { $st = $p.StartTime.ToFileTimeUtc().ToString() } catch {}
-  $rows += [pscustomobject]@{ id = $p.Id; name = $p.ProcessName; cpu = $c; ws = [math]::Round($p.WorkingSet64 / 1MB); cls = $cls; st = $st } } catch {} }
-$keep = @($rows | Where-Object { $_.cpu -ge 0.5 -or $_.ws -ge 600 -or $_.name -like ${V.psQuote(pat)} } | Sort-Object cpu -Descending | Select-Object -First 50)
-$o = @{ plan = ((powercfg /getactivescheme) -join ' '); list = ((powercfg /list) -join [char]10); procs = $keep
-  gm = (Get-ItemProperty 'HKCU:\\Software\\Microsoft\\GameBar' -Name AutoGameModeEnabled -EA SilentlyContinue).AutoGameModeEnabled
-  upd = [bool](Get-Process -Name TiWorker, MoUsoCoreWorker -EA SilentlyContinue) }
-$o | ConvertTo-Json -Compress -Depth 4`, 25000)
-  let j = null
-  try { j = JSON.parse(String(r.out || '').trim()) } catch { j = null }
-  const m = j && /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*(?:\((.*?)\))?/i.exec(String(j.plan || ''))
-  const procs = j ? (Array.isArray(j.procs) ? j.procs : j.procs ? [j.procs] : []).map(p => ({ pid: p.id, name: p.name, cpu: p.cpu, ws: p.ws, cls: p.cls, st: p.st })) : []
-  const gameProcs = procs.filter(p => Pu2Plan.gameMatch(p.name, pat)).sort((a, b) => b.ws - a.ws)
-  const g = gameProcs[0]
-  const profile = capsProfileFresh()
-  const caps = profile ? Caps.deriveCaps(profile) : null
-  let onBattery = null; try { onBattery = require('electron').powerMonitor.isOnBatteryPower() } catch {}
-  const form = (caps && caps.form) || (cachedSysInfo && typeof cachedSysInfo.isLaptop === 'boolean' ? (cachedSysInfo.isLaptop ? 'laptop' : 'desktop') : null)
-  return {
-    form, onBattery, dualCcdX3d: caps && caps.cpu ? caps.cpu.dualCcdX3d === true : null,
-    activePlan: m ? { guid: m[1], name: m[2] || m[1] } : null,
-    highPerfAvailable: j ? new RegExp(Pu2Plan.HIGH_PERF, 'i').test(String(j.list || '')) : null,
-    gameMode: j && typeof j.gm === 'number' ? j.gm !== 0 : null,
-    game: g ? { pid: g.pid, name: g.name, cls: g.cls, st: g.st } : null, gamePattern: pat, needs: preset.needs || [],
-    procs, ramPct: _hub.value('ram.load'), cpuTemp: _hub.value('cpu.temp.package'), updateActive: j && typeof j.upd === 'boolean' ? j.upd : null,
-    frames: presentMonAvailable(),
-  }
-}
-
-/** Puts back everything the journal recorded for Pulse. Priorities always (self-guarded); the power plan only if the user has not changed it since. */
 async function pulseRestoreJournal(send) {
   const svc = journalSvc()
   const entries = svc.journal.list({ limit: 2000 }).filter(e => e.control && e.control.startsWith('pulse:') && e.action === 'apply' && !e.undoneBy)
@@ -10866,8 +10763,6 @@ async function pulseLegacyRestore(send) {
 async function pulseRestoreAll(send) {
   const journalOk = await pulseRestoreJournal(send).catch(() => false)
   const legacyOk = await pulseLegacyRestore(send).catch(() => false)
-  pulseDeferredGame = false
-  pulseStartTimestamp = null
   if (journalOk && legacyOk) { snapshots.remove('pulse-active'); send('◆ Pulse deactivated — everything it changed is back.', 'ok'); return true }
   send('◆ Pulse deactivated, but some changes could NOT be put back. They are kept in the journal and the restore is retried at the next start.', 'err')
   return false
@@ -10878,7 +10773,7 @@ async function pulseRecover() {
   try {
     const left = snapshots.load('pulse-active') || journalSvc().journal.list({ limit: 2000 }).some(e => e.control && e.control.startsWith('pulse:') && e.action === 'apply' && !e.undoneBy) ||
       ['pulse-affinity', 'pulse-power', 'pulse-mmcss-games'].some(k => snapshots.load(k))
-    if (left && !pulseActivePreset) { puLog('◆ Pulse did not shut down cleanly last time — putting its changes back…', 'head'); await pulseRestoreAll(puLog) }
+    if (left) { puLog('◆ Pulse did not shut down cleanly last time — putting its changes back…', 'head'); await pulseRestoreAll(puLog) }
     const wm = snapshots.load('watcher-mmcss')
     if (wm && Number.isInteger(wm.value) && !activeGameProfile) {
       const target = [10, 14, 18].includes(wm.value) ? 20 : wm.value
@@ -10888,146 +10783,41 @@ async function pulseRecover() {
   } catch { /* retried next start */ }
 }
 
-/** Applies one boost. `via` is 'auto' when Auto-Pulse (not a person) asked. Callers go through activatePulse() below: one queue, one owner (lib/pulse/owner.js). */
-async function activatePulseCore(presetId, killBg, send, via) {
-  const preset = PULSE_PRESETS[presetId]
-  if (!preset) return { ok: false, error: 'Unknown preset' }
-  const svc = pulseSvc()
-  svc.beginBoost(presetId, preset.name)                // takes the "before" frames first, then nothing below can disturb them
-  if (pulseActivePreset) await pulseRestoreAll(() => {})
-
-  send(`◆ Pulse activating — ${preset.name}`, 'head')
-  pulseActivePreset = presetId
-  usageTrack('boost_start', { preset: String(presetId).startsWith('custom') ? 'custom' : String(presetId).slice(0, 32) })
-  lastUsedPulsePreset = presetId
-  pulseStartTimestamp = Date.now()
-  pulseBatchId = pulseNewId()
-  pulseVia = via === 'auto' ? 'game-watcher' : 'manual'
-  snapshots.save('pulse-active', { batchId: pulseBatchId, presetId, since: pulseStartTimestamp })
-
-  try {
-    const facts = await pulseGatherFacts(preset)
-    const plan = Pu2Plan.plan(facts)
-    svc.setPlan(plan)
-    send(`  Plan: ${plan.changes.map(c => c.id).join(', ') || 'no changes'}${plan.recommend.length ? ` · ${plan.recommend.length} recommendation(s)` : ''}`, 'info')
-
-    for (const sk of plan.skipped) svc.report(sk.id, 'skip', `skipped: ${sk.reason}`, { vars: { reason: sk.reason, ...(sk.vars || {}) } })
-
-    for (const c of plan.changes) {
-      if (c.id === 'power') {
-        await journalSvc().runRecorded('pulse:power', 'apply', { via: pulseVia, batchId: pulseBatchId }, async (ps, cmd) => { await cmd('powercfg /setactive ' + c.to) })
-        const now = await runPS('(powercfg /getactivescheme) -join " "', 8000)
-        if (String(now.out || '').toLowerCase().includes(c.to)) { svc.report('power', 'ok', 'High performance', { verified: true, vars: c.vars }); send('  Power plan → High Performance (verified)', 'ok') }
-        else { svc.report('power', 'fail', 'not switched', { vars: { reason: 'not-switched' } }); send('  Power plan: Windows did not switch it', 'err') }
-      } else if (c.id === 'priority') {
-        if (!c.target) { pulseDeferredGame = true; svc.report('priority', 'skip', 'waiting for the game', { vars: { reason: 'waiting' } }); send('  Game priority: waiting for the game to start', 'info') }
-        else await pulseApplyGamePriority(c.target, send)
-      } else if (c.id === 'deprio') {
-        const res = await pulseSetPriorities('pulse:deprio', c.targets.map(t => ({ id: t.pid, name: t.name, st: t.st, only: ['Normal'] })), c.level)
-        const done = c.targets.filter(t => { const o = res.get(t.pid); return o && o.st === 'SET' && o.b === c.level })
-        if (done.length) { svc.report('deprio', 'ok', done.map(t => t.name).join(', '), { verified: true, vars: { n: done.length, names: done.slice(0, 4).map(t => t.name).join(', '), failed: c.targets.length - done.length } }); send(`  ${done.length} background process(es) lowered: ${done.map(t => t.name).join(', ')}`, 'ok') }
-        else { svc.report('deprio', 'skip', 'none changed', { vars: { reason: 'none-verified' } }); send('  Background priority: nothing could be lowered', 'info') }
-      }
-    }
-  } catch (e) {
-    send(`  Pulse could not finish: ${e && e.message}`, 'err')
-    await pulseRestoreAll(send).catch(() => {})
-    pulseActivePreset = null
-    return { ok: false, error: String((e && e.message) || e).slice(0, 160) }
-  }
-
-  send(`◆ Pulse active — ${preset.name}`, 'head')
-  presenceRefresh()
-  mainWindow?.webContents.send('pulse-tick', { preset: presetId, active: true })
-  updateTrayMenu()
-  svc.syncBoost(true, presetId, preset.name)
-  puKeysSync()
-  return { ok: true }
+// ─── Automatic start (Compete > Rules) ───
+// When the Game Watcher sees a game and "start automatically" is on, a second Competitive Mode session joins it with priority, efficiency
+// mode and the stutter guard. It records nothing and tests nothing: the watcher's own session does the recording, and it ends this one
+// with the game. Pressing Compete hands the watcher's session over first, which stops this one.
+let _auto = null, _autoId = null
+function autoSvc() {
+  if (_auto) return _auto
+  const deps = competeDeps(() => _auto)
+  _auto = Compete.create({ ...deps, capture: null, proof: null, graphics: null, emit: () => { updateTrayMenu() },
+    prefs: { read: deps.prefs.read, write: () => {} } })
+  return _auto
 }
-
-/** Game priority AboveNormal on the game's main process, proven by reading it back. */
-async function pulseApplyGamePriority(g, send) {
-  const svc = pulseSvc()
-  const res = await pulseSetPriorities('pulse:priority', [{ id: g.pid, name: g.name, st: g.st, only: ['Normal', 'BelowNormal'] }], Pu2Plan.GAME_LEVEL)
-  const o = res.get(Number(g.pid))
-  if (o && o.st === 'SET' && o.b === Pu2Plan.GAME_LEVEL) { svc.report('priority', 'ok', `${g.name}: ${o.a} → ${o.b}`, { verified: true, vars: { name: g.name, from: o.a } }); send(`  Game priority → ${o.b} (${g.name}, verified)`, 'ok') }
-  else if (o && o.st === 'SKIP') svc.report('priority', 'skip', 'already set', { vars: { reason: 'already-set', cls: o.a } })
-  else { svc.report('priority', 'fail', 'refused', { vars: { reason: o && o.st === 'DENIED' ? 'denied' : 'not-changed', name: g.name } }); send(`  Game priority: Windows refused the change on ${g.name} (protected process?)`, 'err') }
+const autoActive = () => (_auto && _auto.status().state !== 'idle' ? _autoId : null)
+/** The list game that belongs to an automatic-start id (lib/games/known.js `pulse`, or FiveM). */
+async function autoGameId(presetId) {
+  if (presetId === 'fivem') return 'fivem'
+  const g = await getGamesRegistry(false)
+  const hit = g.games.find(x => { const k = GamesKnown.matchName(x.name); return k && (k.pulse || k.id) === presetId })
+  return hit ? hit.id : null
 }
-
-/** The boost began before the game did: once the watcher sees the game, apply its priority and prove it. */
-async function pulseApplyDeferred() {
-  if (!pulseActivePreset || !pulseDeferredGame) return
-  const preset = PULSE_PRESETS[pulseActivePreset]; if (!preset) return
-  pulseDeferredGame = false
-  const pat = pulseExePattern(preset)
-  const r = await runPS(`Get-Process -EA SilentlyContinue | Where-Object { $_.ProcessName -like ${V.psQuote(pat)} } | Sort-Object WorkingSet64 -Descending | Select-Object -First 1 | ForEach-Object { $st = ''; try { $st = $_.StartTime.ToFileTimeUtc().ToString() } catch {}; $cls = ''; try { $cls = $_.PriorityClass.ToString() } catch {}; 'G|' + $_.Id + '|' + $_.ProcessName + '|' + $st + '|' + $cls }`, 10000)
-  const m = /^G\|(\d+)\|([^|]+)\|(\d*)\|(\w*)$/m.exec(String(r.out || '').replace(/\r/g, ''))
-  if (!m) { pulseDeferredGame = true; return }
-  await pulseApplyGamePriority({ pid: Number(m[1]), name: m[2], st: m[3] }, puLog)
+async function autoStart(presetId) {
+  if (competeActive()) return { ok: false, error: 'busy' }
+  const gameId = await autoGameId(presetId)
+  if (!gameId) return { ok: false, error: 'unknown-game' }
+  const saved = (cuRead('jt_compete.json', {}).opts || {})[gameId] || {}
+  const r = await autoSvc().start({ gameId, opts: { ...CompetePlanner.normalize(saved), graphics: 'off', proof: false, tray: false } })
+  if (r.ok) _autoId = presetId
+  return r
 }
-
-async function deactivatePulseCore(send) {
-  if (pulseActivePreset) usageTrack('boost_stop', { ms: pulseStartTimestamp ? Date.now() - pulseStartTimestamp : undefined })
-  pulseActivePreset = null
-  presenceRefresh()
-  const restored = await pulseRestoreAll(send)   // false when something could not be put back (it stays in the journal and is retried at the next start)
-  mainWindow?.webContents.send('pulse-tick', { active: false })
-  updateTrayMenu()
-  pulseSvc().syncBoost(false)
-  puKeysSync()
-  return { ok: restored !== false }
+async function autoStop() {
+  if (!_auto) return { ok: true }
+  const r = await _auto.stop()
+  _autoId = null
+  return r
 }
-
-// Every surface (Pulse tab, tray, Cockpit, HUD, hotkeys, bundles, Auto-Pulse) starts and stops a boost through the owner: operations run one
-// after the other, "who started it" is one value, and the game session is told after each (lib/pulse/owner.js).
-const PulseOwner = require('./lib/pulse/owner')
-let _pulseOwner = null
-function pulseOwner() {
-  if (!_pulseOwner) _pulseOwner = PulseOwner.create({
-    activate: (id, o) => activatePulseCore(id, o.killBg, o.send || puLog, o.via),
-    deactivate: o => deactivatePulseCore((o && o.send) || puLog),
-    current: () => pulseActivePreset,
-    notify: c => { try { gameAutoSvc().pulseChanged(c.preset, c.by) } catch {} },
-  })
-  return _pulseOwner
-}
-const activatePulse = (presetId, killBg, send, opts = {}) => pulseOwner().start(presetId, { killBg, send, auto: !!opts.auto })
-const deactivatePulse = (send, opts = {}) => pulseOwner().stop({ send, auto: !!opts.auto })
-
-ipcMain.handle('pulse-start', async (_, { presetId, killBg } = {}) => {
-  if (!requiresPremium('pulse-start')) return { ok: false, reason: 'premium_required' }
-  const send = (msg, level) => sendLog({ msg, level, ts: new Date().toLocaleTimeString() })
-  return activatePulse(presetId, killBg, send)
-})
-
-ipcMain.handle('pulse-fix-mouse', async () => {
-  if (!requiresPremium('pulse-fix-mouse')) return { ok: false, reason: 'premium_required' }
-  // Clear interrupt affinity overrides (journaled: the removed values can be put back from the History tab)
-  const fm = await journalSvc().runRecorded('pulse-fix-mouse', 'apply', { via: 'manual' }, (ps) => ps(`
-    $pciBase  = 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\PCI'
-    $netGuid  = '{4d36e972-e325-11ce-bfc1-08002be10318}'
-    $dispGuid = '{4d36e968-e325-11ce-bfc1-08002be10318}'
-    Get-ChildItem $pciBase -EA SilentlyContinue | ForEach-Object {
-      Get-ChildItem $_.PSPath -EA SilentlyContinue | ForEach-Object {
-        $props = Get-ItemProperty -Path $_.PSPath -EA SilentlyContinue
-        $cg = $props.ClassGUID
-        if ($cg -eq $dispGuid -or ($cg -eq $netGuid -and $props.Service -notmatch 'iwifi|netathr|bcmwl|Netwtw|IntelWifi|rt[l6]8|rtswlan')) {
-          $affPath = "$($_.PSPath)\\Device Parameters\\Interrupt Management\\Affinity Policy"
-          Remove-ItemProperty -Path $affPath -Name DevicePolicy           -EA SilentlyContinue
-          Remove-ItemProperty -Path $affPath -Name AssignmentSetOverride   -EA SilentlyContinue
-        }
-      }
-    }
-  `, 20000)).catch(e => ({ ok: false, err: String(e && e.message || e) }))
-  if (!fm.ok) return { ok: false, error: String(fm.err || fm.out || 'powershell_failed').slice(0, 200) }
-  return { ok: true }
-})
-
-ipcMain.handle('pulse-get-presets', () => {
-  if (!requiresPremium('pulse-get-presets')) return []
-  return Object.entries(PULSE_PRESETS).map(([id, p]) => ({ id, name: p.name, exe: p.exe }))
-})
 
 async function pulseThermalAuditCore() {
   if (!requiresPremium('pulse-thermal-audit')) return { ok: false, reason: 'premium_required' }
@@ -11066,7 +10856,7 @@ Write-Output "CORES=$coreStr"
     if (fan > 0) fanSamples.push(fan)
     if (coreVals.length) perCoreSamples.push(coreVals)
     const thermalProg = { sample: i + 1, of: SAMPLES, clkNow: Math.round(cn), temp: ct > 0 ? Math.round(ct) : null }
-    mainWindow?.webContents.send('thermal-progress', thermalProg); sendToPulse('thermal-progress', thermalProg)
+    mainWindow?.webContents.send('thermal-progress', thermalProg)
     if (i < SAMPLES - 1) await new Promise(res => setTimeout(res, INTERVAL_MS))
   }
   if (!clkNowSamples.length || !clkMaxSamples.length) return { ok: false }
@@ -11146,7 +10936,6 @@ Write-Output "CORES=$coreStr"
     boostScore, coreClocks, sparkline, trend,
   }
 }
-ipcMain.handle('pulse-thermal-audit', (_, ...a) => pulseThermalAuditCore(...a))
 
 // ─── Startup (lib/startup): everything that starts with Windows, read through Windows' own on/off switch, journaled, read back, undoable ───
 const Startup = require('./lib/startup')
@@ -11736,7 +11525,7 @@ async function competeFacts(game, gameId) {
   return {
     form, dualCcdX3d: caps && caps.cpu ? caps.cpu.dualCcdX3d === true : null,
     activePlan: m ? { guid: m[1], name: m[2] || m[1] } : null,
-    highPerfAvailable: j ? new RegExp(Pu2Plan.HIGH_PERF, 'i').test(String(j.list || '')) : null,
+    highPerfAvailable: j ? new RegExp(HIGH_PERF_GUID, 'i').test(String(j.list || '')) : null,
     coreKinds: cp.kinds, logical: cp.logical,
     ramPct: Math.round((1 - os.freemem() / os.totalmem()) * 100),
     coreRule: !!competeCoreRule(game.exe),
@@ -11757,9 +11546,13 @@ function competeHistory(gameId) {
   } catch { return { sessions: 0 } }
 }
 function competeSvc() {
-  if (_compete) return _compete
+  if (!_compete) _compete = Compete.create(competeDeps(() => _compete))
+  return _compete
+}
+/** What a session needs from the app. `self` is the session asking, so the guard learns the right game's folder. */
+function competeDeps(self) {
   const mk = (id, fn) => async ctx => { try { return await fn(ctx) } catch (e) { return { ok: false, reason: 'error' } } }
-  _compete = Compete.create({
+  return {
     isPremium: () => !!auth && auth.isPremium(),
     resolveGame: competeResolveGame,
     listLines: async () => String((await runPS(CompeteAct.listScript(), 15000)).out || '').split(/\r?\n/),
@@ -11841,13 +11634,12 @@ function competeSvc() {
       recover: () => competeProof().recover(),
     },
     guard: {
-      start: (game, o) => { const g = competeResolveGame(_compete.view().gameId); return competeGuard().start(game, { act: o.act, gameDir: (g && g.install) || (g && g.customExe ? path.win32.dirname(g.customExe) : null) }) },
+      start: (game, o) => { const g = competeResolveGame(self().view().gameId); return competeGuard().start(game, { act: o.act, gameDir: (g && g.install) || (g && g.customExe ? path.win32.dirname(g.customExe) : null) }) },
       stop: () => competeGuard().stop(),
       retarget: async game => competeGuard().retarget(game),
       recover: () => competeGuard().recover(),
     },
-  })
-  return _compete
+  }
 }
 /** The core plan the player saved for this game's program in CPU & Memory, or null. */
 function competeCoreRule(exe) {
@@ -11905,6 +11697,7 @@ ipcMain.handle('compete-start', async (_, req) => {
   if (r.ok) competeLog(`◆ Competitive Mode: starting ${id}`, 'head')
   return r
 })
+ipcMain.handle('compete-auto', async (_, presetId) => (requiresPremium('compete-auto') ? autoStart(String(presetId || '')) : { ok: false, reason: 'premium_required' }))
 ipcMain.handle('compete-stop', async () => competeSvc().stop())
 ipcMain.handle('compete-shortcut', async (_, gameId) => {
   if (!requiresPremium('compete-shortcut')) return { ok: false, reason: 'premium_required' }
@@ -12115,7 +11908,6 @@ async function gameSessionStart(game) {
   } else gwLog('⚠ PresentMon unavailable — FPS tracking disabled', 'warn')
 
   // A boost started before the game: its priority is applied now, and proven
-  if (pulseActivePreset && pulseDeferredGame) pulseApplyDeferred().catch(() => {})
   const ap = GameAutoApps.startEvents(await _appsGameP)
   _appsLowered = ap.lowered
   ev.push(...ap.events)
@@ -12216,14 +12008,10 @@ function gameAutoSvc() {
       recover: () => gameShieldRecover(),
       active: () => !!_gsSession,
     },
-    pulse: {
-      active: () => pulseActivePreset,
-      start: async id => {
-        const r = await activatePulse(id, false, gwLog, { auto: true })   // journaled "via game-watcher"; the owner records that Auto-Pulse started it
-        if (!r || !r.ok) { try { pulseSvc().syncBoost(false) } catch {} }
-        return r
-      },
-      stop: () => deactivatePulse(gwLog, { auto: true }),
+    pulse: {                          // lib/gameauto's name for the automatic start
+      active: autoActive,
+      start: autoStart,
+      stop: autoStop,
     },
     effects: { start: g => gameSessionStart(g), end: (g, reason) => gameSessionEnd(g, reason) },
     profile: { apply: g => gameSessionProfile(g) },
@@ -13268,7 +13056,7 @@ ipcMain.handle('diag2-export-save', async (_, req) => {
 
 // ─── Pulse (lib/pulse): Flow. One engine behind the tab, the Cockpit window and the in-game HUD ─────────────
 // docs/PULSE_EVIDENCE.md. Frames come from the PresentMon tap in spawnPresentMon; window prefs live in jt_pulse.json;
-// one small debrief per recorded session lives in userData/pulse-debriefs. The boost itself is still activatePulse().
+// one small debrief per recorded session lives in userData/pulse-debriefs. It only measures: every change is Competitive Mode's.
 const Pulse2 = require('./lib/pulse')
 const { screen: puScreen, globalShortcut: puKeys, webContents: puContents } = require('electron')
 let _pulse2 = null
@@ -13305,8 +13093,6 @@ function pulseSvc() {
       state: { read: () => cuRead('jt_pulse.json', null), write: v => cuWrite('jt_pulse.json', v) },
       sessions: { list: () => SessionRec.list(SESSIONS_DIR(), fs, path), get: id => SessionRec.load(SESSIONS_DIR(), id, fs, path) },
       debriefs: puDebriefs(),
-      activate: ({ presetId, killBg }) => activatePulse(presetId, killBg, puLog),
-      deactivate: () => deactivatePulse(puLog),
       // how the PC looked before the boost; unmeasured stays null (ariaSnapshot() would report 0)
       baseline: () => ({ cpu: _hub.value('cpu.load'), gpu: _hub.value('gpu0.load'), ram: _hub.value('ram.load'), cpuTemp: _hub.value('cpu.temp.package') }),
       bgCpu: () => _puBg.cpu,
@@ -13411,39 +13197,6 @@ $o | ConvertTo-Json -Compress`, 10000)
 const PU_HUD_SIZE = { minimal: [176, 64], standard: [288, 136], full: [304, 212] }
 const puWinQuery = () => ({ lang: windowLang(), accent: windowAccent(), theme: windowTheme(), scheme: windowScheme() })
 
-function puOpenCockpit() {
-  if (pulseWindow && !pulseWindow.isDestroyed()) {
-    if (pulseWindow.isMinimized()) pulseWindow.restore()
-    pulseWindow.show(); pulseWindow.focus()
-    return { ok: true }
-  }
-  const prefs = pulseSvc().prefs().prefs
-  const b = prefs.bounds
-  const onScreen = b && puScreen.getAllDisplays().some(d => b.x + 80 >= d.bounds.x && b.x + 80 <= d.bounds.x + d.bounds.width && b.y + 40 >= d.bounds.y && b.y + 40 <= d.bounds.y + d.bounds.height)
-  pulseWindow = new BrowserWindow({
-    width: onScreen ? Math.max(560, b.width) : 1000, height: onScreen ? Math.max(640, b.height) : 720,
-    ...(onScreen ? { x: b.x, y: b.y } : {}),
-    minWidth: 560, minHeight: 640,
-    ...chromeOpts(40), show: false, title: 'Pulse',
-    icon: path.join(__dirname, 'assets', 'icon.ico'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true, sandbox: true, devTools: false },
-  })
-  const win = pulseWindow
-  chromeTrack(win)
-  // native close button: ask the window first (it shows its keep-the-boost question); app quit and a dead page close at once
-  // (a page that is still loading has not registered its listener yet, so it closes at once too, as does a Windows log-off)
-  win.on('session-end', () => { win.__puCloseOk = true })
-  win.on('close', e => { if (win.__puCloseOk || puQuitting || win.webContents.isCrashed() || win.webContents.isLoading()) return; e.preventDefault(); win.webContents.send('pulse2-close-request') })
-  const wcId = win.webContents.id
-  win.loadFile('pulse.html', { query: puWinQuery() })
-  win.once('ready-to-show', () => { win.show(); if (prefs.pin) win.setAlwaysOnTop(true, 'floating') })
-  let saveT = null
-  const saveBounds = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (!win.isDestroyed() && !win.isMinimized() && !win.isMaximized()) pulseSvc().setPrefs({ bounds: win.getBounds() }) }, 500) }
-  win.on('resize', saveBounds); win.on('move', saveBounds)
-  win.on('closed', () => { clearTimeout(saveT); pulseSvc().unsubscribe(wcId); if (pulseWindow === win) pulseWindow = null; puKeysSync() })
-  return { ok: true }
-}
-
 function puHudPlace(win, layout, corner) {
   const [w, h] = PU_HUD_SIZE[layout] || PU_HUD_SIZE.standard
   const wa = puScreen.getPrimaryDisplay().workArea
@@ -13482,10 +13235,10 @@ function puOpenHud() {
 function puCloseHud() { if (_puHud && !_puHud.isDestroyed()) _puHud.close(); _puHud = null; return { ok: true } }
 function puToggleHud() { return _puHud && !_puHud.isDestroyed() ? puCloseHud() : puOpenHud() }
 
-// Global hotkeys exist only while a HUD, the Cockpit or a boost is up, so Pulse never holds keys it is not using.
+// Global hotkeys exist only while the HUD is up, so Jylli never holds keys it is not using.
 function puKeysSync() {
   try { puKeys.unregisterAll() } catch {}
-  const live = (_puHud && !_puHud.isDestroyed()) || (pulseWindow && !pulseWindow.isDestroyed()) || (_pulse2 && _pulse2.status().boost.active)
+  const live = (_puHud && !_puHud.isDestroyed())
   if (!live) return
   const k = pulseSvc().prefs().prefs.keys
   try { puKeys.register(k.hud, () => { puToggleHud() }) } catch {}
@@ -13498,17 +13251,13 @@ const pu2Handle = (name, fn) => ipcMain.handle(name, async (e, a) => {
 })
 pu2Handle('pulse2-subscribe', (a, s, e) => { puBgEnsure(); return s.subscribe(e.sender.id) })
 pu2Handle('pulse2-unsubscribe', (a, s, e) => s.unsubscribe(e.sender.id))
-pu2Handle('pulse2-boost', async (a, s) => { const r = await s.startBoost({ presetId: typeof a.presetId === 'string' ? a.presetId.slice(0, 40) : '', name: typeof a.name === 'string' ? a.name.slice(0, 60) : '', killBg: !!a.killBg }); puKeysSync(); return r })
-pu2Handle('pulse2-unboost', async (a, s) => { const r = await s.stopBoost(); puKeysSync(); return r })
 pu2Handle('pulse2-preflight', (a, s) => s.preflight())
 pu2Handle('pulse2-sessions', (a, s) => s.sessions())
 pu2Handle('pulse2-session', (a, s) => s.session(typeof a.id === 'string' ? a.id : ''))
 pu2Handle('pulse2-mark', (a, s) => s.mark(typeof a.label === 'string' ? a.label : ''))
 pu2Handle('pulse2-prefs', (a, s) => s.prefs())
-pu2Handle('pulse2-set-prefs', (a, s) => { const r = s.setPrefs(a); puHudApply(); if (pulseWindow && !pulseWindow.isDestroyed()) pulseWindow.setAlwaysOnTop(!!r.prefs.pin, 'floating'); puKeysSync(); return r })
-pu2Handle('pulse2-open-cockpit', () => puOpenCockpit())
+pu2Handle('pulse2-set-prefs', (a, s) => { const r = s.setPrefs(a); puHudApply(); puKeysSync(); return r })
 pu2Handle('pulse2-hud', (a) => (a.on === false ? puCloseHud() : a.on === true ? puOpenHud() : puToggleHud()))
-pu2Handle('pulse2-close-cockpit', () => { if (pulseWindow && !pulseWindow.isDestroyed()) { pulseWindow.__puCloseOk = true; pulseWindow.close() } return { ok: true } })
 
 app.on('will-quit', () => { try { puKeys.unregisterAll() } catch {} })
 
@@ -14131,7 +13880,7 @@ function startThermalTimer() {
   _thermalTimer = setInterval(async () => {
     // Nobody to show it to (window hidden or gone, no Pulse Cockpit): skip the tick. It used to run a PowerShell WMI query every 2 s into the void
     // for the minute before the page unloads, and again after every page rebuild. An overlapping tick is skipped too (4 s timeout vs 2 s period).
-    if (_thermalBusy || (!uiWanted() && !(pulseWindow && !pulseWindow.isDestroyed()))) return
+    if (_thermalBusy || (!uiWanted())) return
     _thermalBusy = true
     try { await ensureLhm() } catch {}
     const r = await runPS(`
@@ -14159,7 +13908,7 @@ Write-Output "CLK_MAX=$clkMax"
       cpuTemp: cpuTemp > 0 ? Math.round(cpuTemp) : null,
       cpuLoad: cpuLoad > 0 ? cpuLoad : null,
     }
-    mainWindow?.webContents.send('thermal-tick', thermalTick); sendToPulse('thermal-tick', thermalTick)
+    mainWindow?.webContents.send('thermal-tick', thermalTick)
   }, 2000)
   return {}
 }
@@ -14450,7 +14199,7 @@ function ariaCheckAnomalies(sample) {
         ts:    now,
         game:  activeGameProfile || null,
       }
-      mainWindow?.webContents.send('aria-tick', evt); sendToPulse('aria-tick', evt)
+      mainWindow?.webContents.send('aria-tick', evt)
       // Accumulate in session anomaly list (cap at 200 to avoid unbounded growth)
       if (_ariaSessionAnomalies.length < 200) _ariaSessionAnomalies.push(evt)
     }
@@ -14491,7 +14240,7 @@ function ariaFpsTick() {
   if (!_ariaEnabled || !activeGameProfile) return
   const result = parsePresentMonBuffer(_pmFrames.tailRows(ARIA_FPS_TAIL_LINES), ARIA_FPS_TAIL_LINES)
   if (result) {
-    mainWindow?.webContents.send('aria-fps-tick', result); sendToPulse('aria-fps-tick', result)
+    mainWindow?.webContents.send('aria-fps-tick', result)
     _fpsHudWindow?.webContents.send('aria-fps-tick', result)
   }
 }
@@ -14501,7 +14250,7 @@ function ariaFpsStart() {
 }
 function ariaFpsStop() {
   if (_ariaFpsTimer) { clearInterval(_ariaFpsTimer); _ariaFpsTimer = null }
-  mainWindow?.webContents.send('aria-fps-tick', { avgFps: null, low1Fps: null }); sendToPulse('aria-fps-tick', { avgFps: null, low1Fps: null })
+  mainWindow?.webContents.send('aria-fps-tick', { avgFps: null, low1Fps: null }); 
   _fpsHudWindow?.webContents.send('aria-fps-tick', { avgFps: null, low1Fps: null })
   destroyFpsHud()
 }

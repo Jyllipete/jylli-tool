@@ -24,13 +24,6 @@ test('a game session writes no MMCSS value and no FiveM compatibility flag', () 
   assert.match(main, /pulseRecover[\s\S]{0,900}watcher-mmcss/, 'a leftover from an older version is still put back once')
 })
 
-test('every Pulse start and stop goes through the one owner', () => {
-  assert.ok(!/autoPulseTriggeredPreset/.test(main), 'the "who started it" global is gone')
-  assert.equal((main.match(/(?<!de)activatePulseCore\(/g) || []).length, 2, 'defined once, called once (inside the owner wiring)')
-  assert.equal((main.match(/deactivatePulseCore\(/g) || []).length, 2, 'defined once, called once (inside the owner wiring)')
-  assert.match(main, /pulse: \{[\s\S]{0,400}activatePulse\(id, false, gwLog, \{ auto: true \}\)/, 'Auto-Pulse starts as "auto"')
-})
-
 test('the profile runs through the profile planner after Auto-Pulse, via the session service', () => {
   assert.match(main, /profile: \{ apply: g => gameSessionProfile\(g\) \}/)
   assert.match(fn('gameSessionProfile'), /GameAutoProfile\.plan\(/)

@@ -11,7 +11,7 @@
   const SECTION_SUB_KEYS = { home: 'navHomeSub', optimize: 'navOptimizeSub', gaming: 'navGamingSub', clean: 'navCleanSub', system: 'navSystemSub', settings: 'navSettingsSub', personalize: 'navPersonalizeSub', premium: 'navPremiumSub' }
   const TAB_KEYS = {
     personalize: 'navPersonalize', premium: 'navPremium', windows: 'tabWindows', cpumem: 'tabCPUMem', gpu: 'tabGPU', power: 'tabPower', network: 'tabNetwork', fixes: 'tabFixes',
-    compete: 'tabCompete', pulse: 'tabPulse', games: 'tabGames', apps: 'tabApps', fivem: 'tabFiveM', latency: 'tabLatency', replay: 'tabReplay',
+    compete: 'tabCompete', games: 'tabGames', apps: 'tabApps', fivem: 'tabFiveM', latency: 'tabLatency', replay: 'tabReplay',
     cleanup: 'tabCleanup', debloat: 'tabDebloater', startup: 'tabStartup',
     diagnostics: 'tabDiagnostics', processes: 'tabProcesses', devices: 'tabDevices', bios: 'tabBios', scheduler: 'tabScheduler', restore: 'tabRestore', history: 'tabHistory',
   }
@@ -25,7 +25,6 @@
     power: c => JylliPowerPage.mount(c),   // js/power: Current stage, Overview / Plans / Sleep & wake / Energy / Tune / History (free for everyone; its Premium switches lock inline)
     network: c => JylliNetworkPage.mount(c),   // js/network: the Path stage, Overview / Tune / Measure / History
     fixes: c => buildFixes(c),
-    pulse: c => buildPulse(c),
     compete: c => buildCompete(c),   // js/compete: one game, what will change, live view and result (free core; Premium parts lock inline)
     games: async c => { await buildGameOpti(c) },   // the game library; free accounts see the Premium pitch under it
     apps: c => buildAppOptimizer(c),

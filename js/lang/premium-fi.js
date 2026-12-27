@@ -7,15 +7,15 @@ LANG.fi.premiumSign = {
 }
 
 LANG.fi.premiumFeat = {
-  name_pulse: 'Pulse', text_pulse: 'Säätää koneen käynnistämällesi pelille ja palauttaa sen, kun lopetat.',
-  name_autoPulse: 'Auto Pulse', text_autoPulse: 'Käynnistää Pulsen itse, kun peli aukeaa.',
+  name_pulse: 'Kilpailutila', text_pulse: 'Säätää koneen käynnistämällesi pelille ja palauttaa sen, kun lopetat.',
+  name_autoPulse: 'Auto Kilpailutila', text_autoPulse: 'Käynnistää Kilpailutilan itse, kun peli aukeaa.',
   name_gameShield: 'Game Shield', text_gameShield: 'Sulkee valitsemasi taustaohjelmat pelin ajaksi ja avaa ne sen jälkeen.',
   name_updateGuard: 'Päivitysvahti', text_updateGuard: 'Pidättelee Windows Updatea, kun peli on käynnissä.',
   name_latency: 'Viive', text_latency: 'Etsii ajurin, joka aiheuttaa nykimistä ja syöteviivettä.',
   name_fivem: 'FiveM-työkalut', text_fivem: 'Grafiikat, näkökenttä, yhteys, modit ja korjaus FiveM:lle.',
   name_gameTune: 'Pelikohtaiset säädöt', text_gameTune: 'Säätää jokaisen asennetun pelin erikseen ja lukee jokaisen muutoksen takaisin.',
   name_gameSheets: 'Peliasetusten muokkaus', text_gameSheets: 'Muuttaa pelin omaa asetustiedostoa täältä, kumottavasti.',
-  name_compete: 'Koko Kilpailutila', text_compete: 'Kevyempi grafiikka, joka palautetaan jälkeenpäin, nykimissuoja, koneellasi mitatut muutokset, ydinten hallinta ja taustaohjelmien sulkeminen.',
+  name_compete: 'Koko Kilpailutila', text_compete: 'Kevyempi grafiikka, joka palautetaan jälkeenpäin, nykimissuoja, koneellasi mitatut muutokset, ydinten hallinta, taustaohjelmien sulkeminen, tallennetut istunnot ja ennakkotarkistus.',
   name_quietApps: 'Hiljaiset sovellukset', text_quietApps: 'Pitää ohjelmat kaukana taustalla, kun pelaat.',
   name_fpsHud: 'FPS-peittoruutu', text_fpsHud: 'Pieni ruutulaskuri pelin päällä.',
   name_aria: 'Aria', text_aria: 'Seuraa pelikertaa ja kertoo, kun koneessa jokin poikkeaa.',

@@ -9,15 +9,15 @@ LANG.en.gameauto = {
   // watcher strip
   watcherT: 'Game Watcher',
   wph_off: 'Off', wph_paused: 'Paused', wph_degraded: 'Detection degraded', wph_active: 'Playing', wph_armed: 'Watching',
-  stripOffT: 'Game detection is off', stripOffS: 'Nothing below starts on its own. Turn on Game Watcher so Update Guard, Game Shield and Auto-Pulse can react when a game launches.',
+  stripOffT: 'Game detection is off', stripOffS: 'Nothing below starts on its own. Turn on Game Watcher so Update Guard, Game Shield and Auto-start can react when a game launches.',
   stripPausedT: 'Paused for Competitive Mode', stripPausedS: 'Competitive Mode owns this game’s session. The watcher resumes when it ends.',
   stripDegradedT: 'Detection is struggling', stripDegradedS: 'The process list could not be read several times in a row. Your current session is kept as it is and nothing is ended because of this.',
   stripWatchT: 'Watching for games', stripWatchS: 'Checks every 5 seconds and knows {n} games.',
   stripPlaying: 'Playing for {since} · {armed} of {total} protections on',
   detTitle: 'What it can detect ({n} games)', detBody: 'Games are recognised by their program name, from a built-in list plus games you added in the Games tab. Each game gets its own session.',
-  detPulseTip: 'Auto-Pulse can boost this game', detCustom: 'Added by you', detLibrary: 'Library',
+  detPulseTip: 'Auto-start can boost this game', detCustom: 'Added by you', detLibrary: 'Library',
   libT: 'Also detect games from my library', libS: 'Adds games Jylli Tool found in Steam, Epic or Xbox folders, but only when it is sure which program is the game.',
-  detLimits: 'Not detected: games it does not know yet, and programs that share a name with other software. Games without a Pulse preset still get Update Guard, Game Shield and a saved tweak profile, but not Auto-Pulse. Browser games and launchers are not games.',
+  detLimits: 'Not detected: games it does not know yet, and programs that share a name with other software. Games without a game profile still get Update Guard, Game Shield and a saved tweak profile, but not Auto-start. Browser games and launchers are not games.',
   openGames: 'Add or manage games',
 
   // plan
@@ -25,7 +25,7 @@ LANG.en.gameauto = {
   flow_start: 'When a game starts', flow_playing: 'While you play', flow_exit: 'When it ends', flowNone: 'Nothing',
   planUgStart: 'Holds the Windows Update service.', planUgExit: 'Puts Windows Update back the way it was.',
   planGsStart: 'Closes {list}. If RAM use is at or above {t3}%, also {tier3}.', planGsMid: 'If RAM use reaches {mid}%, closes {list}.', planGsExit: 'Starts again only what Game Shield closed.',
-  planApStart: 'Starts the Pulse boost for the game when it has a Pulse preset.', planApNone: 'This game has no Pulse preset, so Auto-Pulse will not start.', planApExit: 'Ends the boost it started.',
+  planApStart: 'Starts Competitive Mode for the game when it has a game profile.', planApNone: 'This game has no game profile, so Auto-start will not start.', planApExit: 'Ends the session it started.',
   planSummary: 'Saves a record of what changed and what was put back.',
 
   // shared
@@ -59,16 +59,16 @@ LANG.en.gameauto = {
   v_restarted: 'started again', 'v_already-running': 'was already running', 'v_no-path': 'Jylli Tool did not record where it ran from, so it cannot start it. Open it yourself.', v_missing: 'the program file is gone', 'v_start-failed': 'it did not start. Try opening it yourself.', v_error: 'something went wrong',
 
   // Auto-Pulse
-  autoPulseT: 'Auto-Pulse', autoPulseS: 'Starts the Pulse boost for a game when it is detected and ends it when the game closes.',
-  autoPulseNot: 'It needs Game Watcher and only uses the game’s own Pulse preset. A boost you start yourself is never replaced. A boost you started for the same game still ends when that game closes. If Pulse cannot start, you are told, and nothing is shown as active.',
-  apL_off: 'Off. Pulse only starts when you start it.', apL_armed: 'Armed. Pulse starts with the next game that has a preset.', apL_restored: 'Last game: the Pulse boost was ended.',
-  apL_starting: 'Starting Pulse…', apL_active: 'Pulse is boosting {game}.', apL_failed: 'Pulse could not start: {reason}. Nothing was left changed. Open Pulse to start it yourself.',
-  apL_manual: 'You had already started a boost, so Auto-Pulse left it alone.', apL_snoozed: 'You stopped Pulse. Auto-Pulse stays off until this game is closed and started again.',
-  apL_unavailable: '{game} has no Pulse preset, so Auto-Pulse cannot boost it.', 'apL_off-for-game': 'Auto-Pulse is switched off for this game.',
-  openPulse: 'Open Pulse',
+  autoPulseT: 'Auto-start', autoPulseS: 'Starts Competitive Mode for a game when it is detected and ends it when the game closes.',
+  autoPulseNot: 'It needs Game Watcher and only uses the game’s own game profile. A boost you start yourself is never replaced. A boost you started for the same game still ends when that game closes. If Competitive Mode cannot start, you are told, and nothing is shown as active.',
+  apL_off: 'Off. Competitive Mode only starts when you start it.', apL_armed: 'Armed. Competitive Mode starts with the next game that has a preset.', apL_restored: 'Last game: Competitive Mode was ended.',
+  apL_starting: 'Starting Competitive Mode…', apL_active: 'Competitive Mode is boosting {game}.', apL_failed: 'Competitive Mode could not start: {reason}. Nothing was left changed. Open Competitive Mode to start it yourself.',
+  apL_manual: 'You had already started a boost, so Auto-start left it alone.', apL_snoozed: 'You stopped Competitive Mode. Auto-start stays off until this game is closed and started again.',
+  apL_unavailable: '{game} has no game profile, so Auto-start cannot boost it.', 'apL_off-for-game': 'Auto-start is switched off for this game.',
+  openPulse: 'Open Competitive Mode',
   apPerGame: 'Per game', apPerGameS: 'On means the boost starts by itself for that game. Everything is on by default.', apGameAria: 'Boost {name} automatically', apReset: 'Reset all to on',
-  apNoPreset: 'Games without a Pulse preset, including most library games, are not listed because Auto-Pulse cannot boost them.',
-  apLegacy: 'Older versions let you pick another game’s Pulse preset for a game. That never aimed at the right program and was removed. {n} saved choice(s) were not carried over.',
+  apNoPreset: 'Games without a game profile, including most library games, are not listed because Auto-start cannot boost them.',
+  apLegacy: 'Older versions let you pick another game’s game profile for a game. That never aimed at the right program and was removed. {n} saved choice(s) were not carried over.',
   openGamesShort: 'Games',
 
   // ledger
@@ -83,14 +83,14 @@ LANG.en.gameauto = {
   ev_shield_applied: 'Closed {key}', ev_shield_applied_launch: 'Closed {key} at launch', 'ev_shield_applied_mid-session': 'Closed {key} during the game (RAM high)',
   ev_shield_restored: 'Started {key} again', 'ev_shield_restored_already-running': '{key} was already running again', ev_shield_restored_fail: 'Could not start {key} again: {verdict}',
   'ev_shield_info_nothing-to-stop': 'Nothing needed closing', ev_shield_failed: 'Game Shield could not start',
-  ev_autoPulse_applied: 'Pulse boost started', ev_autoPulse_restored: 'Pulse boost ended', 'ev_autoPulse_restored_manual-boost-ended-with-game': 'Your Pulse boost ended with the game', ev_autoPulse_restored_fail: 'The Pulse boost could not be ended cleanly',
-  ev_autoPulse_failed: 'Pulse could not start: {detail}', 'ev_autoPulse_skipped_no-preset': 'No Pulse preset for this game', 'ev_autoPulse_skipped_off-for-game': 'Auto-Pulse is off for this game',
-  'ev_autoPulse_info_manual-boost-left-alone': 'Your own Pulse boost was left alone', 'ev_autoPulse_info_stopped-by-user': 'You stopped Pulse; Auto-Pulse stays off for this game',
+  ev_autoPulse_applied: 'Competitive Mode started', ev_autoPulse_restored: 'Competitive Mode ended', 'ev_autoPulse_restored_manual-boost-ended-with-game': 'Your Competitive Mode ended with the game', ev_autoPulse_restored_fail: 'Competitive Mode could not be ended cleanly',
+  ev_autoPulse_failed: 'Competitive Mode could not start: {detail}', 'ev_autoPulse_skipped_no-preset': 'No game profile for this game', 'ev_autoPulse_skipped_off-for-game': 'Auto-start is off for this game',
+  'ev_autoPulse_info_manual-boost-left-alone': 'Your own Competitive Mode was left alone', 'ev_autoPulse_info_stopped-by-user': 'You stopped Competitive Mode; Auto-start stays off for this game',
   ev_mmcss_applied: 'Game scheduling priority raised (checked)', ev_mmcss_restored: 'Scheduling priority put back to your value', ev_mmcss_restored_fail: 'Scheduling priority could not be put back. It is retried at the next start.', ev_mmcss_failed: 'Game scheduling priority could not be set',
   'ev_profile_applied_kept-counts': 'Tweak profile “{name}”: {n} applied, {already} were already on. They stay until you undo them in History.', 'ev_profile_failed_tweak-failed': 'Tweak profile “{name}”: {id} did not apply ({error})',
   'ev_profile_skipped_refused-tier': 'Tweak profile “{name}”: {id} was not applied (too risky to run automatically)', 'ev_profile_skipped_refused-excluded': 'Tweak profile “{name}”: {id} was not applied (you excluded it from automatic runs)', 'ev_profile_skipped_unknown-tweak': 'Tweak profile “{name}”: {id} no longer exists and was skipped',
   ev_apps_applied: '{n} background process(es) stepped back for this game', ev_apps_restored: 'Background programs put back', ev_apps_restored_fail: 'Some background programs could not be put back', 'ev_apps_restored_fail_left': '{left} background process(es) could not be put back', ev_apps_failed: 'Game time could not start', 'ev_apps_info_nothing-to-lower': 'Game time found nothing to step back', 'ev_apps_info_still-ending': 'Game time from the previous game was still ending, so it did not start for this one',
-  'ev_autoPulse_info_taken-over-by-user': 'You started your own Pulse boost. It ends with the game.',
+  'ev_autoPulse_info_taken-over-by-user': 'You started your own Competitive Mode. It ends with the game.',
   ev_profile_applied: 'Tweak profile “{name}” applied. It stays until you undo it in History.', ev_profile_failed: 'Tweak profile “{name}”: some tweaks did not apply ({detail})',
   'ev_watcher_info_app-closed-during-session': 'Jylli Tool closed during this game. What was left over was put back when it started again.',
 

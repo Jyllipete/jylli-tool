@@ -1,10 +1,9 @@
 'use strict'
-// Preview fixtures for Pulse: the REAL lib/pulse service (frames, river columns, limiter, score, attribution, debrief, pre-flight) driven by a
-// synthetic game, so the tab, the Cockpit and the HUD show real engine output. No PresentMon, no PowerShell, no registry.
-// --pu-state live (default) | none (boost finds nothing safe to change) | idle (no game, no frames) | hitchy (heat and stalls) | debrief (history already recorded) | fail (calls fail)
+// Preview fixtures for the frame view on the Compete page: the REAL lib/pulse service (frames, river columns, limiter, score, attribution, debrief, pre-flight) driven by a
+// synthetic game, so the page and the HUD show real engine output. No PresentMon, no PowerShell, no registry.
+// --pu-state live (default) | idle (no game, no frames) | hitchy (heat and stalls) | debrief (history already recorded) | fail (calls fail)
 const Pulse = require('../../lib/pulse')
 const Sess = require('../../lib/pulse/session')
-const Steps = require('../../lib/pulse/steps')
 
 const PRESETS = [['fortnite', 'Fortnite'], ['valorant', 'Valorant'], ['csgo', 'CS2 / CS:GO'], ['fivem', 'FiveM'], ['warzone', 'Warzone'], ['apex', 'Apex Legends'], ['minecraft', 'Minecraft'],
   ['arma', 'Arma Reforger'], ['tarkov', 'Escape from Tarkov'], ['rocketleague', 'Rocket League'], ['rust', 'Rust'], ['r6', 'Rainbow Six Siege'], ['overwatch', 'Overwatch 2']].map(([id, name]) => ({ id, name, exe: name }))
@@ -51,26 +50,11 @@ function inst(sender, ctx) {
     state: { read: () => null, write: () => {} },
     sessions: { list: () => (st === 'debrief' || st === 'hitchy' ? SESSIONS.map(s => ({ id: s.id, game: s.game, startedAt: s.startedAt, durationSec: s.durationSec, summary: s.summary, hasTelemetry: true })) : []), get: id => SESSIONS.find(s => s.id === id) || null },
     debriefs: { save: (id, d) => { debriefs[id] = d }, load: id => debriefs[id] || null, list: () => Object.values(debriefs) },
-    activate: async ({ presetId, report, setPlan }) => {
-      if (st === 'none') {
-        setPlan({ changes: [], skipped: [], recommend: [{ id: 'gameMode', vars: {} }], none: true })
-        report('power', 'skip', 'laptop', { vars: { reason: 'x3d' } }); await sleep(110)
-        report('priority', 'skip', 'already', { vars: { reason: 'already-set', cls: 'High' } }); await sleep(110)
-        report('deprio', 'skip', 'none', { vars: { reason: 'none-competing' } })
-        return { ok: true }
-      }
-      setPlan({ changes: [{ id: 'power' }, { id: 'priority' }, { id: 'deprio' }], skipped: [], none: false, recommend: [{ id: 'heavy', vars: { name: 'chrome', cpu: 27 } }, { id: 'gameMode', vars: {} }] })
-      await sleep(110); report('power', 'ok', 'High performance', { verified: true, vars: { from: 'Balanced' } })
-      await sleep(110); report('priority', 'ok', 'Valorant', { verified: true, vars: { name: 'VALORANT-Win64-Shipping', from: 'Normal' } })
-      await sleep(110); report('deprio', 'ok', 'OneDrive', { verified: true, vars: { n: 2, names: 'OneDrive, Dropbox', failed: 0 } })
-      return { ok: true }
-    },
-    deactivate: async () => ({ ok: true }),
     baseline: () => ({ cpu: 12, gpu: 4, ram: 66, cpuTemp: 51 }),
     bgCpu: () => (st === 'hitchy' ? 41 : 3),
     probe: async () => ({ cpuTemp: 58, ramPct: 74, topProc: { name: 'chrome', cpu: 27 }, updateActive: true, powerPlan: { name: 'Balanced', high: false }, pendingReboot: false }),
   })
-  if (st === 'debrief' || st === 'hitchy') for (const s of SESSIONS) debriefs[s.id] = Sess.build({ session: s, boost: { steps: Steps.IDS.map(id => ({ id, state: 'ok' })), baseline: { cpu: 12, gpu: 4, ram: 66, cpuTemp: 51 } }, marks: s.id === 'aaaaaaaaaaa2' ? [{ sec: 120, label: '' }, { sec: 300, label: 'rubber-band' }] : [], previous: null })
+  if (st === 'debrief' || st === 'hitchy') for (const s of SESSIONS) debriefs[s.id] = Sess.build({ session: s, boost: null, marks: s.id === 'aaaaaaaaaaa2' ? [{ sec: 120, label: '' }, { sec: 300, label: 'rubber-band' }] : [], previous: null })
   o = insts.set(sender.id, { svc, sim, timer: null, st }).get(sender.id)
   if (st !== 'idle' && st !== 'fail') {
     svc.gameStarted(st === 'hitchy' ? 'fivem' : 'valorant', st === 'hitchy' ? 'FiveM' : 'Valorant')
@@ -89,11 +73,6 @@ async function handle(name, args, sender, ctx) {
   const req = args && args[0]
   const st = ctx.pu || 'live'
   if (name === 'pulseGetPresets') return PRESETS
-  if (name === 'pulseGetCoreLoads') return Object.fromEntries(Array.from({ length: 16 }, (_, i) => [String(i), Math.round(30 + Math.sin(Date.now() / 900 + i) * 25 + (i === 3 ? 40 : 0))]))
-  if (name === 'pulseThermalAudit') {
-    for (let i = 1; i <= 10; i++) { try { sender.send('mock-event', 'onThermalProgress', { sample: i, of: 10, clkNow: 4400, temp: 78 }) } catch { /* gone */ } await sleep(60) }
-    return { ok: true, severity: 'moderate', throttlePct: 12, avgCurMhz: 4390, maxMhz: 5000, avgTempC: 86, avgFanRpm: 1650, recommendation: 'airflow', throttleCause: 'thermal', boostScore: 71, coreClocks: [], sparkline: [], trend: { throttleDelta: -3, tempDelta: -2, ts: Date.now() - 864e5 } }
-  }
   if (!/^pulse2/.test(name)) return undefined
   if (st === 'fail' && name !== 'pulse2Prefs') return { ok: false, error: 'boom' }
   const o = inst(sender, ctx), svc = o.svc
@@ -101,15 +80,13 @@ async function handle(name, args, sender, ctx) {
     case 'pulse2Status': return svc.status()
     case 'pulse2Subscribe': return svc.subscribe(sender.id)
     case 'pulse2Unsubscribe': return svc.unsubscribe(sender.id)
-    case 'pulse2Boost': return svc.startBoost(req || {})
-    case 'pulse2Unboost': return svc.stopBoost()
     case 'pulse2Preflight': return svc.preflight()
     case 'pulse2Sessions': return svc.sessions()
     case 'pulse2Session': return svc.session(req)
     case 'pulse2Mark': return svc.mark(req || '')
     case 'pulse2Prefs': return svc.prefs()
     case 'pulse2SetPrefs': return svc.setPrefs(req || {})
-    case 'pulse2OpenCockpit': case 'pulse2CloseCockpit': case 'pulse2Hud': return { ok: true }
+    case 'pulse2Hud': return { ok: true }
     default: return undefined
   }
 }

@@ -6,13 +6,11 @@ const path = require('node:path')
 const { EventEmitter } = require('node:events')
 const Guard = require('../lib/compete/guard')
 const Protect = require('../lib/processes/protect')
-const Pulse = require('../lib/pulse/plan')
 
 test('one keep list: what is never slowed covers voice, recording, anti-cheat, audio, drivers and Jylli', () => {
   for (const n of ['Discord', 'obs64', 'EasyAntiCheat', 'vgc', 'audiodg', 'dwm', 'nvcontainer', 'NVIDIA Share', 'RadeonSoftware', 'voicemeeter8', 'Spotify', 'steam', 'FiveM_b3095_GTAProcess', 'JylliGuard', 'GameBarPresenceWriter', 'msmpeng'])
     assert.ok(Protect.keeps(n + '.exe'), n)
   for (const n of ['chrome', 'msedge', 'firefox', 'OneDrive', 'Teams', 'node']) assert.ok(!Protect.keeps(n), n)
-  assert.strictEqual(Pulse.PROTECTED === undefined ? true : Pulse.PROTECTED === Protect.KEEP, true)
 })
 
 test('the patterns handed to the helper say the same as the list in the app', () => {

@@ -60,7 +60,7 @@ LANG.en.games2 = {
   row_throttle: 'Never throttle for power', rowS_throttle: 'Stops Windows slowing this game down or moving it to efficiency cores to save power. Best on laptops and hybrid processors.',
   row_windowed: 'Optimisations for windowed games', rowS_windowed: 'Lets Windows present borderless and windowed frames the modern way, with less delay. Windows 11, per game.',
   row_fso: 'Disable fullscreen optimisations', rowS_fso: 'Only for a game that stutters in exclusive fullscreen. The effect varies between games, so it is never recommended automatically.',
-  perfNoneT: 'No recorded sessions yet', perfNoneS: 'Jylli records frame rate while its watcher sees this game running. Turn on auto-profiles under Automation, then play.', perfNoneNoPreset: 'Frame rate is recorded for games Pulse knows by name. This one has no recorded sessions.',
+  perfNoneT: 'No recorded sessions yet', perfNoneS: 'Jylli records frame rate while its watcher sees this game running. Turn on auto-profiles under Automation, then play.', perfNoneNoPreset: 'Frame rate is recorded for games Competitive Mode knows by name. This one has no recorded sessions.',
   totTime: 'Played', totSessions: 'Sessions', totGames: 'Games', colAvg: 'Avg FPS', colLow: '1% low', colTrend: 'Trend', colGame: 'Game', colPlayed: 'Time played', sessionsN: '{n} sessions',
   imp_better: 'Smoother since you tuned it', imp_worse: 'Slightly worse since you tuned it', imp_same: 'No clear difference',
   impS: '1% lows {lows}%, average {avg}% (over {b} sessions before and {a} after).', impNeedT: 'Not enough sessions to compare yet', impNeedS: 'Needs {min} sessions before and after tuning (you have {b} before, {a} after).',
@@ -94,7 +94,7 @@ LANG.en.games2 = {
   'e_bad-exe': 'That is not a usable program file.', 'e_unknown-game': 'That game is not in the library.',
 
   // play history
-  playEmptyT: 'No recorded sessions yet', playEmptyS: 'Jylli records frame rate and play time while its watcher sees a game it knows running. Turn on auto-profiles under Automation, then play.', playEmptyCta: 'Open Pulse',
+  playEmptyT: 'No recorded sessions yet', playEmptyS: 'Jylli records frame rate and play time while its watcher sees a game it knows running. Turn on auto-profiles under Automation, then play.', playEmptyCta: 'Open Competitive Mode',
   playFoot: 'Only sessions Jylli recorded are listed. Games it does not know by name are not recorded.',
 
   // history
@@ -102,12 +102,12 @@ LANG.en.games2 = {
   did_apply: 'turned on', did_restore: 'turned off', unverified: 'could not be read back', openJournal: 'Open the full change history',
 
   // automation
-  autoWatchT: 'Auto-profiles', autoWatchOn: 'Watching. Session protections (Windows Update hold, Game Shield, Auto-Pulse, Game time) are put back when the game closes. A saved tweak profile stays applied until you undo it in History.', autoWatchOff: 'Off. Turn on to apply a saved profile when a game starts.',
-  autoWatchS: 'Checks every 5 seconds for a game it knows by name. It records your sessions for the play history and can start Pulse.',
-  autoPulseT: 'Start Pulse automatically', autoPulseS: 'Boosts the game while it runs, then restores everything.',
+  autoWatchT: 'Auto-profiles', autoWatchOn: 'Watching. Session protections (Windows Update hold, Game Shield, Auto-start, Game time) are put back when the game closes. A saved tweak profile stays applied until you undo it in History.', autoWatchOff: 'Off. Turn on to apply a saved profile when a game starts.',
+  autoWatchS: 'Checks every 5 seconds for a game it knows by name. It records your sessions for the play history and can start Competitive Mode.',
+  autoPulseT: 'Start Competitive Mode automatically', autoPulseS: 'Boosts the game while it runs, then restores everything.',
   profT: 'Tweak profile per game', profS: 'Applied when the game starts. Works for games Jylli knows by name.', assignFor: 'Profile for {name}', noProfile: 'None',
   profNone: 'None of your games is one the watcher knows by name yet.', profNoSaved: 'You have no saved tweak profiles yet. Save one from the Fixes or Windows tab, then assign it here.', assigned: 'Profile "{name}" will apply when the game starts.', unassigned: 'Profile removed for this game.',
-  bundT: 'Saved setups', bundS: 'A game with its Pulse preset and tweak profile, started with one click.', bundNew: 'Save a setup', bundEmpty: 'No saved setups yet. Select a game, assign a profile, then save a setup.', bundPulse: 'Pulse', bundGo: 'Start', bundDel: 'Delete setup',
+  bundT: 'Saved setups', bundS: 'A game with its game profile and tweak profile, started with one click.', bundNew: 'Save a setup', bundEmpty: 'No saved setups yet. Select a game, assign a profile, then save a setup.', bundPulse: 'Competitive Mode', bundGo: 'Start', bundDel: 'Delete setup',
   bundPrompt: 'Name this setup', bundPlaceholder: 'Competitive CS2', bundSaved: 'Saved "{name}".', bundSome: 'Started, but {n} change(s) failed.', bundOn: '"{name}" is on.', bundDelBody: 'Delete the setup "{name}"?', bundGone: 'Deleted "{name}".',
   readyT: 'Windows basics', readyS: 'System-wide settings that help every game. They live in other tabs; this only shows where they stand.', rdGo: 'Open', rd_gamemode: 'Game Mode', rdS_gamemode: 'Keeps Windows from interrupting a game with updates and background work.', rd_gamedvr: 'Game DVR off', rdS_gamedvr: 'Stops background recording from costing frames.',
   bnLegacyT_1: 'One game has the old profile', fS_legacy_1: 'One game still carries the old profile. It also added a Defender exclusion and system-wide changes. Put it back, then use the per-game rows.', fS_unread_1: 'One game could not be read. Windows may need administrator rights for this.', runTitle_1: '1 change', doneAll_1: 'Applied 1 change and read it back.', migrated_1: 'Put back 1 old profile.', sessionsN_1: '1 session', ctaTuneOne_1: 'Apply 1 recommended', ctaTune_1: 'Tune 1 game', v_todo_1: '1 game can still be tuned', eyeLib_1: 'Library · 1 game', v_free_1: '1 game on this PC',

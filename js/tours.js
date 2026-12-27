@@ -70,11 +70,6 @@
       T('fixes-search', ['Say what you see', 'Search by the symptom, such as no sound or a broken search.'], ['Kerro, mitä näet', 'Hae oireella, esimerkiksi ei ääntä tai haku ei toimi.']),
       T('fixes-list', ['Only for a problem you have', 'Each repair asks first. Running one without a problem gains nothing.'], ['Vain oikeaan ongelmaan', 'Jokainen korjaus kysyy ensin. Ilman ongelmaa ajamisesta ei ole hyötyä.']),
     ] },
-    pulse: { v: 2, tag: { 'pulse-hero': '#pulse-hero', 'pulse-river': '#pu-river', 'pulse-limiter': '#pu-limiter' }, stops: [
-      T('pulse-hero', ['Pulse is a gaming mode', 'Pick a game and boost it. Pulse tunes timers and cores for the session, lists every step it took and restores everything when you end it.'], ['Pulse on pelitila', 'Valitse peli ja tehosta se. Pulse virittää ajastimet ja ytimet istuntoa varten, listaa jokaisen askeleensa ja palauttaa kaiken, kun lopetat.']),
-      T('pulse-river', ['Every frame, measured', 'This river is the last minute of frame times. A hitch is marked with its likely cause. Hover to read a moment.'], ['Jokainen ruutu mitattuna', 'Tämä virta on viimeisen minuutin ruutuajat. Pätkiminen merkitään todennäköisellä syyllään. Vie hiiri päälle, niin näet hetken tiedot.']),
-      T('pulse-limiter', ['What is holding you back', 'The Limiter says in one sentence what limits your FPS right now, with the numbers behind it.'], ['Mikä sinua hidastaa', 'Rajoittaja kertoo yhdellä lauseella, mikä rajoittaa FPS:ääsi juuri nyt, ja näyttää luvut sen takana.']),
-    ] },
     apps: { v: 2, tag: { 'apps-hero': '.ap-stage', 'apps-gametime': '.ap-gtmini', 'apps-list': '.ap-list' }, stops: [
       T('apps-hero', ['What runs backstage', 'These bars show what your background programs use right now: CPU, memory and video memory. Click a colour to open that program.'], ['Mitä taustalla pyörii', 'Palkit näyttävät, paljonko taustaohjelmasi käyttävät juuri nyt: suoritinta, muistia ja näytönohjaimen muistia. Napsauta väriä avataksesi ohjelman.']),
       T('apps-gametime', ['Game time', 'Turn it on and the programs you choose step back while a game runs, then everything is put back exactly as it was.'], ['Pelitila', 'Ota se käyttöön, niin valitsemasi ohjelmat väistyvät pelin ajaksi ja kaikki palautetaan sen jälkeen täsmälleen ennalleen.']),

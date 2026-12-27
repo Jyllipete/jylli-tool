@@ -329,7 +329,7 @@
         case 'premium': root.JylliSign.show('gameTune'); break
         case 'clear': S.q = ''; S.chip = 'all'; qIn.value = ''; paintTools(); paintGrid(); break
         case 'journal': root.showPage('changelog'); break
-        case 'gopulse': root.showPage('pulse'); break
+        case 'gopulse': root.showPage('compete'); break
         case 'reveal': { root.showPage(b.dataset.tab === 'gpu' ? 'hardware' : 'windows-opti', b.dataset.tab); const m = { gamemode: 'game-mode-on', gamedvr: 'game-dvr' }[b.dataset.id]; setTimeout(() => { try { root.JylliWindowsPage.reveal(m) } catch (er) { /* tab opens anyway */ } }, 400); break }
         case 'bundle-new': await bundleNew(); break
         case 'bundle-go': await bundleGo(b.dataset.name); break
@@ -359,7 +359,7 @@
       const g = gameOf(S.sel)
       let name; try { name = await root.showPrompt({ title: T('bundT'), body: T('bundPrompt'), placeholder: T('bundPlaceholder'), okText: T('bundNew'), icon: 'layer-group' }) } catch (e) { return }
       if (!name || !name.trim()) return
-      const bundle = { name: name.trim(), gameId: g ? (g.knownId || g.id) : null, pulsePreset: (() => { try { return pulseIsActive ? pulseSelectedPreset : (g && g.pulse) || null } catch (e) { return (g && g.pulse) || null } })(), tweakProfileName: (g && root.settings['gameProfile_' + g.id]) || null, createdAt: Date.now() }
+      const bundle = { name: name.trim(), gameId: g ? (g.knownId || g.id) : null, pulsePreset: (g && g.pulse) || null, tweakProfileName: (g && root.settings['gameProfile_' + g.id]) || null, createdAt: Date.now() }
       const r = await root.api.saveGameBundle(bundle).catch(() => null)
       toast(T('bundT'), r && r.ok ? T('bundSaved', { name: bundle.name }) : T('runFailed'), r && r.ok ? 'ok' : 'warn')
       loadAuto()
@@ -368,8 +368,8 @@
       const r = await root.api.loadGameBundle(name).catch(e => ({ ok: false, error: e && e.message }))
       if (!r || !r.ok) { toast(name, T('runFailed'), 'err'); return }
       const failed = (r.results && r.results.tweakProfile && r.results.tweakProfile.failed) || []
+      if (r.bundle && r.bundle.pulsePreset) root.api.competeAuto(r.bundle.pulsePreset).catch(() => {})   // a bundle that names a game joins it
       toast(T('bundT'), failed.length ? T('bundSome', { n: failed.length }) : T('bundOn', { name }), failed.length ? 'warn' : 'ok')
-      try { if (r.bundle && r.bundle.pulsePreset && !pulseIsActive) await root.api.pulseStart({ presetId: r.bundle.pulsePreset }) } catch (e) { /* pulse start is best effort */ }
     }
     async function bundleDel(name) {
       try { await root.showConfirm({ title: T('bundDel'), body: esc(T('bundDelBody', { name })), okText: T('bundDel'), okStyle: 'danger', icon: 'trash' }) } catch (e) { return }

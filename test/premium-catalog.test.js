@@ -112,18 +112,18 @@ test('the old Premium labels stay gone', () => {
 })
 
 test('a tag is lit only until the feature is used, and never for switches that lower protection', () => {
-  const f = C.get('pulse'), risky = C.get('tradeoffs')
+  const f = C.get('compete'), risky = C.get('tradeoffs')
   assert.strictEqual(Sign.stateOf(f, { premium: false, used: {}, on: {} }), 'locked')
   assert.strictEqual(Sign.stateOf(f, { premium: true, used: {}, on: {} }), 'new')
-  assert.strictEqual(Sign.stateOf(f, { premium: true, used: { pulse: 1 }, on: {} }), 'used')
-  assert.strictEqual(Sign.stateOf(f, { premium: true, used: {}, on: { pulse: true } }), 'used')
+  assert.strictEqual(Sign.stateOf(f, { premium: true, used: { compete: 1 }, on: {} }), 'used')
+  assert.strictEqual(Sign.stateOf(f, { premium: true, used: {}, on: { compete: true } }), 'used')
   assert.strictEqual(Sign.stateOf(risky, { premium: true, used: {}, on: {} }), 'used')
 })
 
 test('the Premium page lists unused features first and Simple mode only what it can open', () => {
-  const groups = Page.plan(C, { simple: false, stateOf: f => (f.id === 'pulse' ? 'used' : 'new') })
+  const groups = Page.plan(C, { simple: false, stateOf: f => (f.id === 'compete' ? 'used' : 'new') })
   assert.strictEqual(groups.flatMap(g => g.features).length, C.FEATURES.length)
-  assert.strictEqual(groups[0].features[groups[0].features.length - 1].id, 'pulse')
+  assert.strictEqual(groups[0].features[groups[0].features.length - 1].id, 'compete')
   const simple = Page.plan(C, { simple: true, stateOf: () => 'new' }).flatMap(g => g.features)
   assert.ok(simple.length > 0 && simple.every(f => f.simple))
 })

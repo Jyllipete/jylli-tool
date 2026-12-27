@@ -53,7 +53,23 @@ Checked on this PC 2026-12-26 (Ryzen 7 9700X, RTX 5070, Windows 11 26300), no ga
 - Guard alone: applied and restored values read from Windows, including after a forced kill of the helper and of the app.
 - Graphics levels on a copy of a real `gta5_settings.xml`: every level and side restored byte for byte.
 
-Not checked: any FPS or stutter gain; a real game session (frames, the measured test, graphics swap on a real launch); elevated-only paths (frame
+Benchmark on this PC 2026-12-27, a synthetic program and not a game (8 threads drawing frames of fixed work), with programs of my own as
+background load, the real app switching each condition on in random order. Medians of 20-second runs, 3 per cell (2 for memory); the slowest
+1 % in FPS, with the average in brackets:
+
+| Background load | Off | Priority + efficiency | Stutter guard | Both |
+|---|---|---|---|---|
+| none | 209 (227) | 208 (228) | 208 (228) | 207 (228) |
+| 8 threads | 116 (207) | 202 (220) | 207 (222) | 206 (221) |
+| 16 threads | 113 (206) | 206 (221) | 200 (221) | 204 (221) |
+| 32 threads | 173 (211) | 203 (221) | 202 (221) | 204 (221) |
+| 8 threads + 8 GB copied | 32 (142) | 135 (212) | 152 (212) | 163 (213) |
+
+So holding background programs back works when something competes, and does nothing on an idle PC. It does not show what FiveM or any real game
+gains. Later runs were dropped: under the memory load one priority change was reported as failed although it had landed, so it was not undone and
+the following "off" runs were not off. The session now gives back priority and power changes even when the step reported failure.
+
+Not checked: any FPS or stutter gain in a real game; a real game session (frames, the measured test, graphics swap on a real launch); elevated-only paths (frame
 recording, power plan switch, Search pause); Steam / Epic / Xbox launch; anti-cheat behaviour; the shortcut's UAC prompt.
 
 Page in the preview (2026-12-27): all 9 themes, dark and light (accent links at least 4.5:1, no sideways scroll), 1060x660 up to 1920x1080.

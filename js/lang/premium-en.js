@@ -7,15 +7,15 @@ LANG.en.premiumSign = {
 }
 
 LANG.en.premiumFeat = {
-  name_pulse: 'Pulse', text_pulse: 'Sets your PC up for the game you start and puts it back when you stop.',
-  name_autoPulse: 'Auto Pulse', text_autoPulse: 'Starts Pulse by itself when a game opens.',
+  name_pulse: 'Competitive Mode', text_pulse: 'Sets your PC up for the game you start and puts it back when you stop.',
+  name_autoPulse: 'Auto Competitive Mode', text_autoPulse: 'Starts Competitive Mode by itself when a game opens.',
   name_gameShield: 'Game Shield', text_gameShield: 'Closes chosen background programs while you play and opens them again after.',
   name_updateGuard: 'Update guard', text_updateGuard: 'Holds Windows Update back while a game is running.',
   name_latency: 'Latency', text_latency: 'Finds the driver behind stutter and input lag.',
   name_fivem: 'FiveM tools', text_fivem: 'Graphics, field of view, connection, mods and repair for FiveM.',
   name_gameTune: 'Per-game tuning', text_gameTune: 'Sets each installed game up on its own and reads every change back.',
   name_gameSheets: 'Game settings sheets', text_gameSheets: 'Changes a game’s own settings file from here, with undo.',
-  name_compete: 'Competitive Mode, complete', text_compete: 'Lighter graphics that are put back afterwards, a stutter guard, changes measured on your PC, core control and closing background apps.',
+  name_compete: 'Competitive Mode, complete', text_compete: 'Lighter graphics that are put back afterwards, a stutter guard, changes measured on your PC, core control, closing background apps, recorded sessions and the pre-flight check.',
   name_quietApps: 'Quiet apps', text_quietApps: 'Keeps programs far in the background while you play.',
   name_fpsHud: 'FPS overlay', text_fpsHud: 'A small frame counter on top of your game.',
   name_aria: 'Aria', text_aria: 'Watches your session and tells you when something on the PC stands out.',

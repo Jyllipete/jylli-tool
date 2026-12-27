@@ -1,5 +1,8 @@
 # Pulse evidence
 
+Since 2026-12-27 Pulse is part of Competitive Mode: the frame view, sessions, pre-flight and HUD below live on the Compete page. The boost and its
+before/after measurement were removed; `docs/COMPETE_EVIDENCE.md` covers what a session changes now.
+
 `lib/pulse/` only reads, says and measures what this file justifies. A number that cannot be measured is shown as "not measured" (an en dash) and never counts as zero, as a pass or as a fail. Anything unconfirmed is not shipped.
 
 Where a threshold is **ours**, it says so: it is a judgement tuned on recorded sessions, not a vendor figure. Where it is **measured**, the app reads it from the PC at run time.

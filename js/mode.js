@@ -27,7 +27,7 @@
     'sm-gpu': { parent: 'speed', icon: 'display', tabs: ['gpu'] },
     'sm-power': { parent: 'speed', icon: 'bolt', tabs: ['power'] },
     'sm-net': { parent: 'speed', icon: 'network-wired', tabs: ['network'] },
-    'sm-gameboost': { parent: 'games', icon: 'rocket', tabs: ['pulse', 'games'] },
+    'sm-gameboost': { parent: 'games', icon: 'rocket', tabs: ['compete', 'games'] },
     'sm-compete': { parent: 'games', icon: 'trophy', tabs: ['compete'] },
     'sm-fivem': { parent: 'games', icon: 'gamepad', tabs: ['fivem'] },
     'sm-programs': { parent: 'games', icon: 'window-restore', tabs: ['apps'] },

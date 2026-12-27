@@ -220,7 +220,7 @@
       unhide: b => snooze(b.dataset.move, 0),
       'show-hidden': () => { C.showHidden = !C.showHidden; paint() },
       checkup: () => showPage('preflight', 'diagnostics'),
-      watch: () => showPage('pulse', 'pulse'),
+      watch: () => showPage('compete'),
       optimize: () => runAutoOpti(),
       admin: () => A().relaunchAdmin(),
     }

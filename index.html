@@ -595,7 +595,6 @@
 <script src="js/simple/care.js"></script>
 <script src="js/pages/optimize-fixes.js"></script>
 <script src="js/pages/system-diagnostics.js"></script>
-<script src="js/pages/gaming-pulse.js"></script>
 <script src="js/ui-helpers.js"></script>
 <script src="js/tours.js"></script>
 <script src="js/tour.js"></script>
@@ -692,6 +691,7 @@
 <script src="js/compete/pure.js"></script>
 <script src="js/compete/views.js"></script>
 <script src="js/compete/page.js"></script>
+<script src="js/compete/hub.js"></script>
 <script src="js/games/pure.js"></script>
 <script src="js/apps/pure.js"></script>
 <script src="js/apps/views.js"></script>
@@ -739,12 +739,8 @@
 <script src="lib/pulse/frames.js"></script>
 <script src="lib/pulse/river.js"></script>
 <script src="lib/pulse/score.js"></script>
-<script src="lib/pulse/steps.js"></script>
-<script src="lib/pulse/plan.js"></script>
-<script src="lib/pulse/measure.js"></script>
 <script src="js/pulse/ui.js"></script>
 <script src="js/pulse/river-view.js"></script>
-<script src="js/pulse/page.js"></script>
 <script>
 'use strict'
 // ─── Language ─────────────────────────────────────────────────────────────────
@@ -818,7 +814,7 @@ window.addEventListener('beforeunload', () => {
 // Pages with live data (dashboard, process-manager, pulse, latency-monitor, bios-tuner)
 // are excluded and always rebuild.
 const _PAGE_CACHE = new Map()
-const _PAGE_CACHE_NO_STORE = new Set(['dashboard', 'process-manager', 'changelog', 'replay', 'pulse', 'latency-monitor', 'bios-tuner', 'preflight', 'hardware', 'fivem', 'compete', 'game-opti', 'scheduler', 'settings', 'debloater', 'performance', 'gaming', 'privacy-cleanup'])
+const _PAGE_CACHE_NO_STORE = new Set(['dashboard', 'process-manager', 'changelog', 'replay', 'latency-monitor', 'bios-tuner', 'preflight', 'hardware', 'fivem', 'compete', 'game-opti', 'scheduler', 'settings', 'debloater', 'performance', 'gaming', 'privacy-cleanup'])
 function invalidatePageCache(...pages) {
   if (pages.length === 0) _PAGE_CACHE.clear()
   else pages.forEach(p => _PAGE_CACHE.delete(p))
@@ -1093,13 +1089,10 @@ async function init(isPremium = false) {
       autoPulseActive = true
       const badge = document.getElementById('auto-pulse-badge')
       if (badge) { badge.style.display = 'flex'; badge.querySelector('.apb-game').textContent = gameId }
-      if (presetId) selectPulsePreset(presetId)
-      syncPulseUIState()
     } else if (event === 'auto-pulse-stop') {
       autoPulseActive = false
       const badge = document.getElementById('auto-pulse-badge')
       if (badge) badge.style.display = 'none'
-      syncPulseUIState()
     } else if (event === 'game-started') {
       const lbl = document.getElementById('watcher-active-game')
       const gameLabelName = displayName || gameId
@@ -1134,7 +1127,7 @@ async function init(isPremium = false) {
   api.offGameDetected?.()
   api.onGameDetected?.(d => {
     window._gameRunning = true
-    Shell.state(pulseIsActive ? 'pulse' : 'game')
+    Shell.state('game')
     toast(tUI('gameDetectedMsg'), d.name || d.exe, 'ok', 4000)
     const ind = document.getElementById('game-watch-indicator')
     if (ind) ind.style.display = 'flex'
@@ -1142,7 +1135,7 @@ async function init(isPremium = false) {
   api.offGameExited?.()
   api.onGameExited?.(d => {
     window._gameRunning = false
-    Shell.state(pulseIsActive ? 'pulse' : 'idle')
+    Shell.state('idle')
     toast(tUI('gameExitedMsg'), d.name || d.exe, 'info', 4000)
   })
 
@@ -1180,22 +1173,6 @@ async function init(isPremium = false) {
   // The update card and its title bar button follow the one update state main holds (js/update/card.js)
   window.JylliUpdate?.start()
 
-  // Sync Pulse active state across page navigations
-  api.offPulseTick?.()
-  api.onPulseTick(({ active, preset }) => {
-    if (typeof active === 'boolean') pulseIsActive = active
-    if (preset) pulseSelectedPreset = preset
-    syncPulseUIState()
-  })
-
-  // Sync Pulse state when toggled from the system tray
-  api.offTrayPulseChanged?.()
-  api.onTrayPulseChanged?.(({ active, presetId }) => {
-    pulseIsActive = active
-    if (presetId) pulseSelectedPreset = presetId
-    syncPulseUIState()
-    toast(tUI(active ? 'trayPulseOn' : 'trayPulseOff'), active ? tUI('trayPulseOnSub').replace('{preset}', presetId) : tUI('trayPulseOffSub'), active ? 'ok' : 'info')
-  })
 
   setTimeout(autoHealthCheck, 3000)
 }
@@ -1386,7 +1363,7 @@ const _NAV_ORDER = [
   'dashboard','premium','personalize','preflight',
   'performance','gaming','network','privacy-cleanup',
   'startup-manager','process-manager','latency-monitor','bios-tuner',
-  'pulse','fivem','scheduler','changelog','settings',
+  'fivem','scheduler','changelog','settings',
   // compat aliases (not in sidebar, kept for shim routing)
   'restore-points','fixes','windows-opti','debloater','hardware','compete','game-opti','app-optimizer','cleanup'
 ]
@@ -1911,34 +1888,6 @@ const SEARCH_INDEX = [
 // ─── Onboarding ───────────────────────────────────────────────────────────────
 // The first-launch setup is js/arrival/; this keeps the old entry point (Settings, Home resume card) working.
 function startOnboarding() { JylliArrival.start({ rerun: true }) }
-
-// ─── Page: Pulse ─────────────────────────────────────────────
-// Pulse lives in js/pulse/* (the tab) and pulse.html / pulse-hud.html (Cockpit and HUD). What stays here is the little the rest of the
-// app reads: whether a boost is running (status pill, tray, game events), the game Auto-Pulse picked, and the preset names.
-const PULSE_PRESET_LIST = [
-  { id:'fortnite',     name:'Fortnite' },
-  { id:'valorant',     name:'Valorant' },
-  { id:'csgo',         name:'CS2 / CS:GO' },
-  { id:'fivem',        name:'FiveM' },
-  { id:'warzone',      name:'Warzone' },
-  { id:'apex',         name:'Apex Legends' },
-  { id:'minecraft',    name:'Minecraft' },
-  { id:'arma',         name:'Arma Reforger' },
-  { id:'tarkov',       name:'Escape from Tarkov' },
-  { id:'rocketleague', name:'Rocket League' },
-  { id:'rust',         name:'Rust' },
-  { id:'r6',           name:'Rainbow Six Siege' },
-  { id:'overwatch',    name:'Overwatch 2' },
-]
-const PULSE_PRESETS = Object.fromEntries(PULSE_PRESET_LIST.map(p => [p.id, { name: p.name }]))
-let pulseSelectedPreset = null
-let pulseIsActive = false
-
-function selectPulsePreset(id) { pulseSelectedPreset = id }
-
-function syncPulseUIState() {
-  Shell.state(pulseIsActive ? 'pulse' : (window._gameRunning ? 'game' : 'idle'))
-}
 
 // ─── Page: Startup Manager ────────────────────────────────────────────────────
 // Known high-impact startup names to disable with the Recommended button
@@ -2696,7 +2645,7 @@ function showFrameSession({ game, stats }) {
   const canvas  = document.getElementById('db-frame-session-canvas')
   if (!panel || !statsEl) return
 
-  const gameName = (game && PULSE_PRESETS?.[game]?.name) ? PULSE_PRESETS[game].name : (game || '—')
+  const gameName = game || '—'
   if (gameEl) gameEl.textContent = gameName
 
   const fmtMs = v => v != null ? v.toFixed(1) + 'ms' : '—'
@@ -2754,8 +2703,7 @@ function showAriaSessionSummary(data) {
   const body  = document.getElementById('aria-session-summary-body')
   if (!panel || !body) return
 
-  const gameName = (data.game && typeof PULSE_PRESETS !== 'undefined' && PULSE_PRESETS?.[data.game]?.name)
-    ? PULSE_PRESETS[data.game].name : (data.game || '—')
+  const gameName = data.game || '—'
 
   const mins = Math.round(data.durationMs / 60000)
   const anomalyTotal = Object.values(data.anomalyCounts || {}).reduce((a, v) => a + v, 0)
@@ -3147,7 +3095,7 @@ function buildCompete(c) {
   const host = document.createElement('div')
   host.id = 'cp-host'
   c.appendChild(host)
-  const panel = JylliCompetePage.mount(host)
+  const panel = JylliCompeteHub.mount(host)
   registerPageCleanup(JylliMode.isSimple(settings) ? 'sm-compete' : 'compete', () => { try { panel.destroy() } catch {} })
 }
 
