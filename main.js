@@ -12167,6 +12167,10 @@ ipcMain.handle('get-temp-size', async () => {
 // ─── Cleanup ─────────────────────────────────────────────────────────────
 // One engine (lib/cleanup) behind the Cleanup tab, the clean-* tweaks, the command palette and Auto-Optimize.
 const Cleanup2 = require('./lib/cleanup')
+const CuDisk = require('./lib/cleanup/disk')
+const CuHold = require('./lib/cleanup/hold')
+const CuExclude = require('./lib/cleanup/exclude')
+const CuEngine = require('./lib/cleanup/engine')
 const cuSend = (ch, d) => { try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(ch, d) } catch {} }
 const cuFile = n => path.join(app.getPath('userData'), n)
 // State files are written to a temp file and renamed, so a crash or power cut mid-write can never leave a half-written file. The previous good copy is kept as .bak and read when the main file is missing or corrupt (a lost state file would forget Game time sessions, pins and history).
@@ -12186,8 +12190,62 @@ const cuWrite = (n, v) => {
 let _cuHas = null
 // Steam's folder and libraries, read before each scan or clean that needs them (libraries can sit on any drive)
 let _cuSteam = { root: undefined, libs: [] }
+const cuEnv = new Proxy(process.env, { get: (t, k) => (k === 'JYLLI_FIVEM_ROOT' ? fivemRoot()
+  : k === 'JYLLI_STEAM_ROOT' ? _cuSteam.root : k === 'JYLLI_STEAM_LIBS' ? _cuSteam.libs.join('\n')
+  : k === 'JYLLI_CLEAN_EXCLUDE' ? cuExclude.list().join('\n') : k === 'JYLLI_OWN' ? app.getPath('userData') : t[k]) })
+const cuStore = (name, fallback) => ({ read: () => cuRead(name, fallback), write: v => { cuWrite(name, v) } })
+const cuExclude = CuExclude.create(cuStore('jt_cleanup_exclude.json', []))
+// Things moved aside stay on their own drive (a rename, never a copy), for 14 days.
+const cuHold = CuHold.create({
+  env: process.env, store: cuStore('jt_cleanup_holds.json', []),
+  root: drive => {
+    const local = process.env.LOCALAPPDATA || ''
+    return local.toLowerCase().startsWith(drive.toLowerCase()) ? path.join(local, 'JylliTool', 'held') : path.join(drive + path.sep, 'JylliTool-held')
+  },
+})
+const cuDisk = CuDisk.create({ exe: IS_WIN ? assetPath('assets', 'disk', 'JylliDisk.exe') : null, spawn: require('child_process').spawn })
+
+/** The script runs as administrator: directly when the app already is, otherwise through one Windows prompt. */
+async function cuElevate(script, timeoutMs) {
+  const encoded = Buffer.from(script, 'utf16le').toString('base64')
+  const r = await runPS(`$a = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${encoded}'
+try { $w = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+  if ($w.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { $p = Start-Process powershell.exe -ArgumentList $a -WindowStyle Hidden -Wait -PassThru }
+  else { $p = Start-Process powershell.exe -ArgumentList $a -Verb RunAs -WindowStyle Hidden -Wait -PassThru }
+  Write-Output "EXIT $($p.ExitCode)" } catch { Write-Output 'DECLINED' }`, timeoutMs)
+  return { ok: /EXIT 0\b/.test(String(r.out || '')), out: r.out }
+}
+
+/** Installed programs with their folders, for recognising what a removed one left behind. */
+async function cuPrograms() {
+  const r = await runPS(`$k='HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'
+ConvertTo-Json -Compress -InputObject @(Get-ItemProperty $k -EA SilentlyContinue | Where-Object DisplayName | ForEach-Object { [pscustomobject]@{ name=[string]$_.DisplayName; location=[string]$_.InstallLocation } })`, 20000)
+  const list = JSON.parse(String(r.out || '[]').trim() || '[]')
+  return Array.isArray(list) ? list : []
+}
+
+/** Full paths of running programs: an old version that is running is left alone. */
+async function cuRunningPaths() {
+  const r = await runPS('(Get-Process | Where-Object Path | Select-Object -ExpandProperty Path -Unique) -join "`n"', 10000)
+  return String(r.out || '').split(/[\r\n]+/).map(s => s.trim()).filter(Boolean)
+}
+
+const cuSmart = CuEngine.create({
+  env: cuEnv, disk: cuDisk, hold: cuHold, exclude: cuExclude, runPS: (s, ms) => runPS(s, ms), elevate: cuElevate,
+  programs: cuPrograms, libraries: async () => { await cuSteamRead(); return _cuSteam.libs }, running: cuRunningPaths,
+  memory: cuStore('jt_cleanup_programs.json', {}), get temp() { return app.getPath('userData') },
+})
+
+async function cuSteamRead() {
+  try {
+    const root = await steamRoot()
+    if (root) _cuSteam = { root, libs: GamesRegistry.libraryPaths(fs.readFileSync(path.join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8')) }
+  } catch { /* no Steam, or no library file: the default folder is used */ }
+}
+
 const cleanupSvc = Cleanup2.create({
-  env: new Proxy(process.env, { get: (t, k) => (k === 'JYLLI_FIVEM_ROOT' ? fivemRoot() : k === 'JYLLI_STEAM_ROOT' ? _cuSteam.root : k === 'JYLLI_STEAM_LIBS' ? _cuSteam.libs.join('\n') : t[k]) }),   // the FiveM cache is cleaned where FiveM is
+  env: cuEnv, smart: cuSmart,
+  rates: () => Object.fromEntries(Object.entries(Cleanup2.insights.regrowth(cuRead('jt_cleanup_scans.json', []), cuRead('jt_cleanup_history.json', []))).map(([id, v]) => [id, v.perDay])),
   runPS: (s, ms) => runPS(s, ms),
   running: async () => {
     const r = await runPS('(Get-Process | Select-Object -ExpandProperty Name | Sort-Object -Unique) -join ","', 8000)
@@ -12197,28 +12255,22 @@ const cleanupSvc = Cleanup2.create({
   },
   has: async () => {
     if (_cuHas) return _cuHas
-    try {
-      const root = await steamRoot()
-      if (root) _cuSteam = { root, libs: GamesRegistry.libraryPaths(fs.readFileSync(path.join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8')) }
-    } catch { /* no Steam, or no library file: the default folder is used */ }
+    await cuSteamRead()
     const r = await runPS('(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join "|"', 8000)
     const g = String(r.out || '').toLowerCase()
     _cuHas = { nvidia: /nvidia|geforce|quadro/.test(g), amd: /\bamd\b|radeon/.test(g), fivem: await fivemFind() }
     return _cuHas
   },
   wuPending: async () => /True/i.test((await runPS(`Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired'`, 6000)).out || ''),
-  diskInfo: async () => {
-    const r = await runPS(`Get-PSDrive C | Select-Object @{N='used';E={$_.Used}},@{N='free';E={$_.Free}} | ConvertTo-Json -Compress`, 10000)
+  diskInfo: () => cleanupDiskInfo(),
+  diskFree: async () => (await cleanupDiskInfo() || {}).freeBytes ?? null,
+})
+async function cleanupDiskInfo() {
+    const r = await runPS(`Get-PSDrive ($env:SystemDrive.TrimEnd(':')) | Select-Object @{N='used';E={$_.Used}},@{N='free';E={$_.Free}} | ConvertTo-Json -Compress`, 10000)
     const raw = JSON.parse(r.out?.trim() || 'null')
     if (!raw) return null
     return { freeBytes: Number(raw.free) || 0, usedBytes: Number(raw.used) || 0, totalBytes: (Number(raw.free) || 0) + (Number(raw.used) || 0) }
-  },
-  diskFree: async () => {
-    const r = await runPS(`(Get-PSDrive C).Free`, 8000)
-    const n = parseInt(String(r.out || '').trim(), 10)
-    return Number.isFinite(n) ? n : null
-  },
-})
+}
 
 // The clean-* tweaks delete exactly what the tab shows: same catalog, same rules.
 for (const id of Cleanup2.targets.ids()) {
@@ -12234,10 +12286,14 @@ for (const id of Cleanup2.targets.ids()) {
 
 ipcMain.handle('cleanup2-scan', async (_, opts = {}) => {
   try {
-    const model = await cleanupSvc.scan({ analyzeDism: !!opts.analyzeDism, onProgress: p => cuSend('cleanup2-progress', { kind: 'scan', ...p }) })
+    // the drive's own numbers first, so the page can draw the bar while the folders are being read
+    cleanupDiskInfo().then(disk => disk && cuSend('cleanup2-progress', { kind: 'scan', disk })).catch(() => {})
+    const model = await cleanupSvc.scan({ analyzeDism: !!opts.analyzeDism, premium: !!(auth && auth.isPremium()), onProgress: p => cuSend('cleanup2-progress', { kind: 'scan', ...p }) })
     const snaps = cuRead('jt_cleanup_scans.json', [])
     if (!snaps.length || Date.now() - snaps[0].ts > 3600000) {
-      snaps.unshift({ ts: model.ts, free: model.disk ? model.disk.freeBytes : null, sizes: Object.fromEntries(model.items.map(i => [i.id, i.bytes])) })
+      const sizes = Object.fromEntries(model.items.map(i => [i.id, i.bytes]))
+      for (const f of model.finds || []) sizes[f.id] = (sizes[f.id] || 0) + f.bytes
+      snaps.unshift({ ts: model.ts, free: model.disk ? model.disk.freeBytes : null, sizes })
       cuWrite('jt_cleanup_scans.json', snaps.slice(0, 60))
     }
     return { ok: true, model }
@@ -12245,8 +12301,8 @@ ipcMain.handle('cleanup2-scan', async (_, opts = {}) => {
 })
 
 /** One cleanup run with its history entry: the Cleanup tab and Home's Catch up both go through here. */
-async function runCleanup(ids, confirmed, onProgress) {
-  const out = await cleanupSvc.run({ ids, confirmed, onProgress })
+async function runCleanup(ids, confirmed, onProgress, finds) {
+  const out = await cleanupSvc.run({ ids, confirmed, finds, onProgress })
   usageTrack('cleanup_run', { ok: !!out.ok, bytes: out.receipt?.total, items: out.receipt?.rows?.filter(r => r.freed > 0).length })
   if (out.ok) {
     const entries = cuRead('jt_cleanup_history.json', [])
@@ -12258,8 +12314,56 @@ async function runCleanup(ids, confirmed, onProgress) {
 ipcMain.handle('cleanup2-run', async (_, opts = {}) => {
   const ids = Array.isArray(opts.ids) ? opts.ids.filter(x => typeof x === 'string').slice(0, 64) : []
   const confirmed = Array.isArray(opts.confirmed) ? opts.confirmed.filter(x => typeof x === 'string').slice(0, 8) : []
-  return runCleanup(ids, confirmed, p => cuSend('cleanup2-progress', { kind: 'run', ...p }))
+  const finds = Array.isArray(opts.finds) ? opts.finds.filter(x => typeof x === 'string').slice(0, 400) : []
+  return runCleanup(ids, confirmed, p => cuSend('cleanup2-progress', { kind: 'run', ...p }), finds)
 })
+
+// The page names things by the key or id of the last scan or the holding list; paths never come from the page.
+const cuThing = key => {
+  if (typeof key !== 'string') return null
+  const f = cleanupSvc.lastFinds().find(x => x.key === key)
+  if (f) return { paths: f.paths, find: f }
+  const t = Cleanup2.targets.get(key)
+  if (!t || t.special) return null
+  return { paths: Cleanup2.targets.resolveRoots(t, cuEnv, fs).filter(p => fs.existsSync(p)), target: t }
+}
+ipcMain.handle('cleanup2-holds', () => ({ ok: true, holds: cuHold.list() }))
+ipcMain.handle('cleanup2-restore', async (_, id) => { try { return await cuSmart.restore(String(id)) } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 160) } } })
+ipcMain.handle('cleanup2-purge', async (_, id) => { try { return { ok: true, ...await cuHold.purge(typeof id === 'string' && id ? id : 'all') } } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 160) } } })
+/** What is inside a row: its largest files, for the details panel. */
+ipcMain.handle('cleanup2-inside', async (_, key) => {
+  const thing = cuThing(key)
+  if (!thing || !thing.paths.length) return { ok: false }
+  try {
+    await cuDisk.ensure([(process.env.SystemDrive || 'C:') + path.sep])
+    const files = []
+    for (const p of thing.paths.slice(0, 12)) files.push(...await cuDisk.largest({ under: p, min: 1, max: 8 }))
+    return { ok: true, paths: thing.paths.slice(0, 40), more: Math.max(0, thing.paths.length - 40), files: files.sort((a, b) => b.bytes - a.bytes).slice(0, 8).map(f => ({ path: f.path, name: f.name, bytes: f.bytes, time: f.newest })) }
+  } catch { return { ok: false } }
+})
+ipcMain.handle('cleanup2-open', async (_, key, index) => {
+  const p = (cuThing(key) || { paths: [] }).paths[Number(index) || 0]
+  if (!p || !fs.existsSync(p)) return { ok: false }
+  shell.showItemInFolder(p)
+  return { ok: true }
+})
+ipcMain.handle('cleanup2-never', (_, key, index) => {
+  const thing = cuThing(key)
+  const p = thing && thing.paths[Number(index) || 0]
+  return p ? cuExclude.add(p) : { ok: false }
+})
+ipcMain.handle('cleanup2-never-list', () => ({ ok: true, paths: cuExclude.list() }))
+ipcMain.handle('cleanup2-never-remove', (_, p) => cuExclude.remove(String(p || '')))
+ipcMain.handle('cleanup2-uninstall-game', async (_, key) => {
+  const f = cleanupSvc.lastFinds().find(x => x.key === key && x.finder === 'games')
+  if (!f || !/^\d+$/.test(f.detail.appid)) return { ok: false }
+  await shell.openExternal('steam://uninstall/' + f.detail.appid)
+  return { ok: true }
+})
+ipcMain.handle('cleanup2-close', () => { cuDisk.stop(); return { ok: true } })
+app.on('will-quit', () => cuDisk.stop())
+// Holds past their 14 days are deleted, and a move cut short by a crash is sorted out.
+app.whenReady().then(() => setTimeout(() => { cuHold.recover().then(() => cuHold.purge()).catch(() => {}) }, 30000))
 ipcMain.handle('cleanup2-abort', () => ({ ok: cleanupSvc.abort() }))
 
 ipcMain.handle('cleanup2-history', async () => {
@@ -12292,7 +12396,7 @@ async function cleanupAutopilot() {
     const rule = cuRead('jt_cleanup_autopilot.json', null)
     if (!rule || rule.mode === 'off') return
     if (rule.mode === 'weekly' && !Cleanup2.insights.autopilotDue(rule, { lastRunTs: rule.lastRunTs, safeBytes: 0 })) return
-    const model = await cleanupSvc.scan({})
+    const model = await cleanupSvc.scan({ only: Cleanup2.targets.TARGETS.filter(t => t.lane === 'safe').map(t => t.id) })
     if (!Cleanup2.insights.autopilotDue(rule, { lastRunTs: rule.lastRunTs, safeBytes: model.totals.safe })) return
     const ids = model.items.filter(i => i.lane === 'safe' && i.bytes > 0 && !Cleanup2.targets.get(i.id).needsExplorerRestart && !Cleanup2.targets.get(i.id).needsService && !i.lockedBy.length).map(i => i.id)
     if (!ids.length) return

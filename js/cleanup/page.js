@@ -1,10 +1,11 @@
 'use strict'
-// Cleanup, Reclaim view: the Core, a verdict, three lanes (Safe / Worth a look / Permanent), in-place run, receipt, Autopilot.
-// Everything on screen comes from the scan (lib/cleanup) or from a real run event; nothing is estimated here.
-// Pure helpers are exported for node tests (test/cleanup-ui.test.js); the DOM part is guarded by `typeof document`.
+// Cleanup, Clean view: the drive and its magnified strip, one list of everything that can go (the fixed targets and the smart finds in the
+// same rows), a details panel, the run, the receipt and the things kept for restore. Everything on screen comes from a scan or a run event.
+// The page sends ids and keys, never paths. Pure helpers are exported for node tests (test/cleanup-ui.test.js).
 ;(function (root) {
   // cleanup rows that belong to one program or game show its picture
-  const PROGRAM_OF = { 'clean-discord': { app: 'discord' }, 'clean-spotify': { app: 'spotify' }, 'clean-steam': { app: 'steam' }, 'clean-xbox': { app: 'xbox' }, 'clean-vscode': { app: 'vscode' }, 'clean-nvidia': { app: 'nvidia' }, 'clean-teams-slack': { app: 'teams' }, 'fivem-clear-cache': { id: 'fivem' } }
+  const PROGRAM_OF = { 'clean-discord': { app: 'discord' }, 'clean-spotify': { app: 'spotify' }, 'clean-steam': { app: 'steam' }, 'clean-steam-shaders': { app: 'steam' }, 'clean-xbox': { app: 'xbox' }, 'clean-vscode': { app: 'vscode' }, 'clean-nvidia': { app: 'nvidia' }, 'clean-teams-slack': { app: 'teams' }, 'fivem-clear-cache': { id: 'fivem' } }
+  const FINDER_ICON = { appcaches: 'layer-group', temp: 'folder-open', drivers: 'microchip', installers: 'download', versions: 'clock-rotate-left', leftovers: 'box-archive' }
   const GROUP_ICON = { system: 'window-maximize', browsers: 'globe', gpu: 'microchip', apps: 'layer-group', games: 'gamepad', dev: 'code', permanent: 'triangle-exclamation' }
   const LANE_ORDER = ['safe', 'review', 'permanent']
   const HOLD_MS = 1200
@@ -12,41 +13,108 @@
   // ── pure ──
   function parts(b) { return b >= 1073741824 ? { v: (b / 1073741824).toFixed(1), u: 'GB' } : b >= 1048576 ? { v: String(Math.round(b / 1048576)), u: 'MB' } : b > 0 ? { v: String(Math.max(1, Math.round(b / 1024))), u: 'KB' } : { v: '0', u: 'MB' } }
   const fmt = b => { const p = parts(b); return p.v + ' ' + p.u }
-  /** Items worth showing: they hold bytes now, or cannot be measured without asking (component store). */
-  const shown = m => ((m && m.items) || []).filter(i => i.bytes > 0 || i.unknown)
-  const lane = (m, l) => shown(m).filter(i => i.lane === l).sort((a, b) => b.bytes - a.bytes)
-  /** What starts ticked: the whole safe lane, minus anything with nothing to free. */
-  const defaultSelection = m => new Set(lane(m, 'safe').filter(i => i.bytes > 0).map(i => i.id))
-  const selectionBytes = (m, sel) => shown(m).filter(i => sel.has(i.id) && i.lane !== 'permanent').reduce((a, i) => a + i.bytes, 0)
-  const laneBytes = (m, l) => lane(m, l).reduce((a, i) => a + i.bytes, 0)
-  /** { id: bytes } per group, optionally limited to lanes. */
-  function groupBytes(m, lanes) {
-    const out = {}
-    for (const i of shown(m)) if (!lanes || lanes.includes(i.lane)) out[i.group] = (out[i.group] || 0) + i.bytes
-    return out
-  }
   const appName = exe => String(exe).replace(/\.exe$/i, '')
   const lockedNames = i => [...new Set((i.lockedBy || []).map(appName))].slice(0, 3).join(', ')
-  /** Receipt row ordering and the one-line reason for anything that was kept. */
+  /** The one-line reasons for anything that was kept. */
   function skippedReasons(sk) {
+    return ['inUse', 'access', 'personal', 'tooNew'].filter(k => sk && sk[k]).map(k => [k, sk[k]])
+  }
+  const sum = (list, f) => list.reduce((a, x) => a + f(x), 0)
+
+  /** Several small finds of one kind share a row: app caches, and the installers app updaters keep. */
+  const bundleOf = f => (f.finder === 'appcaches' ? 'appcaches' : f.finder === 'installers' && f.detail && f.detail.what === 'updater' ? 'updaters' : null)
+
+  /** model -> rows, largest first. A row's `members` are what can be ticked: a target id or find keys. Games live in the Drive view. */
+  function entries(model) {
     const out = []
-    if (sk && sk.inUse) out.push(['inUse', sk.inUse])
-    if (sk && sk.access) out.push(['access', sk.access])
-    if (sk && sk.personal) out.push(['personal', sk.personal])
-    if (sk && sk.tooNew) out.push(['tooNew', sk.tooNew])
+    for (const i of (model && model.items) || []) {
+      if (!(i.bytes > 0 || i.unknown)) continue
+      out.push({ id: i.id, kind: 'target', lane: i.lane, bytes: i.bytes, returns: i.returns || { back: false }, handling: 'delete', item: i, members: [{ key: i.id, bytes: i.bytes, pre: i.lane === 'safe' && i.bytes > 0 }] })
+    }
+    const bundles = new Map()
+    for (const f of (model && model.finds) || []) {
+      if (f.handling === 'external' || !(f.bytes > 0)) continue
+      const bundle = bundleOf(f)
+      const member = { key: f.key, bytes: f.bytes, pre: !!f.preselected, find: f }
+      if (!bundle) { out.push({ id: f.key, kind: 'find', finder: f.finder, lane: f.lane, bytes: f.bytes, returns: f.returns || { back: false }, handling: f.handling, find: f, members: [member] }); continue }
+      let e = bundles.get(bundle)
+      if (!e) { e = { id: 'group:' + bundle, kind: 'group', bundle, finder: f.finder, lane: f.lane, bytes: 0, returns: f.returns || { back: false }, handling: f.handling, members: [] }; bundles.set(bundle, e); out.push(e) }
+      e.members.push(member); e.bytes += f.bytes
+    }
+    return out.sort((a, b) => b.bytes - a.bytes)
+  }
+
+  const defaultSelection = list => new Set(list.flatMap(e => e.members.filter(m => m.pre).map(m => m.key)))
+  /** 'on' | 'off' | 'mixed' */
+  function state(entry, sel) {
+    const n = entry.members.filter(m => sel.has(m.key)).length
+    return n === 0 ? 'off' : n === entry.members.length ? 'on' : 'mixed'
+  }
+  /** What the button would do. Permanent items are never part of it. */
+  function totals(list, sel) {
+    const out = { all: 0, held: 0, stays: 0, refills: 0, can: 0, ids: [], finds: [], review: false, driver: false }
+    for (const e of list) {
+      if (e.lane === 'permanent') continue
+      out.can += e.bytes
+      for (const m of e.members) {
+        if (!sel.has(m.key)) continue
+        out.all += m.bytes
+        if (e.handling === 'hold' || e.handling === 'driver') out.held += m.bytes
+        if (e.returns.back) out.refills += m.bytes; else out.stays += m.bytes
+        if (e.lane === 'review') out.review = true
+        if (e.handling === 'driver') out.driver = true
+        ;(e.kind === 'target' ? out.ids : out.finds).push(m.key)
+      }
+    }
     return out
   }
 
-  const api = { parts, fmt, shown, lane, defaultSelection, selectionBytes, laneBytes, groupBytes, lockedNames, skippedReasons, GROUP_ICON, HOLD_MS }
+  const api = { parts, fmt, lockedNames, skippedReasons, entries, defaultSelection, state, totals, GROUP_ICON, FINDER_ICON, HOLD_MS }
   root.JylliCleanupPage = api
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof document === 'undefined') return
 
   const T = (k, v) => root.tG('cleanup2', k, v)
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const ico = (n, o) => root.JylliIcons.svg(n, o)
   const still = () => document.documentElement.classList.contains('motion-reduced') || document.body.classList.contains('game-live')
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
   const sizeHtml = b => { const p = parts(b); return `<b>${p.v}</b><small>${p.u}</small>` }
+  const day = ts => new Date(ts).toLocaleDateString(root.settings && root.settings.language === 'fi' ? 'fi-FI' : 'en-GB', { day: 'numeric', month: 'short' })
+
+  // ── words ──
+  const vars = f => ({ name: f.name || '', n: (f.detail && f.detail.n) || f.paths.length, version: (f.detail && f.detail.version) || '', className: (f.detail && f.detail.className) || '' })
+  const findKind = f => (f.finder === 'installers' ? 'installers_' + f.detail.what : f.finder)
+  const nameOfFind = f => T('fn_' + findKind(f), vars(f))
+  function nameOf(e) {
+    if (e.kind === 'target') return T('n_' + e.id)
+    if (e.kind === 'group') return T('gn_' + e.bundle)
+    return nameOfFind(e.find)
+  }
+  const shortNameOf = e => (e.kind === 'find' && e.finder === 'drivers' ? T('short_driver', { version: e.find.detail.version }) : e.kind === 'find' && e.finder === 'installers' ? e.find.name : nameOf(e))
+  function subOf(e) {
+    if (e.kind === 'target') return T('d_' + e.id)
+    if (e.kind === 'group') { const names = e.members.slice(0, 3).map(m => m.find.name).join(', '); return e.members.length > 3 ? T('gs_more', { names, n: e.members.length - 3 }) : names }
+    return T('w_' + findKind(e.find), { ...vars(e.find), newer: (e.find.detail && e.find.detail.newer) || '', date: e.find.detail && e.find.detail.since ? day(e.find.detail.since) : '' })
+  }
+  const iconOf = e => (e.kind === 'target' ? e.item.icon || GROUP_ICON[e.item.group] : FINDER_ICON[e.finder] || 'layer-group')
+  function returnText(r) {
+    if (r.back) return r.days ? T('pBackDays', { days: r.days }) : T('pBackUse')
+    return r.days ? T('pBackSlow', { days: r.days }) : T('pBackNo')
+  }
+  function tags(e) {
+    const out = [], i = e.item
+    if (i && i.lockedBy.length) out.push(['warn', 'lock', T('locked', { apps: lockedNames(i) })])
+    if (e.lane === 'permanent') out.push(['bad', 'ban', T('noUndo')])
+    else if (!e.returns.back) out.push(['stay', '', T('tagStays')])
+    else out.push(['', '', e.returns.days ? T('tagBack', { days: e.returns.days }) : T('tagRefills')])
+    if (e.handling === 'hold' || e.handling === 'driver') out.push(['', 'rotate-left', T('tagHeld')])
+    if (i && i.rebuild === 'shaderRecompile') out.push(['warn', '', T('rb_shaderRecompile')])
+    if (i && i.personalFiles) out.push(['', 'shield-halved', T('keptPersonal', { n: i.personalFiles })])
+    if (i && i.unreadable) out.push(['warn', 'triangle-exclamation', T('tagUnreadable', { n: i.unreadable })])
+    for (const flag of (e.find && e.find.flags) || []) out.push(['warn', 'triangle-exclamation', T('flag_' + flag)])
+    return out.map(([tone, icon, text]) => `<span class="cu-chip${tone ? ' ' + tone : ''}">${icon ? ico(icon) : ''}${esc(text)}</span>`).join('')
+  }
 
   // Autopilot finished while the app was open: say so wherever the user is
   if (root.api && root.api.onCleanup2Autopilot) root.api.onCleanup2Autopilot(d => { try { root.toast(T('autoDoneTitle'), T('autoDoneBody', { size: fmt(d.freed), n: d.count }), 'ok', 6000) } catch (e) { /* toast not ready */ } })
@@ -54,10 +122,12 @@
   function mount(c) {
     const host = el('div', 'jk cu')
     c.appendChild(host)
-    const S = { model: null, sel: new Set(), phase: 'scan', receipt: null, open: new Set(), live: {}, remain: {}, gone: new Set(), unsub: null, disposed: false }
+    const S = { model: null, list: [], sel: new Set(), phase: 'scan', receipt: null, focus: null, run: null, scan: { files: 0, bytes: 0, disk: null, found: {} }, holds: [], never: [], inside: new Map(), disposed: false }
     let view = 'reclaim'
+    const call = async (name, ...a) => { try { return await root.api[name](...a) } catch (e) { return null } }
+    const toast = (text, tone) => { try { root.toast('', text, tone || 'ok', 3500) } catch (e) { /* toast not ready */ } }
 
-    // ── frame: switch + three views ──
+    // ── frame: switch + views ──
     const bar = el('div', 'cu-bar-top')
     const sw = root.JylliTab.seg([
       { id: 'reclaim', label: T('segReclaim'), icon: 'broom' },
@@ -76,249 +146,382 @@
       if (id !== 'reclaim' && !built[id] && root.JylliCleanupExtras) { built[id] = true; root.JylliCleanupExtras[id](views[id], { T, esc, el, fmt, parts }) }
     }
 
-    // ── Reclaim ──
+    // ── Clean ──
     const rv = views.reclaim
     const stage = el('section', 'cu-stage')
-    const coreHost = el('div', 'cu-core-host')
-    const core = root.JylliCleanupCore.mount(coreHost, { label: T('scanning') })
-    const verdict = el('div', 'cu-verdict')
-    stage.append(coreHost, verdict)
+    const head = el('div', 'cu-head')
+    const stationHost = el('div', 'cu-station-host')
+    const foot = el('div', 'cu-foot')
+    stage.append(head, stationHost, foot)
     const receiptSlot = el('div', 'cu-receipt-slot')
-    const lanesEl = el('div', 'cu-lanes')
+    const body = el('div', 'cu-body')
+    const lanes = el('div', 'cu-lanes')
+    const side = el('aside', 'cu-side')
+    const panel = el('section', 'cu-detail')
+    const holdsEl = el('section', 'cu-holds')
+    side.append(panel, holdsEl)
+    body.append(lanes, side)
     const autoSlot = el('div', 'cu-auto-slot')
-    rv.append(stage, receiptSlot, lanesEl, autoSlot)
-    core.onArc(g => highlight(g))
-    function highlight(g) { core.highlight(g); lanesEl.querySelectorAll('.cu-card').forEach(card => card.classList.toggle('hl', !!g && card.dataset.g === g)) }
+    rv.append(stage, receiptSlot, body, autoSlot)
+    const station = root.JylliCleanupBar.mount(stationHost, { onPick: pick, onHover: id => lanes.querySelectorAll('.cu-row').forEach(r => r.classList.toggle('hl', r.dataset.id === id)) })
 
-    function paintVerdict() {
-      const m = S.model, ph = S.phase
-      let eyebrow = T('eyScan'), title = T('tScan'), lead = T('lScan'), tone = 'idle', stats = '', btns = ''
-      if (ph === 'ready' && m) {
-        const safe = laneBytes(m, 'safe'), review = laneBytes(m, 'review'), sel = selectionBytes(m, S.sel)
-        const any = shown(m).some(i => i.lane !== 'permanent' && i.bytes > 0)
-        if (!any) { eyebrow = T('eyClean'); title = T('tClean'); lead = T('lClean'); tone = 'ok' }
-        else {
-          eyebrow = T('eyReady'); tone = 'accent'
-          title = sel > 0 ? T('tReady', { size: fmt(sel) }) : T('tNone')
-          lead = review > 0 ? T('lReady', { review: fmt(review) }) : T('lReadyOnly')
-          btns = `<button type="button" class="cu-cta" data-act="clean"${sel > 0 ? '' : ' disabled'}>${JylliIcons.svg('broom')}<span>${esc(T('cleanBtn', { size: fmt(sel) }))}</span></button>`
-        }
-        const locked = m.locked || 0, personal = m.personalFiles || 0
-        stats = `<dl class="cu-stats">
-          <div><dt>${esc(T('stItems'))}</dt><dd>${shown(m).filter(i => i.bytes > 0).length}</dd></div>
-          <div><dt>${esc(T('stOpen'))}</dt><dd>${locked}</dd></div>
-          <div><dt>${esc(T('stKept'))}</dt><dd>${personal}</dd></div></dl>`
-        void safe
-      } else if (ph === 'running') {
-        eyebrow = T('eyRun'); title = T('tRun'); lead = T('lRun'); tone = 'accent'
-        btns = `<button type="button" class="cu-cta cu-stop" data-act="stop">${JylliIcons.svg('stop')}<span>${esc(T('stop'))}</span></button>`
-      } else if (ph === 'done') {
-        eyebrow = T('eyDone'); title = T('tDone', { size: fmt(S.receipt ? S.receipt.total : 0) }); lead = T('lDone'); tone = 'ok'
-      } else if (ph === 'failed') {
-        eyebrow = T('eyFail'); title = T('tFail'); lead = T('lFail'); tone = 'danger'
+    const entryOf = id => S.list.find(e => e.id === id)
+    const entryOfKey = key => S.list.find(e => e.members.some(m => m.key === key))
+    const rowOf = id => [...lanes.querySelectorAll('.cu-row')].find(r => r.dataset.id === id)
+
+    // ── head, station, foot ──
+    function paintHead() {
+      const ph = S.phase, m = S.model, disk = ph === 'scan' ? S.scan.disk : m && m.disk
+      const t = totals(S.list, S.sel)
+      const eyebrow = disk ? T('eyeDrive', { used: fmt(disk.usedBytes), total: fmt(disk.totalBytes) }) : T('eyScan')
+      let title = '', lead = '', tone = 'idle'
+      if (ph === 'scan') { title = T('hScan'); lead = S.scan.files ? T('lScanFiles', { files: S.scan.files.toLocaleString(), size: fmt(S.scan.bytes) }) : T('lScan') }
+      else if (ph === 'failed') { title = T('tFail'); lead = T('lFail'); tone = 'danger' }
+      else if (ph === 'running') { title = T('hRun', { size: fmt(S.run.total) }); lead = T('lRun'); tone = 'accent' }
+      else if (ph === 'done') {
+        const r = S.receipt
+        title = r.total ? T('tDone', { size: fmt(r.total) }) : r.heldTotal ? T('hMoved', { size: fmt(r.heldTotal) }) : T('hNothingDone')
+        lead = r.total && r.heldTotal ? T('lDoneHeld', { held: fmt(r.heldTotal) }) : r.heldTotal ? T('lMoved') : T('lDone'); tone = 'ok'
+      } else if (!S.list.some(e => e.lane !== 'permanent')) { title = T('tClean'); lead = T('lClean'); tone = 'ok' }
+      else {
+        tone = 'accent'
+        title = t.all > 0 ? T('hReady', { size: fmt(t.all) }) : T('tNone')
+        lead = t.all === 0 ? T('lNone', { size: fmt(t.can) }) : t.refills ? T('lSplit', { stays: fmt(t.stays), refills: fmt(t.refills) }) : T('lStays')
       }
-      verdict.dataset.tone = tone
-      verdict.innerHTML = `<div class="cu-eyebrow"><span class="cu-dot"></span><span>${esc(eyebrow)}</span></div>
-        <h2 class="cu-title">${esc(title)}</h2><p class="cu-lead">${esc(lead)}</p>${stats}
-        <div class="cu-actions">${btns}<button type="button" class="cu-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${JylliIcons.svg('rotate')}<span>${esc(T('rescan'))}</span></button></div>`
+      head.dataset.tone = tone
+      head.innerHTML = `<div class="cu-head-text"><div class="cu-eyebrow"><span class="cu-dot"></span><span>${esc(eyebrow)}</span></div>
+        <h2 class="cu-title">${esc(title)}</h2><p class="cu-lead">${esc(lead)}</p></div>
+        <button type="button" class="cu-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${ico('rotate')}<span>${esc(T('rescan'))}</span></button>`
+      paintFoot(t)
+    }
+    function paintFoot(t) {
+      const ph = S.phase
+      let btn = ''
+      if (ph === 'ready' && S.list.some(e => e.lane !== 'permanent')) btn = `<button type="button" class="cu-cta cu-go" data-act="clean"${t.all > 0 ? '' : ' disabled'}>${ico('broom')}<span>${esc(T('cleanBtn', { size: fmt(t.all) }))}</span></button>`
+      if (ph === 'running') btn = `<button type="button" class="cu-cta cu-stop" data-act="stop">${ico('stop')}<span>${esc(T('stop'))}</span></button>`
+      const note = ph === 'ready' && t.held ? T('heldNote', { size: fmt(t.held) }) : ''
+      foot.innerHTML = `<div class="cu-legendrow"><span class="cu-lg stays">${esc(T('legendStays'))}</span><span class="cu-lg back">${esc(T('legendRefills'))}</span><span class="cu-lg off">${esc(T('legendOff'))}</span>${note ? `<em>${esc(note)}</em>` : ''}</div>${btn}`
+      foot.hidden = ph === 'failed'
+    }
+    function paintStation() {
+      const scanning = S.phase === 'scan'
+      station.scanning(scanning)
+      const disk = scanning ? S.scan.disk : S.model && S.model.disk
+      const found = scanning ? Object.entries(S.scan.found).map(([id, bytes]) => ({ id, bytes }))
+        : S.list.filter(e => e.lane !== 'permanent').map(e => ({ id: e.id, bytes: S.run ? Math.max(0, e.bytes - (S.run.gone[e.id] || 0)) : e.bytes }))
+      const can = sum(found, f => f.bytes)
+      if (disk) {
+        const d = { total: disk.totalBytes, used: disk.usedBytes, can, labels: { used: T('barUsed'), can: T('barCan'), free: T('barFree') }, texts: { used: fmt(Math.max(0, disk.usedBytes - can)), can: fmt(can), free: fmt(disk.freeBytes) } }
+        d.labels.aria = `${d.labels.used} ${d.texts.used}, ${d.labels.can} ${d.texts.can}, ${d.labels.free} ${d.texts.free}`
+        station.drive(d)
+        station.el.style.setProperty('--read', String(scanning && disk.usedBytes ? Math.min(1, S.scan.bytes / disk.usedBytes) : 1))
+      }
+      const list = root.JylliCleanupBar.pieces(found).map(p => {
+        if (p.id === 'rest') {
+          const members = p.members.map(entryOf).filter(Boolean)
+          const st = members.length && members.every(e => state(e, S.sel) === 'on') ? 'on' : members.some(e => state(e, S.sel) !== 'off') ? 'mixed' : 'off'
+          const name = T('segRest', { n: p.members.length })
+          return { ...p, name, size: fmt(p.bytes), icon: 'layer-group', state: scanning ? 'found' : st, back: false, title: `${name}, ${fmt(p.bytes)}` }
+        }
+        const e = scanning ? null : entryOf(p.id)
+        const name = e ? shortNameOf(e) : T('n_' + p.id)
+        const active = S.run && S.run.active === p.id
+        return { ...p, name, size: fmt(p.bytes), icon: e ? iconOf(e) : '', state: !e ? 'found' : active ? 'active' : state(e, S.sel), back: !!(e && e.returns.back), hot: S.focus === p.id, title: `${e ? nameOf(e) : name}, ${fmt(p.bytes)}` }
+      })
+      station.strip(list, T('stripAria'))
     }
 
-    // ── cards ──
-    function chips(i) {
-      const out = []
-      if (i.lockedBy && i.lockedBy.length) out.push(`<span class="cu-chip warn">${JylliIcons.svg('lock')}${esc(T('locked', { apps: lockedNames(i) }))}</span>`)
-      if (i.rebuild && i.rebuild !== 'none') out.push(`<span class="cu-chip${i.rebuild === 'shaderRecompile' ? ' warn' : ''}">${esc(T('rb_' + i.rebuild))}</span>`)
-      if (i.personalFiles) out.push(`<span class="cu-chip keep">${JylliIcons.svg('shield-halved')}${esc(T('keptPersonal', { n: i.personalFiles }))}</span>`)
-      if (i.recentBytes > 1048576) out.push(`<span class="cu-chip keep">${esc(T('keptNew', { size: fmt(i.recentBytes) }))}</span>`)
-      if (i.lane === 'permanent') out.push(`<span class="cu-chip bad">${JylliIcons.svg('ban')}${esc(T('noUndo'))}</span>`)
-      if (i.slow) out.push(`<span class="cu-chip">${esc(T('slow'))}</span>`)
-      return out.join('')
-    }
-    function card(i, max) {
-      const open = S.open.has(i.id), perm = i.lane === 'permanent'
-      const on = S.sel.has(i.id)
-      const w = i.unknown ? 0 : Math.max(2, Math.round((i.bytes / (max || 1)) * 100))
-      const roots = (i.roots || []).map(r => `<li><span title="${esc(r.path)}">${esc(r.path)}</span><b>${esc(fmt(r.bytes))}</b></li>`).join('')
-      const size = i.unknown ? `<button type="button" class="cu-measure" data-act="measure">${esc(T('measure'))}</button>` : sizeHtml(i.bytes)
-      const ctrl = perm
-        ? `<button type="button" class="cu-hold" data-hold="${esc(i.id)}" aria-label="${esc(T('holdAria', { name: T('n_' + i.id) }))}"><span class="cu-hold-fill"></span><span class="cu-hold-t">${esc(T('hold'))}</span></button>`
-        : `<label class="cu-check"><input type="checkbox" class="jy-check" data-sel="${esc(i.id)}"${on ? ' checked' : ''}${i.bytes > 0 ? '' : ' disabled'} aria-label="${esc(T('n_' + i.id))}"></label>`
-      return `<article class="cu-card cu-g-${esc(i.group)}${on ? ' on' : ''}${open ? ' open' : ''}" data-id="${esc(i.id)}" data-g="${esc(i.group)}" data-lane="${esc(i.lane)}">
-        ${ctrl}
-        <div class="cu-ico cu-g-${esc(i.group)}">${JylliIcons.svg(esc(i.icon || GROUP_ICON[i.group]))}</div>
-        <div class="cu-main"><div class="cu-name">${PROGRAM_OF[i.id] ? JylliArt.mini(PROGRAM_OF[i.id]) : ''}${esc(T('n_' + i.id))}</div><div class="cu-desc">${esc(T('d_' + i.id))}</div><div class="cu-chips">${chips(i)}</div>
-          <div class="cu-more"><p>${esc(T('i_' + i.id))}</p>${roots ? `<ul class="cu-roots">${roots}</ul>` : ''}</div></div>
-        <div class="cu-size"><div class="cu-num" data-size>${size}</div><div class="cu-meter"><i style="width:${w}%"></i></div><div class="cu-state" data-state></div></div>
-        <button type="button" class="cu-exp" data-act="expand" aria-expanded="${open}" aria-label="${esc(T('details'))}">${JylliIcons.svg('chevron-down')}</button>
+    // ── list ──
+    function rowHtml(e, max) {
+      const st = state(e, S.sel), perm = e.lane === 'permanent', name = nameOf(e)
+      const w = e.bytes ? Math.max(2, Math.round((e.bytes / max) * 100)) : 0
+      const done = S.run && S.run.done[e.id]
+      const ctrl = perm ? `<span class="cu-row-ico bad">${ico(iconOf(e))}</span>`
+        : `<label class="cu-check"><input type="checkbox" class="jy-check" data-sel="${esc(e.id)}"${st === 'on' ? ' checked' : ''}${st === 'mixed' ? ' data-mixed="1"' : ''}${S.phase === 'ready' && e.bytes > 0 ? '' : ' disabled'} aria-label="${esc(name)}"></label>`
+      const pic = e.kind === 'target' && PROGRAM_OF[e.id] ? root.JylliArt.mini(PROGRAM_OF[e.id]) : ''
+      const size = e.item && e.item.unknown ? `<button type="button" class="cu-measure" data-act="measure">${esc(T('measure'))}</button>` : `<span class="cu-num" data-size>${sizeHtml(done ? done.freed + done.held : e.bytes)}</span>`
+      return `<article class="cu-row${st !== 'off' && !perm ? ' on' : ''}${perm ? ' perm' : ''}${S.focus === e.id ? ' focus' : ''}${S.run && S.run.active === e.id ? ' running' : ''}${done ? (done.error ? ' failed' : ' done') : ''}" data-id="${esc(e.id)}">
+        ${ctrl}${perm ? '' : `<span class="cu-row-ico">${ico(iconOf(e))}</span>`}
+        <button type="button" class="cu-row-main" data-act="focus" aria-pressed="${S.focus === e.id}"><span class="cu-name">${pic}${esc(name)}</span><span class="cu-desc">${esc(subOf(e))}</span></button>
+        <div class="cu-chips">${tags(e)}</div>
+        <div class="cu-size">${size}<span class="cu-meter"><i style="width:${w}%"></i></span></div>
+        ${perm ? `<button type="button" class="cu-hold" data-hold="${esc(e.id)}"${S.phase === 'ready' ? '' : ' disabled'} aria-label="${esc(T('holdAria', { name }))}"><span class="cu-hold-fill"></span><span class="cu-hold-t">${esc(T('hold'))}</span></button>` : ''}
       </article>`
     }
-    function paintLanes() {
-      const m = S.model
-      if (!m || S.phase === 'scan') { lanesEl.innerHTML = skeleton(); return }
+    function paintList() {
+      if (S.phase === 'scan' || !S.model) { lanes.innerHTML = S.phase === 'failed' ? '' : `<div class="cu-skel">${'<i></i>'.repeat(6)}</div>`; return }
+      const max = S.list.reduce((a, e) => Math.max(a, e.bytes), 1)
       let html = ''
       for (const l of LANE_ORDER) {
-        const list = lane(m, l)
-        if (!list.length) continue
-        const max = list.reduce((a, i) => Math.max(a, i.bytes), 1)
-        html += `<section class="cu-lane" data-lane="${l}"><header class="cu-lane-h"><div><h3>${esc(T('lane_' + l))}</h3><p>${esc(T('laneSub_' + l))}</p></div><span class="cu-lane-n">${esc(fmt(laneBytes(m, l)))}</span></header><div class="cu-cards">${list.map(i => card(i, max)).join('')}</div></section>`
+        const rows = S.list.filter(e => e.lane === l)
+        if (!rows.length) continue
+        html += `<section class="cu-lane" data-lane="${l}"><header class="cu-lane-h"><div><h3>${esc(T('lane_' + l))}</h3><p>${esc(T('laneSub_' + l))}</p></div><span class="cu-lane-n">${esc(fmt(sum(rows, e => e.bytes)))}</span></header><div class="cu-rows">${rows.map(e => rowHtml(e, max)).join('')}</div></section>`
       }
-      const clean = (m.items || []).filter(i => !(i.bytes > 0 || i.unknown)).length
-      if (clean) html += `<p class="cu-clean-n">${JylliIcons.svg('circle-check')}${esc(T('alreadyClean', { n: clean }))}</p>`
-      lanesEl.innerHTML = html
+      const clean = (S.model.items || []).filter(i => !(i.bytes > 0 || i.unknown)).length
+      if (clean) html += `<p class="cu-clean-n">${ico('circle-check')}${esc(T('alreadyClean', { n: clean }))}</p>`
+      lanes.innerHTML = html
+      lanes.querySelectorAll('input[data-mixed]').forEach(i => { i.indeterminate = true })
     }
-    function skeleton() { return `<div class="cu-skel">${'<i></i>'.repeat(5)}</div>` }
 
-    function refreshSelectionUi() {
-      lanesEl.querySelectorAll('.cu-card').forEach(card => { const on = S.sel.has(card.dataset.id); card.classList.toggle('on', on); const cb = card.querySelector('input[data-sel]'); if (cb) cb.checked = on })
-      paintVerdict()
+    // ── details ──
+    function paintPanel() {
+      const e = S.focus && entryOf(S.focus)
+      if (!e || S.phase === 'scan') { panel.innerHTML = `<p class="cu-pick">${ico('arrow-left')}<span>${esc(T('pPick'))}</span></p>`; return }
+      const inside = S.inside.get(S.focus)
+      const why = e.kind === 'group' ? T('gw_' + e.bundle) : subOf(e)
+      const after = e.kind === 'target' ? T('i_' + e.id) : T('h_' + e.handling)
+      const members = e.kind !== 'group' ? '' : `<ul class="cu-members">${e.members.map(m => `<li><label><input type="checkbox" class="jy-check" data-member="${esc(m.key)}"${S.sel.has(m.key) ? ' checked' : ''}${S.phase === 'ready' ? '' : ' disabled'}><span>${esc(m.find.name)}</span></label><b>${esc(fmt(m.bytes))}</b></li>`).join('')}</ul>`
+      const paths = !inside ? '' : inside.paths.slice(0, 6).map((p, i) => `<li><span title="${esc(p)}">${esc(p)}</span>
+        <button type="button" data-open="${i}" title="${esc(T('pOpen'))}" aria-label="${esc(T('pOpen'))}">${ico('arrow-up-right-from-square')}</button>
+        <button type="button" data-never="${i}" title="${esc(T('pNever'))}" aria-label="${esc(T('pNever'))}">${ico('eye-slash')}</button></li>`).join('')
+      const files = !inside || !inside.files.length ? '' : `<h4>${esc(T('pBiggest'))}</h4><ul class="cu-files">${inside.files.slice(0, 6).map(f => `<li><span class="cu-fn" title="${esc(f.path)}">${esc(f.name)}</span><b>${esc(fmt(f.bytes))}</b></li>`).join('')}</ul>`
+      const more = inside ? inside.paths.length + inside.more - 6 : 0
+      panel.innerHTML = `<header><span class="cu-row-ico${e.lane === 'permanent' ? ' bad' : ''}">${ico(iconOf(e))}</span><div><h3>${esc(nameOf(e))}</h3><span class="cu-num">${sizeHtml(e.bytes)}</span></div></header>
+        <div class="cu-chips">${tags(e)}</div>
+        <h4>${esc(T('pWhy'))}</h4><p>${esc(why)}</p>
+        <h4>${esc(T('pAfter'))}</h4><p>${esc(after)}</p>
+        ${e.lane === 'permanent' ? '' : `<h4>${esc(T('pBack'))}</h4><p>${esc(returnText(e.returns))}</p>`}
+        ${members}
+        ${paths ? `<h4>${esc(T('pWhere'))}</h4><ul class="cu-paths">${paths}</ul>${more > 0 ? `<p class="cu-small">${esc(T('pMore', { n: more }))}</p>` : ''}` : ''}
+        ${files}`
+    }
+    async function focus(id) {
+      S.focus = id
+      lanes.querySelectorAll('.cu-row').forEach(r => { const on = r.dataset.id === id; r.classList.toggle('focus', on); const b = r.querySelector('.cu-row-main'); if (b) b.setAttribute('aria-pressed', String(on)) })
+      paintPanel(); paintStation()
+      const e = entryOf(id)
+      if (!e || S.inside.has(id) || (e.item && e.item.special)) return
+      const r = await call('cleanup2Inside', e.members[0].key)
+      if (S.disposed || !r || !r.ok) return
+      S.inside.set(id, r)
+      if (S.focus === id) paintPanel()
+    }
+    const reveal = id => { const r = rowOf(id); if (r) r.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }) }
+    /** A piece of the strip was pressed: it toggles and its row comes into view. The "smaller ones" piece only shows its first row. */
+    function pick(pieceId) {
+      if (pieceId === 'rest') {
+        const rest = root.JylliCleanupBar.pieces(S.list.filter(e => e.lane !== 'permanent').map(e => ({ id: e.id, bytes: e.bytes }))).find(p => p.id === 'rest')
+        if (rest) { focus(rest.members[0]); reveal(rest.members[0]) }
+        return
+      }
+      const e = entryOf(pieceId)
+      if (!e) return
+      if (S.phase === 'ready') toggle(e, state(e, S.sel) !== 'on')
+      focus(pieceId); reveal(pieceId)
+    }
+
+    function toggle(e, on) { for (const m of e.members) if (on) S.sel.add(m.key); else S.sel.delete(m.key); syncSelection() }
+    function syncSelection() {
+      lanes.querySelectorAll('.cu-row').forEach(r => {
+        const e = entryOf(r.dataset.id), cb = r.querySelector('input[data-sel]')
+        if (!e || !cb) return
+        const st = state(e, S.sel)
+        r.classList.toggle('on', st !== 'off'); cb.checked = st === 'on'; cb.indeterminate = st === 'mixed'
+      })
+      panel.querySelectorAll('input[data-member]').forEach(i => { i.checked = S.sel.has(i.dataset.member) })
+      paintHead(); paintStation()
+    }
+
+    // ── kept for restore, and excluded folders ──
+    function paintHolds() {
+      const holds = S.holds, never = S.never
+      holdsEl.hidden = !holds.length && !never.length
+      if (holdsEl.hidden) return
+      const rows = holds.slice(0, 8).map(h => `<li><div><span>${esc(T('hk_' + h.kind))}</span><em>${esc(T('holdDays', { n: Math.max(1, Math.ceil((h.expires - Date.now()) / 86400000)), date: day(h.ts) }))}</em></div><b>${esc(fmt(h.bytes))}</b>
+        <button type="button" class="cu-mini" data-restore="${esc(h.id)}">${esc(T('restore'))}</button><button type="button" class="cu-mini bad" data-purge="${esc(h.id)}">${esc(T('freeNow'))}</button></li>`).join('')
+      holdsEl.innerHTML = `${holds.length ? `<header><h3>${esc(T('holdTitle'))}</h3><p>${esc(T('holdSub', { size: fmt(sum(holds, h => h.bytes)) }))}</p></header><ul>${rows}</ul>
+        ${holds.length > 1 ? `<button type="button" class="cu-sec" data-purge="all">${esc(T('freeAll'))}</button>` : ''}` : ''}
+        ${never.length ? `<details class="cu-never"><summary>${esc(T('neverTitle', { n: never.length }))}</summary><ul>${never.map(p => `<li><span title="${esc(p)}">${esc(p)}</span><button type="button" class="cu-mini" data-allow="${esc(p)}">${esc(T('neverRemove'))}</button></li>`).join('')}</ul></details>` : ''}`
+    }
+    async function loadHolds() {
+      const [h, n] = await Promise.all([call('cleanup2Holds'), call('cleanup2NeverList')])
+      if (S.disposed) return
+      S.holds = (h && h.holds) || []; S.never = (n && n.paths) || []
+      paintHolds()
+    }
+    async function confirmed(title, body, okText, icon) {
+      try { await root.showConfirm({ title, body, okText, okStyle: 'warning', icon }); return true } catch (e) { return false }
+    }
+    async function purge(id) {
+      const size = fmt(sum(S.holds.filter(h => id === 'all' || h.id === id), h => h.bytes))
+      if (!await confirmed(T('purgeTitle'), T('purgeBody', { size }), T('freeNow'), 'trash-can')) return
+      const r = await call('cleanup2Purge', id)
+      toast(r && r.ok ? T('purged', { size: fmt(r.freed) }) : T('restoreFail'), r && r.ok ? 'ok' : 'warn')
+      await loadHolds()
+      if (S.phase === 'ready') doScan({ quiet: true })
+    }
+    async function restore(id, btn) {
+      btn.disabled = true
+      const r = await call('cleanup2Restore', id)
+      toast(r && r.ok ? T('restored') : T('restoreFail'), r && r.ok ? 'ok' : 'warn')
+      await loadHolds()
+      doScan({})
     }
 
     // ── events ──
-    lanesEl.addEventListener('change', e => {
+    lanes.addEventListener('change', e => {
       const cb = e.target.closest('input[data-sel]'); if (!cb) return
-      if (cb.checked) S.sel.add(cb.dataset.sel); else S.sel.delete(cb.dataset.sel)
-      refreshSelectionUi()
+      const entry = entryOf(cb.dataset.sel); if (entry) toggle(entry, cb.checked)
     })
-    lanesEl.addEventListener('click', e => {
+    lanes.addEventListener('click', e => {
       const x = e.target.closest('[data-act]'); if (!x) return
-      const card = x.closest('.cu-card')
-      if (x.dataset.act === 'expand' && card) { const id = card.dataset.id; if (S.open.has(id)) S.open.delete(id); else S.open.add(id); card.classList.toggle('open', S.open.has(id)); x.setAttribute('aria-expanded', String(S.open.has(id))) }
-      if (x.dataset.act === 'measure') doScan({ analyzeDism: true })
+      if (x.dataset.act === 'measure') { doScan({ analyzeDism: true }); return }
+      const row = x.closest('.cu-row'); if (row) focus(row.dataset.id)
     })
-    lanesEl.addEventListener('mouseover', e => { const card = e.target.closest('.cu-card'); highlight(card ? card.dataset.g : null) })
-    lanesEl.addEventListener('mouseleave', () => highlight(null))
-    verdict.addEventListener('click', e => {
+    panel.addEventListener('change', e => {
+      const cb = e.target.closest('input[data-member]'); if (!cb) return
+      if (cb.checked) S.sel.add(cb.dataset.member); else S.sel.delete(cb.dataset.member)
+      syncSelection()
+    })
+    panel.addEventListener('click', async e => {
+      const open = e.target.closest('[data-open]'), never = e.target.closest('[data-never]'), entry = entryOf(S.focus)
+      if (!entry) return
+      if (open) call('cleanup2Open', entry.members[0].key, Number(open.dataset.open))
+      if (never) {
+        const r = await call('cleanup2Never', entry.members[0].key, Number(never.dataset.never))
+        if (r && r.ok) { toast(T('neverDone')); await loadHolds(); doScan({}) }
+      }
+    })
+    holdsEl.addEventListener('click', e => {
+      const r = e.target.closest('[data-restore]'), p = e.target.closest('[data-purge]'), a = e.target.closest('[data-allow]')
+      if (r) restore(r.dataset.restore, r)
+      if (p) purge(p.dataset.purge)
+      if (a) call('cleanup2NeverRemove', a.dataset.allow).then(() => { loadHolds(); doScan({}) })
+    })
+    stage.addEventListener('click', e => {
       const x = e.target.closest('[data-act]'); if (!x || x.disabled) return
       if (x.dataset.act === 'clean') cleanSelected()
-      if (x.dataset.act === 'stop') { x.disabled = true; root.api.cleanup2Abort() }
+      if (x.dataset.act === 'stop') { x.disabled = true; call('cleanup2Abort') }
       if (x.dataset.act === 'scan') doScan({})
     })
 
     // hold to confirm: a permanent item only runs after the button has been held for HOLD_MS
     let holdRaf = 0, holdBtn = null, holdT0 = 0
-    function holdStop(reset) { cancelAnimationFrame(holdRaf); if (holdBtn && reset) { holdBtn.style.setProperty('--hold', '0'); holdBtn.classList.remove('holding') } holdBtn = null }
+    function holdStop() { cancelAnimationFrame(holdRaf); if (holdBtn) { holdBtn.style.setProperty('--hold', '0'); holdBtn.classList.remove('holding') } holdBtn = null }
     function holdStart(btn) {
       if (S.phase !== 'ready' || holdBtn) return
       holdBtn = btn; holdT0 = performance.now(); btn.classList.add('holding')
       const step = now => {
         if (!holdBtn) return
         const k = Math.min(1, (now - holdT0) / HOLD_MS); holdBtn.style.setProperty('--hold', String(k))
-        if (k >= 1) { const id = holdBtn.dataset.hold; holdStop(true); runPermanent(id); return }
+        if (k >= 1) { const id = holdBtn.dataset.hold; holdStop(); runNow({ ids: [id], finds: [], confirmed: [id] }); return }
         holdRaf = requestAnimationFrame(step)
       }
       holdRaf = requestAnimationFrame(step)
     }
-    lanesEl.addEventListener('pointerdown', e => { const b = e.target.closest('.cu-hold'); if (b) { e.preventDefault(); holdStart(b) } })
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) lanesEl.addEventListener(ev, e => { if (holdBtn && (ev !== 'pointerleave' || e.target.closest('.cu-hold'))) holdStop(true) })
-    lanesEl.addEventListener('keydown', e => { const b = e.target.closest('.cu-hold'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); holdStart(b) } })
-    lanesEl.addEventListener('keyup', e => { if (holdBtn && (e.key === ' ' || e.key === 'Enter')) holdStop(true) })
+    lanes.addEventListener('pointerdown', e => { const b = e.target.closest('.cu-hold'); if (b) { e.preventDefault(); holdStart(b) } })
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) lanes.addEventListener(ev, e => { if (holdBtn && (ev !== 'pointerleave' || e.target.closest('.cu-hold'))) holdStop() })
+    lanes.addEventListener('keydown', e => { const b = e.target.closest('.cu-hold'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); holdStart(b) } })
+    lanes.addEventListener('keyup', e => { if (holdBtn && (e.key === ' ' || e.key === 'Enter')) holdStop() })
 
     // ── scan ──
+    function paintAll() { paintHead(); paintStation(); paintList(); paintPanel() }
     async function doScan(o) {
       if (S.disposed || S.phase === 'running') return
       const quiet = !!(o && o.quiet)
-      if (!quiet) { S.phase = 'scan'; S.receipt = null; receiptSlot.innerHTML = ''; core.state('scan'); core.label(T('scanning')); core.groups({}); core.empty(); paintVerdict(); paintLanes() }
-      const acc = {}
+      if (!quiet) { S.phase = 'scan'; S.receipt = null; S.run = null; S.focus = null; S.scan = { files: 0, bytes: 0, disk: S.scan.disk, found: {} }; receiptSlot.innerHTML = ''; paintAll() }
+      let painted = 0
       const unsub = root.api.onCleanup2Progress(p => {
         if (p.kind !== 'scan' || quiet || S.disposed) return
-        if (p.lane !== 'permanent') { acc[p.group] = (acc[p.group] || 0) + p.bytes; core.groups(acc); core.value(Object.values(acc).reduce((a, b) => a + b, 0)) }
+        if (p.disk) S.scan.disk = p.disk
+        if (p.phase === 'drive') { S.scan.files = p.files; S.scan.bytes = p.bytes }
+        if (p.id && p.lane !== 'permanent' && p.bytes > 0) S.scan.found[p.id] = p.bytes
+        if (p.disk || performance.now() - painted > 90) { painted = performance.now(); paintHead(); paintStation() }
       })
-      let res
-      try { res = await root.api.cleanup2Scan({ analyzeDism: !!(o && o.analyzeDism) }) } catch (e) { res = null }
-      unsub()
+      const res = await call('cleanup2Scan', { analyzeDism: !!(o && o.analyzeDism) })
+      if (typeof unsub === 'function') unsub()
       if (S.disposed) return
-      if (!res || !res.ok) { S.phase = 'failed'; core.state('idle'); core.label(T('failedLbl')); core.empty(); paintVerdict(); paintLanes(); return }
-      S.model = res.model; S.sel = defaultSelection(S.model)
-      if (quiet && S.phase === 'done') { paintLanes(); return }
-      S.phase = 'ready'; showFound()
-    }
-    function showFound() {
-      const m = S.model
-      core.state('ready'); core.label(T('safeToClear'))
-      core.groups(groupBytes(m, ['safe', 'review']))   // the ring is what the cleaner can take; permanent items have their own lane
-      core.value(laneBytes(m, 'safe'))
-      if (m.disk) core.drive(m.disk.totalBytes, m.disk.usedBytes, laneBytes(m, 'safe') + laneBytes(m, 'review'))
-      paintVerdict(); paintLanes()
+      if (!res || !res.ok) { if (quiet) return; S.phase = 'failed'; paintAll(); return }
+      S.model = res.model; S.list = entries(S.model); S.inside.clear(); S.sel = defaultSelection(S.list)
+      if (quiet && S.phase === 'done') { paintList(); paintStation(); return }
+      S.phase = 'ready'
+      if (S.focus && !entryOf(S.focus)) S.focus = null
+      paintAll()
     }
 
     // ── run ──
-    function ids2(list) { return list.filter(id => shown(S.model).some(i => i.id === id)) }
     async function cleanSelected() {
-      const m = S.model, ids = ids2([...S.sel]).filter(id => shown(m).find(i => i.id === id).lane !== 'permanent')
-      if (!ids.length) return
-      const needsReview = ids.some(id => shown(m).find(i => i.id === id).lane === 'review')
-      if (needsReview) { try { await root.showConfirm({ title: T('confirmTitle'), body: T('confirmReview'), okText: T('confirmOk'), okStyle: 'warning', icon: 'broom' }) } catch (e) { return } }
-      await runIds(ids, [])
+      const t = totals(S.list, S.sel)
+      if (!t.ids.length && !t.finds.length) return
+      if (t.review || t.driver) {
+        const text = [t.review ? T('confirmReview') : '', t.driver ? T('confirmDriver') : ''].filter(Boolean).join(' ')
+        if (!await confirmed(T('confirmTitle'), text, T('confirmOk'), 'broom')) return
+      }
+      await runNow({ ids: t.ids, finds: t.finds, confirmed: [] })
     }
-    async function runPermanent(id) {
-      const i = shown(S.model).find(x => x.id === id); if (!i) return
-      await runIds([id], [id])
-    }
-    function finishCard(id, p) {
-      const card = lanesEl.querySelector(`.cu-card[data-id="${id}"]`); if (!card) return
-      card.classList.remove('running'); card.classList.add(p.error ? 'failed' : 'done')
-      const st = card.querySelector('[data-state]')
-      const note = skippedReasons(p.skipped).map(([k, n]) => T('sk_' + k, { n })).join(' · ')
-      st.innerHTML = p.error ? `${JylliIcons.svg('triangle-exclamation')}${esc(T('failedItem'))}` : `${JylliIcons.svg('check')}${esc(T('freedItem', { size: fmt(p.freed) }))}${note ? `<em>${esc(note)}</em>` : ''}`
-      card.querySelector('[data-size]').innerHTML = sizeHtml(p.freed)
-    }
-    async function runIds(ids, confirmed) {
+    async function runNow(req) {
       if (S.phase === 'running') return
-      const m = S.model
-      S.phase = 'running'; S.live = {}; S.gone = new Set()
-      S.remain = groupBytes(m, ['safe', 'review'])
-      const done = {}
-      core.state('run'); core.label(T('freedSoFar'))
-      paintVerdict()
-      lanesEl.querySelectorAll('.cu-card').forEach(card => { const sel = ids.includes(card.dataset.id); card.classList.toggle('queued', sel); card.classList.toggle('dim', !sel); const cb = card.querySelector('input'); if (cb) cb.disabled = true })
-      lanesEl.querySelectorAll('.cu-hold').forEach(b => { b.disabled = true })
-      const total = () => Object.values(done).reduce((a, b) => a + b, 0) + Object.entries(S.live).filter(([k]) => !(k in done)).reduce((a, [, b]) => a + b, 0)
+      S.phase = 'running'
+      const run = S.run = { total: 0, active: null, done: {}, gone: {} }
+      paintHead(); paintStation(); paintList()
       const unsub = root.api.onCleanup2Progress(p => {
         if (p.kind !== 'run' || S.disposed) return
-        const item = shown(m).find(i => i.id === p.id), card = lanesEl.querySelector(`.cu-card[data-id="${p.id}"]`)
-        if (p.phase === 'start' && card) { card.classList.remove('queued'); card.classList.add('running'); card.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }) }
-        if (p.phase === 'bytes') { S.live[p.id] = p.freed; core.value(total()); if (card) card.querySelector('[data-size]').innerHTML = sizeHtml(p.freed) }
+        const e = entryOfKey(p.key || p.id); if (!e) return
+        if (p.phase === 'start') { run.active = e.id; paintStation(); paintList(); reveal(e.id) }
+        if (p.phase === 'bytes') { run.total = p.total; paintHead(); const row = rowOf(e.id), n = row && row.querySelector('[data-size]'); if (n) n.innerHTML = sizeHtml(p.freed) }
         if (p.phase === 'done') {
-          done[p.id] = p.freed; core.value(total()); core.ripple()
-          if (item) { S.remain[item.group] = Math.max(0, (S.remain[item.group] || 0) - Math.max(p.freed, 0)); core.groups(S.remain) }
-          finishCard(p.id, p)
+          run.total = p.total
+          const done = run.done[e.id] || (run.done[e.id] = { freed: 0, held: 0, error: null })
+          done.freed += p.freed || 0; if (p.error) done.error = p.error
+          const member = e.members.find(m => m.key === (p.key || p.id))
+          run.gone[e.id] = (run.gone[e.id] || 0) + (member ? member.bytes : 0)
+          if (run.active === e.id) run.active = null
+          paintHead(); paintStation(); paintList()
         }
       })
-      let out = null
-      try { out = await root.api.cleanup2Run({ ids, confirmed }) } catch (e) { out = null }
-      unsub()
+      const out = await call('cleanup2Run', req)
+      if (typeof unsub === 'function') unsub()
       if (S.disposed) return
-      lanesEl.querySelectorAll('.cu-hold').forEach(b => { b.disabled = false })
-      if (!out || !out.ok) { S.phase = 'ready'; try { root.toast('', T('runFailed'), 'warn', 4000) } catch (e) { /* ignore */ } paintVerdict(); doScan({}); return }
-      S.receipt = out.receipt; S.phase = 'done'
-      core.state('done'); core.label(T('freed')); core.value(out.receipt.total); core.ripple()
-      paintVerdict(); paintReceipt()
+      if (!out || !out.ok) { S.phase = 'ready'; S.run = null; toast(T('runFailed'), 'warn'); doScan({}); return }
+      S.receipt = out.receipt; S.phase = 'done'; S.run = null
+      paintHead(); paintReceipt(); loadHolds()
       doScan({ quiet: true })
     }
 
     // ── receipt ──
+    function rowName(x) {
+      if (!x.finder) return T('n_' + x.id)
+      const e = entryOfKey(x.key), m = e && e.members.find(z => z.key === x.key)
+      return m && m.find ? nameOfFind(m.find) : x.name || T('hk_' + x.finder)
+    }
     function paintReceipt() {
       const r = S.receipt; if (!r) { receiptSlot.innerHTML = ''; return }
-      const rows = r.rows.filter(x => x.freed > 0 || x.error || skippedReasons(x.skipped).length)
-      const disk = r.delta != null && r.disk ? `<div class="cu-r-disk"><span>${esc(T('rDisk'))}</span><b>${esc(fmt(r.disk.before))} → ${esc(fmt(r.disk.after))}</b></div>` : ''
+      const rows = r.rows.filter(x => x.freed > 0 || x.heldBytes > 0 || x.error || x.held || skippedReasons(x.skipped).length)
+      const disk = r.delta != null && r.disk ? `<div><span>${esc(T('rDisk'))}</span><b>${esc(fmt(r.disk.before))} → ${esc(fmt(r.disk.after))}</b></div>` : ''
+      const batches = [...new Set(r.rows.map(x => x.batch).filter(Boolean))]
       receiptSlot.innerHTML = `<section class="cu-receipt">
         <header><div><span class="cu-r-k">${esc(T('rTitle'))}</span><div class="cu-r-big">${sizeHtml(r.total)}</div></div>
-          <div class="cu-r-meta">${disk}<div><span>${esc(T('rTime'))}</span><b>${esc((r.ms / 1000).toFixed(1))} s</b></div>${r.aborted ? `<div><span></span><b>${esc(T('rStopped'))}</b></div>` : ''}</div></header>
+          <div class="cu-r-meta">${r.heldTotal ? `<div><span>${esc(T('rHeld'))}</span><b>${esc(fmt(r.heldTotal))}</b></div>` : ''}${disk}<div><span>${esc(T('rTime'))}</span><b>${esc((r.ms / 1000).toFixed(1))} s</b></div>${r.aborted ? `<div><span></span><b>${esc(T('rStopped'))}</b></div>` : ''}</div></header>
         <ul class="cu-r-rows">${rows.map(x => {
-          const sk = skippedReasons(x.skipped).map(([k, n]) => T('sk_' + k, { n })).join(' · ')
-          return `<li><span>${esc(T('n_' + x.id))}${sk ? `<em>${esc(sk)}</em>` : ''}</span><b>${x.error ? esc(T('failedItem')) : esc(fmt(x.freed))}</b></li>`
+          const why = x.held === 'restart-pending' ? T('e_restart-pending') : ['admin-declined', 'copy-failed', 'windows-refused'].includes(x.error) ? T('e_' + x.error) : skippedReasons(x.skipped).map(([k, n]) => T('sk_' + k, { n })).join(' · ')
+          return `<li><span>${esc(rowName(x))}${why ? `<em>${esc(why)}</em>` : ''}</span><b>${x.error ? esc(T('failedItem')) : x.heldBytes ? esc(T('rKept', { size: fmt(x.heldBytes) })) : esc(fmt(x.freed))}</b></li>`
         }).join('') || `<li><span>${esc(T('rNothing'))}</span><b>0 MB</b></li>`}</ul>
         <p class="cu-r-note">${esc(T('rNote'))}</p>
-        <footer>${r.retry.length ? `<button type="button" class="cu-sec" data-r="retry">${JylliIcons.svg('rotate-right')}<span>${esc(T('rRetry', { n: r.retry.length }))}</span></button>` : ''}
-          <button type="button" class="cu-sec" data-r="share">${JylliIcons.svg('image')}<span>${esc(T('rShare'))}</span></button>
-          <button type="button" class="cu-cta" data-r="done">${JylliIcons.svg('check')}<span>${esc(T('rDone'))}</span></button></footer></section>`
+        <footer>${batches.length ? `<button type="button" class="cu-sec" data-r="free">${ico('trash-can')}<span>${esc(T('rFreeNow', { size: fmt(r.heldTotal) }))}</span></button>` : ''}
+          ${r.retry.length ? `<button type="button" class="cu-sec" data-r="retry">${ico('rotate')}<span>${esc(T('rRetry', { n: r.retry.length }))}</span></button>` : ''}
+          <button type="button" class="cu-sec" data-r="share">${ico('image')}<span>${esc(T('rShare'))}</span></button>
+          <button type="button" class="cu-cta" data-r="done">${ico('check')}<span>${esc(T('rDone'))}</span></button></footer></section>`
       if (!still()) receiptSlot.firstElementChild.classList.add('enter')
     }
-    receiptSlot.addEventListener('click', e => {
-      const b = e.target.closest('[data-r]'); if (!b) return
-      if (b.dataset.r === 'done') { S.receipt = null; S.phase = 'ready'; receiptSlot.innerHTML = ''; if (S.model) showFound() }
-      if (b.dataset.r === 'retry' && S.receipt) { const ids = S.receipt.retry.slice(); S.phase = 'ready'; receiptSlot.innerHTML = ''; runIds(ids, []) }
-      if (b.dataset.r === 'share' && S.receipt) shareImage(S.receipt)
+    receiptSlot.addEventListener('click', async e => {
+      const b = e.target.closest('[data-r]'); if (!b || !S.receipt) return
+      const r = S.receipt
+      if (b.dataset.r === 'done') { S.receipt = null; S.phase = 'ready'; receiptSlot.innerHTML = ''; paintAll() }
+      if (b.dataset.r === 'retry') {
+        const again = r.rows.filter(x => r.retry.includes(x.id) && (x.error || x.skipped.inUse || x.skipped.access))
+        const ids = again.filter(x => !x.finder).map(x => x.id), finds = again.filter(x => x.finder).map(x => x.key)
+        S.receipt = null; receiptSlot.innerHTML = ''; S.phase = 'ready'
+        await runNow({ ids, finds, confirmed: ids })   // a permanent row is in the receipt only because it was held to confirm
+      }
+      if (b.dataset.r === 'free') {
+        const batches = [...new Set(r.rows.map(x => x.batch).filter(Boolean))]
+        if (!await confirmed(T('purgeTitle'), T('purgeBody', { size: fmt(r.heldTotal) }), T('freeNow'), 'trash-can')) return
+        b.disabled = true
+        let freed = 0
+        for (const id of batches) { const res = await call('cleanup2Purge', id); freed += (res && res.freed) || 0 }
+        toast(T('purged', { size: fmt(freed) })); await loadHolds(); doScan({ quiet: true })
+      }
+      if (b.dataset.r === 'share') shareImage(r)
     })
     function shareImage(r) {
       const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630
@@ -326,14 +529,14 @@
       const tok = n => cs.getPropertyValue(n).trim(), accent = tok('--c-accent'), ink = tok('--c-text-primary')
       const g = x.createLinearGradient(0, 0, 1200, 630); g.addColorStop(0, tok('--c-bg-base')); g.addColorStop(1, tok('--c-bg-raised'))
       x.fillStyle = g; x.fillRect(0, 0, 1200, 630)
-      x.strokeStyle = accent; x.globalAlpha = 0.9; x.lineWidth = 18; x.beginPath(); x.arc(930, 315, 190, -Math.PI / 2, Math.PI * 1.5); x.stroke(); x.globalAlpha = 1
       x.fillStyle = ink; x.font = '600 34px sans-serif'; x.fillText(T('shareTitle'), 80, 130)
-      const p = parts(r.total)
+      const p = parts(r.total || r.heldTotal)
       x.font = '700 150px sans-serif'; x.fillStyle = accent; x.fillText(p.v, 80, 330); const w = x.measureText(p.v).width
       x.font = '600 56px sans-serif'; x.fillStyle = ink; x.fillText(p.u, 100 + w, 330)
-      x.font = '400 30px sans-serif'; x.fillStyle = 'rgba(237,237,240,0.72)'
-      x.fillText(T('shareLine', { n: r.rows.filter(z => z.freed > 0).length, s: (r.ms / 1000).toFixed(1) }), 80, 400)
+      x.font = '400 30px sans-serif'; x.globalAlpha = 0.72
+      x.fillText(T('shareLine', { n: r.rows.filter(z => z.freed > 0 || z.heldBytes > 0).length, s: (r.ms / 1000).toFixed(1) }), 80, 400)
       x.fillText(new Date(r.endedAt).toLocaleDateString(root.settings && root.settings.language === 'fi' ? 'fi-FI' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), 80, 450)
+      x.globalAlpha = 1; x.fillStyle = accent; x.fillRect(80, 490, 1040, 10)
       x.font = '600 28px sans-serif'; x.fillStyle = ink; x.fillText('Jylli Tool', 80, 560)
       cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'jylli-cleanup.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }, 'image/png')
     }
@@ -342,24 +545,24 @@
     async function paintAuto() {
       const prem = !!(root.settings && root.settings.isPremium)
       let rule = { mode: 'off', thresholdBytes: 2 * 1073741824 }
-      try { const g = await root.api.cleanup2AutopilotGet(); if (g && g.ok) rule = g.rule } catch (e) { /* default */ }
+      const g = await call('cleanup2AutopilotGet'); if (g && g.ok) rule = g.rule
       const modes = ['off', 'weekly', 'threshold']
-      autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico">${JylliIcons.svg('wand-magic-sparkles')}</span>
+      autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico">${ico('wand-magic-sparkles')}</span>
         <div><h3>${esc(T('autoTitle'))} ${root.JylliSign.tag('autopilot', { word: !prem, press: true })}</h3><p>${esc(T('autoSub'))}</p></div></div>
         <div class="cu-auto-c" ${root.JylliSign.attrs('autopilot')}>${prem ? `<div class="j-seg tk-seg jk" role="tablist">${modes.map(k => `<button type="button" class="j-seg-item${rule.mode === k ? ' j-seg-active' : ''}" data-mode="${k}" role="tab" aria-selected="${rule.mode === k}"><span>${esc(T('auto_' + k, { gb: Math.round(rule.thresholdBytes / 1073741824) }))}</span></button>`).join('')}</div>`
-          : `<button type="button" class="cu-sec" data-sg-open="autopilot">${JylliIcons.svg('unlock')}<span>${esc(T('unlock'))}</span></button>`}</div></section>`
+          : `<button type="button" class="cu-sec" data-sg-open="autopilot">${ico('unlock')}<span>${esc(T('unlock'))}</span></button>`}</div></section>`
     }
     autoSlot.addEventListener('click', async e => {
       const b = e.target.closest('[data-mode]'); if (!b) return
-      const r = await root.api.cleanup2AutopilotSet({ mode: b.dataset.mode })
-      if (r && r.ok) { paintAuto(); try { root.toast('', T('autoSaved'), 'ok', 2500) } catch (x) { /* ignore */ } }
+      const r = await call('cleanup2AutopilotSet', { mode: b.dataset.mode })
+      if (r && r.ok) { paintAuto(); toast(T('autoSaved')) }
     })
 
     // ── start ──
-    paintVerdict(); paintLanes(); paintAuto()
+    paintAll(); paintHolds(); paintAuto(); loadHolds()
     show(view)
     doScan({})
-    if (root.registerPageCleanup) root.registerPageCleanup('cleanup', () => { S.disposed = true; holdStop(true); core.destroy() })
+    if (root.registerPageCleanup) root.registerPageCleanup('cleanup', () => { S.disposed = true; holdStop(); station.destroy(); call('cleanup2Close') })
     return { rescan: () => doScan({}), state: S }
   }
   api.mount = mount

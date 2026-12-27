@@ -125,26 +125,9 @@ function respond(name, args, ctx) {
     case 'listRestorePoints': return restorePoints
     case 'getRestoreStatus': return { newestAt: now - (ctx && ctx.hm === 'healthy' ? 1 : 12) * 86400000, lastCreatedAt: null }
     case 'listProfiles': return premium ? { 'Gaming Mode': { name: 'Gaming Mode', tweaks: { tweak_mmcss: 'applied', 'tweak_game-dvr': 'applied' }, savedAt: now - 86400000 } } : {}
-    // Cleanup: the REAL model builder on synthetic scan numbers (a realistic gaming PC: open Discord/Chrome, personal files in Temp, Recycle Bin)
-    case 'cleanup2Scan': {
-      const rc = require('../../lib/cleanup/receipt'), M = 1048576, G = 1073741824
-      const s = (bytes, extra) => ({ present: bytes > 0, bytes, files: Math.round(bytes / 400000) + 1, ...extra })
-      const scans = {
-        'clean-temp': s(1.9 * G, { personalFiles: 3, recentBytes: 410 * M, roots: [{ path: 'C:\\Users\\Pete\\AppData\\Local\\Temp', bytes: 1.5 * G }, { path: 'C:\\Windows\\Temp', bytes: 0.4 * G }] }),
-        'clean-wu': s(820 * M), 'clean-errorlogs': s(310 * M), 'clean-thumbnails': s(96 * M), 'clean-fontcache': s(22 * M), 'clean-deliveryopt': s(540 * M),
-        'clean-browsers': s(2.6 * G, { roots: [{ path: 'C:\\Users\\Pete\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Cache', bytes: 1.7 * G }, { path: 'C:\\Users\\Pete\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Cache', bytes: 0.9 * G }] }),
-        'clean-discord': s(640 * M), 'clean-spotify': s(1.1 * G), 'clean-steam': s(380 * M), 'clean-vscode': s(210 * M), 'clean-msstore': s(0), 'clean-roblox': s(0),
-        'clean-nvidia': s(1.4 * G), 'clean-vs-temp': s(1.2 * G), 'fivem-clear-cache': s(3.2 * G),
-        'clean-winsxs': { present: true, unknown: true, bytes: 0 }, 'clean-eventlogs': s(148 * M),
-        'clean-recycle': s(3.8 * G), 'clean-old-windows': s(21.4 * G), 'clean-browser-history': s(64 * M),
-      }
-      const model = rc.buildModel(scans, { running: new Set(['discord.exe', 'chrome.exe']), has: { nvidia: true, amd: false, fivem: true } })
-      model.ts = Date.now(); model.disk = { totalBytes: 1863 * G, usedBytes: 1051 * G, freeBytes: 812 * G }
-      return { ok: true, model }
-    }
-    case 'cleanup2Run': return { ok: true, receipt: require('../../lib/cleanup/receipt').buildReceipt([
-      { id: 'clean-temp', freed: 1.5 * 1073741824, files: 412, skipped: { inUse: 2, access: 0, tooNew: 9, personal: 3 }, skippedBytes: 410 * 1048576 }, { id: 'clean-browsers', freed: 1.7 * 1073741824, files: 900, skipped: { inUse: 14, access: 0, tooNew: 0, personal: 0 }, skippedBytes: 900 * 1048576 },
-      { id: 'clean-spotify', freed: 1.1 * 1073741824, files: 300, skipped: {}, skippedBytes: 0 }], { startedAt: Date.now() - 6400, endedAt: Date.now(), disk: { before: 812 * 1073741824, after: 816.3 * 1073741824 } }) }
+    // Cleanup: tools/ui-preview/cleanup-fixture.js (?cl=clean|fail|held)
+    case 'cleanup2Scan': case 'cleanup2Run': case 'cleanup2Holds': case 'cleanup2NeverList': case 'cleanup2Inside': case 'cleanup2Open': case 'cleanup2Never': case 'cleanup2NeverRemove': case 'cleanup2Restore': case 'cleanup2Purge': case 'cleanup2Close': case 'cleanup2UninstallGame':
+      return require('./cleanup-fixture').respond(name, args, ctx, premium)
     case 'cleanup2Abort': return { ok: true }
     case 'cleanup2AutopilotGet': return { ok: true, rule: { mode: premium ? 'weekly' : 'off', thresholdBytes: 2 * 1073741824, lastRunTs: 0 } }
     case 'cleanup2AutopilotSet': return { ok: true, rule: args[0] }

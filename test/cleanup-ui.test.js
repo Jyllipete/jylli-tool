@@ -1,48 +1,56 @@
 'use strict'
 const test = require('node:test')
 const assert = require('node:assert')
-const core = require('../js/cleanup/core')
+const bar = require('../js/cleanup/bar')
 const page = require('../js/cleanup/page')
 const extras = require('../js/cleanup/extras')
 const receipt = require('../lib/cleanup/receipt')
 
-test('core.arcs: proportional, ordered, never overlapping, tiny groups stay visible', () => {
-  const a = core.arcs({ system: 900, browsers: 100, gpu: 1 })
-  const on = a.filter(x => x.len > 0)
-  assert.deepStrictEqual(on.map(x => x.id), ['system', 'browsers', 'gpu'])
-  assert.ok(on[0].len > on[1].len && on[1].len >= on[2].len)
-  assert.ok(on[2].len >= 4, 'a tiny group is still at least a visible sliver')
-  for (let i = 1; i < on.length; i++) assert.ok(on[i].start >= on[i - 1].start + on[i - 1].len - 1e-9)
-  const end = on[on.length - 1]; assert.ok(end.start + end.len <= 100 + 1e-9)
-  assert.ok(core.arcs({}).every(x => x.len === 0))
-  assert.strictEqual(core.arcs({ apps: 5 }).find(x => x.id === 'apps').len, 100, 'a single group closes the ring')
+test('bar: the drive shares add up and a small cleanable part stays visible', () => {
+  const d = bar.shares(1000, 600, 6)
+  assert.ok(Math.abs(d.used + d.can + d.free - 100) < 0.1)
+  assert.ok(bar.shares(1e12, 5e11, 10).can >= 0.8)
+  assert.strictEqual(bar.shares(1000, 600, 0).can, 0)
+  assert.strictEqual(bar.shares(1000, 2000, 0).free, 0)
 })
 
-test('core.drive: used / junk / free shares add up and the junk marker is visible', () => {
-  const d = core.drive(1000, 600, 6)
-  assert.ok(Math.abs(d.used + d.junk + d.free - 100) < 0.1)
-  assert.ok(core.drive(1e12, 5e11, 10).junk >= 0.6)
-  assert.strictEqual(core.drive(1000, 2000, 0).free, 0)
+test('bar: the strip draws the largest first and gathers the tiny ones into one piece', () => {
+  const list = [{ id: 'a', bytes: 5000 }, { id: 'b', bytes: 3000 }, { id: 'c', bytes: 2 }, { id: 'd', bytes: 1 }, { id: 'e', bytes: 0 }]
+  const p = bar.pieces(list)
+  assert.deepStrictEqual(p.map(x => x.id), ['a', 'b', 'rest'])
+  assert.deepStrictEqual(p[2].members, ['c', 'd'])
+  assert.ok(p.every(x => x.weight >= bar.MIN_SHARE))
+  assert.deepStrictEqual(bar.pieces([]), [])
 })
 
 const scans = { 'clean-temp': { present: true, bytes: 1000 }, 'clean-browsers': { present: true, bytes: 500, personalFiles: 2 }, 'clean-nvidia': { present: true, bytes: 300 }, 'clean-recycle': { present: true, bytes: 9000 }, 'clean-winsxs': { present: true, unknown: true, bytes: 0 }, 'clean-steam': { present: true, bytes: 0 } }
-const model = receipt.buildModel(scans, { running: new Set(['chrome.exe']), has: { nvidia: true } })
+const find = (finder, key, bytes, extra) => ({ id: 'find-' + finder, finder, key: finder + ':' + key, name: key, bytes, paths: ['C:\\x'], detail: {}, handling: 'delete', lane: 'safe', preselected: true, ...extra })
+const model = receipt.buildModel(scans, { running: new Set(['chrome.exe']), has: { nvidia: true }, finds: [
+  find('appcaches', 'obsidian', 40), find('appcaches', 'code', 60),
+  find('drivers', 'oem24.inf', 7000, { handling: 'driver', detail: { version: '1' } }),
+  find('leftovers', 'gone', 800, { handling: 'hold', lane: 'review', preselected: false }),
+  find('games', 'steam:1', 99999, { handling: 'external', preselected: false }),
+] })
 
-test('page: lanes, default selection and totals follow the scan; permanent is never selected', () => {
-  assert.deepStrictEqual(page.lane(model, 'safe').map(i => i.id), ['clean-temp', 'clean-browsers'])
-  assert.deepStrictEqual(page.lane(model, 'review').map(i => i.id).sort(), ['clean-nvidia', 'clean-winsxs'])
-  assert.deepStrictEqual(page.lane(model, 'permanent').map(i => i.id), ['clean-recycle'])
-  const sel = page.defaultSelection(model)
-  assert.deepStrictEqual([...sel].sort(), ['clean-browsers', 'clean-temp'])
-  assert.strictEqual(page.selectionBytes(model, sel), 1500)
-  assert.strictEqual(page.selectionBytes(model, new Set(['clean-recycle', 'clean-temp'])), 1000, 'permanent bytes never count toward the batch')
-  assert.strictEqual(page.laneBytes(model, 'permanent'), 9000)
-  assert.ok(!page.shown(model).some(i => i.id === 'clean-steam'), 'places with nothing to free are not listed')
+test('page: targets and finds share the rows; app caches share one; games are not here', () => {
+  const list = page.entries(model)
+  assert.deepStrictEqual(list.map(e => e.id), ['clean-recycle', 'drivers:oem24.inf', 'clean-temp', 'leftovers:gone', 'clean-browsers', 'clean-nvidia', 'group:appcaches', 'clean-winsxs'])
+  const group = list.find(e => e.id === 'group:appcaches')
+  assert.strictEqual(group.bytes, 100); assert.strictEqual(group.members.length, 2)
+  assert.ok(!list.some(e => e.id === 'clean-steam'), 'places with nothing to free are not listed')
 })
 
-test('page: group bytes can be limited to lanes (the ring excludes permanent)', () => {
-  const g = page.groupBytes(model, ['safe', 'review'])
-  assert.strictEqual(g.system, 1000); assert.strictEqual(g.browsers, 500); assert.strictEqual(g.gpu, 300); assert.ok(!('permanent' in g))
+test('page: the default ticks and what the button would do; permanent is never part of it', () => {
+  const list = page.entries(model), sel = page.defaultSelection(list)
+  assert.deepStrictEqual([...sel].sort(), ['appcaches:code', 'appcaches:obsidian', 'clean-browsers', 'clean-temp', 'drivers:oem24.inf'])
+  sel.add('clean-recycle')
+  const t = page.totals(list, sel)
+  assert.strictEqual(t.all, 1000 + 500 + 100 + 7000); assert.strictEqual(t.held, 7000); assert.strictEqual(t.driver, true)
+  assert.deepStrictEqual(t.ids.sort(), ['clean-browsers', 'clean-temp'])
+  assert.deepStrictEqual(t.finds.sort(), ['appcaches:code', 'appcaches:obsidian', 'drivers:oem24.inf'])
+  assert.strictEqual(t.stays + t.refills, t.all)
+  const group = list.find(e => e.id === 'group:appcaches')
+  assert.strictEqual(page.state(group, sel), 'on'); sel.delete('appcaches:code'); assert.strictEqual(page.state(group, sel), 'mixed')
 })
 
 test('page: formatting and skip reasons', () => {
@@ -85,4 +93,19 @@ test('LANG: every target has a name, description and impact line in both languag
     assert.ok(g, code + ' has cleanup2')
     for (const id of ids) for (const k of ['n_', 'd_', 'i_']) assert.ok(g[k + id], `${code}: ${k}${id}`)
   }
+})
+
+test('LANG: every finder has its words in both languages, and the two languages have the same keys', () => {
+  const vm = require('vm'), fs = require('fs'), path = require('path')
+  const keys = {}
+  for (const code of ['en', 'fi']) {
+    const ctx = { LANG: { [code]: { cleanup2: {} } } }; vm.createContext(ctx)
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang', 'cleanup-' + code + '.js'), 'utf8'), ctx)
+    const g = ctx.LANG[code].cleanup2
+    keys[code] = Object.keys(g).sort()
+    for (const f of ['appcaches', 'temp', 'drivers', 'installers_driver-download', 'installers_unpacked', 'installers_updater', 'versions', 'leftovers']) for (const k of ['fn_', 'w_']) assert.ok(g[k + f], code + ': ' + k + f)
+    for (const h of ['delete', 'hold', 'driver']) assert.ok(g['h_' + h], code + ': h_' + h)
+    for (const k of ['temp', 'versions', 'leftovers', 'driver', 'drivers', 'installers', 'appcaches']) assert.ok(g['hk_' + k], code + ': hk_' + k)
+  }
+  assert.deepStrictEqual(keys.en, keys.fi)
 })
