@@ -112,7 +112,12 @@ Keep it updated when files, IPC names, state files or preview flags change.
 
 ### Cleanup
 
-- Cleanup: engine `lib/cleanup/` (`targets.js` = the only list of what may be deleted, `walk.js` scan+clean with the same rules, `special.js` recycle/DISM/event logs, `receipt.js`, `insights.js`, `explore.js` Premium explorers, `index.js` service); IPC `cleanup2-*` in main.js (`// ─── Cleanup`), `clean-*` TWEAKS delegate to it; UI `js/cleanup/{core,page,extras}.js` + `css/cleanup.css` (prefix `cu-`), LANG group `cleanup2`; `npm run preview -- --pages privacy-cleanup`
+- Cleanup: what may be deleted and why, with proof: `docs/CLEANUP_EVIDENCE.md`. Engine `lib/cleanup/`: `targets.js` (catalog), `walk.js`, `special.js`, `finders/` (`appcaches, temp, drivers, installers, versions, leftovers, games, duplicates`), `engine.js` (runs finds, driver copy/restore), `hold.js` (14-day holding area), `exclude.js` (never touch), `keep.js` (Keep clean rules, growth), `disk.js` (reader, JS fallback), `receipt.js`, `insights.js`, `explore.js`, `index.js` (service)
+- Reader: `tools/JylliDisk/` (C# 5, read-only) -> `assets/disk/JylliDisk.exe` (asarUnpack)
+- IPC `cleanup2-*` in main.js (`// ─── Cleanup`, `// ─── Keep clean`); the page names things by scan keys, never paths. `clean-*` TWEAKS delegate to it
+- UI `js/cleanup/`: `bar.js` (drive bar + magnified strip), `page.js` (Clean, the four views), `drive.js` (Drive), `keep.js` (Keep clean), `extras.js` (History, squarify); `css/cleanup.css` (prefix `cu-`); LANG `cleanup2` in `js/lang/cleanup-{en,fi}.js`
+- State in userData: `jt_cleanup_{history,scans,holds,exclude,programs,autopilot}.json`; held files in `%LOCALAPPDATA%\JylliTool\held` (`X:\JylliTool-held` on other drives)
+- Preview: `/app?tier=premium|free&cl=clean|fail|held` (`tools/ui-preview/cleanup-fixture.js`); tests `test/cleanup-*.test.js`
 
 ### Debloat "Lean"
 
