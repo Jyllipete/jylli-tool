@@ -61,6 +61,7 @@
       /** list: [{ id, weight, name, size, state, back, hot, title }] in the order to draw. A piece that left the list closes up. */
       strip(list, label) {
         strip.setAttribute('aria-label', label)
+        node.classList.toggle('empty', !list.length)
         const seen = new Set()
         let prev = null
         for (const p of list) {

@@ -84,7 +84,7 @@ LANG.en.simple = {
   filesT: 'Leftover files',
   filesLooking: 'Looking for files that can go…',
   filesFreeT: 'You can free up {size}',
-  filesFreeB: 'Leftovers that programs make again by themselves. Your documents and pictures are not touched.',
+  filesFreeB: 'Temporary files, caches and used setup files. Your documents and pictures are not touched.',
   filesGo: 'Free up {size}',
   filesNoneT: 'Nothing to clean up',
   filesNoneB: 'There are no leftovers worth deleting.',

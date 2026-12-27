@@ -325,3 +325,6 @@ html.motion-reduced .cu-drive svg.j-ic { width: 1.2em; height: 1.2em; }
 .cu-cats .cu-fn b svg.j-ic { flex: none; color: var(--j-t3); }
 .cu-flist em.cu-fsize { font-style: normal; color: var(--j-t3); }
 .cu-hist-bars .cu-hb i.auto { background: repeating-linear-gradient(135deg, var(--c-accent) 0 3px, rgba(var(--c-accent-rgb), .35) 3px 7px); }
+/* the field is the label around it; the input itself draws nothing */
+.cu.jk .cu-search input, .cu.jk .cu-search input:focus { border: 0; background: transparent; box-shadow: none; outline: 0; padding: 0; margin: 0; border-radius: 0; }
+.cu-station.empty .cu-zoom, .cu-station.empty .cu-strip { display: none; }

@@ -35,7 +35,7 @@
     const tag = (id, o) => root.JylliSign.tag(id, o || { press: true })
     if (!(root.settings && root.settings.isPremium)) {
       host.innerHTML = `<section class="cu-lock" data-sg-home><div class="cu-lock-ico">${root.JylliSign.mark('spaceMap', 'j-ic')}</div>
-        <h3>${esc(T('mapLockTitle'))}</h3><p>${esc(T('mapLockSub'))}</p><div class="cu-lock-tags">${['spaceMap', 'duplicates', 'unplayed', 'leftovers'].map(id => tag(id)).join('')}</div>
+        <h3>${esc(T('mapLockTitle'))}</h3><p>${esc(T('mapLockSub'))}</p><div class="cu-lock-tags">${['spaceMap', 'duplicates', 'unplayed', 'leftovers'].map((id, i) => tag(id, { press: true, word: i === 0 })).join('')}</div>
         <button type="button" class="cu-cta" data-sg-open="spaceMap">${ico('unlock')}<span>${esc(T('unlock'))}</span></button><small>${esc(T('freeStays'))}</small></section>`
       return
     }
@@ -64,7 +64,7 @@
     const $ = s => host.querySelector(s)
     const body = k => host.querySelector(`[data-body="${k}"]`)
     const tm = $('.cu-tm'), note = $('.cu-tm-note'), nav = $('.cu-crumbs'), search = $('.cu-search input')
-    const S = { drive: '', system: '', path: '', drives: [], old: false, query: '', big: [], groups: [], ticked: new Set(), busy: false }
+    const S = { drive: '', system: '', path: '', drives: [], old: false, query: '', big: [], groups: [], ticked: new Set(), nodes: [], width: 0 }
     let mapToken = 0, listToken = 0
 
     const unsub = root.api.onCleanup2Progress(p => {
@@ -72,7 +72,7 @@
       const w = p.kind === 'drive' ? host.querySelector('.cu-wait[data-scan] span') : p.kind === 'dupes' ? body('dupes').querySelector('.cu-wait span') : null
       if (w) w.textContent = p.kind === 'drive' ? T('lScanFiles', { files: p.files.toLocaleString(), size: fmt(p.bytes) }) : T('dupProgress', { done: p.done, total: p.total })
     })
-    if (root.registerPageCleanup) root.registerPageCleanup('cleanup', () => { if (typeof unsub === 'function') unsub() })
+    if (root.registerPageCleanup) root.registerPageCleanup('cleanup', () => { if (typeof unsub === 'function') unsub(); sizes.disconnect() })
 
     // ── drives ──
     function paintDrives() {
@@ -92,18 +92,27 @@
       if (my !== mapToken || !host.isConnected) return
       if (!r || !r.ok) { tm.innerHTML = `<p class="cu-empty">${esc(T('mapFail'))}</p>`; return }
       S.path = r.path
-      const nodes = tiles(r.items, r.bytes)
+      S.nodes = tiles(r.items, r.bytes)
+      draw()
+      note.textContent = [T('mapTotal', { size: fmt(r.bytes) }), r.unreadable ? T('drvDenied', { n: r.unreadable }) : ''].filter(Boolean).join(' · ')
+      return r
+    }
+    // the tiles are placed in pixels, so they are laid out again whenever the box changes width
+    function draw() {
+      const nodes = S.nodes
       if (!nodes.length) { tm.innerHTML = `<p class="cu-empty">${esc(T('mapEmpty'))}</p>`; return }
-      const w = tm.clientWidth || 900, h = tm.clientHeight || 360
+      const w = tm.clientWidth, h = tm.clientHeight
+      if (!w || !h) return
+      S.width = w
       tm.innerHTML = squarify(nodes.map(n => n.bytes), w, h).map(q => {
         const n = nodes[q.i], big = q.w > 90 && q.h > 44
         const label = n.rest ? T('drvRest', { n: n.n }) : n.name
         const act = n.rest ? 'disabled' : n.dir ? `data-p="${esc(n.path)}"` : `data-reveal="${esc(n.path)}"`
         return `<button type="button" class="cu-tile cu-k-${n.rest ? 'files' : esc(n.kind)}${n.dir ? '' : ' loose'}" ${act} style="left:${q.x.toFixed(1)}px;top:${q.y.toFixed(1)}px;width:${Math.max(0, q.w - 2).toFixed(1)}px;height:${Math.max(0, q.h - 2).toFixed(1)}px" title="${esc(label)} · ${esc(fmt(n.bytes))}" aria-label="${esc(label)} ${esc(fmt(n.bytes))}">${big ? `<b>${esc(label)}</b><span>${esc(fmt(n.bytes))}</span>` : ''}</button>`
       }).join('')
-      note.textContent = [T('mapTotal', { size: fmt(r.bytes) }), r.unreadable ? T('drvDenied', { n: r.unreadable }) : ''].filter(Boolean).join(' · ')
-      return r
     }
+    const sizes = new ResizeObserver(() => { if (tm.clientWidth && tm.clientWidth !== S.width && !tm.querySelector('.cu-wait')) draw() })
+    sizes.observe(tm)
 
     // ── largest files and search (one list) ──
     function fileRows(items) {

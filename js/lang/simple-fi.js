@@ -84,7 +84,7 @@ LANG.fi.simple = {
   filesT: 'Ylimääräiset tiedostot',
   filesLooking: 'Etsitään poistettavia tiedostoja…',
   filesFreeT: 'Voit vapauttaa {size}',
-  filesFreeB: 'Ylijäämiä, jotka ohjelmat tekevät itse uudelleen. Asiakirjoihisi ja kuviisi ei kosketa.',
+  filesFreeB: 'Väliaikaisia tiedostoja, välimuisteja ja käytettyjä asennustiedostoja. Asiakirjoihisi ja kuviisi ei kosketa.',
   filesGo: 'Vapauta {size}',
   filesNoneT: 'Ei siivottavaa',
   filesNoneB: 'Poistettavaa ylijäämää ei ole.',

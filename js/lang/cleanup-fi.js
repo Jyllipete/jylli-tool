@@ -134,4 +134,7 @@ Object.assign(LANG.fi.cleanup2, {
   neverRemove: "Salli taas",
   histRecent: "Viimeisimmät siivoukset",
   histItems: "{n} kohdetta",
+  is_weekly: 'viikoittain',
+  is_threshold: 'kun roskaa on yli {gb} GB',
+  is_free: 'kun vapaata on alle {gb} GB',
 })

@@ -177,7 +177,7 @@
     function paintHead() {
       const ph = S.phase, m = S.model, disk = ph === 'scan' ? S.scan.disk : m && m.disk
       const t = totals(S.list, S.sel)
-      const eyebrow = disk ? T('eyeDrive', { used: fmt(disk.usedBytes), total: fmt(disk.totalBytes) }) : T('eyScan')
+      const eyebrow = disk ? T('eyeDrive', { used: fmt(disk.usedBytes), total: fmt(disk.totalBytes) }) : ph === 'failed' ? '' : T('eyScan')
       let title = '', lead = '', tone = 'idle'
       if (ph === 'scan') { title = T('hScan'); lead = S.scan.files ? T('lScanFiles', { files: S.scan.files.toLocaleString(), size: fmt(S.scan.bytes) }) : T('lScan') }
       else if (ph === 'failed') { title = T('tFail'); lead = T('lFail'); tone = 'danger' }
@@ -193,7 +193,7 @@
         lead = t.all === 0 ? T('lNone', { size: fmt(t.can) }) : t.refills ? T('lSplit', { stays: fmt(t.stays), refills: fmt(t.refills) }) : T('lStays')
       }
       head.dataset.tone = tone
-      head.innerHTML = `<div class="cu-head-text"><div class="cu-eyebrow"><span class="cu-dot"></span><span>${esc(eyebrow)}</span></div>
+      head.innerHTML = `<div class="cu-head-text">${eyebrow ? `<div class="cu-eyebrow"><span class="cu-dot"></span><span>${esc(eyebrow)}</span></div>` : ''}
         <h2 class="cu-title">${esc(title)}</h2><p class="cu-lead">${esc(lead)}</p></div>
         <button type="button" class="cu-sec" data-act="scan"${ph === 'running' || ph === 'scan' ? ' disabled' : ''}>${ico('rotate')}<span>${esc(T('rescan'))}</span></button>`
       paintFoot(t)
@@ -205,7 +205,8 @@
       if (ph === 'running') btn = `<button type="button" class="cu-cta cu-stop" data-act="stop">${ico('stop')}<span>${esc(T('stop'))}</span></button>`
       const note = ph === 'ready' && t.held ? T('heldNote', { size: fmt(t.held) }) : ''
       foot.innerHTML = `<div class="cu-legendrow"><span class="cu-lg stays">${esc(T('legendStays'))}</span><span class="cu-lg back">${esc(T('legendRefills'))}</span><span class="cu-lg off">${esc(T('legendOff'))}</span>${note ? `<em>${esc(note)}</em>` : ''}</div>${btn}`
-      foot.hidden = ph === 'failed'
+      stationHost.hidden = ph === 'failed'
+      foot.hidden = ph === 'failed' || (ph !== 'scan' && !S.list.some(e => e.lane !== 'permanent'))
     }
     function paintStation() {
       const scanning = S.phase === 'scan'
@@ -269,6 +270,7 @@
 
     // ── details ──
     function paintPanel() {
+      panel.hidden = S.phase !== 'scan' && !S.list.length   // nothing to pick from
       const e = S.focus && entryOf(S.focus)
       if (!e || S.phase === 'scan') { panel.innerHTML = `<p class="cu-pick">${ico('arrow-left')}<span>${esc(T('pPick'))}</span></p>`; return }
       const inside = S.inside.get(S.focus)
@@ -551,7 +553,7 @@
       const g = prem ? await call('cleanup2AutopilotGet') : null
       const mode = g && g.ok ? g.rule.mode : 'off'
       autoSlot.innerHTML = `<section class="cu-auto${prem ? '' : ' locked'}"><div class="cu-auto-t"><span class="cu-auto-ico">${ico('wand-magic-sparkles')}</span>
-        <div><h3>${esc(T('autoTitle'))} ${root.JylliSign.tag('autopilot', { word: !prem, press: true })}</h3><p>${esc(mode === 'off' ? T('autoSub') : T('autoIs', { rule: T('rule_' + mode) }))}</p></div></div>
+        <div><h3>${esc(T('autoTitle'))} ${root.JylliSign.tag('autopilot', { word: !prem, press: true })}</h3><p>${esc(mode === 'off' ? T('autoSub') : T('autoIs', { rule: T('is_' + mode, { gb: mode === 'off' ? 0 : Math.round((mode === 'free' ? g.rule.freeBytes : g.rule.thresholdBytes) / 1073741824) }) }))}</p></div></div>
         <button type="button" class="cu-sec" data-act="keep">${ico('sliders')}<span>${esc(T('autoSet'))}</span></button></section>`
     }
     autoSlot.addEventListener('click', e => { if (e.target.closest('[data-act="keep"]')) { show('keep'); sw.el.scrollIntoView({ block: 'nearest' }) } })

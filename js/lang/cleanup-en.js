@@ -134,4 +134,7 @@ Object.assign(LANG.en.cleanup2, {
   neverRemove: "Allow again",
   histRecent: "Recent cleans",
   histItems: "{n} items",
+  is_weekly: 'every week',
+  is_threshold: 'when junk passes {gb} GB',
+  is_free: 'when free space drops under {gb} GB',
 })
