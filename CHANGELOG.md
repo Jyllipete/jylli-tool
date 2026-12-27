@@ -1,6 +1,35 @@
 # Changelog
 
-## v1.6.7 (nykyinen)
+## v1.6.8 (nykyinen)
+
+- Uusi — Kilpailutila: valitse peli ja näe tarkasti, mitä muuttuu ennen kuin mitään tehdään. Tila voi liittyä jo käynnissä olevaan peliin, ja kaikki palautetaan, kun lopetat tai peli sulkeutuu. Se voi myös testata pelikohtaisesti, mikä oikeasti auttaa
+- Uusi — Ulkoasu: valmiita työpöytiä, vaalea tai tumma tila, korostusväri, taustakuva ja 47 Windows-asetusta. Muutoksia kokeillaan 15 sekuntia ennen kuin ne jäävät voimaan. Halutessasi myös tehosteita tehtäväpalkkiin, Käynnistä-valikkoon, ilmaisinalueelle ja Resurssienhallintaan
+- Uusi — FiveM:n FOV-säädin: liukusäätimet ensimmäiselle ja kolmannelle persoonalle, zoomaukselle, tähtäykselle ja ajoneuvolle sekä mustien palkkien poisto
+- Uusi — Liquid Glass -teema: uusi sivupalkki ja telakka, rauhalliset lasipinnat ja pehmeä liike
+- Uusi — Premium-sivu: kaikki Premium-ominaisuudet yhdessä listassa, jokaisella oma merkkinsä. Yhdellä painalluksella pääset sinne, missä sitä käytetään
+- Uusi — Käyttö- ja virheloki: vapaaehtoinen ja nimetön. Sovellus kysyy ensin ja näyttää, mitä lähetettäisiin
+- Parannus — Siivous: asemasi piirrettynä oikeassa mittakaavassa, ja näet mitä voi poistaa ja miksi. Löytää nyt vanhat ajurit, sovellusten välimuistit, ohjelmien vanhat versiot ja käytetyt asennustiedostot. Useimmat siirretyt kohteet voi palauttaa 14 päivän ajan, ja voit merkitä kansiot, joihin ei saa koskea
+- Parannus — Päivitykset: pieni kortti näyttää edistymisen ja jäljellä olevan ajan. Latauksen voi perua tai yrittää uudelleen, ja halutessasi se latautuu itsestään, mutta ei pelatessasi
+- Parannus — Kytkimet, liukusäätimet ja pudotusvalikot: kaikki on nyt tehty yhtenäisesti
+- Parannus — Helppo näkymä, Ajan tasalle, ajastukset ja opastetut kierrokset käyttävät uutta Siivousta
+- Uusi — Premium: Asema-näkymä: kartta jokaisesta asemasta, haku, suurimmat tiedostot, kaksoiskappaleet, pelaamattomat pelit ja poistettujen ohjelmien jäänteet
+- Uusi — Premium: Pidä siistinä: siivoaa itse valitsemasi säännön mukaan, mutta ei koskaan pelin aikana, akkuvirralla tai kun käytät konetta
+- Uusi — Premium: Ulkoasu: lasitehosteet, ohjelmien tyylit, automaattinen vaihto ja omat teemat
+- Korjaus — Automaattinen siivous ei tarkistanut, pelaatko, ja se ajettiin vain kerran käynnistyksen jälkeen
+- Korjaus — Yhden painalluksen siivous saattoi käynnistää Resurssienhallinnan uudelleen ja sulkea avoimet kansiosi
+- Korjaus — Päivitystiedostot, joita Windows vielä tarvitsi uudelleenkäynnistyksen jälkeen, saatettiin poistaa
+- Korjaus — Kansiot, joita ei voitu lukea, näytettiin siisteinä
+- Korjaus — Spotifyn ja joidenkin Steam-kansioiden sisältö jäi löytymättä
+- Korjaus — "Katso mitä uutta" näytti asennetun version tiedot
+- Korjaus — Epäonnistunut lataus näytti epäonnistuneelta päivitysten tarkistukselta
+- Korjaus — "Käynnistä uudelleen ja asenna" saattoi alkaa ennen kuin sovellus oli sulkeutunut kunnolla
+- Korjaus — Liukusäätimet saattoivat näyttää vääriä tai vanhoja arvoja, ja Käytä-painike saattoi olla käytössä, vaikka mitään muutettavaa ei ollut
+- Korjaus — Teksti katkesi Pelit-välilehdellä ja sen sivupaneelissa
+- Korjaus — Joissakin kuvakkeissa näkyi kysymysmerkki
+- Parannus — Poistettu: Pulse, Cockpit ja boost. Niiden hyödylliset osat ovat nyt Kilpailutilassa
+- Parannus — Poistettu: Tilakartta, jonka tilalle tuli Asema-näkymä
+
+## v1.6.7
 
 - Uusi — Helppo ja Laaja näkymä. Helppo näyttää arjen asiat selkokielellä ja on oletus uusissa asennuksissa. Nykyiset käyttäjät pysyvät Laajassa näkymässä
 - Uusi — Tee PC:stäni nopeampi: yksi painike Helpossa näkymässä. Windowsin suojaukset pysyvät päällä

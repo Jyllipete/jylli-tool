@@ -1,0 +1,6 @@
+{
+  "version": "1.6.8",
+  "shots": [{ "page": "cleanup" }, { "page": "compete" }, { "page": "personalize" }],
+  "en": { "headline": "Cleaner, faster, yours", "chips": ["New Cleanup", "Competitive Mode", "Personalize"] },
+  "fi": { "headline": "Siistimpi, nopeampi, omannäköinen", "chips": ["Uusi Siivous", "Kilpailutila", "Mukauttaminen"] }
+}

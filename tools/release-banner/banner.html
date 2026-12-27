@@ -21,9 +21,10 @@
   .win:nth-child(odd) { transform: translateY(-10px) rotate(-1deg) }
   .win { min-width: 0; flex: none }
   .crop { width: 100%; overflow: hidden; aspect-ratio: 1600 / 1025 }
-  .crop img { display: block; width: 118%; max-width: none; transform-origin: 0 0; transform: translate(-12.7%, -6.8%) }   /* drop sidebar + title bar, zoom into the tab */
+  .crop img { display: block; width: 122%; max-width: none; transform-origin: 0 0; transform: translate(-16.4%, -6.8%) }   /* drop sidebar + title bar, zoom into the tab */
   .win .cap { padding: 12px 20px; font-size: 24px; font-weight: 600; background: #101015; border-top: 1px solid rgba(255,255,255,.08) }
-  .grid.n1 .win { width: 960px } .grid.n2 .win, .grid.n3 .win { width: 560px }
+  .grid.n1 .win { width: 960px } .grid.n2 .win { width: 560px }
+  .grid.n3 { column-gap: 30px; row-gap: 56px } .grid.n3 .win { width: 515px }   /* two on top, one centred below: all fit the 1080px column */
 </style>
 <div class="stage">
   <div class="left">
